@@ -125,6 +125,7 @@
     }
   },
   "FamilyAccess": {
+    "downloadInvoicePdf": "Download invoice {number} as a PDF",
     "revoked": "Revoked",
     "reactivate": "Reactivate access",
     "title": "Access permissions",
@@ -2494,6 +2495,7 @@
     "saveFailed": "Could not save contract."
   },
   "LessonAccount": {
+    "dateFormatHint": "DD.MM.YYYY",
     "heading": "Ongoing lessons",
     "description": "Annual allowance, lessons actually taught, cancellations and makeup lessons.",
     "loading": "Loading lesson account …",

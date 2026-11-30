@@ -365,7 +365,7 @@ export default function StudentLessonAccountCard({ studentId, readOnly }: {
                                     <label className="block text-sm space-y-1">
                                         {t('adjustmentDate')}
                                         <input className={inputClass} type="text" inputMode="numeric"
-                                            placeholder="TT.MM.JJJJ" required
+                                            placeholder={t('dateFormatHint')} required
                                             pattern="[0-9]{2}[.][0-9]{2}[.][0-9]{4}"
                                             value={absenceDate} onChange={event => setAbsenceDate(event.target.value)} />
                                     </label>

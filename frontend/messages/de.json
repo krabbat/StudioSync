@@ -125,6 +125,7 @@
     }
   },
   "FamilyAccess": {
+    "downloadInvoicePdf": "Rechnung {number} als PDF herunterladen",
     "revoked": "Widerrufen",
     "reactivate": "Erneut freigeben",
     "title": "Zugangsberechtigungen",
@@ -2494,6 +2495,7 @@
     "saveFailed": "Vertragsdaten konnten nicht gespeichert werden."
   },
   "LessonAccount": {
+    "dateFormatHint": "TT.MM.JJJJ",
     "heading": "Laufender Unterricht",
     "description": "Jahreskontingent, tatsächlich erteilter Unterricht, Absagen und Nachholstunden.",
     "loading": "Unterrichtskonto wird geladen …",

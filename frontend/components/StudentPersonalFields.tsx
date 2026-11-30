@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { INTERNATIONAL_EMAIL_PATTERN, INTERNATIONAL_EMAIL_HINT } from '@/lib/internationalEmail'
+import { INTERNATIONAL_EMAIL_PATTERN } from '@/lib/internationalEmail'
 import AdditionalGuardians, { type GuardianContact } from '@/components/AdditionalGuardians'
 
 export type StudentPersonalData = {
@@ -41,7 +41,7 @@ function BirthDateField({ value, onChange }: { value: string; onChange: (date: s
         <label className="block space-y-1 text-sm font-medium text-gray-700">
             {t('birth_date')}
             <input type="text" inputMode="numeric" autoComplete="bday"
-                placeholder="TT.MM.JJJJ" title={t('birthDateHint')}
+                placeholder={t('birthDateHint')} title={t('birthDateHint')}
                 pattern="[0-9]{2}\.[0-9]{2}\.[0-9]{4}"
                 value={display}
                 onChange={event => {
@@ -62,6 +62,8 @@ export default function StudentPersonalFields({ value, onChange }: {
     onChange: (patch: Partial<StudentPersonalData>) => void
 }) {
     const t = useTranslations('StudentPersonal')
+    const common = useTranslations('Common')
+    const contactT = useTranslations('StudentAdd')
     const isMinor = (() => {
         if (!value.birth_date) return false
         const [year, month, day] = value.birth_date.split('-').map(Number)
@@ -76,11 +78,11 @@ export default function StudentPersonalFields({ value, onChange }: {
         required = false, autoComplete?: string
     ) => (
         <label key={key} className="block space-y-1 text-sm font-medium text-gray-700">
-            {key==='emergency_contact_first_name'?'Vorname Ansprechpartner':key==='emergency_contact_last_name'?'Nachname Ansprechpartner':t(key)}
+            {key==='emergency_contact_first_name'?contactT('contactFirstName'):key==='emergency_contact_last_name'?contactT('contactLastName'):t(key)}
             <input type={type === 'email' ? 'text' : type} name={key} value={value[key] || ''} required={required}
                 inputMode={type === 'email' ? 'email' : undefined}
                 pattern={type === 'email' ? INTERNATIONAL_EMAIL_PATTERN : undefined}
-                title={type === 'email' ? INTERNATIONAL_EMAIL_HINT : undefined}
+                title={type === 'email' ? common('internationalEmailHint') : undefined}
                 autoComplete={autoComplete}
                 onChange={event => onChange({ [key]: event.target.value })}
                 className="block w-full rounded-xl border border-gray-200 px-4 py-3 text-gray-900"

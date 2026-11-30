@@ -57,6 +57,7 @@ export default function TeachingContractCard({ studentId, readOnly }: {
     readOnly: boolean
 }) {
     const t = useTranslations('TeachingContract')
+    const personalT = useTranslations('StudentPersonal')
     const locale = useLocale()
     const [contract, setContract] = useState<Contract | null>(null)
     const [form, setForm] = useState<EditorState>(initialState)
@@ -169,7 +170,7 @@ export default function TeachingContractCard({ studentId, readOnly }: {
                         <label className="block space-y-1 text-sm font-medium text-card-foreground">
                             {t('contractStart')}
                             <input className={inputClass} type="text" inputMode="numeric"
-                                placeholder="TT.MM.JJJJ" pattern="[0-9]{2}\.[0-9]{2}\.[0-9]{4}"
+                                placeholder={personalT('birthDateHint')} pattern="[0-9]{2}\.[0-9]{2}\.[0-9]{4}"
                                 required={editable} readOnly={readOnly}
                                 value={form.contract_start_date}
                                 onChange={event => setForm(prev => ({
@@ -181,7 +182,7 @@ export default function TeachingContractCard({ studentId, readOnly }: {
                         <label className="block space-y-1 text-sm font-medium text-card-foreground">
                             {t('contractYearStart')}
                             <input className={inputClass} type="text" inputMode="numeric"
-                                placeholder="TT.MM.JJJJ" pattern="[0-9]{2}\.[0-9]{2}\.[0-9]{4}"
+                                placeholder={personalT('birthDateHint')} pattern="[0-9]{2}\.[0-9]{2}\.[0-9]{4}"
                                 required={editable} readOnly={readOnly}
                                 value={form.contract_year_start}
                                 onChange={event => setForm(prev => ({
