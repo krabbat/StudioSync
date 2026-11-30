@@ -22,7 +22,6 @@ export default function PaymentReconciliationSettings(){
     const [selection,setSelection]=useState<Record<number,string>>({})
     const [lines,setLines]=useState<Record<number,string>>({})
     const [remember,setRemember]=useState<Record<number,boolean>>({})
-    const [showHistory,setShowHistory]=useState(false)
     function hydrate(value:Data){
         setData(value);setClient(value.client_id);setStart(value.import_from||'2026-12-25');setAutomatic(value.automatic);setSecret('')
     }
@@ -40,12 +39,14 @@ export default function PaymentReconciliationSettings(){
     }
     async function action(body:Record<string,unknown>){
         setBusy(true);setError('')
-        try{const r=await api.post(endpoint,body,{timeout:120000});setData(r.data)}
+        try{const r=await api.post(endpoint,body,{timeout:120000});setData(r.data)
+            if(body.action==='sync'||body.action==='clear'){setSelection({});setLines({});setRemember({})}
+        }
         catch(e){failure(e)}finally{setBusy(false)}
     }
     return <div className="space-y-5">
         <h3 className="text-lg font-bold">PayPal – Zahlungsabgleich</h3>
-        <p className="text-sm text-gray-600">Nur lesender Abruf. Ohne Automatik werden Zahlungseingänge angezeigt, aber nicht gebucht. Abgleich nach Namen, nicht nach Verwendungszweck.</p>
+        <p className="text-sm text-gray-600">Nur lesender Abruf. Jeder erfolgreiche Abruf ersetzt die bisherige Liste. Manuelle Buchungen sind jederzeit möglich. Abgleich nach Namen, nicht nach Verwendungszweck.</p>
         {error&&<p role="alert" className="text-red-600 text-sm">{error}</p>}
         <div className="grid gap-3 sm:grid-cols-2">
             <label className="text-sm">Client ID<input className={field} value={client} onChange={e=>setClient(e.target.value)} autoComplete="off"/></label>
@@ -54,10 +55,13 @@ export default function PaymentReconciliationSettings(){
             <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={automatic} onChange={e=>setAutomatic(e.target.checked)}/> Automatischer täglicher Abruf und Verbuchung</label>
         </div>
         <div className="flex flex-wrap gap-2"><button className={button} disabled={busy||!data} onClick={()=>void save()}>Speichern</button>
-            <button className={button} disabled={busy||!data?.secret_saved} onClick={()=>void action({action:'sync'})}>Jetzt abrufen</button></div>
+            <button className={button} disabled={busy||!data?.secret_saved||!start} onClick={()=>void action({action:'sync',from_date:start})}>Jetzt abrufen</button></div>
         {data?.last_success&&<p className="text-sm">Letzter erfolgreicher Abruf: {new Date(data.last_success).toLocaleString('de-DE')}</p>}
         {data?.error&&<p className="text-red-600 text-sm">{data.error}</p>}
-        <h4 className="font-bold">Nicht zugeordnete Zahlungseingänge ({data?.rows.filter(r=>r.state==='pending').length||0})</h4>
+        <div className="flex items-center justify-between flex-wrap gap-2">
+            <h4 className="font-bold">Nicht zugeordnete Zahlungseingänge – aktueller Abruf ({data?.rows.filter(r=>r.state==='pending').length||0})</h4>
+            <button className={button} disabled={busy||!data?.rows.some(r=>r.state==='pending')} onClick={()=>{if(window.confirm('Alle unverbuchten Abrufdaten löschen? Bereits gebuchte Zahlungen und Namenszuordnungen bleiben erhalten.'))void action({action:'clear'})}}>Liste leeren</button>
+        </div>
         {data?.rows.filter(r=>r.state==='pending').map(row=>{
             const chosen=data.invoices.find(i=>i.id===selection[row.id])
             return <div key={row.id} className="border rounded-xl p-3 space-y-2">
@@ -69,13 +73,11 @@ export default function PaymentReconciliationSettings(){
                 {chosen&&chosen.lines.length>1&&Number(row.amount)<Number(chosen.remaining)&&<select className={field} value={lines[row.id]||''} onChange={e=>setLines(p=>({...p,[row.id]:e.target.value}))}><option value="">Rechnungsposition für Teilzahlung</option>{chosen.lines.map(l=><option key={l.id} value={l.id}>{l.name} · {euro(l.remaining)}</option>)}</select>}
                 <label className="flex gap-2 items-center text-sm"><input type="checkbox" checked={!!remember[row.id]} onChange={e=>setRemember(p=>({...p,[row.id]:e.target.checked}))}/> Namen dauerhaft diesem Rechnungsempfänger zuordnen</label>
                 <div className="flex gap-2"><button className={button} disabled={busy||!chosen} onClick={()=>{if(window.confirm('Zahlung auf diese Rechnung buchen?'))void action({action:'assign',id:row.id,invoice:chosen?.id,line:lines[row.id],remember:!!remember[row.id]})}}>Zuordnen und buchen</button>
-                <button className={button} disabled={busy} onClick={()=>{if(window.confirm('Zahlung dauerhaft vom Abgleich ausschließen?'))void action({action:'ignore',id:row.id})}}>Ignorieren</button></div>
+                <button className={button} disabled={busy} onClick={()=>void action({action:'delete',id:row.id})}>Entfernen</button></div>
             </div>
         })}
         <h4 className="font-bold">Gespeicherte Namenszuordnungen</h4>
         {Object.entries(data?.aliases||{}).map(([name,target])=><div key={name} className="flex items-center justify-between text-sm gap-2"><span>{name} → {data?.alias_names?.[target]||target}</span><button className={button} disabled={busy} onClick={()=>void action({action:'remove_alias',name})}>Entfernen</button></div>)}
-        <button className={button} onClick={()=>setShowHistory(p=>!p)}>{showHistory?'Verlauf ausblenden':'Verlauf anzeigen'}</button>
-        {showHistory&&data?.rows.filter(r=>r.state!=='pending').map(r=><div key={r.id} className="text-sm border-b py-2">{new Date(r.date).toLocaleDateString('de-DE')} · {r.name} · {euro(r.amount)} · {r.invoice||r.reason}</div>)}
         <p className="text-sm text-gray-500">Bank (FinTS/S-pushTAN): noch nicht eingerichtet.</p>
     </div>
 }

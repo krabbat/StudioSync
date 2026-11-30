@@ -125,3 +125,51 @@ def test_manual_full_family_payment_without_automatic_reconciliation(authenticat
     assert config.aliases[normalized(incoming.payer_name)] == "family:" + str(family.pk)
     assert authenticated_client.post(url, data, format="json").status_code == 400
     assert Payment.objects.filter(invoice=invoice).count() == 1
+
+
+@pytest.mark.django_db
+def test_current_snapshot_replaces_old_pending_and_clear_preserves_booked(authenticated_client, studio, student):
+    config = config_for(studio, False)
+    invoice = invoice_for(studio, student)
+    url = "/api/billing/reconciliation/"
+    booked = IncomingPayment.objects.create(studio=studio, external_id="booked",
+        payer_name=student.user.get_full_name(), received_at=timezone.now(), amount=Decimal("135.00"))
+    assert reconcile_one(config, booked.pk, invoice.pk)
+    old = IncomingPayment.objects.create(studio=studio, external_id="old",
+        payer_name="Alt", received_at=timezone.now(), amount=Decimal("10.00"))
+    ignored = IncomingPayment.objects.create(studio=studio, external_id="ignored",
+        payer_name="Ignoriert", received_at=timezone.now(), amount=Decimal("10.00"), state="ignored")
+    with patch("apps.billing.reconciliation.paypal_rows", side_effect=ValueError("API Fehler")):
+        assert authenticated_client.post(url, {"action":"sync"}, format="json").status_code == 400
+    assert IncomingPayment.objects.filter(pk=old.pk).exists()
+    current = paypal_row("Neu", external="current")
+    with patch("apps.billing.reconciliation.paypal_rows", return_value=[current, paypal_row(student.user.get_full_name(), external="booked")]) as fetch:
+        response = authenticated_client.post(url, {"action":"sync", "from_date":str(config.import_from)}, format="json")
+        assert response.status_code == 200, response.data
+        assert fetch.call_args.kwargs["manual"] is True
+        assert fetch.call_args.kwargs["from_date"] == config.import_from
+    assert not IncomingPayment.objects.filter(pk__in=[old.pk, ignored.pk]).exists()
+    assert [r["name"] for r in response.data["rows"]] == ["Neu"]
+    current_id = response.data["rows"][0]["id"]
+    assert authenticated_client.post(url, {"action":"delete", "id":current_id}, format="json").status_code == 200
+    with patch("apps.billing.reconciliation.paypal_rows", return_value=[current]):
+        response = authenticated_client.post(url, {"action":"sync"}, format="json")
+        assert len(response.data["rows"]) == 1
+    assert authenticated_client.post(url, {"action":"clear"}, format="json").data["rows"] == []
+    assert IncomingPayment.objects.filter(pk=booked.pk, state="booked").exists()
+    assert Payment.objects.filter(invoice=invoice).count() == 1
+
+
+@pytest.mark.django_db
+def test_manual_fetch_uses_requested_start_even_after_recent_sync(studio):
+    from apps.billing.reconciliation import paypal_rows
+    from urllib.parse import parse_qs, urlsplit
+    config = config_for(studio, False)
+    config.last_success = timezone.now()
+    start = timezone.localdate(timezone=BERLIN)-timedelta(days=20)
+    with patch("apps.billing.reconciliation.request_json", side_effect=[{"access_token":"mock"}, {"total_items":0}]) as request:
+        assert list(paypal_rows(config, timezone.now(), from_date=start, manual=True)) == []
+        query = parse_qs(urlsplit(request.call_args_list[1].args[0]).query)
+        from datetime import datetime, time, timezone as utc
+        expected = datetime.combine(start,time.min,BERLIN).astimezone(utc.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        assert query["start_date"] == [expected]

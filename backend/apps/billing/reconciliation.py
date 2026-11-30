@@ -46,15 +46,15 @@ def request_json(path, headers, body=None):
         raise ValueError("PayPal API nicht erreichbar oder ungültige Antwort.") from None
 
 
-def paypal_rows(config, now):
+def paypal_rows(config, now, *, from_date=None, manual=False):
     basic = base64.b64encode((config.paypal_client_id + ":" + config.paypal_secret).encode("utf-8")).decode("ascii")
     token = request_json("/v1/oauth2/token", {"Authorization": "Basic " + basic,
         "Content-Type": "application/x-www-form-urlencoded"}, b"grant_type=client_credentials")
     if not token.get("access_token"):
         raise ValueError("PayPal-Zugriffstoken fehlt.")
     headers = {"Authorization": "Bearer " + token["access_token"], "Accept": "application/json"}
-    start = datetime.combine(config.import_from, time.min, BERLIN).astimezone(utc.utc)
-    if config.last_success:
+    start = datetime.combine(from_date or config.import_from, time.min, BERLIN).astimezone(utc.utc)
+    if config.last_success and not manual:
         start = max(start, config.last_success.astimezone(utc.utc) - timedelta(days=7))
     end = now.astimezone(utc.utc)
     while start < end:
@@ -122,7 +122,7 @@ def target_of(invoice):
     return "family:" + str(invoice.family_id) if invoice.family_id else "student:" + str(invoice.student_id)
 
 
-def candidate_for(config, incoming):
+def candidate_for(config, incoming, from_date=None):
     matches = targets(config, incoming.payer_name)
     if len(matches) != 1:
         return None, "Name nicht zugeordnet" if not matches else "Name nicht eindeutig"
@@ -132,7 +132,7 @@ def candidate_for(config, incoming):
     # Oldest open monthly charge, never a later month except early payments
     # within seven days before the month begins.
     qs = eligible_invoices(config.studio_id).filter(service_month__isnull=False,
-        service_month__lte=max_month, service_month__gte=config.import_from.replace(day=1))
+        service_month__lte=max_month, service_month__gte=(from_date or config.import_from).replace(day=1))
     qs = qs.filter(**{kind + "_id": pk}).order_by("service_month", "issue_date", "pk")
     rows = [i for i in qs if open_amount(i) > ZERO]
     if not rows:
@@ -174,7 +174,13 @@ def book(incoming, invoice, actor=None, line_id=None):
 
 @transaction.atomic
 def reconcile_one(config, pk, invoice_id=None, actor=None, remember=False, line_id=None):
-    incoming = IncomingPayment.objects.select_for_update().get(pk=pk, studio_id=config.studio_id)
+    # Lock in the same order as snapshot replacement and manual deletion.
+    config = PaymentReconciliationConfig.objects.select_for_update().get(pk=config.pk)
+    incoming = IncomingPayment.objects.select_for_update().filter(pk=pk, studio_id=config.studio_id).first()
+    if incoming is None:
+        if actor:
+            raise ValidationError({"detail": "Zahlung gehört nicht mehr zum aktuellen Abruf."})
+        return False
     if incoming.state != "pending":
         if actor:
             raise ValidationError({"detail": "Zahlung wurde bereits bearbeitet. Bitte Ansicht aktualisieren."})
@@ -207,46 +213,60 @@ def reconcile_one(config, pk, invoice_id=None, actor=None, remember=False, line_
     return True
 
 
-def run_import(studio_id, manual=False):
+def run_import(studio_id, manual=False, from_date=None):
     now = timezone.now()
     with transaction.atomic():
         config = PaymentReconciliationConfig.objects.select_for_update().get(studio_id=studio_id)
         if not (config.paypal_client_id and config.paypal_secret and config.import_from):
             raise ValueError("PayPal-Zugangsdaten und Abrufbeginn speichern.")
-        if config.last_attempt and now - config.last_attempt < timedelta(minutes=5):
-            if manual:
-                raise ValueError("Abruf gerade gestartet. Bitte später erneut versuchen.")
+        if not manual and config.last_attempt and now - config.last_attempt < timedelta(minutes=5):
             return
         if not manual and (not config.automatic or (config.last_success and now - config.last_success < timedelta(hours=24))):
             return
         config.last_attempt = now
         config.save(update_fields=["last_attempt"])
     try:
-        for raw in paypal_rows(config, now):
+        start_date = from_date or config.import_from
+        # Fetch all pages before replacing the current list. A failed or partial
+        # API response must not erase the previous successful result.
+        snapshot = {}
+        for raw in paypal_rows(config, now, from_date=start_date, manual=manual):
             values = incoming_values(raw)
             if values:
                 external, defaults = values
-                if defaults["received_at"].astimezone(BERLIN).date() >= config.import_from:
-                    IncomingPayment.objects.get_or_create(studio_id=studio_id, provider="paypal", external_id=external, defaults=defaults)
+                if defaults["received_at"].astimezone(BERLIN).date() >= start_date:
+                    snapshot[external] = defaults
+        with transaction.atomic():
+            config = PaymentReconciliationConfig.objects.select_for_update().get(pk=config.pk)
+            if config.last_attempt != now:
+                raise ValueError("Ein neuerer Abruf wurde gestartet. Ergebnis verworfen.")
+            current = IncomingPayment.objects.filter(studio_id=studio_id, provider="paypal", payment__isnull=True)
+            # Historical ignored entries are no longer permanent exclusions.
+            current.exclude(state="pending", external_id__in=snapshot.keys()).delete()
+            for external, defaults in snapshot.items():
+                incoming, created = IncomingPayment.objects.get_or_create(studio_id=studio_id, provider="paypal",
+                    external_id=external, defaults=defaults)
+                if not created and incoming.state == "pending" and not incoming.payment_id:
+                    IncomingPayment.objects.filter(pk=incoming.pk, state="pending").update(**defaults)
         config.refresh_from_db()
         if config.automatic:
-            boundary = datetime.combine(config.import_from, time.min, BERLIN)
-            for pk in IncomingPayment.objects.filter(studio_id=studio_id, state="pending",
-                received_at__gte=boundary).order_by("received_at", "pk").values_list("pk", flat=True):
+            boundary = datetime.combine(start_date, time.min, BERLIN)
+            for pk in IncomingPayment.objects.filter(studio_id=studio_id, provider="paypal", state="pending",
+                external_id__in=snapshot.keys(), received_at__gte=boundary).order_by("received_at", "pk").values_list("pk", flat=True):
                 config.refresh_from_db()
                 if not config.automatic:
                     break
                 reconcile_one(config, pk)
         else:
-            for incoming in IncomingPayment.objects.filter(studio_id=studio_id, state="pending"):
-                candidate, reason = candidate_for(config, incoming)
+            for incoming in IncomingPayment.objects.filter(studio_id=studio_id, provider="paypal", state="pending", external_id__in=snapshot.keys()):
+                candidate, reason = candidate_for(config, incoming, start_date)
                 IncomingPayment.objects.filter(pk=incoming.pk, state="pending").update(
                     reason=("Vorschlag: " + candidate.invoice_number) if candidate else reason)
-        PaymentReconciliationConfig.objects.filter(pk=config.pk).update(last_success=now, error="")
+        PaymentReconciliationConfig.objects.filter(pk=config.pk, last_attempt=now).update(last_success=now, error="")
     except Exception as exc:
         LOG.warning("PayPal reconciliation failed for studio %s (%s)", studio_id, type(exc).__name__)
         message = str(exc) if type(exc) is ValueError else "Abruf oder Abgleich fehlgeschlagen. Serverprotokoll prüfen."
-        PaymentReconciliationConfig.objects.filter(pk=config.pk).update(error=message[:255])
+        PaymentReconciliationConfig.objects.filter(pk=config.pk, last_attempt=now).update(error=message[:255])
         raise ValueError(message) from None
 
 
@@ -259,9 +279,9 @@ def run_due_reconciliation():
 
 
 def payload(config):
-    rows = IncomingPayment.objects.filter(studio_id=config.studio_id).select_related("payment__invoice")
-    # Pending transactions remain visible even after many bookings.
-    rows = list(rows.filter(state="pending")[:500]) + list(rows.exclude(state="pending")[:100])
+    # Only the current, unbooked PayPal results are shown. The booked
+    # transaction IDs remain in the database for duplicate protection.
+    rows = IncomingPayment.objects.filter(studio_id=config.studio_id, provider="paypal", state="pending", payment__isnull=True)
     invoices = []
     for invoice in eligible_invoices(config.studio_id).select_related("student__user", "family"):
         if open_amount(invoice) > ZERO:
@@ -327,19 +347,28 @@ class ReconciliationView(APIView):
         action = request.data.get("action")
         if action == "sync":
             try:
-                run_import(config.studio_id, manual=True)
-            except ValueError as exc:
+                start = date.fromisoformat(request.data["from_date"]) if request.data.get("from_date") else config.import_from
+                if not start or start > timezone.localdate(timezone=BERLIN):
+                    raise ValueError("Bitte ein Abrufdatum bis heute auswählen.")
+                run_import(config.studio_id, manual=True, from_date=start)
+            except (ValueError, TypeError) as exc:
                 raise ValidationError({"detail": str(exc)}) from None
-        elif action in ("assign", "ignore"):
+        elif action == "clear":
+            with transaction.atomic():
+                PaymentReconciliationConfig.objects.select_for_update().get(pk=config.pk)
+                IncomingPayment.objects.filter(studio_id=config.studio_id, provider="paypal", payment__isnull=True).exclude(state="booked").delete()
+        elif action in ("assign", "ignore", "delete"):
             try:
                 row_id = int(request.data.get("id"))
             except (ValueError, TypeError):
                 raise ValidationError("Ungültige Zahlungs-ID.")
-            row = IncomingPayment.objects.filter(studio_id=config.studio_id, pk=row_id, state="pending").first()
+            row = IncomingPayment.objects.filter(studio_id=config.studio_id, provider="paypal", pk=row_id, state="pending", payment__isnull=True).first()
             if not row:
                 raise ValidationError("Zahlung nicht verfügbar.")
-            if action == "ignore":
-                IncomingPayment.objects.filter(pk=row.pk, state="pending").update(state="ignored", reason="Manuell ignoriert")
+            if action in ("ignore", "delete"):
+                with transaction.atomic():
+                    PaymentReconciliationConfig.objects.select_for_update().get(pk=config.pk)
+                    IncomingPayment.objects.filter(pk=row.pk, state="pending", payment__isnull=True).delete()
             else:
                 if not request.data.get("invoice"):
                     raise ValidationError("Bitte Rechnung wählen.")
