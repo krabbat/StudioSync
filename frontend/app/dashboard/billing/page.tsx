@@ -105,6 +105,12 @@ export default function BillingPage() {
         cancelled: tr('cancelled'), active: tr('active'),
         past_due: tr('pastDue'), trialing: tr('trialing')
     }
+    const paymentStatusLabels = {
+        pending: statusLabels.pending,
+        paid: statusLabels.paid,
+        overdue: statusLabels.overdue,
+        cancelled: statusLabels.cancelled,
+    }
     const intervalLabels: Record<string, string> = {
         day: tr('intervalDay'), week: tr('intervalWeek'),
         month: tr('intervalMonth'), year: tr('intervalYear')
@@ -320,23 +326,23 @@ export default function BillingPage() {
     const handleSendInvoice = async (invoiceId: string) => {
         try {
             const result = await api.post(`/billing/invoices/${invoiceId}/send/`)
-            toast.success(result.data.detail || 'Rechnung versendet.')
+            toast.success(result.data.detail || tr('sentSuccess'))
             setViewingInvoice(previous => previous?.id === invoiceId
                 ? { ...previous, email_sent: true, status: previous.status === 'draft' ? 'sent' : previous.status }
                 : previous)
             refetchInvoices()
         } catch (error: any) {
-            toast.error(error.response?.data?.detail || 'Der Rechnungsversand ist fehlgeschlagen.')
+            toast.error(error.response?.data?.detail || tr('sendFailed'))
         }
     }
 
     const handleShareInvoice = async (invoice: Invoice) => {
         if (invoice.monthly_test) {
-            toast.error('Testrechnungen dürfen nur intern per E-Mail versendet werden.')
+            toast.error(tr('testInternalOnly'))
             return
         }
         if (invoice.status === 'draft' || invoice.status === 'cancelled') {
-            toast.error('Bitte die Rechnung zuerst ausstellen.')
+            toast.error(tr('issueBeforeSharing'))
             return
         }
         try {
@@ -350,10 +356,10 @@ export default function BillingPage() {
                 'MUSart – Rechnung ' + invoice.invoice_number,
                 'Anbei die Rechnung ' + invoice.invoice_number + '.')
             if (outcome === 'downloaded') {
-                toast('Rechnung heruntergeladen. In WhatsApp bitte manuell anhängen.')
+                toast(tr('shareDownloaded'))
             }
         } catch (error: any) {
-            toast.error(error?.response?.data?.detail || 'Rechnung konnte nicht geteilt werden.')
+            toast.error(error?.response?.data?.detail || tr('shareFailed'))
         }
     }
 
@@ -374,26 +380,26 @@ export default function BillingPage() {
     }
 
     const handleMarkPaid = async (invoice: Invoice) => {
-        if (!confirm(`Rechnung ${invoice.invoice_number} als vollständig bezahlt markieren?`)) return
+        if (!confirm(tr('confirmMarkPaid', { number: invoice.invoice_number }))) return
         try {
             const response = await api.post(`/billing/invoices/${invoice.id}/mark-paid/`)
             setViewingInvoice(current => current?.id === invoice.id ? response.data : current)
-            toast.success('Zahlung verbucht – Rechnung bezahlt.')
+            toast.success(tr('paymentRecorded'))
             refetchInvoices()
         } catch (error: any) {
-            toast.error(error.response?.data?.detail || 'Zahlung konnte nicht verbucht werden.')
+            toast.error(error.response?.data?.detail || tr('paymentRecordFailed'))
         }
     }
 
     const handleMarkPending = async (invoice: Invoice) => {
-        if (!confirm(`Manuelle Zahlung für Rechnung ${invoice.invoice_number} zurücknehmen?`)) return
+        if (!confirm(tr('confirmReversePayment', { number: invoice.invoice_number }))) return
         try {
             const response = await api.post(`/billing/invoices/${invoice.id}/mark-pending/`)
             setViewingInvoice(current => current?.id === invoice.id ? response.data : current)
-            toast.success('Manuelle Zahlung zurückgenommen.')
+            toast.success(tr('paymentReversed'))
             refetchInvoices()
         } catch (error: any) {
-            toast.error(error.response?.data?.detail || 'Manuelle Zahlung konnte nicht zurückgenommen werden.')
+            toast.error(error.response?.data?.detail || tr('paymentReverseFailed'))
         }
     }
 
@@ -411,7 +417,7 @@ export default function BillingPage() {
             link.remove()
             window.setTimeout(() => URL.revokeObjectURL(blobUrl), 2000)
         } catch {
-            toast.error('PDF-Rechnung konnte nicht geladen werden.')
+            toast.error(tr('pdfDownloadFailed'))
         }
     }
 
@@ -527,7 +533,7 @@ export default function BillingPage() {
 
             {activeTab === 'invoices' && (
                 <>
-                    {typedInvoices.some(i => i.monthly_test) && <p className="text-sm text-amber-700">Die Abrechnungssummen enthalten Testrechnungen. Diese sind mit TEST- gekennzeichnet.</p>}
+                    {typedInvoices.some(i => i.monthly_test) && <p className="text-sm text-amber-700">{tr('testTotalsNotice')}</p>}
                     {/* Stats Overview */}
                     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
                         <div className="bg-white p-5 sm:p-6 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow group">
@@ -537,7 +543,7 @@ export default function BillingPage() {
                                 </div>
                                 <span className="hidden sm:inline-block text-[10px] font-black text-green-500 uppercase tracking-widest bg-green-50 px-2 py-0.5 rounded-full">{tr('paid')}</span>
                             </div>
-                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Bezahlt</p>
+                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{tr('paid')}</p>
                             <div className="flex items-baseline gap-1">
                                 <h3 className="text-xl sm:text-3xl font-black text-gray-900 tracking-tight">{money(paidAmount)}</h3>
                                 
@@ -551,7 +557,7 @@ export default function BillingPage() {
                                 </div>
                                 <span className="hidden sm:inline-block text-[10px] font-black text-yellow-500 uppercase tracking-widest bg-yellow-50 px-2 py-0.5 rounded-full">{tr('pending')}</span>
                             </div>
-                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Ausstehend</p>
+                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{tr('pending')}</p>
                             <div className="flex items-baseline gap-1">
                                 <h3 className="text-xl sm:text-3xl font-black text-gray-900 tracking-tight">{money(pendingAmount)}</h3>
                                 
@@ -565,7 +571,7 @@ export default function BillingPage() {
                                 </div>
                                 <span className="hidden sm:inline-block text-[10px] font-black text-red-500 uppercase tracking-widest bg-red-50 px-2 py-0.5 rounded-full">{tr('overdue')}</span>
                             </div>
-                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">Überfällig</p>
+                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{tr('overdue')}</p>
                             <div className="flex items-baseline gap-1">
                                 <h3 className="text-xl sm:text-3xl font-black text-red-600 tracking-tight">{money(overdueAmount)}</h3>
                                 
@@ -643,7 +649,7 @@ export default function BillingPage() {
                                                 </div>
                                             </td>
                                             <td className="px-6 py-6 font-bold text-gray-600 text-sm">
-                                                {invoice.student_name || invoice.band_name || 'Generic Client'}
+                                                {invoice.student_name || invoice.band_name || tr('genericClient')}
                                             </td>
                                             <td className="px-6 py-6 font-black text-gray-900 text-sm">
                                                 <span className={invoice.payment_status === 'paid' ? 'text-green-700' : invoice.payment_status === 'overdue' ? 'text-red-600' : 'text-amber-700'}>
@@ -651,14 +657,14 @@ export default function BillingPage() {
                                                 </span>
                                                 {Number(invoice.payment_remaining) > 0 && Number(invoice.payment_remaining) !== Number(invoice.total_amount) && (
                                                     <div className="text-xs text-gray-400 mt-1">
-                                                        Noch offen: {money(invoice.payment_remaining)}
+                                                        {tr('balanceRemaining', { amount: money(invoice.payment_remaining) })}
                                                     </div>
                                                 )}
                                             </td>
                                             <td className="px-6 py-6">
                                                 <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${getStatusColor(invoice.payment_status)}`}>
                                                     {getStatusIcon(invoice.payment_status)}
-                                                    {invoice.payment_status === 'pending' ? 'Ausstehend' : invoice.payment_status === 'paid' ? 'Bezahlt' : invoice.payment_status === 'overdue' ? 'Überfällig' : 'Storniert'}
+                                                    {paymentStatusLabels[invoice.payment_status] || paymentStatusLabels.cancelled}
                                                 </span>
                                                 <InvoicePaymentDates payments={invoice.payment_entries}/>
                                             </td>
@@ -679,7 +685,7 @@ export default function BillingPage() {
                                                         <Button
                                                             variant="ghost"
                                                             size="icon"
-                                                            title="Als bezahlt markieren"
+                                                            title={tr('markPaid')}
                                                             onClick={() => handleMarkPaid(invoice)}
                                                             className="hover:scale-110 active:scale-95"
                                                         >
@@ -690,7 +696,7 @@ export default function BillingPage() {
                                                         <Button
                                                             variant="ghost"
                                                             size="icon"
-                                                            title="Manuell verbuchte Zahlung zurücknehmen"
+                                                            title={tr('reverseManualPayment')}
                                                             onClick={() => handleMarkPending(invoice)}
                                                             className="hover:scale-110 active:scale-95"
                                                         >
@@ -702,7 +708,7 @@ export default function BillingPage() {
                                                             variant="ghost"
                                                             size="icon"
                                                             onClick={() => handleSendInvoice(invoice.id)}
-                                                            title={invoice.email_sent ? 'Rechnung erneut per E-Mail versenden' : 'Rechnung per E-Mail senden'}
+                                                            title={invoice.email_sent ? tr('resendByEmail') : tr('sendByEmail')}
                                                             className="hover:scale-110 active:scale-95"
                                                         >
                                                             <Mail className="w-4 h-4 text-gray-400" />
@@ -720,8 +726,8 @@ export default function BillingPage() {
                                                     )}
                                                     {isAdmin && invoice.status !== 'draft' && invoice.status !== 'cancelled' && (
                                                         <Button variant="outline" size="icon"
-                                                            title="Rechnung über Teilen-Menü versenden (z. B. WhatsApp)"
-                                                            aria-label={'Rechnung ' + invoice.invoice_number + ' teilen'}
+                                                            title={tr('shareTitle')}
+                                                            aria-label={tr('shareInvoice', { number: invoice.invoice_number })}
                                                             onClick={() => void handleShareInvoice(invoice)}>
                                                             <Share2 className="w-4 h-4" />
                                                         </Button>
@@ -730,7 +736,7 @@ export default function BillingPage() {
                                                         variant="outline"
                                                         size="icon"
                                                         onClick={() => handleDownloadInvoice(invoice)}
-                                                        title="PDF-Rechnung herunterladen"
+                                                        title={tr('downloadPDF')}
                                                         className="hover:scale-110 active:scale-95"
                                                     >
                                                         <Download className="w-4 h-4 text-gray-400" />
@@ -761,13 +767,13 @@ export default function BillingPage() {
                                         </div>
                                         <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${getStatusColor(invoice.payment_status)}`}>
                                             {getStatusIcon(invoice.payment_status)}
-                                            {invoice.payment_status === 'pending' ? 'Ausstehend' : invoice.payment_status === 'paid' ? 'Bezahlt' : invoice.payment_status === 'overdue' ? 'Überfällig' : 'Storniert'}
+                                            {paymentStatusLabels[invoice.payment_status] || paymentStatusLabels.cancelled}
                                         </span>
                                     </div>
 
                                     <div className="flex items-center justify-between">
                                         <div className="text-sm font-bold text-gray-600">
-                                            {invoice.student_name || invoice.band_name || 'Generic Client'}
+                                            {invoice.student_name || invoice.band_name || tr('genericClient')}
                                         </div>
                                         <div className={`text-lg font-black ${invoice.payment_status === 'paid' ? 'text-green-700' : invoice.payment_status === 'overdue' ? 'text-red-600' : 'text-amber-700'}`}>
                                             {money(invoice.total_amount)}
@@ -797,7 +803,7 @@ export default function BillingPage() {
                                                 <Button
                                                     variant="ghost"
                                                     size="icon"
-                                                    title="Als bezahlt markieren"
+                                                    title={tr('markPaid')}
                                                     onClick={() => handleMarkPaid(invoice)}
                                                     className="w-11 h-11 rounded-2xl bg-green-50 text-green-600 active:scale-90"
                                                 >
@@ -808,7 +814,7 @@ export default function BillingPage() {
                                                 <Button
                                                     variant="ghost"
                                                     size="icon"
-                                                    title="Manuell verbuchte Zahlung zurücknehmen"
+                                                    title={tr('reverseManualPayment')}
                                                     onClick={() => handleMarkPending(invoice)}
                                                     className="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 active:scale-90"
                                                 >
@@ -820,7 +826,7 @@ export default function BillingPage() {
                                                     variant="ghost"
                                                     size="icon"
                                                     onClick={() => handleSendInvoice(invoice.id)}
-                                                    title={invoice.email_sent ? 'Rechnung erneut per E-Mail versenden' : 'Rechnung per E-Mail senden'}
+                                                    title={invoice.email_sent ? tr('resendByEmail') : tr('sendByEmail')}
                                                     className="w-11 h-11 rounded-2xl bg-blue-50 text-blue-500 active:scale-90"
                                                 >
                                                     <Mail className="w-4 h-4" />
@@ -1184,7 +1190,7 @@ export default function BillingPage() {
 
                                 {viewingInvoice.student_name && (
                                     <p className="text-sm font-bold text-gray-800">
-                                        {viewingInvoice.lesson_subject || 'Musikunterricht'} für {viewingInvoice.student_name}
+                                        {tr('subjectForStudent', { subject: viewingInvoice.lesson_subject || tr('musicLessons'), name: viewingInvoice.student_name })}
                                     </p>
                                 )}
                                 <div className="border border-gray-100 rounded-[2rem] overflow-hidden shadow-sm">
@@ -1232,12 +1238,12 @@ export default function BillingPage() {
                                         <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">{tr('totalBalanceDue')}</p>
                                         <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-white/10 border border-white/20`}>
                                             <span className={viewingInvoice.payment_status === 'paid' ? 'text-green-400' : viewingInvoice.payment_status === 'overdue' ? 'text-red-400' : 'text-yellow-400'}>
-                                                {viewingInvoice.payment_status === 'pending' ? 'Ausstehend' : viewingInvoice.payment_status === 'paid' ? 'Bezahlt' : viewingInvoice.payment_status === 'overdue' ? 'Überfällig' : 'Storniert'}
+                                                {paymentStatusLabels[viewingInvoice.payment_status] || paymentStatusLabels.cancelled}
                                             </span>
                                         </div>
                                         {viewingInvoice.stripe_transaction_id && (
                                             <p className="text-[9px] font-black text-white/50 uppercase tracking-widest mt-1">
-                                                Buchungsreferenz: {viewingInvoice.stripe_transaction_id.slice(0, 16)}...
+                                                {tr('transactionReference', { reference: viewingInvoice.stripe_transaction_id.slice(0, 16) })}
                                             </p>
                                         )}
                                     </div>
@@ -1251,8 +1257,8 @@ export default function BillingPage() {
                         <DialogFooter className="print:hidden">
                             {isAdmin && viewingInvoice.status !== 'draft' && viewingInvoice.status !== 'cancelled' && (
                                 <Button variant="outline" onClick={() => void handleShareInvoice(viewingInvoice)}
-                                    title="PDF im Teilen-Menü versenden (z. B. WhatsApp)">
-                                    <Share2 className="w-4 h-4" /> Teilen
+                                    title={tr('sharePdfTitle')}>
+                                    <Share2 className="w-4 h-4" /> {tr('share')}
                                 </Button>
                             )}
                             <Button
@@ -1269,7 +1275,7 @@ export default function BillingPage() {
                                     className="flex-1 gap-2"
                                 >
                                     <CheckCircle2 className="w-4 h-4" />
-                                    Als bezahlt markieren
+                                    {tr('markPaid')}
                                 </Button>
                             )}
                             {isAdmin && viewingInvoice.payment_status === 'paid' && (
@@ -1279,7 +1285,7 @@ export default function BillingPage() {
                                     className="flex-1 gap-2"
                                 >
                                     <Clock className="w-4 h-4" />
-                                    Zahlung zurücknehmen
+                                    {tr('reversePayment')}
                                 </Button>
                             )}
                             {isAdmin && viewingInvoice.status !== 'cancelled' && (
@@ -1288,7 +1294,7 @@ export default function BillingPage() {
                                     className="flex-1 gap-2"
                                 >
                                     <Mail className="w-4 h-4" />
-                                    {viewingInvoice.email_sent ? 'Erneut senden' : 'Rechnung senden'}
+                                    {viewingInvoice.email_sent ? tr('resend') : tr('send')}
                                 </Button>
                             )}
                         </DialogFooter>
