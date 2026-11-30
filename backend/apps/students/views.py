@@ -207,10 +207,17 @@ class StudentViewSet(viewsets.ModelViewSet):
                 raise PermissionDenied("Nur Administratoren dürfen Unterrichtskonten ändern.")
             apply_lesson_account_change(student, actor, request.data)
 
-        return Response(lesson_account_response(
+        result = lesson_account_response(
             student,
             request.data.get("year_start") if request.method == "POST" else request.query_params.get("year_start"),
-        ))
+        )
+        if not is_admin:
+            result.pop("quota_reason", None)
+            for key in ("entries", "adjustments", "manual_absences"):
+                for row in result.get(key, []):
+                    row.pop("reason", None)
+                    row.pop("comment", None)
+        return Response(result)
 
     @action(detail=False, methods=["get"], url_path="instruments")
     def instruments(self, request):

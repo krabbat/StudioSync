@@ -110,7 +110,7 @@ def test_student_cannot_read_other_family_or_medical_notes(school):
     assert families.status_code == status.HTTP_200_OK
     rows = families.data["results"] if isinstance(families.data, dict) else families.data
     ids = {row["id"] for row in rows}
-    assert str(family_a.id) in ids or family_a.id in ids
+    assert not ids  # family management is administrator-only; portal grants are separate
     assert str(family_b.id) not in ids and family_b.id not in ids
 
     # A bandmate detail response must not include medical fields. This student

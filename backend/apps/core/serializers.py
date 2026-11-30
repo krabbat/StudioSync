@@ -39,6 +39,14 @@ class BandSerializer(serializers.ModelSerializer):
             "member_details",
         ]
 
+    def get_fields(self):
+        fields = super().get_fields()
+        user = getattr(self.context.get("request"), "user", None)
+        if user and user.role not in ("admin", "teacher"):
+            for key in ("primary_contact", "billing_email", "billing_phone", "address_line1", "address_line2", "city", "state", "postal_code", "country", "notes"):
+                fields.pop(key, None)
+        return fields
+
     def get_photo(self, obj):
         """Return relative URL for band photo to work with frontend proxy"""
         if obj.photo:
@@ -507,6 +515,16 @@ class StudioSerializer(serializers.ModelSerializer):
             ret["logo"] = instance.logo.url
         elif instance.settings.get("logo_url"):
             ret["logo"] = instance.settings["logo_url"]
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        if not (user and user.is_authenticated and user.role == "admin" and user.pk == instance.owner_id):
+            settings_data = ret.get("settings") or {}
+            ret["settings"] = {
+                key: settings_data[key] for key in (
+                    "studio_description", "cover_image", "logo_url", "default_lesson_duration",
+                    "business_start_hour", "business_end_hour", "cancellation_notice_period",
+                ) if key in settings_data
+            }
         return ret
 
 

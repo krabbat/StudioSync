@@ -61,4 +61,5 @@ class ProtectedMediaView(APIView):
         response = FileResponse(full.open("rb"))
         response["Cache-Control"] = "private, no-store"
         response["X-Content-Type-Options"] = "nosniff"
+        response["Content-Security-Policy"] = "sandbox; default-src 'none'"
         return response

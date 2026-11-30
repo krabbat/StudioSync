@@ -20,7 +20,7 @@ def _subject(lesson):
     return "Studio hold", ""
 
 
-def _add_event(calendar, lesson, summary, description_parts):
+def _add_event(calendar, lesson, summary, description_parts, *, include_notes=True):
     event = Event()
     event.add("summary", summary)
     event.add("dtstart", lesson.scheduled_start)
@@ -31,7 +31,7 @@ def _add_event(calendar, lesson, summary, description_parts):
     else:
         event.add("location", lesson.location or "Studio")
     note = (lesson.summary or "").strip()
-    if note:
+    if note and include_notes:
         description_parts.append(f"Notes: {note}")
     event.add("description", "\\n".join(description_parts))
     event.add("uid", f"lesson-{lesson.id}@studiosync.local")
@@ -121,6 +121,7 @@ def generate_student_calendar(student):
                 f"Instrument: {instrument}",
                 f"Type: {lesson.get_lesson_type_display()}",
             ],
+            include_notes=False,
         )
         alarm = Alarm()
         alarm.add("action", "DISPLAY")

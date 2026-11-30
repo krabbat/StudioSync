@@ -15,12 +15,12 @@ from django.utils import timezone
 
 from rest_framework import status
 from rest_framework.decorators import api_view, permission_classes
-from rest_framework.permissions import IsAdminUser
+from apps.core.permissions import AdminOnlyPermission
 from rest_framework.response import Response
 
 
 @api_view(["GET"])
-@permission_classes([IsAdminUser])
+@permission_classes([AdminOnlyPermission])
 def export_system(request):
     """
     Export the entire system data and media files for migration.
@@ -72,7 +72,7 @@ def export_system(request):
 
 
 @api_view(["POST"])
-@permission_classes([IsAdminUser])
+@permission_classes([AdminOnlyPermission])
 def import_system(request):
     """
     Import system data from a previously exported ZIP file.

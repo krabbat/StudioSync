@@ -206,7 +206,7 @@ def portal_student(grant, student_id):
 
 def student_invoices(student):
     return Invoice.objects.filter(studio=student.studio, sent_at__isnull=False).filter(
-        Q(student=student)|Q(tuition_months__student=student)).exclude(status="draft").exclude(block_bill__test_only=True).filter(monthly_test=False).distinct()
+        Q(student=student)|Q(tuition_months__student=student)).filter(band__isnull=True).exclude(status="draft").exclude(block_bill__test_only=True).filter(monthly_test=False).distinct()
 
 
 def invoice_share(invoice, student):
@@ -320,8 +320,9 @@ class FamilyPortalInvoiceView(APIView):
         # students on that invoice are explicitly permitted.
         if invoice.family_id:
             billed=set(invoice.tuition_months.values_list("student_id",flat=True))
+            billed.update(invoice.line_items.values_list("student_id",flat=True))
             permitted=set(allowed_students(grant).values_list("pk",flat=True))
-            if not billed or not billed.issubset(permitted):
+            if not billed or None in billed or not billed.issubset(permitted):
                 raise PermissionDenied()
         response=HttpResponse(invoice_pdf_bytes(invoice),content_type="application/pdf")
         response["Content-Disposition"]=f'attachment; filename="MUSart-{invoice.invoice_number}.pdf"'
