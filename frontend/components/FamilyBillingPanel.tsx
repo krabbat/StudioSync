@@ -5,11 +5,12 @@ import { useLocale, useTranslations } from 'next-intl'
 import Link from 'next/link'
 import { toast } from 'react-hot-toast'
 import api from '@/services/api'
+import InvoicePaymentDates, {type InvoicePaymentEntry} from '@/components/InvoicePaymentDates'
 import { Button } from '@/components/ui/button'
 import { fetchAllLibraryPages } from '@/lib/materialLibrary.mjs'
 
 type Member = {id:string;name:string;monthly_amount?:string|null;is_active?:boolean}
-type Invoice = {id:string;monthly_test?:boolean;family?:string|null;invoice_number:string;student_name:string;service_month:string|null;total_amount:string;payment_remaining:string;payment_status:string;email_sent:boolean;status:string;line_items:{id:string;student_name_snapshot:string;description:string;total_price:string;student?:string|null;allocated_paid:string}[]}
+type Invoice = {id:string;payment_entries?:InvoicePaymentEntry[];monthly_test?:boolean;family?:string|null;invoice_number:string;student_name:string;service_month:string|null;total_amount:string;payment_remaining:string;payment_status:string;email_sent:boolean;status:string;line_items:{id:string;student_name_snapshot:string;description:string;total_price:string;student?:string|null;allocated_paid:string}[]}
 
 export default function FamilyBillingPanel({familyId,individualBilling,members}:{familyId:string;individualBilling:boolean;members:Member[]}) {
     const t=useTranslations('FamilyBilling')
@@ -92,11 +93,18 @@ export default function FamilyBillingPanel({familyId,individualBilling,members}:
     return <section className="space-y-5">
         <div className="flex flex-wrap justify-between gap-3"><div><h3 className="font-semibold">{t('monthlyTotal')}</h3><p className="text-2xl font-bold">{money(total)}</p></div><p className="text-sm text-gray-500">{t(individualBilling?'individual':'collective')}</p></div>
         <div className="divide-y">{members.map(s=><div key={s.id} className="flex justify-between py-2"><Link href={'/dashboard/students/'+s.id}>{s.name}</Link><span>{s.monthly_amount?money(s.monthly_amount):t('noContract')}</span></div>)}</div>
-        <h3 className="font-semibold">{t('invoices')}</h3>
+        <div className="border-t pt-4 space-y-2">
+            <div className="flex flex-wrap items-end gap-3"><label className="text-sm space-y-1"><span>{t('month')}</span><input type="month" className="block rounded-lg border px-3 py-2" value={month} onChange={e=>setMonth(e.target.value)}/></label><Button disabled={busy||loading||!month} onClick={()=>void generate()}>{t('generate')}</Button></div>
+            <p className="text-xs text-gray-500">{t('generateHint')}</p>
+            {skipped.map(s=><p key={s.student} className="text-sm">{members.find(m=>m.id===s.student)?.name||s.student}: {t(s.code==='partial_start'?'partialStart':'alreadyBilled')}</p>)}
+        </div>
+        <details className="space-y-3 border-t pt-4">
+        <summary className="cursor-pointer font-semibold">{t('invoices')} ({invoices.length})</summary>
         {loading?<p>{t('loading')}</p>:failed?<div><p>{t('loadError')}</p><Button variant="outline" onClick={()=>void load()}>{t('retry')}</Button></div>:!invoices.length?<p className="text-sm text-gray-500">{t('empty')}</p>:invoices.map(i=><div key={i.id} className="border rounded-lg p-3 space-y-2">
             <div className="flex flex-wrap justify-between gap-3"><strong>{i.invoice_number} · {i.student_name}</strong><span>{i.service_month?.slice(0,7)} · {money(i.total_amount)}</span></div>
             {i.line_items.map(l=><div key={l.id} className="flex justify-between text-sm text-gray-600"><span>{l.description}</span><span>{money(l.total_price)}{l.student&&<small className="block text-right">{t('positionPaid',{amount:money(l.allocated_paid)})}</small>}</span></div>)}
             <p className="text-sm">{t('outstanding')}: {money(i.payment_remaining)} · {t(i.payment_status==='paid'?'paid':i.payment_status==='cancelled'?'cancelled':i.payment_status==='overdue'?'overdue':'pending')}</p>
+            <InvoicePaymentDates payments={i.payment_entries}/>
             <p className="text-sm">{i.email_sent?t('sent'):t('notSent')}</p>
             {deliveryErrors[i.id]&&<p role="alert" className="text-sm text-red-700">{deliveryErrors[i.id]}</p>}
             <div className="flex flex-wrap gap-2">
@@ -113,10 +121,6 @@ export default function FamilyBillingPanel({familyId,individualBilling,members}:
                 <Button disabled={busy} onClick={()=>void book(i)}>{t('book')}</Button>
             </div>}
         </div>)}
-        <div className="border-t pt-4 space-y-2">
-            <div className="flex flex-wrap items-end gap-3"><label className="text-sm space-y-1"><span>{t('month')}</span><input type="month" className="block rounded-lg border px-3 py-2" value={month} onChange={e=>setMonth(e.target.value)}/></label><Button disabled={busy||loading||!month} onClick={()=>void generate()}>{t('generate')}</Button></div>
-            <p className="text-xs text-gray-500">{t('generateHint')}</p>
-            {skipped.map(s=><p key={s.student} className="text-sm">{members.find(m=>m.id===s.student)?.name||s.student}: {t(s.code==='partial_start'?'partialStart':'alreadyBilled')}</p>)}
-        </div>
+        </details>
     </section>
 }

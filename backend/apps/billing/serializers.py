@@ -40,6 +40,22 @@ class InvoiceSerializer(serializers.ModelSerializer):
     payment_status = serializers.SerializerMethodField()
     payment_remaining = serializers.SerializerMethodField()
     payment_received = serializers.SerializerMethodField()
+    payment_entries = serializers.SerializerMethodField()
+
+    def get_payment_entries(self, obj):
+        entries = []
+        for payment in obj.payments.filter(status="completed").select_related("incoming_transaction").prefetch_related("allocations__line_item").order_by("processed_at", "pk"):
+            incoming = getattr(payment, "incoming_transaction", None)
+            entries.append({
+                "id": str(payment.pk), "amount": str(payment.amount),
+                "method": payment.payment_method,
+                "received_at": incoming.received_at.isoformat() if incoming else None,
+                "recorded_at": payment.created_at.isoformat(),
+                "allocations": [{"student": str(a.line_item.student_id) if a.line_item.student_id else None,
+                                 "amount": str(a.amount)} for a in payment.allocations.all()],
+            })
+        return entries
+
     effective_due_date = serializers.SerializerMethodField()
 
     def get_effective_due_date(self, obj):
@@ -145,6 +161,7 @@ class InvoiceSerializer(serializers.ModelSerializer):
             "payment_status",
             "payment_remaining",
             "payment_received",
+            "payment_entries",
             "recipient",
             "lesson_subject",
             "sent_at",

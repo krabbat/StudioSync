@@ -6,6 +6,7 @@ import { toast } from 'react-hot-toast'
 import { Mail } from 'lucide-react'
 import api from '@/services/api'
 import BlockBillingSettings from '@/components/BlockBillingSettings'
+import InvoicePaymentDates, {type InvoicePaymentEntry} from '@/components/InvoicePaymentDates'
 
 type BillingProfile = {
     payment_method: 'bank_transfer' | 'paypal' | 'cash'
@@ -33,6 +34,7 @@ type StudentInvoice = {
     status: string
     is_overdue: boolean
     family?:string|null
+    payment_entries?:InvoicePaymentEntry[]
     line_items?:{student?:string|null;total_price:string;allocated_paid:string}[]
 }
 
@@ -320,9 +322,10 @@ export default function StudentBillingDetailsCard({
                         </div>
                     </form>
 
-                    <div className="border-t border-border pt-6 space-y-4">
+                    <BlockBillingSettings key={studentId} studentId={studentId} />
+                    <details key={studentId+'-invoices'} className="border-t border-border pt-6 space-y-4">
+                        <summary className="cursor-pointer text-lg font-bold">Rechnungen und Beiträge ({invoices.length}{nextPage?'+':''})</summary>
                         <div className="space-y-1">
-                            <h3 className="text-lg font-bold">Rechnungen und Beiträge</h3>
                             <p className="text-sm text-muted-foreground">
                                 Bereits gestellte Rechnungen mit Fälligkeit, Betrag und Zahlungsstatus.
                             </p>
@@ -357,7 +360,7 @@ export default function StudentBillingDetailsCard({
                                                         <td className="p-3 whitespace-nowrap">{germanDate(invoice.due_date)}</td>
                                                         <td className="p-3 whitespace-nowrap text-right">{euro(shown.total_amount)}</td>
                                                         <td className="p-3 whitespace-nowrap text-right">{euro(shown.balance_due)}</td>
-                                                        <td className={`p-3 whitespace-nowrap font-semibold ${state.color}`}>{state.label}</td>
+                                                        <td className={`p-3 whitespace-nowrap font-semibold ${state.color}`}>{state.label}<InvoicePaymentDates payments={invoice.payment_entries} studentId={invoice.family?studentId:undefined}/></td>
                                                     </tr>
                                                 )
                                             })}
@@ -374,10 +377,9 @@ export default function StudentBillingDetailsCard({
                                 )}
                             </>
                         )}
-                    </div>
+                    </details>
                 </>
             )}
-            <BlockBillingSettings key={studentId} studentId={studentId} />
         </section>
     )
 }

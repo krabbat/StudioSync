@@ -491,6 +491,7 @@ class IncomingPayment(models.Model):
     studio = models.ForeignKey(Studio, on_delete=models.CASCADE, related_name="incoming_payments")
     provider = models.CharField(max_length=20, default="paypal")
     external_id = models.CharField(max_length=200)
+    in_current_result = models.BooleanField(default=True)
     payer_name = models.CharField(max_length=255, blank=True)
     received_at = models.DateTimeField()
     amount = models.DecimalField(max_digits=10, decimal_places=2)

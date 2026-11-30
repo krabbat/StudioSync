@@ -149,8 +149,9 @@ def test_current_snapshot_replaces_old_pending_and_clear_preserves_booked(authen
         assert fetch.call_args.kwargs["manual"] is True
         assert fetch.call_args.kwargs["from_date"] == config.import_from
     assert not IncomingPayment.objects.filter(pk__in=[old.pk, ignored.pk]).exists()
-    assert [r["name"] for r in response.data["rows"]] == ["Neu"]
-    current_id = response.data["rows"][0]["id"]
+    assert {r["state"] for r in response.data["rows"]} == {"pending", "booked"}
+    assert next(r for r in response.data["rows"] if r["state"] == "booked")["invoice"] == invoice.invoice_number
+    current_id = next(r["id"] for r in response.data["rows"] if r["state"] == "pending")
     assert authenticated_client.post(url, {"action":"delete", "id":current_id}, format="json").status_code == 200
     with patch("apps.billing.reconciliation.paypal_rows", return_value=[current]):
         response = authenticated_client.post(url, {"action":"sync"}, format="json")
@@ -158,6 +159,14 @@ def test_current_snapshot_replaces_old_pending_and_clear_preserves_booked(authen
     assert authenticated_client.post(url, {"action":"clear"}, format="json").data["rows"] == []
     assert IncomingPayment.objects.filter(pk=booked.pk, state="booked").exists()
     assert Payment.objects.filter(invoice=invoice).count() == 1
+    with patch("apps.billing.reconciliation.paypal_rows", return_value=[paypal_row(student.user.get_full_name(), external="booked")]):
+        response = authenticated_client.post(url, {"action":"sync"}, format="json")
+    assert response.data["rows"][0]["state"] == "booked"
+    assert authenticated_client.post(url, {"action":"delete", "id":booked.pk}, format="json").data["rows"] == []
+    assert Payment.objects.filter(invoice=invoice).count() == 1
+    detail = authenticated_client.get("/api/billing/invoices/"+str(invoice.pk)+"/").data
+    assert detail["payment_entries"][0]["received_at"] == booked.received_at.isoformat()
+    assert detail["payment_entries"][0]["amount"] == "135.00"
 
 
 @pytest.mark.django_db

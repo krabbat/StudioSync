@@ -50,6 +50,7 @@ def book_allocated_payment(invoice, raw_allocations, method, actor, manual_full=
                                             for key,amount in amounts.items()])
     invoice.amount_paid += total
     invoice.status = "paid" if invoice.amount_paid == invoice.total_amount else "partial"
-    invoice.paid_date = berlin_today() if invoice.status == "paid" else None
+    from zoneinfo import ZoneInfo
+    invoice.paid_date = (processed_at.astimezone(ZoneInfo("Europe/Berlin")).date() if processed_at else berlin_today()) if invoice.status == "paid" else None
     invoice.save(update_fields=["amount_paid", "status", "paid_date", "updated_at"])
     return payment

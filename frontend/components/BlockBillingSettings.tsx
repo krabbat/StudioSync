@@ -81,11 +81,14 @@ export default function BlockBillingSettings({ studentId }: { studentId: string 
         <p className="text-sm text-muted-foreground">{t('openUnits')}</p>
         <p className="text-2xl font-bold tabular-nums">{data.open_units} / {data.plan.units_per_block} UE</p>
         <p className="text-sm">{t('unbilledUnits', { count: data.unbilled_units })}</p>
+        {confirmReset ? <div className="space-y-2"><p className="text-sm">{t('resetWarning')}</p><div className="flex gap-2"><button type="button" disabled={busy} className="rounded-lg bg-primary px-3 py-2 text-primary-foreground" onClick={reset}>{t('confirm')}</button><button type="button" onClick={() => setConfirmReset(false)} className="rounded-lg border px-3 py-2">{t('cancel')}</button></div></div> : <button type="button" disabled={busy || data.open_units === 0} onClick={() => setConfirmReset(true)} className="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-50">{t('reset')}</button>}
+        {!!data.bills.filter(b => b.status !== 'paid' || b.error).length && <details className="space-y-2">
+          <summary className="cursor-pointer font-semibold text-sm">Blockrechnungen</summary>
         {data.bills.filter(b => b.status !== 'paid' || b.error).map(b => <div key={b.id} className="text-sm border border-border rounded-lg p-2">
           <div className="font-medium">{b.number} · {b.sent ? t('sent') : b.attempted ? t('checkDelivery') : t('draft')}</div>
           {b.error && <p className="text-red-600">{b.error}</p>}
         </div>)}
-        {confirmReset ? <div className="space-y-2"><p className="text-sm">{t('resetWarning')}</p><div className="flex gap-2"><button type="button" disabled={busy} className="rounded-lg bg-primary px-3 py-2 text-primary-foreground" onClick={reset}>{t('confirm')}</button><button type="button" onClick={() => setConfirmReset(false)} className="rounded-lg border px-3 py-2">{t('cancel')}</button></div></div> : <button type="button" disabled={busy || data.open_units === 0} onClick={() => setConfirmReset(true)} className="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-50">{t('reset')}</button>}
+        </details>}
       </div>}
     </>}
   </div>

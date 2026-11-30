@@ -34,6 +34,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogHeader, DialogContent, DialogFooter } from '@/components/ui/dialog'
 import { shareFilesOrDownload } from '@/lib/shareFile'
+import InvoicePaymentDates, {type InvoicePaymentEntry} from '@/components/InvoicePaymentDates'
 
 type BillingTarget = {id:string;name:string;individual?:boolean;members:{id:string;name:string;monthly_amount:string;family:string}[]}
 
@@ -47,6 +48,7 @@ interface Invoice {
     payment_status: 'pending' | 'paid' | 'overdue' | 'cancelled'
     payment_remaining: number | string
     payment_received: number | string
+    payment_entries?:InvoicePaymentEntry[]
     recipient?: { name: string; street: string; postal_code: string; city: string }
     due_date: string
     effective_due_date?: string
@@ -614,7 +616,8 @@ export default function BillingPage() {
                     </div>
 
                     {/* Invoices List */}
-                    <div className="bg-white rounded-[2rem] border border-gray-100 shadow-2xl overflow-hidden">
+                    <details className="bg-white rounded-[2rem] border border-gray-100 shadow-2xl overflow-hidden">
+                        <summary className="cursor-pointer px-6 py-4 font-semibold">Rechnungen ({filteredInvoices.length})</summary>
                         {/* Desktop Table View */}
                         <div className="hidden md:block overflow-x-auto custom-scrollbar">
                             <table className="w-full border-separate border-spacing-0">
@@ -657,6 +660,7 @@ export default function BillingPage() {
                                                     {getStatusIcon(invoice.payment_status)}
                                                     {invoice.payment_status === 'pending' ? 'Ausstehend' : invoice.payment_status === 'paid' ? 'Bezahlt' : invoice.payment_status === 'overdue' ? 'Überfällig' : 'Storniert'}
                                                 </span>
+                                                <InvoicePaymentDates payments={invoice.payment_entries}/>
                                             </td>
                                             <td className="px-6 py-6 font-bold text-gray-500 text-xs">
                                                 {new Date(invoice.effective_due_date || invoice.due_date).toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' })}
@@ -770,6 +774,7 @@ export default function BillingPage() {
                                         </div>
                                     </div>
 
+                                    <InvoicePaymentDates payments={invoice.payment_entries}/>
                                     <div className="flex flex-wrap items-center gap-2 pt-2">
                                         <Button
                                             variant="outline"
@@ -847,7 +852,7 @@ export default function BillingPage() {
                                 </div>
                             </div>
                         )}
-                    </div>
+                    </details>
                 </>
             )}
 
@@ -1221,6 +1226,7 @@ export default function BillingPage() {
                                     </div>
                                 </div>
 
+                                <InvoicePaymentDates payments={viewingInvoice.payment_entries}/>
                                 <div className="flex justify-between items-center py-6 px-4 bg-gray-900 rounded-3xl text-white shadow-xl shadow-gray-200">
                                     <div className="space-y-1">
                                         <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">{tr('totalBalanceDue')}</p>

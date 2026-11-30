@@ -240,14 +240,18 @@ def run_import(studio_id, manual=False, from_date=None):
             config = PaymentReconciliationConfig.objects.select_for_update().get(pk=config.pk)
             if config.last_attempt != now:
                 raise ValueError("Ein neuerer Abruf wurde gestartet. Ergebnis verworfen.")
-            current = IncomingPayment.objects.filter(studio_id=studio_id, provider="paypal", payment__isnull=True)
+            all_rows = IncomingPayment.objects.filter(studio_id=studio_id, provider="paypal")
+            all_rows.update(in_current_result=False)
+            current = all_rows.filter(payment__isnull=True)
             # Historical ignored entries are no longer permanent exclusions.
             current.exclude(state="pending", external_id__in=snapshot.keys()).delete()
             for external, defaults in snapshot.items():
                 incoming, created = IncomingPayment.objects.get_or_create(studio_id=studio_id, provider="paypal",
                     external_id=external, defaults=defaults)
-                if not created and incoming.state == "pending" and not incoming.payment_id:
-                    IncomingPayment.objects.filter(pk=incoming.pk, state="pending").update(**defaults)
+                if not created:
+                    IncomingPayment.objects.filter(pk=incoming.pk).update(in_current_result=True)
+                    if incoming.state == "pending" and not incoming.payment_id:
+                        IncomingPayment.objects.filter(pk=incoming.pk, state="pending").update(**defaults)
         config.refresh_from_db()
         if config.automatic:
             boundary = datetime.combine(start_date, time.min, BERLIN)
@@ -279,9 +283,10 @@ def run_due_reconciliation():
 
 
 def payload(config):
-    # Only the current, unbooked PayPal results are shown. The booked
-    # transaction IDs remain in the database for duplicate protection.
-    rows = IncomingPayment.objects.filter(studio_id=config.studio_id, provider="paypal", state="pending", payment__isnull=True)
+    # The current retrieval includes previously booked transactions, but
+    # clearing the display never deletes their accounting records.
+    rows = IncomingPayment.objects.filter(studio_id=config.studio_id, provider="paypal",
+        in_current_result=True, state__in=["pending", "booked"]).select_related("payment__invoice")
     invoices = []
     for invoice in eligible_invoices(config.studio_id).select_related("student__user", "family"):
         if open_amount(invoice) > ZERO:
@@ -356,20 +361,25 @@ class ReconciliationView(APIView):
         elif action == "clear":
             with transaction.atomic():
                 PaymentReconciliationConfig.objects.select_for_update().get(pk=config.pk)
-                IncomingPayment.objects.filter(studio_id=config.studio_id, provider="paypal", payment__isnull=True).exclude(state="booked").delete()
+                rows = IncomingPayment.objects.filter(studio_id=config.studio_id, provider="paypal")
+                rows.filter(payment__isnull=True).exclude(state="booked").delete()
+                rows.update(in_current_result=False)
         elif action in ("assign", "ignore", "delete"):
             try:
                 row_id = int(request.data.get("id"))
             except (ValueError, TypeError):
                 raise ValidationError("Ungültige Zahlungs-ID.")
-            row = IncomingPayment.objects.filter(studio_id=config.studio_id, provider="paypal", pk=row_id, state="pending", payment__isnull=True).first()
+            row = IncomingPayment.objects.filter(studio_id=config.studio_id, provider="paypal", pk=row_id, in_current_result=True).first()
             if not row:
                 raise ValidationError("Zahlung nicht verfügbar.")
             if action in ("ignore", "delete"):
                 with transaction.atomic():
                     PaymentReconciliationConfig.objects.select_for_update().get(pk=config.pk)
                     IncomingPayment.objects.filter(pk=row.pk, state="pending", payment__isnull=True).delete()
+                    IncomingPayment.objects.filter(pk=row.pk, state="booked").update(in_current_result=False)
             else:
+                if row.state != "pending" or row.payment_id:
+                    raise ValidationError({"detail": "Zahlung ist bereits verbucht."})
                 if not request.data.get("invoice"):
                     raise ValidationError("Bitte Rechnung wählen.")
                 from uuid import UUID
