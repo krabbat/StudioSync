@@ -65,7 +65,9 @@ def paypal_rows(config, now):
                       "end_date": stop.strftime("%Y-%m-%dT%H:%M:%SZ"), "fields": "all",
                       "balance_affecting_records_only": "Y", "page_size": 500, "page": page}
             data = request_json("/v1/reporting/transactions?" + urlencode(params), headers)
-            yield from data.get("transaction_details", [])
+            if "transaction_details" not in data and data.get("total_items") != 0:
+                raise ValueError("PayPal lieferte keine gültige Transaktionsliste.")
+            yield from data.get("transaction_details") or []
             if page >= int(data.get("total_pages", 1)):
                 break
             page += 1
@@ -220,10 +222,20 @@ def run_import(studio_id, manual=False):
                 external, defaults = values
                 if defaults["received_at"].astimezone(BERLIN).date() >= config.import_from:
                     IncomingPayment.objects.get_or_create(studio_id=studio_id, provider="paypal", external_id=external, defaults=defaults)
+        config.refresh_from_db()
         if config.automatic:
+            boundary = datetime.combine(config.import_from, time.min, BERLIN)
             for pk in IncomingPayment.objects.filter(studio_id=studio_id, state="pending",
-                received_at__date__gte=config.import_from).order_by("received_at", "pk").values_list("pk", flat=True):
+                received_at__gte=boundary).order_by("received_at", "pk").values_list("pk", flat=True):
+                config.refresh_from_db()
+                if not config.automatic:
+                    break
                 reconcile_one(config, pk)
+        else:
+            for incoming in IncomingPayment.objects.filter(studio_id=studio_id, state="pending"):
+                candidate, reason = candidate_for(config, incoming)
+                IncomingPayment.objects.filter(pk=incoming.pk, state="pending").update(
+                    reason=("Vorschlag: " + candidate.invoice_number) if candidate else reason)
         PaymentReconciliationConfig.objects.filter(pk=config.pk).update(last_success=now, error="")
     except Exception as exc:
         LOG.warning("PayPal reconciliation failed for studio %s (%s)", studio_id, type(exc).__name__)
@@ -255,7 +267,12 @@ def payload(config):
                      "remaining": str(line.total_price - line_paid(line))}
                     for line in invoice.line_items.all() if line.total_price > line_paid(line)
                 ] if invoice.tuition_months.exists() else []})
-    return {"client_id": config.paypal_client_id, "secret_saved": bool(config.paypal_secret),
+    alias_names = {}
+    for student in Student.objects.filter(studio_id=config.studio_id).select_related("user", "family"):
+        alias_names["student:" + str(student.pk)] = student.user.get_full_name()
+        if student.family_id:
+            alias_names["family:" + str(student.family_id)] = str(student.family)
+    return {"alias_names": alias_names, "client_id": config.paypal_client_id, "secret_saved": bool(config.paypal_secret),
         "import_from": config.import_from, "automatic": config.automatic,
         "last_success": config.last_success, "error": config.error,
         "aliases": config.aliases, "invoices": invoices, "rows": [
@@ -308,7 +325,11 @@ class ReconciliationView(APIView):
             except ValueError as exc:
                 raise ValidationError({"detail": str(exc)}) from None
         elif action in ("assign", "ignore"):
-            row = IncomingPayment.objects.filter(studio_id=config.studio_id, pk=request.data.get("id"), state="pending").first()
+            try:
+                row_id = int(request.data.get("id"))
+            except (ValueError, TypeError):
+                raise ValidationError("Ungültige Zahlungs-ID.")
+            row = IncomingPayment.objects.filter(studio_id=config.studio_id, pk=row_id, state="pending").first()
             if not row:
                 raise ValidationError("Zahlung nicht verfügbar.")
             if action == "ignore":
@@ -316,8 +337,14 @@ class ReconciliationView(APIView):
             else:
                 if not request.data.get("invoice"):
                     raise ValidationError("Bitte Rechnung wählen.")
-                reconcile_one(config, row.pk, request.data["invoice"], request.user,
-                    request.data.get("remember") is True, request.data.get("line"))
+                from uuid import UUID
+                try:
+                    invoice_id = UUID(str(request.data["invoice"]))
+                    line = UUID(str(request.data["line"])) if request.data.get("line") else None
+                except (ValueError, TypeError):
+                    raise ValidationError("Ungültige Rechnungs-ID.")
+                reconcile_one(config, row.pk, invoice_id, request.user,
+                    request.data.get("remember") is True, line)
         elif action == "remove_alias":
             with transaction.atomic():
                 locked = PaymentReconciliationConfig.objects.select_for_update().get(pk=config.pk)

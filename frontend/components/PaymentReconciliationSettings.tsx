@@ -5,7 +5,7 @@ import api from '@/services/api'
 
 type Invoice = {id:string;number:string;name:string;month:string|null;remaining:string;lines:{id:string;name:string;remaining:string}[]}
 type Row = {id:number;name:string;date:string;amount:string;state:string;reason:string;invoice:string|null}
-type Data = {client_id:string;secret_saved:boolean;import_from:string|null;automatic:boolean;last_success:string|null;error:string;rows:Row[];invoices:Invoice[];aliases:Record<string,string>}
+type Data = {client_id:string;secret_saved:boolean;import_from:string|null;automatic:boolean;last_success:string|null;error:string;rows:Row[];invoices:Invoice[];aliases:Record<string,string>;alias_names:Record<string,string>}
 const endpoint = '/billing/reconciliation/'
 const field = 'w-full rounded-lg border border-gray-300 px-3 py-2 bg-white'
 const button = 'border rounded-lg px-3 py-2 font-semibold text-sm disabled:opacity-50'
@@ -69,7 +69,7 @@ export default function PaymentReconciliationSettings(){
             </div>
         })}
         <h4 className="font-bold">Gespeicherte Namenszuordnungen</h4>
-        {Object.entries(data?.aliases||{}).map(([name,target])=><div key={name} className="flex items-center justify-between text-sm gap-2"><span>{name} → {data?.invoices.find(i=>i.id===target)?.name||target}</span><button className={button} disabled={busy} onClick={()=>void action({action:'remove_alias',name})}>Entfernen</button></div>)}
+        {Object.entries(data?.aliases||{}).map(([name,target])=><div key={name} className="flex items-center justify-between text-sm gap-2"><span>{name} → {data?.alias_names?.[target]||target}</span><button className={button} disabled={busy} onClick={()=>void action({action:'remove_alias',name})}>Entfernen</button></div>)}
         <button className={button} onClick={()=>setShowHistory(p=>!p)}>{showHistory?'Verlauf ausblenden':'Verlauf anzeigen'}</button>
         {showHistory&&data?.rows.filter(r=>r.state!=='pending').map(r=><div key={r.id} className="text-sm border-b py-2">{new Date(r.date).toLocaleDateString('de-DE')} · {r.name} · {euro(r.amount)} · {r.invoice||r.reason}</div>)}
         <p className="text-sm text-gray-500">Bank (FinTS/S-pushTAN): noch nicht eingerichtet.</p>

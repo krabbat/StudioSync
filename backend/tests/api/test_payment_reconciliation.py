@@ -1,0 +1,95 @@
+from datetime import timedelta
+from decimal import Decimal
+from unittest.mock import patch
+
+import pytest
+from django.utils import timezone
+
+from apps.billing.models import IncomingPayment, Invoice, InvoiceLineItem, Payment, PaymentReconciliationConfig, TuitionMonth
+from apps.billing.reconciliation import incoming_values, normalized, run_import, reconcile_one, BERLIN
+from apps.core.models import Family
+
+
+def config_for(studio, automatic=True):
+    return PaymentReconciliationConfig.objects.create(studio=studio, paypal_client_id="test",
+        paypal_secret="secret", import_from=timezone.localdate(timezone=BERLIN)-timedelta(days=1), automatic=automatic)
+
+
+def paypal_row(name, value="135.00", external="PAY-1", code="T0000", status="S", currency="EUR"):
+    return {"transaction_info": {"transaction_id": external, "transaction_status":status,
+        "transaction_event_code":code, "transaction_amount":{"value":value,"currency_code":currency},
+        "transaction_initiation_date":timezone.now().isoformat()},
+        "payer_info":{"payer_name":{"alternate_full_name":name}}}
+
+
+def invoice_for(studio, student, *, amount="135.00", family=None, test=False, allocate=False):
+    today=timezone.localdate(timezone=BERLIN)
+    invoice=Invoice.objects.create(studio=studio, student=None if family else student, family=family,
+        monthly_test=test, total_amount=Decimal(amount), subtotal=Decimal(amount), status="sent",
+        sent_at=timezone.now(), service_month=today.replace(day=1), issue_date=today, due_date=today+timedelta(days=7))
+    if allocate:
+        line=InvoiceLineItem.objects.create(invoice=invoice,student=student,
+            student_name_snapshot=student.user.get_full_name(),description="Unterricht",unit_price=Decimal(amount))
+        TuitionMonth.objects.create(student=student,month=invoice.service_month,invoice=invoice,line_item=line)
+    return invoice
+
+
+def test_only_successful_euro_payments_and_unicode():
+    assert normalized("  JÖRG  Groß ") == normalized("jörg gross")
+    assert incoming_values(paypal_row("Böhm"))[1]["payer_name"] == "Böhm"
+    for row in [paypal_row("Test",value="-1"),paypal_row("Test",code="T1107"),
+                paypal_row("Test",status="P"),paypal_row("Test",currency="USD")]:
+        assert incoming_values(row) is None
+
+
+@pytest.mark.django_db
+def test_import_matches_exact_name_once_and_ignores_test_invoice(studio, student):
+    config=config_for(studio)
+    invoice=invoice_for(studio,student)
+    test=invoice_for(studio,student,test=True)
+    row=paypal_row(student.user.get_full_name())
+    with patch("apps.billing.reconciliation.paypal_rows",return_value=[row,row]):
+        run_import(studio.pk,manual=True)
+        config.refresh_from_db()
+        config.last_attempt=None
+        config.save(update_fields=["last_attempt"])
+        run_import(studio.pk,manual=True)
+    invoice.refresh_from_db()
+    test.refresh_from_db()
+    assert invoice.status=="paid"
+    assert test.amount_paid==0
+    assert IncomingPayment.objects.count()==1
+    assert Payment.objects.filter(invoice=invoice).count()==1
+
+
+@pytest.mark.django_db
+def test_preview_then_family_payment_and_remember_alias(authenticated_client, student_authenticated_client, studio, student):
+    family=Family.objects.create(studio=studio,name="Testfamilie")
+    student.family=family
+    student.save(update_fields=["family"])
+    config=config_for(studio,False)
+    invoice=invoice_for(studio,student,family=family,allocate=True)
+    with patch("apps.billing.reconciliation.paypal_rows",return_value=[paypal_row("Andere Person",value="50.00")]):
+        run_import(studio.pk,manual=True)
+    row=IncomingPayment.objects.get()
+    assert row.state=="pending"
+    assert not Payment.objects.exists()
+    url="/api/billing/reconciliation/"
+    assert student_authenticated_client.get(url).status_code==403
+    response=authenticated_client.get(url)
+    assert response.status_code==200
+    assert "secret" not in response.data
+    response=authenticated_client.post(url,{"action":"assign","id":row.pk,"invoice":str(invoice.pk),"remember":True},format="json")
+    assert response.status_code==200,response.data
+    invoice.refresh_from_db()
+    config.refresh_from_db()
+    assert invoice.amount_paid==Decimal("50.00")
+    assert invoice.status=="partial"
+    assert Payment.objects.get(invoice=invoice).allocations.count()==1
+    assert config.aliases[normalized("Andere Person")]=="family:"+str(family.pk)
+    second=IncomingPayment.objects.create(studio=studio,external_id="second",payer_name="Andere Person",
+        received_at=timezone.now(),amount=Decimal("85.00"))
+    assert reconcile_one(config,second.pk)
+    invoice.refresh_from_db()
+    assert invoice.status=="paid"
+    assert authenticated_client.delete("/api/billing/invoices/"+str(invoice.pk)+"/").status_code==400
