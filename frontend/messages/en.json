@@ -1,4 +1,15 @@
 {
+  "LessonActions": {
+    "lesson": "Lesson",
+    "lessonAt": "{name} on {date}",
+    "confirmPermanent": "Permanently delete this lesson from StudioSync and iCloud? The lesson data cannot be recovered.",
+    "confirmFuture": "Permanently delete this lesson AND ALL future lessons in the series? These entries will not be kept as red cancelled events.",
+    "deleted": "Lesson deleted.",
+    "icloudNotUpdated": "iCloud has not been updated yet. Check the calendar sync.",
+    "deleteFailed": "Could not delete the lesson.",
+    "recurrenceNotAllowed": "Administrators can set up repeating appointments for students and groups.",
+    "seriesCreated": "Repeating appointment created in iCloud and StudioSync."
+  },
   "FamilyManagement": {
     "studentCount": "{count, plural, one {# student} other {# students}}",
     "assignmentSaved": "Family membership saved.",
@@ -884,6 +895,14 @@
     "assignStudents": "Assign students"
   },
   "Lessons": {
+    "cancellationKindRequired": "Please select who cancelled the lesson.",
+    "missingBookingDetails": "Fill in the required appointment details.",
+    "appointmentUpdated": "Lesson updated.",
+    "appointmentCreated": "Lesson created.",
+    "icloudFollowUpFailed": "The follow-up iCloud sync failed.",
+    "appointmentSaveFailed": "Could not save the lesson.",
+    "deleteAppointment": "Delete lesson",
+    "deleteNamedAppointment": "Delete lesson for {name}",
     "synchronizingLessons": "Synchronizing Lessons...",
     "lessonsPlans": "Lessons & Plans",
     "orchestrateYourPedagogicalWorkflowAndTrackStudentEvolution": "Orchestrate your pedagogical workflow and track student evolution.",
@@ -1028,6 +1047,15 @@
     "genericClient": "Generic Client"
   },
   "Schedule": {
+    "icloudSyncResult": "iCloud synced: {imported} imported, {exported} exported, {cancelled} kept as cancelled.",
+    "icloudUnassigned": "Unassigned series: {count}. Assign them under Settings → Technical.",
+    "icloudConflicts": "Calendar conflicts: {count}. See the details below the calendar toolbar.",
+    "icloudSyncFailed": "iCloud sync failed.",
+    "specialNameRequired": "Enter a name for the special appointment.",
+    "icloudAutoSyncFailed": "Automatic iCloud sync failed.",
+    "icloudSyncTooltip": "Sync both ways with iCloud",
+    "icloudSync": "Sync iCloud",
+    "icloudIssues": "iCloud calendar: conflicts and notices",
     "cancellationKind": "Cancelled by",
     "chooseCancellationKind": "Please select",
     "studentCancelledCredited": "Cancelled by student – counts toward annual quota",

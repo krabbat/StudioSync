@@ -74,6 +74,8 @@ interface Lesson {
 export default function LessonsPage() {
   const tr = useTranslations('Lessons')
   const groupT=useTranslations('TeachingGroups')
+  const actionsT = useTranslations('LessonActions')
+  const common = useTranslations('Common')
   const locale = useLocale()
     const { currentUser } = useUser()
     const { lessons, loading, refetch: refetchLessons } = useLessons()
@@ -184,7 +186,7 @@ export default function LessonsPage() {
             (bookingMode === 'band' && !newBooking.band && (!newBooking.group_id||(newBooking.participant_ids?.length||0)<2)) ||
             (bookingMode === 'special' && !newBooking.guest_name.trim())
         ) {
-            toast.error(bookingMode==='band'?groupT('selectTwo'):'Bitte die erforderlichen Termindaten ausfüllen.')
+            toast.error(bookingMode==='band'?groupT('selectTwo'):tr('missingBookingDetails'))
             return
         }
         if (newBooking.status === 'cancelled' && (bookingMode === 'individual' || (bookingMode==='band'&&newBooking.group_id)) && !newBooking.cancellation_kind) {
@@ -237,20 +239,20 @@ export default function LessonsPage() {
 
             if (!editingLessonId && newBooking.recurrence !== 'none') {
                 if ((bookingMode !== 'individual' && !(bookingMode==='band'&&newBooking.group_id)) || currentUser?.role !== 'admin') {
-                    toast.error('Wiederholungen sind für Schüler- und Gruppentermine durch Administratoren vorgesehen.')
+                    toast.error(actionsT('recurrenceNotAllowed'))
                     return
                 }
                 await api.post('/core/calendar/icloud/series/create/', {
                     ...payload, frequency: newBooking.recurrence,
                     until: newBooking.recurrence_until || null,
                 })
-                toast.success('Wiederholungstermin in iCloud und StudioSync angelegt.')
+                toast.success(actionsT('seriesCreated'))
             } else if (editingLessonId) {
                 await api.patch(`/lessons/${editingLessonId}/`, payload)
-                toast.success('Unterrichtstermin aktualisiert.')
+                toast.success(tr('appointmentUpdated'))
             } else {
                 await api.post('/lessons/', payload)
-                toast.success('Unterrichtstermin angelegt.')
+                toast.success(tr('appointmentCreated'))
             }
             setShowLessonModal(false)
             setEditingLessonId(null)
@@ -258,11 +260,11 @@ export default function LessonsPage() {
             if (currentUser?.role === 'admin' && currentUser?.preferences?.technical?.icloud_calendar_url) {
                 void api.post('/core/calendar/icloud/sync/')
                     .then(() => refetchLessons())
-                    .catch(() => toast.error('Der anschließende iCloud-Abgleich ist fehlgeschlagen.'))
+                    .catch(() => toast.error(tr('icloudFollowUpFailed')))
             }
         } catch (error: any) {
             const detail = error?.response?.data?.detail || Object.values(error?.response?.data || {})[0]
-            toast.error(typeof detail === 'string' ? detail : 'Unterrichtstermin konnte nicht gespeichert werden.')
+            toast.error(typeof detail === 'string' ? detail : tr('appointmentSaveFailed'))
         } finally {
             setLessonSubmitting(false)
         }
@@ -270,7 +272,7 @@ export default function LessonsPage() {
 
     const statusLabels: Record<string, string> = {
         all: tr('all'), scheduled: tr('statusScheduled'),
-        in_progress: 'Läuft', completed: tr('statusCompleted'),
+        in_progress: tr('statusInProgress'), completed: tr('statusCompleted'),
         cancelled: tr('statusCancelled'), no_show: tr('statusNoShow')
     }
     const typeLabels: Record<string, string> = {
@@ -351,7 +353,10 @@ export default function LessonsPage() {
     const handleDeleteLesson = (lesson: Lesson) => {
         setDeleteTarget({
             id: lesson.id,
-            label: `${lesson.student_name || lesson.guest_name || 'Unterricht'} am ${format(parseISO(lesson.scheduled_start), 'dd.MM.yyyy HH:mm')}`,
+            label: actionsT('lessonAt', {
+                name: lesson.student_name || lesson.guest_name || actionsT('lesson'),
+                date: format(parseISO(lesson.scheduled_start), 'dd.MM.yyyy HH:mm'),
+            }),
             isRecurring: Boolean(lesson.is_recurring),
             requiresCancellationKind: Boolean(lesson.student_profile_id || lesson.student)
                 && ['private', 'makeup'].includes(lesson.lesson_type),
@@ -364,18 +369,18 @@ export default function LessonsPage() {
     const confirmDeleteLesson = async (scope: LessonDeleteScope, cancellationKind?: LessonCancellationKind) => {
         if (!deleteTarget) return
         if (scope === 'permanent' && !window.confirm(
-            'Diesen Unterrichtstermin wirklich ENDGÜLTIG aus StudioSync und iCloud löschen? Die Unterrichtsdaten werden dabei unwiderruflich entfernt.'
+            actionsT('confirmPermanent')
         )) return
         if (scope === 'future' && !window.confirm(
-            'Diesen Termin UND ALLE zukünftigen Serientermine wirklich ENDGÜLTIG löschen? Diese Einträge werden nicht rot als abgesagt erhalten.'
+            actionsT('confirmFuture')
         )) return
         const lessonId = deleteTarget.id
         setDeletingLessonId(lessonId)
         try {
             const response = await api.delete(`/lessons/${lessonId}/`, { params: { scope, ...(scope === "this" && cancellationKind ? { cancellation_kind: cancellationKind } : {}) } })
-            toast.success(response.data?.detail || 'Unterrichtstermin gelöscht.')
+            toast.success(response.data?.detail || actionsT('deleted'))
             if (response.data?.icloud_synced === false) {
-                toast.error('iCloud ist noch nicht aktualisiert. Bitte den Kalenderabgleich prüfen.')
+                toast.error(actionsT('icloudNotUpdated'))
             }
             setSelectedLessons(previous => previous.filter(id => id !== lessonId))
             setDeleteTarget(null)
@@ -384,7 +389,7 @@ export default function LessonsPage() {
             setCurrentPage(page => currentItems.length === 1 && page > 1 ? page - 1 : page)
             await refetchLessons()
         } catch (error: any) {
-            toast.error(error?.response?.data?.detail || 'Unterrichtstermin konnte nicht gelöscht werden.')
+            toast.error(error?.response?.data?.detail || actionsT('deleteFailed'))
         } finally {
             setDeletingLessonId(null)
         }
@@ -586,8 +591,8 @@ export default function LessonsPage() {
                                                         <Button
                                                             variant="ghost"
                                                             size="icon"
-                                                            title="Unterrichtstermin löschen"
-                                                            aria-label={`Termin ${lesson.student_name} löschen`}
+                                                            title={tr('deleteAppointment')}
+                                                            aria-label={lesson.student_name ? tr('deleteNamedAppointment', { name: lesson.student_name }) : tr('deleteAppointment')}
                                                             disabled={deletingLessonId !== null}
                                                             onClick={() => void handleDeleteLesson(lesson)}
                                                             className="text-red-500 hover:text-red-700 hover:bg-red-50"
@@ -657,8 +662,8 @@ export default function LessonsPage() {
                                             <Button
                                                 variant="ghost"
                                                 size="sm"
-                                                title="Unterrichtstermin löschen"
-                                                aria-label={`Termin ${lesson.student_name} löschen`}
+                                                title={tr('deleteAppointment')}
+                                                aria-label={lesson.student_name ? tr('deleteNamedAppointment', { name: lesson.student_name }) : tr('deleteAppointment')}
                                                 disabled={deletingLessonId !== null}
                                                 onClick={() => void handleDeleteLesson(lesson)}
                                                 className="text-red-600 hover:bg-red-50"
@@ -666,7 +671,7 @@ export default function LessonsPage() {
                                                 {deletingLessonId === lesson.id
                                                     ? <Loader2 className="w-4 h-4 animate-spin" />
                                                     : <Trash2 className="w-4 h-4" />}
-                                                Löschen
+                                                {common('delete')}
                                             </Button>
                                         )}
                                         <Button

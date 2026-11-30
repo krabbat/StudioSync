@@ -86,6 +86,8 @@ const participantNames = (lesson:any) => (lesson.group_participants||[]).map((p:
 export default function SchedulePage() {
   const tr = useTranslations('Schedule')
   const groupT=useTranslations('TeachingGroups')
+  const actionsT = useTranslations('LessonActions')
+  const common = useTranslations('Common')
   const locale = useLocale()
   const { currentUser } = useUser();
   const hasIcloudCalendar = currentUser?.role === "admin" && Boolean(currentUser?.preferences?.technical?.icloud_calendar_url);
@@ -584,11 +586,11 @@ export default function SchedulePage() {
       setIcloudIssues((data.series || [])
         .filter((row: any) => Boolean(row.error) && row.error !== 'Schüler zuordnen')
         .map((row: any) => ({ title: row.title, error: row.error })));
-      toast.success('iCloud abgeglichen: ' + data.imported + ' importiert, ' + data.exported + ' exportiert, ' + (data.cancelled ?? 0) + ' als abgesagt erhalten.');
-      if (data.unassigned) toast('Nicht zugeordnete Serien: ' + data.unassigned + '. Bitte unter Einstellungen → Technik zuordnen.');
-      if (data.conflicts) toast.error('Kalenderkonflikte: ' + data.conflicts + '. Die Einzelheiten stehen unter der Kalenderleiste.');
+      toast.success(tr('icloudSyncResult', { imported: data.imported, exported: data.exported, cancelled: data.cancelled ?? 0 }));
+      if (data.unassigned) toast(tr('icloudUnassigned', { count: data.unassigned }));
+      if (data.conflicts) toast.error(tr('icloudConflicts', { count: data.conflicts }));
     } catch (error: any) {
-      toast.error(error?.response?.data?.detail || 'iCloud-Abgleich fehlgeschlagen.');
+      toast.error(error?.response?.data?.detail || tr('icloudSyncFailed'));
     } finally {
       setIcloudBusy(false);
     }
@@ -599,7 +601,10 @@ export default function SchedulePage() {
     if (!selected) return;
     setDeleteTarget({
       id: lessonId,
-      label: `${selected.student_name || selected.band_name || 'Unterricht'} am ${format(parseISO(selected.scheduled_start), 'dd.MM.yyyy HH:mm')}`,
+      label: actionsT('lessonAt', {
+          name: selected.student_name || selected.band_name || actionsT('lesson'),
+          date: format(parseISO(selected.scheduled_start), 'dd.MM.yyyy HH:mm'),
+      }),
       isRecurring: Boolean(selected.is_recurring),
       requiresCancellationKind: Boolean(selected.student || selected.student_profile_id)
         && ["private", "makeup"].includes(selected.lesson_type),
@@ -612,25 +617,25 @@ export default function SchedulePage() {
   const deleteBooking = async (scope: LessonDeleteScope, cancellationKind?: LessonCancellationKind) => {
     if (!deleteTarget) return;
     if (scope === 'permanent' && !window.confirm(
-      'Diesen Unterrichtstermin wirklich ENDGÜLTIG aus StudioSync und iCloud löschen? Die Unterrichtsdaten werden dabei unwiderruflich entfernt.'
+      actionsT('confirmPermanent')
     )) return;
     if (scope === 'future' && !window.confirm(
-      'Diesen Termin UND ALLE zukünftigen Serientermine wirklich ENDGÜLTIG löschen? Diese Einträge werden nicht rot als abgesagt erhalten.'
+      actionsT('confirmFuture')
     )) return;
     const lessonId = deleteTarget.id;
     setDeletingLessonId(lessonId);
     try {
       const response = await api.delete(`/lessons/${lessonId}/`, { params: { scope, ...(scope === "this" && cancellationKind ? { cancellation_kind: cancellationKind } : {}) } });
-      toast.success(response.data?.detail || 'Unterrichtstermin gelöscht.');
+      toast.success(response.data?.detail || actionsT('deleted'));
       if (response.data?.icloud_synced === false) {
-        toast.error('iCloud ist noch nicht aktualisiert. Bitte den Kalenderabgleich prüfen.');
+        toast.error(actionsT('icloudNotUpdated'));
       }
       setDeleteTarget(null);
       setShowBookingModal(false);
       resetBooking();
       await refetchLessons();
     } catch (error: any) {
-      toast.error(error?.response?.data?.detail || 'Unterrichtstermin konnte nicht gelöscht werden.');
+      toast.error(error?.response?.data?.detail || actionsT('deleteFailed'));
     } finally {
       setDeletingLessonId(null);
     }
@@ -649,7 +654,7 @@ export default function SchedulePage() {
       return;
     }
     if (currentUser?.role !== "student" && bookingMode === "special" && !newBooking.guest_name.trim()) {
-      toast.error('Bitte einen Namen für den Sondertermin eintragen.');
+      toast.error(tr('specialNameRequired'));
       return;
     }
     if (currentUser?.role !== "student" && bookingMode === "individual" && !newBooking.student) {
@@ -723,14 +728,14 @@ export default function SchedulePage() {
 
       if (!editingLessonId && newBooking.recurrence !== "none") {
         if ((bookingMode !== "individual" && !(bookingMode==="band"&&newBooking.group_id)) || currentUser?.role !== "admin") {
-          toast.error('Wiederholungen sind für Schüler- und Gruppentermine durch Administratoren vorgesehen.');
+          toast.error(actionsT('recurrenceNotAllowed'));
           return;
         }
         await api.post('/core/calendar/icloud/series/create/', {
           ...payload, frequency: newBooking.recurrence,
           until: newBooking.recurrence_until || null,
         });
-        toast.success('Wiederholungstermin in iCloud und StudioSync angelegt.');
+        toast.success(actionsT('seriesCreated'));
       } else if (editingLessonId) {
         await api.patch(`/lessons/${editingLessonId}/`, payload);
         toast.success(tr('messageLessonUpdatedSuccessfully'));
@@ -744,7 +749,7 @@ export default function SchedulePage() {
       refetchLessons();
       if (currentUser?.role === 'admin' && currentUser?.preferences?.technical?.icloud_calendar_url) {
         void api.post('/core/calendar/icloud/sync/').then(() => refetchLessons()).catch(() => {
-          toast.error('Der automatische iCloud-Abgleich ist fehlgeschlagen.');
+          toast.error(tr('icloudAutoSyncFailed'));
         });
       }
     } catch (error: any) {
@@ -1058,7 +1063,7 @@ export default function SchedulePage() {
                                     top: (getMinutes(parseISO(lesson.scheduled_start)) / 60) * WEEK_HOUR_HEIGHT,
                                     height: Math.max(24, (lesson.duration_minutes / 60) * WEEK_HOUR_HEIGHT),
                                   }}
-                                  title={`${format(parseISO(lesson.scheduled_start), "HH:mm")} – ${format(parseISO(lesson.scheduled_end), "HH:mm")} · ${lesson.student_name || lesson.band_name || "Unterricht"}${participantNames(lesson)?" · "+participantNames(lesson):""}${lesson.student_instrument?" · "+lesson.student_instrument:""}`}
+                                  title={`${format(parseISO(lesson.scheduled_start), "HH:mm")} – ${format(parseISO(lesson.scheduled_end), "HH:mm")} · ${lesson.student_name || lesson.band_name || actionsT('lesson')}${participantNames(lesson)?" · "+participantNames(lesson):""}${lesson.student_instrument?" · "+lesson.student_instrument:""}`}
                                   className={`
                                     absolute inset-x-1 z-10 overflow-hidden px-1 py-0.5 rounded-lg border-l-[3px] shadow-sm hover:shadow-md transition-all cursor-pointer group/card
                                     ${(colorMode === "status" || lesson.status === "scheduled" || lesson.status === "cancelled" || lesson.status === "completed" || lesson.status === "in_progress" || lesson.status === "no_show") ? (
@@ -1298,9 +1303,9 @@ export default function SchedulePage() {
           </Button>
           {hasIcloudCalendar && (
             <Button type="button" variant="outline" size="sm" onClick={() => void syncAppleNow()}
-              disabled={icloudBusy} className="gap-2" title="Bidirektional mit iCloud synchronisieren">
+              disabled={icloudBusy} className="gap-2" title={tr('icloudSyncTooltip')}>
               <RefreshCw className={`w-4 h-4 ${icloudBusy ? 'animate-spin' : ''}`} />
-              <span className="inline">iCloud-Abgleich</span>
+              <span className="inline">{tr('icloudSync')}</span>
             </Button>
           )}
           <Button
@@ -1322,10 +1327,10 @@ export default function SchedulePage() {
       {icloudIssues.length > 0 && (
         <section role="alert" className="no-print rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
           <div className="mb-2 flex items-center justify-between gap-3">
-            <h2 className="font-bold">iCloud-Kalender: Konflikte und Hinweise</h2>
+            <h2 className="font-bold">{tr('icloudIssues')}</h2>
             <button type="button" onClick={() => setIcloudIssues([])}
               className="rounded-lg border border-amber-300 px-2 py-1 text-xs font-semibold">
-              Schließen
+              {common('close')}
             </button>
           </div>
           {icloudIssues.map((item, index) => (

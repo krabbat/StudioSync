@@ -1,4 +1,15 @@
 {
+  "LessonActions": {
+    "lesson": "Unterricht",
+    "lessonAt": "{name} am {date}",
+    "confirmPermanent": "Diesen Unterrichtstermin wirklich ENDGÜLTIG aus StudioSync und iCloud löschen? Die Unterrichtsdaten werden dabei unwiderruflich entfernt.",
+    "confirmFuture": "Diesen Termin UND ALLE zukünftigen Serientermine wirklich ENDGÜLTIG löschen? Diese Einträge werden nicht rot als abgesagt erhalten.",
+    "deleted": "Unterrichtstermin gelöscht.",
+    "icloudNotUpdated": "iCloud ist noch nicht aktualisiert. Bitte den Kalenderabgleich prüfen.",
+    "deleteFailed": "Unterrichtstermin konnte nicht gelöscht werden.",
+    "recurrenceNotAllowed": "Wiederholungen sind für Schüler- und Gruppentermine durch Administratoren vorgesehen.",
+    "seriesCreated": "Wiederholungstermin in iCloud und StudioSync angelegt."
+  },
   "FamilyManagement": {
     "studentCount": "{count, plural, one {# Schüler} other {# Schüler}}",
     "assignmentSaved": "Familienzugehörigkeit gespeichert.",
@@ -884,6 +895,14 @@
     "assignStudents": "Schüler zuweisen"
   },
   "Lessons": {
+    "cancellationKindRequired": "Bitte auswählen, wer die Stunde abgesagt hat.",
+    "missingBookingDetails": "Bitte die erforderlichen Termindaten ausfüllen.",
+    "appointmentUpdated": "Unterrichtstermin aktualisiert.",
+    "appointmentCreated": "Unterrichtstermin angelegt.",
+    "icloudFollowUpFailed": "Der anschließende iCloud-Abgleich ist fehlgeschlagen.",
+    "appointmentSaveFailed": "Unterrichtstermin konnte nicht gespeichert werden.",
+    "deleteAppointment": "Unterrichtstermin löschen",
+    "deleteNamedAppointment": "Termin {name} löschen",
     "synchronizingLessons": "Unterrichtsstunden werden geladen…",
     "lessonsPlans": "Unterricht und Planung",
     "orchestrateYourPedagogicalWorkflowAndTrackStudentEvolution": "Unterricht planen und Lernfortschritte verfolgen.",
@@ -1028,6 +1047,15 @@
     "genericClient": "Kunde"
   },
   "Schedule": {
+    "icloudSyncResult": "iCloud abgeglichen: {imported} importiert, {exported} exportiert, {cancelled} als abgesagt erhalten.",
+    "icloudUnassigned": "Nicht zugeordnete Serien: {count}. Bitte unter Einstellungen → Technik zuordnen.",
+    "icloudConflicts": "Kalenderkonflikte: {count}. Die Einzelheiten stehen unter der Kalenderleiste.",
+    "icloudSyncFailed": "iCloud-Abgleich fehlgeschlagen.",
+    "specialNameRequired": "Bitte einen Namen für den Sondertermin eintragen.",
+    "icloudAutoSyncFailed": "Der automatische iCloud-Abgleich ist fehlgeschlagen.",
+    "icloudSyncTooltip": "Bidirektional mit iCloud synchronisieren",
+    "icloudSync": "iCloud-Abgleich",
+    "icloudIssues": "iCloud-Kalender: Konflikte und Hinweise",
     "cancellationKind": "Absage durch",
     "chooseCancellationKind": "Bitte auswählen",
     "studentCancelledCredited": "Schülerabsage – zählt zum Jahreskontingent",
