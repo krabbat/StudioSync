@@ -176,3 +176,15 @@ def test_totp_enrollment_login_recovery_and_old_tokens(api_client, admin_user):
     assert rotated.status_code==200,rotated.data
     api_client.credentials(HTTP_AUTHORIZATION="Bearer "+rotated.data["access"])
     assert api_client.get(reverse("user_me")).status_code==200
+
+
+@pytest.mark.auth
+@pytest.mark.django_db
+def test_admin_mfa_enforcement_rejects_unenrolled_login_and_refresh(api_client, admin_user, settings):
+    login = {"email":admin_user.email,"password":"testpass123"}
+    pair = api_client.post(reverse("token_obtain_pair"),login,format="json").data
+    settings.REQUIRE_ADMIN_2FA = True
+    assert api_client.post(reverse("token_obtain_pair"),login,format="json").status_code==403
+    assert api_client.post(reverse("token_refresh"),{"refresh":pair["refresh"]},format="json").status_code==401
+    api_client.credentials(HTTP_AUTHORIZATION="Bearer "+pair["access"])
+    assert api_client.get(reverse("user_me")).status_code==401

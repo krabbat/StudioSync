@@ -49,13 +49,15 @@ def token_allowed(user, token):
         return False
     state = TwoFactorSettings.objects.filter(user=user).first()
     if not state or not state.enabled:
-        return not required(user) and (not state or not state.secret or token.get("mfa_version") == str(state.version))
+        # A pending first enrollment must not invalidate the current session,
+        # but disabling an established factor must revoke all older sessions.
+        return not required(user) and (not state or state.last_counter < 0 or token.get("mfa_version") == str(state.version))
     return token.get("mfa_version") == str(state.version)
 
 
 def issue_pair(user, state=None):
     refresh = RefreshToken.for_user(user)
-    if state and state.enabled:
+    if state and (state.enabled or state.last_counter >= 0):
         refresh["mfa_version"] = str(state.version)
     return {"refresh": str(refresh), "access": str(refresh.access_token)}
 
@@ -124,7 +126,7 @@ def login_pair(user, code):
         elif required(user):
             raise PermissionDenied("Für Administratoren muss 2FA vor der externen Freigabe eingerichtet sein.")
         else:
-            return issue_pair(user)
+            return issue_pair(user, state)
     raise AuthenticationFailed({"detail": "Sicherheitscode ungültig oder bereits verwendet.", "code": "otp_invalid"})
 
 
@@ -148,7 +150,7 @@ class TwoFactorView(APIView):
         user = request.user
         password = request.data.get("password")
         if not isinstance(password, str) or not user.check_password(password):
-            raise AuthenticationFailed("Aktuelles Passwort ist falsch.")
+            raise serializers.ValidationError({"detail":"Aktuelles Passwort ist falsch."})
         result = None
         with transaction.atomic():
             user = type(user).objects.select_for_update().get(pk=user.pk)
