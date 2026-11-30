@@ -34,6 +34,7 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
     const [newPassword, setNewPassword] = useState('')
     const [loginEmail,setLoginEmail]=useState('')
     const accessT=useTranslations('FamilyAccess')
+    const guardianT = useTranslations('StudentAdd')
     const [confirmNewPassword, setConfirmNewPassword] = useState('')
     const [passwordSaving, setPasswordSaving] = useState(false)
     const [editingLogin, setEditingLogin] = useState(false)
@@ -123,10 +124,10 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
 
     if (!student) return null
 
-    const firstName = student.first_name || student.user?.first_name || (student.name ? student.name.split(' ')[0] : 'Member')
+    const firstName = student.first_name || student.user?.first_name || (student.name ? student.name.split(' ')[0] : tr('member'))
     const lastName = student.last_name || student.user?.last_name || (student.name ? student.name.split(' ').slice(1).join(' ') : '')
-    const email = student.email || student.user?.email || 'No email provided'
-    const phone = student.phone || student.user?.phone || 'No phone provided'
+    const email = student.email || student.user?.email || tr('notProvided')
+    const phone = student.phone || student.user?.phone || ''
     const fullName = `${firstName} ${lastName}`.trim()
     const instruments = student.instruments || (student.instrument ? [student.instrument] : [])
     const nextLesson = student.next_lesson ? new Date(student.next_lesson) : null
@@ -240,24 +241,24 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                 </div>
 
                 {currentUser?.role === 'admin' && (
-                    <nav aria-label="Schülerprofil-Bereiche" className="flex flex-wrap gap-2">
+                    <nav aria-label={tr('profileSections')} className="flex flex-wrap gap-2">
                         <button type="button" aria-pressed={profileTab === 'profile'}
                             className={profileTab === 'profile'
                                 ? 'rounded-xl bg-primary text-primary-foreground px-5 py-3 font-bold'
                                 : 'rounded-xl bg-white border border-gray-200 px-5 py-3 font-bold'}
-                            onClick={() => setProfileTab('profile')}>Profil</button>
+                            onClick={() => setProfileTab('profile')}>{tr('profileTab')}</button>
                         <button type="button" aria-pressed={profileTab === 'communication'}
                             className={profileTab === 'communication'
                                 ? 'rounded-xl bg-primary text-primary-foreground px-5 py-3 font-bold'
                                 : 'rounded-xl bg-white border border-gray-200 px-5 py-3 font-bold'}
                             onClick={() => setProfileTab('communication')}>
-                            <Mail className="w-4 h-4 inline mr-2" />Kommunikation
+                            <Mail className="w-4 h-4 inline mr-2" /> {tr('communicationTab')}
                         </button>
                         <button type="button" aria-pressed={profileTab === 'family'}
                             className={profileTab === 'family'
                                 ? 'rounded-xl bg-primary text-primary-foreground px-5 py-3 font-bold'
                                 : 'rounded-xl bg-white border border-gray-200 px-5 py-3 font-bold'}
-                            onClick={() => setProfileTab('family')}>Familie</button>
+                            onClick={() => setProfileTab('family')}>{accessT('family')}</button>
                     </nav>
                 )}
 
@@ -295,7 +296,7 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                                         <div className="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center group-hover:bg-blue-50 transition-colors">
                                             <Phone className="w-4 h-4 text-gray-300 group-hover:text-blue-400" />
                                         </div>
-                                        {formatPhoneNumber(phone)}
+                                        {formatPhoneNumber(phone) || tr('notProvided')}
                                     </div>
                                 </div>
                                 <div className="space-y-2 group">
@@ -390,7 +391,7 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                                 </div>
                                 {(student.additional_guardians || []).map((guardian: {first_name: string; last_name: string; phone: string; email?: string}, i: number) => (
                                     <div key={i} className="grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-amber-100 pt-4">
-                                        <div><p className="text-sm text-amber-700">Ansprechpartner {i + 2}</p><p className="font-semibold">{guardian.first_name} {guardian.last_name}</p></div>
+                                        <div><p className="text-sm text-amber-700">{guardianT('contactNumber', { number: i + 2 })}</p><p className="font-semibold">{guardian.first_name} {guardian.last_name}</p></div>
                                         <div><p>{formatPhoneNumber(guardian.phone)}</p>{guardian.email && <p className="break-all">{guardian.email}</p>}</div>
                                     </div>
                                 ))}

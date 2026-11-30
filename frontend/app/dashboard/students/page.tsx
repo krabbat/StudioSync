@@ -160,7 +160,7 @@ export default function StudentsPage() {
     }
 
     const rosterTabs = currentUser?.role === 'admin' ? (
-        <nav className="flex gap-4 border-b border-gray-200" aria-label="Schülerverwaltung">
+        <nav className="flex gap-4 border-b border-gray-200" aria-label={t('rosterTitle')}>
             {(['students','families','groups'] as const).map(tab => <button key={tab} onClick={() => { setRosterTab(tab); if (tab === 'students') refresh() }} className={'px-4 py-3 font-semibold border-b-2 '+(rosterTab===tab?'border-primary text-primary':'border-transparent text-gray-500')}>{groupT(tab==='students'?'students':tab==='families'?'families':'title')}</button>)}
         </nav>
     ) : null

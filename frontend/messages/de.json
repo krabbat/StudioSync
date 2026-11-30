@@ -579,6 +579,10 @@
     "passwordMismatch": "Die Passwörter stimmen nicht überein."
   },
   "StudentProfile": {
+    "member": "Mitglied",
+    "profileSections": "Schülerprofil-Bereiche",
+    "profileTab": "Profil",
+    "communicationTab": "Kommunikation",
     "lessonTotal": "Unterrichtsstunden seit Vertragsbeginn",
     "editLessonTotal": "Gesamtstundenzahl bearbeiten",
     "saveLessonTotal": "Gesamtstundenzahl speichern",
