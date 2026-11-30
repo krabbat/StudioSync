@@ -158,14 +158,14 @@ export default function BillingPage() {
         e.preventDefault()
         if (invoiceKind !== 'single') {
             if (!target || !newInvoice.serviceMonth) {
-                toast.error('Bitte Empfänger und Leistungsmonat auswählen.')
+                toast.error(tr('chooseRecipientMonth'))
                 return
             }
             if (monthsInPeriod(newInvoice.serviceMonth, newInvoice.serviceMonthTo) < 1) {
-                toast.error('Der Endmonat darf nicht vor dem Anfangsmonat liegen.')
+                toast.error(tr('invalidEndMonth'))
                 return
             }
-            if (!window.confirm('Reguläre Rechnung(en) für die ausgewählte Abrechnung erstellen und sofort versenden?')) return
+            if (!window.confirm(tr('confirmGenerateAndSend'))) return
             setCreating(true)
             setSkippedInfo('')
             try {
@@ -179,25 +179,25 @@ export default function BillingPage() {
                 const failed = rows.filter(i=>!i.email_sent)
                 const excluded = (data.skipped || []).map((s:{student:string;code:string;month:string}) =>
                     (target.members.find(m=>m.id===s.student)?.name||s.student) + ' · ' + s.month.slice(0,7) + ': ' +
-                    (s.code==='already_billed'?'bereits abgerechnet':'Vertragsbeginn im Monat – manuell prüfen')).join('; ')
+                    (s.code==='already_billed'?tr('alreadyBilled'):tr('reviewContractStart'))).join('; ')
                 setSkippedInfo(excluded)
-                if (failed.length) toast.error(sent+' versendet, '+failed.length+' als Entwurf: '+failed.map(i=>i.email_error||'Versand nicht bestätigt').join('; '),{duration:10000})
-                else if (sent) toast.success(sent+' Rechnung(en) erstellt und versendet.')
-                else toast('Keine neue Rechnung erstellt.')
+                if (failed.length) toast.error(tr('generationPartial', { sent, failed: failed.length, details: failed.map(i=>i.email_error||tr('deliveryUnconfirmed')).join('; ') }),{duration:10000})
+                else if (sent) toast.success(tr('generatedAndSent', { count: sent }))
+                else toast(tr('noNewInvoices'))
                 refetchInvoices()
                 if (!excluded && !failed.length && sent) setShowCreateModal(false)
             } catch (error:any) {
                 const d=error.response?.data
-                toast.error(typeof d?.detail==='string'?d.detail:'Rechnungserstellung fehlgeschlagen.')
+                toast.error(typeof d?.detail==='string'?d.detail:tr('generationFailed'))
             } finally {setCreating(false)}
             return
         }
         if (newInvoice.serviceMonthTo && !newInvoice.serviceMonth) {
-            toast.error('Bitte zuerst den Anfangsmonat auswählen.')
+            toast.error(tr('chooseStartMonth'))
             return
         }
         if (newInvoice.serviceMonth && monthsInPeriod(newInvoice.serviceMonth, newInvoice.serviceMonthTo) < 1) {
-            toast.error('Der Endmonat darf nicht vor dem Anfangsmonat liegen.')
+            toast.error(tr('invalidEndMonth'))
             return
         }
         setCreating(true)
@@ -223,10 +223,9 @@ export default function BillingPage() {
                 line_items: [{ description: '', quantity: 1, unit_price: '' }]
             })
             if (result.data.email_sent) {
-                toast.success('Rechnung erstellt und per E-Mail versendet.')
+                toast.success(tr('createdAndEmailed'))
             } else {
-                toast.error('Rechnung als Entwurf angelegt, aber nicht versendet: ' +
-                    (result.data.email_error || 'Versand nicht bestätigt.'), { duration: 7500 })
+                toast.error(tr('createdDraftDeliveryFailed', { detail: result.data.email_error || tr('deliveryUnconfirmedSentence') }), { duration: 7500 })
             }
             refetchInvoices()
         } catch (error: any) {
@@ -960,9 +959,9 @@ export default function BillingPage() {
                 <DialogHeader title={tr('newInvoice')} />
                 <DialogContent>
                     <form id="create-invoice-form" onSubmit={handleCreateInvoice} className="space-y-6">
-                        <label className="block text-sm font-semibold">Rechnungsart
+                        <label className="block text-sm font-semibold">{tr('invoiceKind')}
                             <select className="block w-full rounded-xl border p-3 mt-1" value={invoiceKind} onChange={e=>{setInvoiceKind(e.target.value as 'single'|'family'|'group');setTargetId('');setSkippedInfo('')}}>
-                                <option value="single">Einzelrechnung</option><option value="family">Familienrechnung</option><option value="group">Gruppenabrechnung</option>
+                                <option value="single">{tr('singleInvoice')}</option><option value="family">{tr('familyInvoice')}</option><option value="group">{tr('groupBilling')}</option>
                             </select>
                         </label>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -982,12 +981,12 @@ export default function BillingPage() {
                                     ))}
                                 </select>
                             </div> : <div className="space-y-2">
-                                <label className="text-sm font-semibold">{invoiceKind==='family'?'Familie':'Unterrichtsgruppe'}</label>
+                                <label className="text-sm font-semibold">{invoiceKind==='family'?tr('familyTarget'):tr('groupTarget')}</label>
                                 <select required className="w-full rounded-xl border p-3" value={targetId} onChange={e=>{setTargetId(e.target.value);setSkippedInfo('')}}>
-                                    <option value="">Bitte auswählen</option>
+                                    <option value="">{tr('chooseTarget')}</option>
                                     {(invoiceKind==='family'?targets?.families:targets?.groups)?.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}
                                 </select>
-                                {targetError&&<p className="text-sm text-red-600">Familien und Gruppen konnten nicht geladen werden.</p>}
+                                {targetError&&<p className="text-sm text-red-600">{tr('targetsLoadFailed')}</p>}
                             </div>}
                             <div className="space-y-2">
                                 <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('dueDate')}</label>
@@ -1000,7 +999,7 @@ export default function BillingPage() {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label htmlFor="invoice-service-from" className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Leistungszeitraum von (Monat)</label>
+                                <label htmlFor="invoice-service-from" className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('serviceFrom')}</label>
                                 <input
                                     id="invoice-service-from"
                                     required={invoiceKind!=='single'}
@@ -1011,7 +1010,7 @@ export default function BillingPage() {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label htmlFor="invoice-service-to" className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Leistungszeitraum bis (optional)</label>
+                                <label htmlFor="invoice-service-to" className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('serviceTo')}</label>
                                 <input
                                     id="invoice-service-to"
                                     type="month"
@@ -1025,17 +1024,17 @@ export default function BillingPage() {
                             {newInvoice.serviceMonth && (
                                 <p className="md:col-span-2 text-xs text-gray-500">
                                     {newInvoice.serviceMonthTo
-                                        ? `${monthsInPeriod(newInvoice.serviceMonth, newInvoice.serviceMonthTo)} Monate – Betrag aus Monatsbeitrag × Anzahl der Monate`
-                                        : 'Ein Monat – Feld „Bis“ bleibt leer.'}
-                                    {' '}{invoiceKind==='single'?'Der Rechnungsbetrag kann weiterhin manuell angepasst werden.':'Pro Monat werden separate Rechnungen gemäß den bestehenden Verträgen erzeugt.'}
+                                        ? tr('monthsInPeriod', { count: monthsInPeriod(newInvoice.serviceMonth, newInvoice.serviceMonthTo) })
+                                        : tr('oneMonthPeriod')}
+                                    {' '}{invoiceKind==='single'?tr('singleAmountEditable'):tr('recurringInvoicesEachMonth')}
                                 </p>
                             )}
                         </div>
 
                         {invoiceKind!=='single' && <div className="space-y-3">
-                            <p className="text-sm text-gray-600">{invoiceKind==='group'?'Gruppenmitglieder werden nach ihrer bestehenden Abrechnungsvereinbarung abgerechnet. Bei gemeinsamer Familienabrechnung werden auch die übrigen abrechnungsfähigen Familienmitglieder berücksichtigt.':'Die hinterlegte Einzel- oder Sammelabrechnung der Familie wird verwendet.'}</p>
-                            {target?.members.map(m=><div key={m.id} className="flex justify-between text-sm border-b py-2"><span>{m.name}{m.family?' · '+m.family:''}</span><span>{money(Number(m.monthly_amount))}/Monat</span></div>)}
-                            <p className="text-xs text-gray-500">Bereits abgerechnete Monate und Vertragsbeginn innerhalb eines Monats werden übersprungen. Die Liste zeigt Vertragsbeträge vor dieser Prüfung.</p>
+                            <p className="text-sm text-gray-600">{invoiceKind==='group'?tr('groupBillingHint'):tr('familyBillingHint')}</p>
+                            {target?.members.map(m=><div key={m.id} className="flex justify-between text-sm border-b py-2"><span>{m.name}{m.family?' · '+m.family:''}</span><span>{tr('memberMonthlyAmount', { amount: money(Number(m.monthly_amount)) })}</span></div>)}
+                            <p className="text-xs text-gray-500">{tr('skippedMonthHint')}</p>
                             {skippedInfo&&<p role="status" className="text-sm text-amber-700">{skippedInfo}</p>}
                         </div>}
                         {invoiceKind==='single' && <><div className="space-y-4">
