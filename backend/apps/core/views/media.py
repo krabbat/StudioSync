@@ -1,9 +1,4 @@
-"""Authenticated downloads for private uploads.
-
-Logos, covers, avatars, and band photos stay reachable without a session
-because public studio pages render them. Everything else, including signed
-documents and the resource library, requires a logged-in user.
-"""
+"""Object-scoped downloads. Only studio logos and covers are public."""
 
 from pathlib import Path
 
@@ -14,10 +9,11 @@ from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
 from django.db.models import Q
 from apps.core.tenancy import studios_for_request
-from apps.core.models import SignedDocument
+from apps.core.models import SignedDocument, User, Band, Student
 from apps.resources.models import Resource
 
-PUBLIC_PREFIXES = ("avatars/", "studio_logos/", "studio_covers/", "bands/")
+PUBLIC_PREFIXES = ("studio_logos/", "studio_covers/")
+IMAGE_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".gif": "image/gif", ".webp": "image/webp"}
 
 
 class ProtectedMediaView(APIView):
@@ -35,14 +31,41 @@ class ProtectedMediaView(APIView):
             raise Http404
 
         if relative.startswith(PUBLIC_PREFIXES):
-            return FileResponse(full.open("rb"))
+            if full.suffix.lower() not in IMAGE_TYPES:
+                raise Http404
+            response = FileResponse(full.open("rb"), content_type=IMAGE_TYPES[full.suffix.lower()])
+            response["X-Content-Type-Options"] = "nosniff"
+            return response
 
         user = request.user
         if not user.is_authenticated:
             return JsonResponse({"detail": "Authentication required."}, status=401)
         studios = studios_for_request(request)
         allowed = False
-        if relative.startswith("resources/"):
+        if relative.startswith("avatars/"):
+            owners = User.objects.filter(avatar=relative)
+            allowed = owners.filter(pk=user.pk).exists()
+            if not allowed and user.role == "admin":
+                allowed = owners.filter(
+                    Q(student_profile__studio__in=studios)|Q(teacher_profile__studio__in=studios)|
+                    Q(primary_parent_families__studio__in=studios)|Q(secondary_parent_families__studio__in=studios)|
+                    Q(family_access_grants__family__studio__in=studios)
+                ).exists()
+            elif not allowed and user.role == "teacher" and hasattr(user, "teacher_profile"):
+                allowed = owners.filter(student_profile__primary_teacher=user.teacher_profile).exists()
+            if not allowed and user.role in ("student", "teacher"):
+                allowed = owners.filter(teacher_profile__studio__in=studios, teacher_profile__is_active=True).exists()
+            if not allowed and user.role in ("student", "parent"):
+                from apps.core.views.family_access import portal_grants, allowed_students
+                allowed = any(allowed_students(grant).filter(user__in=owners).exists()
+                              for grant in portal_grants(user))
+        elif relative.startswith("bands/"):
+            bands = Band.objects.filter(photo=relative, studio__in=studios)
+            if user.role in ("admin", "teacher"):
+                allowed = bands.exists()
+            elif user.role == "student":
+                allowed = bands.filter(members__user=user).exists()
+        elif relative.startswith("resources/"):
             resources = Resource.objects.filter(file=relative, studio__in=studios)
             if user.role in ("admin", "teacher"):
                 allowed = resources.exists()
@@ -58,7 +81,12 @@ class ProtectedMediaView(APIView):
                 allowed = docs.filter(student__user=user, signer_user=user).exists()
         if not allowed:
             raise Http404
-        response = FileResponse(full.open("rb"))
+        if relative.startswith(("avatars/", "bands/")):
+            if full.suffix.lower() not in IMAGE_TYPES:
+                raise Http404
+            response = FileResponse(full.open("rb"), content_type=IMAGE_TYPES[full.suffix.lower()])
+        else:
+            response = FileResponse(full.open("rb"))
         response["Cache-Control"] = "private, no-store"
         response["X-Content-Type-Options"] = "nosniff"
         response["Content-Security-Policy"] = "sandbox; default-src 'none'"

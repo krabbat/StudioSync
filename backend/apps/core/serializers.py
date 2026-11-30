@@ -541,7 +541,8 @@ class PublicTeacherSerializer(serializers.ModelSerializer):
 
     def get_avatar(self, obj):
         """Return relative URL for avatar to work with frontend proxy"""
-        if obj.user.avatar:
+        actor = getattr(self.context.get("request"), "user", None)
+        if actor and actor.is_authenticated and obj.user.avatar:
             return obj.user.avatar.url
         return None
 

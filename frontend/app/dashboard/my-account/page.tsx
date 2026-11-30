@@ -1,5 +1,6 @@
 'use client'
 
+import PrivateImage from '@/components/PrivateImage'
 import { useEffect, useState, type FormEvent, type ChangeEvent } from 'react'
 import { useTranslations } from 'next-intl'
 import { UserRound, Camera, KeyRound } from 'lucide-react'
@@ -179,7 +180,7 @@ export default function MyAccountPage() {
                         <h2 className="text-xl font-bold">{t('personal')}</h2>
                         <div className="flex flex-wrap items-center gap-5">
                             <div className="h-20 w-20 overflow-hidden rounded-2xl bg-gray-100 flex items-center justify-center">
-                                {photo ? <img src={photo} alt={t('photo')} className="w-full h-full object-cover" /> :
+                                {photo ? <PrivateImage src={photo} alt={t('photo')} className="w-full h-full object-cover" /> :
                                     <UserRound className="h-9 w-9 text-gray-400" />}
                             </div>
                             <div className="space-y-2">

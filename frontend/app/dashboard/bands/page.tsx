@@ -1,5 +1,6 @@
 'use client'
 
+import PrivateImage from '@/components/PrivateImage'
 import { useTranslations } from 'next-intl'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
@@ -255,7 +256,7 @@ export default function BandsPage() {
                                         <div className="relative">
                                             {band.photo ? (
                                                 <div className="w-20 h-20 rounded-2xl overflow-hidden border-4 border-white shadow-xl group-hover:scale-110 transition-transform duration-500 bg-gray-50">
-                                                    <img src={band.photo} alt={band.name} className="w-full h-full object-cover" />
+                                                    <PrivateImage src={band.photo} alt={band.name} className="w-full h-full object-cover" />
                                                 </div>
                                             ) : (
                                                 <div className="w-20 h-20 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-xl group-hover:rotate-6 transition-transform border-4 border-white">
@@ -367,7 +368,7 @@ export default function BandsPage() {
                                                     <div className="relative">
                                                         {band.photo ? (
                                                             <div className="w-14 h-14 rounded-xl overflow-hidden border-2 border-white shadow-md bg-gray-50">
-                                                                <img src={band.photo} alt={band.name} className="w-full h-full object-cover" />
+                                                                <PrivateImage src={band.photo} alt={band.name} className="w-full h-full object-cover" />
                                                             </div>
                                                         ) : (
                                                             <div className="w-14 h-14 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-md border-2 border-white">
@@ -482,7 +483,7 @@ export default function BandsPage() {
                             <div className="group relative w-full h-48 bg-gray-50 border-2 border-dashed border-gray-200 rounded-[2rem] overflow-hidden hover:border-primary hover:bg-gray-100 transition-all cursor-pointer">
                                 {formData.photoPreview ? (
                                     <>
-                                        <img src={formData.photoPreview} className="w-full h-full object-cover" alt="Band Preview" />
+                                        <PrivateImage src={formData.photoPreview} className="w-full h-full object-cover" alt="Band Preview" />
                                         <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500">
                                             <Camera className="w-10 h-10 text-white mb-2" />
                                             <span className="text-[10px] font-black text-white uppercase tracking-widest">{t('changePhoto')}</span>

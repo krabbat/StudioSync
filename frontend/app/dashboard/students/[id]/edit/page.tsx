@@ -1,5 +1,6 @@
 'use client'
 
+import PrivateImage from '@/components/PrivateImage'
 import { useTranslations } from 'next-intl'
 import { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
@@ -251,7 +252,7 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                     <div className="flex flex-wrap items-center gap-5 mb-8">
                         <div className="h-20 w-20 overflow-hidden rounded-2xl border border-gray-200 bg-gray-100 flex items-center justify-center">
                             {avatarPreview || avatarUrl ? (
-                                <img src={avatarPreview || proxyFileUrl(avatarUrl) || undefined} alt="Profilfoto" className="h-full w-full object-cover" />
+                                <PrivateImage src={avatarPreview || proxyFileUrl(avatarUrl) || undefined} alt="Profilfoto" className="h-full w-full object-cover" />
                             ) : <User className="h-9 w-9 text-gray-400" />}
                         </div>
                         <div className="space-y-2">

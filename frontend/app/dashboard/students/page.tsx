@@ -1,5 +1,6 @@
 'use client'
 
+import PrivateImage from '@/components/PrivateImage'
 import { useState, useEffect } from 'react'
 import FamilyManagement from '@/components/FamilyManagement'
 import TeachingGroupManagement from '@/components/TeachingGroupManagement'
@@ -311,7 +312,7 @@ export default function StudentsPage() {
                                         <div className="flex items-center gap-4">
                                             <div className="w-12 h-12 rounded-2xl bg-gray-50 flex items-center justify-center border-2 border-white shadow-sm overflow-hidden group-hover:scale-105 transition-all">
                                                 {student.avatar || student.user?.avatar ? (
-                                                    <img
+                                                    <PrivateImage
                                                         src={proxyFileUrl(student.avatar || student.user?.avatar) || undefined}
                                                         alt={t('studentPhoto', { name: student.name || '' })}
                                                         className="w-full h-full object-cover"

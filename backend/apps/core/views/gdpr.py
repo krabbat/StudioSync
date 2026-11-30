@@ -14,6 +14,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from apps.lessons.models import Lesson
+from apps.core.security import redact_preferences
 
 try:
     from apps.billing.models import Payment
@@ -42,7 +43,7 @@ def export_my_data(request):
             "role": user.role,
             "timezone": user.timezone,
             "created_at": user.created_at.isoformat() if user.created_at else None,
-            "preferences": user.preferences,
+            "preferences": redact_preferences(user.preferences, include_technical=False),
         },
         "lessons": [],
         "payments": [],

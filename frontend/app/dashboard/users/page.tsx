@@ -1,5 +1,6 @@
 'use client'
 
+import PrivateImage from '@/components/PrivateImage'
 import { useTranslations } from 'next-intl'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
@@ -366,7 +367,7 @@ export default function UsersPage() {
                                         <div className="flex items-center gap-4">
                                             <div className="w-12 h-12 bg-gray-50 rounded-2xl flex items-center justify-center text-gray-900 font-black text-sm border-2 border-white shadow-sm overflow-hidden group-hover:scale-105 transition-transform">
                                                 {user.avatar ? (
-                                                    <img src={user.avatar} alt={user.full_name} className="w-full h-full object-cover" />
+                                                    <PrivateImage src={user.avatar} alt={user.full_name} className="w-full h-full object-cover" />
                                                 ) : (
                                                     (user.first_name || user.email)[0].toUpperCase()
                                                 )}
@@ -508,7 +509,7 @@ export default function UsersPage() {
                         <div className="flex flex-wrap items-center gap-4">
                             <div className="w-20 h-20 rounded-full overflow-hidden border border-gray-200 bg-gray-100 flex items-center justify-center">
                                 {avatarPreview || selectedUser?.avatar ? (
-                                    <img src={avatarPreview || selectedUser.avatar} alt={t('photoPreview')} className="w-full h-full object-cover" />
+                                    <PrivateImage src={avatarPreview || selectedUser.avatar} alt={t('photoPreview')} className="w-full h-full object-cover" />
                                 ) : (
                                     <User className="w-8 h-8 text-gray-400" />
                                 )}

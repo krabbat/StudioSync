@@ -18,7 +18,7 @@ export function proxyFileUrl(url: string | null): string | null {
         // Extract just the path (e.g. /media/resources/2026/02/file.pdf)
         // and serve it through Next.js which proxies /media/* → backend container
         if (parsed.pathname.startsWith('/media/')) {
-            return parsed.pathname
+            return parsed.pathname + parsed.search
         }
         return url
     } catch {
@@ -27,7 +27,7 @@ export function proxyFileUrl(url: string | null): string | null {
     }
 }
 
-const PUBLIC_MEDIA_PREFIXES = ['/media/avatars/', '/media/studio_logos/', '/media/studio_covers/', '/media/bands/']
+const PUBLIC_MEDIA_PREFIXES = ['/media/studio_logos/', '/media/studio_covers/']
 
 export function isPublicMediaPath(url: string): boolean {
     return PUBLIC_MEDIA_PREFIXES.some((prefix) => url.startsWith(prefix))

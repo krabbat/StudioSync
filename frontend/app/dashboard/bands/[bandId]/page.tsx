@@ -1,5 +1,6 @@
 'use client'
 
+import PrivateImage from '@/components/PrivateImage'
 import { useTranslations } from 'next-intl'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
@@ -326,7 +327,7 @@ export default function BandDetailPage() {
                     <div className="relative">
                         {band.photo ? (
                             <div className="w-32 h-32 rounded-3xl overflow-hidden border-4 border-white shadow-xl bg-gray-50">
-                                <img src={band.photo} alt={band.name} className="w-full h-full object-cover" />
+                                <PrivateImage src={band.photo} alt={band.name} className="w-full h-full object-cover" />
                             </div>
                         ) : (
                             <div className="w-32 h-32 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-3xl flex items-center justify-center shadow-xl border-4 border-white">

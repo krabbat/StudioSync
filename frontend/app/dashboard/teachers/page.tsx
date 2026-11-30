@@ -1,5 +1,6 @@
 'use client'
 
+import PrivateImage from '@/components/PrivateImage'
 import { useTranslations } from 'next-intl'
 import { useStudioFormatting } from '@/lib/useStudioFormatting'
 import { useState, useEffect } from 'react'
@@ -325,7 +326,7 @@ export default function InstructorsPage() {
                                         <div className="flex items-center gap-4">
                                             <div className="w-14 h-14 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-900 font-black text-lg border-2 border-white shadow-sm overflow-hidden group-hover:scale-105 transition-all">
                                                 {teacher.avatar ? (
-                                                    <img src={teacher.avatar} alt="" className="w-full h-full object-cover" />
+                                                    <PrivateImage src={teacher.avatar} alt="" className="w-full h-full object-cover" />
                                                 ) : (
                                                     teacher.first_name[0].toUpperCase()
                                                 )}
@@ -419,7 +420,7 @@ export default function InstructorsPage() {
                         <div className="flex flex-wrap items-center gap-4">
                             <div className="w-20 h-20 rounded-full bg-gray-100 border border-gray-200 overflow-hidden flex items-center justify-center">
                                 {avatarPreview || selectedTeacher?.avatar ? (
-                                    <img src={avatarPreview || selectedTeacher?.avatar} alt={tr('photoPreview')} className="w-full h-full object-cover" />
+                                    <PrivateImage src={avatarPreview || selectedTeacher?.avatar} alt={tr('photoPreview')} className="w-full h-full object-cover" />
                                 ) : (
                                     <Camera className="w-8 h-8 text-gray-400" />
                                 )}

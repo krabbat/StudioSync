@@ -1,5 +1,6 @@
 'use client'
 
+import PrivateImage from '@/components/PrivateImage'
 import { useTranslations } from 'next-intl'
 import { useState, useRef, useEffect, KeyboardEvent, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
@@ -688,7 +689,7 @@ function GeneralSettingsContents() {
                                 <div className="relative group">
                                     <div className="w-20 h-20 rounded-full overflow-hidden bg-gray-100 border-2 border-gray-200">
                                         {currentUser?.avatar ? (
-                                            <img src={currentUser.avatar} alt={t('avatarAlt')} className="w-full h-full object-cover" />
+                                            <PrivateImage src={currentUser.avatar} alt={t('avatarAlt')} className="w-full h-full object-cover" />
                                         ) : (
                                             <div className="w-full h-full flex items-center justify-center text-gray-400 text-xl font-bold">
                                                 {currentUser?.first_name?.[0]}{currentUser?.last_name?.[0]}

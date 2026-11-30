@@ -1,5 +1,6 @@
 "use client";
 
+import PrivateImage from '@/components/PrivateImage'
 import { createElement, useState, useEffect, useRef, type CSSProperties } from "react";
 import { useUser } from "@/contexts/UserContext";
 import { useRouter } from "next/navigation";
@@ -345,7 +346,7 @@ export default function DashboardHeader({ compact = false }: DashboardHeaderProp
                   className="w-8 h-8 rounded-full overflow-hidden ring-2"
                   style={{ "--tw-ring-color": H.border } as CSSProperties}
                 >
-                  <img
+                  <PrivateImage
                     src={currentUser.avatar}
                     alt={currentUser.full_name}
                     className="w-full h-full object-cover"

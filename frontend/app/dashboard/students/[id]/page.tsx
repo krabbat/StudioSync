@@ -1,5 +1,6 @@
 'use client'
 
+import PrivateImage from '@/components/PrivateImage'
 import { useTranslations, useLocale } from 'next-intl'
 import { useEffect, useState, use } from 'react'
 import { useRouter } from 'next/navigation'
@@ -146,7 +147,7 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                             </button>
                         </div>
                         <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden p-2 sm:p-3">
-                            {photoUrl && <img src={photoUrl} alt={tr('studentPhoto', { name: fullName })}
+                            {photoUrl && <PrivateImage src={photoUrl} alt={tr('studentPhoto', { name: fullName })}
                                 className="block h-auto w-auto max-h-[calc(100dvh-7rem)] max-w-full object-contain" />}
                         </div>
                     </DialogPanel>
@@ -189,7 +190,7 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                             <div className="w-36 h-36 rounded-[2rem] bg-gray-100 flex items-center justify-center border-4 border-white overflow-hidden shadow-inner">
                                 {student.avatar || student.user?.avatar ? (
                                     <button type="button" onClick={() => { if (photoUrl) setPhotoOpen(true) }} aria-haspopup="dialog" title={tr('openPhoto')} aria-label={tr('openPhoto')} className="w-full h-full cursor-zoom-in">
-                                        <img src={photoUrl || undefined} alt={tr('studentPhoto', { name: fullName })} className="w-full h-full object-cover" />
+                                        <PrivateImage src={photoUrl || undefined} alt={tr('studentPhoto', { name: fullName })} className="w-full h-full object-cover" />
                                     </button>
                                 ) : (
                                     <span className="text-4xl font-black text-gray-400 uppercase tracking-tighter">

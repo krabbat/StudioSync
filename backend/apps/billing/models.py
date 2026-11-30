@@ -11,6 +11,7 @@ from django.db import models
 from django.utils import timezone
 
 from apps.core.models import Band, Studio, User
+from apps.core.encrypted_fields import EncryptedSecretField
 
 
 class StudentBillingProfile(models.Model):
@@ -478,7 +479,7 @@ class BillingRunItem(models.Model):
 class PaymentReconciliationConfig(models.Model):
     studio = models.OneToOneField(Studio, on_delete=models.CASCADE, related_name="payment_reconciliation")
     paypal_client_id = models.CharField(max_length=255, blank=True)
-    paypal_secret = models.TextField(blank=True)
+    paypal_secret = EncryptedSecretField(blank=True)
     import_from = models.DateField(null=True, blank=True)
     automatic = models.BooleanField(default=False)
     frequency = models.PositiveSmallIntegerField(default=1)

@@ -11,6 +11,7 @@ from django.db import models
 from django.utils import timezone
 
 from .validators import validate_avatar, validate_image
+from .encrypted_fields import EncryptedPreferencesField
 
 
 class UserManager(BaseUserManager):
@@ -65,7 +66,7 @@ class User(AbstractBaseUser, PermissionsMixin):
     )
 
     # Preferences stored as JSON
-    preferences = models.JSONField(default=dict, blank=True)
+    preferences = EncryptedPreferencesField(default=dict, blank=True)
 
     # Flags
     is_active = models.BooleanField(default=True)
