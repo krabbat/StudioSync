@@ -1,6 +1,8 @@
 'use client';
 
-import { useTranslations } from 'next-intl'
+import { useState, useTransition } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { setLocale } from '@/i18n/actions';
 import Link from 'next/link';
 import { useUser } from '@/contexts/UserContext';
 import { useFeatureFlags } from '@/hooks/useFeatureFlags';
@@ -23,6 +25,21 @@ import {
 
 export default function SettingsHubPage() {
     const tr = useTranslations('SettingsHub')
+    const locale = useLocale();
+    const [isSavingLanguage, startSavingLanguage] = useTransition();
+    const [languageSaveFailed, setLanguageSaveFailed] = useState(false);
+
+    function changeLanguage(language: string) {
+        setLanguageSaveFailed(false);
+        startSavingLanguage(async () => {
+            try {
+                await setLocale(language);
+            } catch {
+                setLanguageSaveFailed(true);
+            }
+        });
+    }
+
 const SECTIONS = [
     {
         title: tr('sectionAccount'),
@@ -116,6 +133,23 @@ const SECTIONS = [
             <header className="pt-8 pb-8">
                 <h1 className="text-3xl font-black text-gray-900 tracking-tight">{tr('settings')}</h1>
                 <p className="text-gray-500 mt-1 font-medium">{currentUser?.role === 'student' ? tr('systemSettingsDescription') : tr('manageYourAccountStudioAndIntegrations')}</p>
+                <div className="mt-4">
+                    <label className="flex flex-wrap items-center gap-2 text-sm font-medium text-gray-700">
+                        {tr('language')}
+                        <select
+                            className="min-h-11 rounded-lg border border-gray-200 bg-white px-3 text-gray-900"
+                            value={locale}
+                            disabled={isSavingLanguage}
+                            onChange={event => changeLanguage(event.target.value)}
+                        >
+                            <option value="de" lang="de">Deutsch</option>
+                            <option value="en" lang="en">English</option>
+                        </select>
+                    </label>
+                    {languageSaveFailed && (
+                        <p role="alert" className="mt-1 text-sm text-red-600">{tr('languageSaveFailed')}</p>
+                    )}
+                </div>
             </header>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

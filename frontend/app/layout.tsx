@@ -4,6 +4,7 @@ import { Inter } from 'next/font/google'
 import { Providers } from '@/components/Providers'
 import GoogleCastScript from '@/components/GoogleCastScript'
 import {NextIntlClientProvider} from 'next-intl';
+import {getLocale} from 'next-intl/server';
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -23,13 +24,15 @@ export const viewport = {
     userScalable: false,
 }
 
-export default function RootLayout({
+export default async function RootLayout({
     children,
 }: {
     children: React.ReactNode
 }) {
+    const locale = await getLocale()
+
     return (
-        <html lang="de" suppressHydrationWarning>
+        <html lang={locale} suppressHydrationWarning>
             <body className={`${inter.className} antialiased`} suppressHydrationWarning>
                 <NextIntlClientProvider>
                     <Providers>

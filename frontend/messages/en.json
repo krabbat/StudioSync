@@ -584,6 +584,8 @@
     "savePassword": "Activate student login"
   },
   "SettingsHub": {
+    "language": "Language",
+    "languageSaveFailed": "The language preference could not be saved.",
     "sectionAccount": "Account",
     "sectionAccountDescription": "Profile photo, name, bio, and primary instrument",
     "sectionSecurity": "Security",

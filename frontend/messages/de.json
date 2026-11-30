@@ -584,6 +584,8 @@
     "savePassword": "Schülerzugang aktivieren"
   },
   "SettingsHub": {
+    "language": "Sprache",
+    "languageSaveFailed": "Die Sprache konnte nicht gespeichert werden.",
     "sectionAccount": "Konto",
     "sectionAccountDescription": "Profilfoto, Name, Beschreibung und Hauptinstrument",
     "sectionSecurity": "Sicherheit",
