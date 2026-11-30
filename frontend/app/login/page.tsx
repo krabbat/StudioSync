@@ -7,7 +7,7 @@ import Link from 'next/link'
 import {useRouter} from 'next/navigation'
 import { Logo } from '@/components/Logo'
 import {useTranslations} from 'next-intl'
-import { INTERNATIONAL_EMAIL_PATTERN, INTERNATIONAL_EMAIL_HINT } from '@/lib/internationalEmail'
+import { INTERNATIONAL_EMAIL_PATTERN } from '@/lib/internationalEmail'
 
 const A = {
     bg: '#faf7f2',
@@ -43,6 +43,7 @@ const DEMO_USERS = [
 
 export default function LoginPage() {
     const t = useTranslations('Login')
+    const common = useTranslations('Common')
     const { login, currentUser } = useUser()
     const router = useRouter()
     useEffect(()=>{if(currentUser)router.replace('/dashboard')},[currentUser,router])
@@ -193,7 +194,7 @@ export default function LoginPage() {
                                         <Mail className="h-4 w-4" style={{ color: A.faint }} />
                                     </div>
                                     <input
-                                        id="email" name="email" type="text" inputMode="email" pattern={INTERNATIONAL_EMAIL_PATTERN} title={INTERNATIONAL_EMAIL_HINT} autoComplete="email" required
+                                        id="email" name="email" type="text" inputMode="email" pattern={INTERNATIONAL_EMAIL_PATTERN} title={common('internationalEmailHint')} autoComplete="email" required
                                         value={email} onChange={e => setEmail(e.target.value)}
                                         className={inp}
                                         style={{ paddingLeft: '2.375rem', paddingRight: '0.875rem', backgroundColor: A.bg, borderColor: A.border, color: A.text }}
@@ -224,11 +225,11 @@ export default function LoginPage() {
                                 </div>
                             </div>
 
-                            {otpRequired&&<label className="block text-sm">Sicherheitscode aus Authy oder Wiederherstellungscode
+                            {otpRequired&&<label className="block text-sm">{t('securityCode')}
                                 <input autoFocus required autoComplete="one-time-code" className="block w-full border rounded-xl p-3 mt-1" value={otp} onChange={e=>setOtp(e.target.value)} />
                             </label>}
                             <div className="flex items-center justify-between">
-                                <span className="text-sm" style={{ color: A.muted }}>Angemeldet bleiben</span>
+                                <span className="text-sm" style={{ color: A.muted }}>{t('rememberMe')}</span>
                                 <Link
                                     href="/forgot-password"
                                     className="text-sm font-semibold transition-colors"

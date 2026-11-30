@@ -1,4 +1,18 @@
 {
+  "AppShell": {
+    "title": "StudioSync – Musikunterricht verwalten",
+    "description": "Verwalte dein Studio, deine Schüler und deine Termine an einem Ort.",
+    "errorTitle": "Ein Fehler ist aufgetreten!",
+    "unexpectedError": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuche es erneut.",
+    "retry": "Erneut versuchen",
+    "goHome": "Zur Startseite",
+    "errorDetails": "Fehlerdetails",
+    "loadingStudioSync": "StudioSync wird geladen…",
+    "pleaseWait": "Bitte warte einen Moment.",
+    "connectionUnavailable": "StudioSync ist momentan nicht erreichbar.",
+    "connectionRetryHint": "Die Anmeldung bleibt gespeichert. Sobald die Verbindung wieder verfügbar ist, wird sie erneut geprüft.",
+    "signOut": "Abmelden"
+  },
   "FamilyContactImport": {
     "importPerson": "Als Ansprechpartner übernehmen",
     "importEmergency": "Hinterlegte Notfallkontakte übernehmen",
@@ -238,6 +252,7 @@
     "cancel": "Abbrechen"
   },
   "Common": {
+    "internationalEmailHint": "Gültige E-Mail-Adresse (auch mit ä, ö, ü, ß)",
     "save": "Speichern",
     "cancel": "Abbrechen",
     "delete": "Löschen",
@@ -247,6 +262,7 @@
     "loading": "Wird geladen..."
   },
   "Login": {
+    "securityCode": "Sicherheitscode aus Authy oder Wiederherstellungscode",
     "signIn": "Anmelden",
     "welcomeBack": "Willkommen zurück.",
     "tagline": "Deine Auftritte, Bands und Buchungen warten auf dich.",
@@ -301,6 +317,12 @@
     "terms": "Nutzungsbedingungen"
   },
   "Sidebar": {
+    "mainNavigation": "StudioSync-Hauptnavigation",
+    "mainMenu": "Hauptmenü",
+    "collapseMenu": "Menü einklappen",
+    "expandMenu": "Menü aufklappen",
+    "collapseStudioSyncMenu": "StudioSync-Menü einklappen",
+    "expandStudioSyncMenu": "StudioSync-Menü aufklappen",
     "overview": "Übersicht",
     "management": "Verwaltung",
     "tools": "Werkzeuge",

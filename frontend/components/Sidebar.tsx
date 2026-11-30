@@ -161,7 +161,7 @@ export default function Sidebar({ isOpen, onClose, onOpen }: SidebarProps) {
         <aside
             ref={sidebarRef}
             className={`studiosync-sidebar ${isOpen ? 'is-expanded' : 'is-collapsed'}`}
-            aria-label="StudioSync-Hauptnavigation"
+            aria-label={t('mainNavigation')}
             style={{ backgroundColor: S.bg }}
         >
             <div className="studiosync-sidebar-header">
@@ -169,8 +169,8 @@ export default function Sidebar({ isOpen, onClose, onOpen }: SidebarProps) {
                     type="button"
                     className="studiosync-sidebar-toggle"
                     onClick={toggleNavigation}
-                    title={isOpen ? 'Menü einklappen' : 'Menü aufklappen'}
-                    aria-label={isOpen ? 'StudioSync-Menü einklappen' : 'StudioSync-Menü aufklappen'}
+                    title={isOpen ? t('collapseMenu') : t('expandMenu')}
+                    aria-label={isOpen ? t('collapseStudioSyncMenu') : t('expandStudioSyncMenu')}
                     aria-expanded={isOpen}
                 >
                     {isOpen ? <PanelLeftClose size={21} /> : <PanelLeftOpen size={21} />}
@@ -178,7 +178,7 @@ export default function Sidebar({ isOpen, onClose, onOpen }: SidebarProps) {
                 <span className="studiosync-sidebar-label studiosync-sidebar-brand">StudioSync</span>
             </div>
 
-            <nav className="studiosync-sidebar-nav" aria-label="Hauptmenü">
+            <nav className="studiosync-sidebar-nav" aria-label={t('mainMenu')}>
                 {sections.map((section, sectionIdx) => {
                     if (section.roles && (!currentUser || !section.roles.includes(currentUser.role))) return null
                     const items = section.items.filter((item) => {

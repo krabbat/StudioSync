@@ -1,4 +1,18 @@
 {
+  "AppShell": {
+    "title": "StudioSync - Music Studio Management",
+    "description": "Sync your studio, students, and schedule — all in one place",
+    "errorTitle": "Something went wrong!",
+    "unexpectedError": "An unexpected error occurred. Please try again.",
+    "retry": "Try again",
+    "goHome": "Go to home",
+    "errorDetails": "Error details",
+    "loadingStudioSync": "Loading StudioSync...",
+    "pleaseWait": "Please wait a moment",
+    "connectionUnavailable": "StudioSync is currently unavailable.",
+    "connectionRetryHint": "Your sign-in is saved and will be checked again when the connection is restored.",
+    "signOut": "Sign out"
+  },
   "FamilyContactImport": {
     "importPerson": "Use as contact",
     "importEmergency": "Import saved emergency contacts",
@@ -238,6 +252,7 @@
     "cancel": "Cancel"
   },
   "Common": {
+    "internationalEmailHint": "Valid email address (including ä, ö, ü and ß)",
     "save": "Save",
     "cancel": "Cancel",
     "delete": "Delete",
@@ -247,6 +262,7 @@
     "loading": "Loading..."
   },
   "Login": {
+    "securityCode": "Security code from Authy or recovery code",
     "signIn": "Sign in",
     "welcomeBack": "Welcome back.",
     "tagline": "Your gigs, bands, and bookings are waiting.",
@@ -301,6 +317,12 @@
     "terms": "Terms of Service"
   },
   "Sidebar": {
+    "mainNavigation": "StudioSync main navigation",
+    "mainMenu": "Main menu",
+    "collapseMenu": "Collapse menu",
+    "expandMenu": "Expand menu",
+    "collapseStudioSyncMenu": "Collapse StudioSync menu",
+    "expandStudioSyncMenu": "Expand StudioSync menu",
     "overview": "Overview",
     "management": "Management",
     "tools": "Tools",

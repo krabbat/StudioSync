@@ -4,16 +4,20 @@ import { Inter } from 'next/font/google'
 import { Providers } from '@/components/Providers'
 import GoogleCastScript from '@/components/GoogleCastScript'
 import {NextIntlClientProvider} from 'next-intl';
-import {getLocale} from 'next-intl/server';
+import {getLocale, getTranslations} from 'next-intl/server';
 
 const inter = Inter({ subsets: ['latin'] })
 
-export const metadata: Metadata = {
-    title: 'StudioSync - Music Studio Management',
-    description: 'Sync your studio, students, and schedule — all in one place',
-    icons: {
-        icon: process.env.NODE_ENV === 'development' ? '/logo-dev.svg' : '/logo.png',
-        apple: '/logo.png'
+export async function generateMetadata(): Promise<Metadata> {
+    const t = await getTranslations('AppShell')
+
+    return {
+        title: t('title'),
+        description: t('description'),
+        icons: {
+            icon: process.env.NODE_ENV === 'development' ? '/logo-dev.svg' : '/logo.png',
+            apple: '/logo.png'
+        }
     }
 }
 
