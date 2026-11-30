@@ -1,6 +1,9 @@
 from django.contrib.auth import get_user_model
 from rest_framework import serializers
-from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer, TokenRefreshSerializer
+from rest_framework_simplejwt.tokens import RefreshToken
+from rest_framework_simplejwt.token_blacklist.models import OutstandingToken
+from rest_framework_simplejwt.utils import datetime_from_epoch
 
 User = get_user_model()
 
@@ -44,3 +47,20 @@ class UserSerializer(serializers.ModelSerializer):
         first = obj.first_name[0] if obj.first_name else ""
         last = obj.last_name[0] if obj.last_name else ""
         return (first + last).upper()
+
+
+class PersistentTokenRefreshSerializer(TokenRefreshSerializer):
+    """Track rotated tokens so password resets and account revocation cover them."""
+    def validate(self, attrs):
+        old = RefreshToken(attrs["refresh"])
+        user = User.objects.filter(pk=old["user_id"], is_active=True, is_approved=True).first()
+        if user is None:
+            from rest_framework_simplejwt.exceptions import InvalidToken
+            raise InvalidToken("Sitzung nicht mehr gültig.")
+        data = super().validate(attrs)
+        if data.get("refresh"):
+            new = RefreshToken(data["refresh"])
+            OutstandingToken.objects.get_or_create(
+                jti=new["jti"], defaults={"user": user, "token": str(new),
+                    "created_at": datetime_from_epoch(new["iat"]), "expires_at": datetime_from_epoch(new["exp"])})
+        return data

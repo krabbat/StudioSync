@@ -33,13 +33,15 @@ api.interceptors.response.use(
             originalRequest._retry = true
 
             const failedAccess = String(originalRequest.headers?.Authorization || '').replace(/^Bearer /i, '')
+            const attemptedRefresh = localStorage.getItem('refreshToken')
             try {
                 const access = await refreshAccessToken(failedAccess)
                 originalRequest.headers.Authorization = `Bearer ${access}`
                 return api(originalRequest)
             } catch (refreshError: any) {
                 // A network/server error is not a reason to destroy a valid session.
-                if (refreshError?.status === 401 || refreshError?.status === 403) {
+                if ((refreshError?.status === 401 || refreshError?.status === 403) &&
+                    localStorage.getItem('refreshToken') === attemptedRefresh) {
                     localStorage.removeItem('accessToken')
                     localStorage.removeItem('refreshToken')
                     window.location.href = '/login'

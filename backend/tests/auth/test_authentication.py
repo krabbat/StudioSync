@@ -119,3 +119,30 @@ def test_password_reset_sender_uses_studio_name_not_legacy_smtp_name(api_client,
     assert send_mail.call_args.args[2] == formataddr(
         ("MUSart - Musikunterricht", "musikunterricht@example.org")
     )
+
+
+@pytest.mark.auth
+@pytest.mark.django_db
+def test_rotated_session_can_be_revoked(api_client, admin_user):
+    from apps.core.security import revoke_user_tokens
+    from rest_framework_simplejwt.token_blacklist.models import OutstandingToken
+    from rest_framework_simplejwt.tokens import RefreshToken
+    response = api_client.post(reverse("token_obtain_pair"), {"email":admin_user.email,"password":"testpass123"},format="json")
+    assert response.status_code == 200
+    first = response.data["refresh"]
+    response = api_client.post(reverse("token_refresh"), {"refresh":first},format="json")
+    assert response.status_code == 200, response.data
+    rotated = response.data["refresh"]
+    assert OutstandingToken.objects.filter(jti=RefreshToken(rotated)["jti"], user=admin_user).exists()
+    revoke_user_tokens(admin_user)
+    assert api_client.post(reverse("token_refresh"), {"refresh":rotated},format="json").status_code == 401
+
+
+@pytest.mark.auth
+@pytest.mark.django_db
+def test_logout_blacklists_refresh_token(api_client, admin_user):
+    response = api_client.post(reverse("token_obtain_pair"), {"email":admin_user.email,"password":"testpass123"},format="json")
+    assert response.status_code == 200
+    refresh = response.data["refresh"]
+    assert api_client.post(reverse("token_logout"), {"refresh":refresh},format="json").status_code == 200
+    assert api_client.post(reverse("token_refresh"), {"refresh":refresh},format="json").status_code == 401

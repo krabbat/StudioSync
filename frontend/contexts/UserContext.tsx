@@ -1,6 +1,6 @@
 'use client'
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react'
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { refreshAccessToken } from '@/services/tokenRefresh.mjs'
 
@@ -30,6 +30,7 @@ export interface User {
 interface UserContextType {
     currentUser: User | null
     isLoading: boolean
+    connectionError: boolean
     login: (email: string, pass: string) => Promise<void>
     logout: () => void
     checkAuth: () => Promise<void>
@@ -46,66 +47,92 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     const [currentUser, setCurrentUser] = useState<User | null>(null)
     const [isLoading, setIsLoading] = useState(true)
     const router = useRouter()
+    const [connectionError, setConnectionError] = useState(false)
+    const authCheck = useRef<Promise<void> | null>(null)
+    const generation = useRef(0)
 
     const checkAuth = useCallback(async () => {
-        // Only run on client-side
-        if (typeof window === 'undefined') {
-            setIsLoading(false)
-            return
-        }
-
-        const token = localStorage.getItem('accessToken')
-        if (!token) {
-            setIsLoading(false)
-            return
-        }
-
-        try {
-            let res = await fetch(`${API_URL}/auth/me/`, {
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                },
-                credentials: 'include'
-            })
-
-            // If token expired, try refreshing before giving up
-            if (res.status === 401) {
-                const access = await refreshAccessToken(token)
-                res = await fetch(`${API_URL}/auth/me/`, {
-                    headers: { 'Authorization': `Bearer ${access}` },
-                    credentials: 'include'
+        if (typeof window === 'undefined') return
+        if (authCheck.current) return authCheck.current
+        const version = generation.current
+        const check = async () => {
+            const token = localStorage.getItem('accessToken')
+            const refresh = localStorage.getItem('refreshToken')
+            if (!token && !refresh) {
+                if (generation.current === version) {
+                    setCurrentUser(null); setConnectionError(false); setIsLoading(false)
+                }
+                return
+            }
+            try {
+                let access = token || await refreshAccessToken()
+                const me = (value:string) => fetch(API_URL + '/auth/me/', {
+                    headers: { Authorization: 'Bearer ' + value },
+                    credentials: 'include', cache: 'no-store',
+                    signal: AbortSignal.timeout(15000)
                 })
-            }
-
-            if (res.ok) {
+                let res = await me(access)
+                if (res.status === 401) {
+                    access = await refreshAccessToken(access)
+                    res = await me(access)
+                }
+                if (!res.ok) throw Object.assign(new Error('Sitzungsprüfung fehlgeschlagen'), {status:res.status})
                 const userData = await res.json()
-                setCurrentUser(userData)
-            } else {
-                // Token invalid — clear storage and let route-level AuthGuard redirect
-                localStorage.removeItem('accessToken')
-                localStorage.removeItem('refreshToken')
-                setCurrentUser(null)
+                if (generation.current !== version || !localStorage.getItem('refreshToken')) return
+                setCurrentUser(userData);setConnectionError(false)
+            } catch (error:any) {
+                if (generation.current !== version) return
+                if (error?.status === 401 || error?.status === 403) {
+                    // Only invalidate this session; another tab may have logged in.
+                    if (localStorage.getItem('refreshToken') === refresh || !localStorage.getItem('refreshToken')) {
+                        localStorage.removeItem('accessToken')
+                        localStorage.removeItem('refreshToken')
+                        setCurrentUser(null);setConnectionError(false)
+                    } else {
+                        setConnectionError(true)
+                    }
+                } else {
+                    // Network outage or server restart is not a logout.
+                    setConnectionError(true)
+                }
+            } finally {
+                if (generation.current === version) setIsLoading(false)
             }
-        } catch (error: any) {
-            console.error('Auth check failed:', error)
-            if (error?.status === 401 || error?.status === 403) {
-                localStorage.removeItem('accessToken')
-                localStorage.removeItem('refreshToken')
-                setCurrentUser(null)
-            }
-        } finally {
-            setIsLoading(false)
         }
+        const promise = check().finally(() => { if (authCheck.current === promise) authCheck.current = null })
+        authCheck.current = promise
+        return promise
     }, [])
 
     useEffect(() => {
-        checkAuth()
+        void checkAuth()
+        const resume = () => { if (document.visibilityState === 'visible') void checkAuth() }
+        const storageChanged = (event:StorageEvent) => {
+            if (event.key === 'refreshToken' && !localStorage.getItem('refreshToken')) {
+                generation.current++
+                setCurrentUser(null);setConnectionError(false);setIsLoading(false)
+            } else if (event.key === 'accessToken') resume()
+        }
+        window.addEventListener('online', resume)
+        window.addEventListener('focus', resume)
+        document.addEventListener('visibilitychange', resume)
+        window.addEventListener('storage', storageChanged)
+        const interval = window.setInterval(resume, 5*60*1000)
+        return () => {
+            window.removeEventListener('online',resume)
+            window.removeEventListener('focus',resume)
+            document.removeEventListener('visibilitychange',resume)
+            window.removeEventListener('storage',storageChanged)
+            window.clearInterval(interval)
+        }
     }, [checkAuth])
 
     const login = async (email: string, pass: string) => {
         if (typeof window === 'undefined') return
 
+        generation.current++
         setIsLoading(true)
+        setConnectionError(false)
         try {
             const res = await fetch(`${API_URL}/auth/token/`, {
                 method: 'POST',
@@ -123,6 +150,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
             localStorage.setItem('accessToken', data.access)
             localStorage.setItem('refreshToken', data.refresh)
 
+            if (authCheck.current) await authCheck.current
             await checkAuth()
             router.push('/dashboard')
         } catch (error) {
@@ -134,14 +162,22 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
     const logout = () => {
         if (typeof window === 'undefined') return
 
+        generation.current++
+        const refresh = localStorage.getItem('refreshToken')
         localStorage.removeItem('accessToken')
         localStorage.removeItem('refreshToken')
         setCurrentUser(null)
+        setConnectionError(false)
+        setIsLoading(false)
+        if (refresh) void fetch(API_URL + '/auth/token/logout/', {
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({refresh}), credentials:'include', keepalive:true
+        }).catch(() => {})
         router.push('/login')
     }
 
     return (
-        <UserContext.Provider value={{ currentUser, isLoading, login, logout, checkAuth, setCurrentUser }}>
+        <UserContext.Provider value={{ currentUser, isLoading, connectionError, login, logout, checkAuth, setCurrentUser }}>
             {children}
         </UserContext.Provider>
     )

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useUser } from '@/contexts/UserContext'
 import { Mail, Lock, Loader2, AlertCircle, ArrowRight, Music2 } from 'lucide-react'
 import Link from 'next/link'
+import {useRouter} from 'next/navigation'
 import { Logo } from '@/components/Logo'
 import {useTranslations} from 'next-intl'
 import { INTERNATIONAL_EMAIL_PATTERN, INTERNATIONAL_EMAIL_HINT } from '@/lib/internationalEmail'
@@ -42,7 +43,9 @@ const DEMO_USERS = [
 
 export default function LoginPage() {
     const t = useTranslations('Login')
-    const { login } = useUser()
+    const { login, currentUser } = useUser()
+    const router = useRouter()
+    useEffect(()=>{if(currentUser)router.replace('/dashboard')},[currentUser,router])
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [isLoading, setIsLoading] = useState(false)
@@ -217,10 +220,7 @@ export default function LoginPage() {
                             </div>
 
                             <div className="flex items-center justify-between">
-                                <label className="flex items-center gap-2 cursor-pointer">
-                                    <input type="checkbox" className="rounded" style={{ accentColor: A.amber }} />
-                                    <span className="text-sm" style={{ color: A.muted }}>{t('rememberMe')}</span>
-                                </label>
+                                <span className="text-sm" style={{ color: A.muted }}>Angemeldet bleiben</span>
                                 <Link
                                     href="/forgot-password"
                                     className="text-sm font-semibold transition-colors"
