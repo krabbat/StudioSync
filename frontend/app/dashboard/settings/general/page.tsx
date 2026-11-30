@@ -4,7 +4,7 @@ import PrivateImage from '@/components/PrivateImage'
 import { useTranslations } from 'next-intl'
 import { useState, useRef, useEffect, KeyboardEvent, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { User, Building2, Bell, Palette, Mail, Camera, Wand2, Check, Server, Eye, EyeOff, Save, Loader2, Music, X, Plus, Download, Upload, ShieldAlert, Database, Globe, DollarSign, MapPin, ChevronLeft } from 'lucide-react'
+import { User, Building2, Bell, Palette, Mail, Camera, Wand2, Check, Server, Eye, EyeOff, Save, Loader2, Music, X, Plus, ShieldAlert, Database, Globe, DollarSign, MapPin, ChevronLeft } from 'lucide-react'
 import { useUser } from '@/contexts/UserContext'
 import api from '@/services/api'
 import { toast } from 'react-hot-toast'
@@ -27,8 +27,8 @@ function GeneralSettingsContents() {
     const billingT = useTranslations('BillingAutomation')
     const [technicalTab, setTechnicalTab] = useState<'mail' | 'caldav' | 'ha' | 'billing' | 'payments'>('mail')
     const [loading, setLoading] = useState(false)
-    const [isExporting, setIsExporting] = useState(false)
-    const [isImporting, setIsImporting] = useState(false)
+    
+    
     const [justSaved, setJustSaved] = useState(false)
     const fileInputRef = useRef<HTMLInputElement>(null)
     const [showSmtpPassword, setShowSmtpPassword] = useState(false)
@@ -435,56 +435,6 @@ function GeneralSettingsContents() {
             toast.error(error.response?.data?.detail || 'IMAP-Verbindung konnte nicht hergestellt werden.')
         } finally {
             setTestingImap(false)
-        }
-    }
-
-    const handleExportSystem = async () => {
-        setIsExporting(true)
-        try {
-            const response = await api.get('/core/system/export/', {
-                responseType: 'blob'
-            })
-
-            const url = window.URL.createObjectURL(new Blob([response.data]))
-            const link = document.createElement('a')
-            link.href = url
-            const timestamp = new Date().toISOString().split('T')[0]
-            link.setAttribute('download', `studiosync_backup_${timestamp}.zip`)
-            document.body.appendChild(link)
-            link.click()
-            link.remove()
-            toast.success(t('msgSystemExportStarted'))
-        } catch (error) {
-            console.error('Export failed:', error)
-            toast.error(t('msgFailedToExportSystemData'))
-        } finally {
-            setIsExporting(false)
-        }
-    }
-
-    const handleImportSystem = async (e: React.ChangeEvent<HTMLInputElement>) => {
-        const file = e.target.files?.[0]
-        if (!file) return
-
-        if (!confirm(t('msgWarningThisWillOverwriteExistingDataAreYouSureYouWantToProceed'))) {
-            e.target.value = ''
-            return
-        }
-
-        setIsImporting(true)
-        const formData = new FormData()
-        formData.append('file', file)
-
-        try {
-            await api.post('/core/system/import/', formData)
-            toast.success(t('msgSystemRestoredSuccessfullyReloading'))
-            setTimeout(() => window.location.reload(), 2000)
-        } catch (error: any) {
-            console.error('Import failed:', error)
-            toast.error(error.response?.data?.error || t('importFailed'))
-        } finally {
-            setIsImporting(false)
-            e.target.value = ''
         }
     }
 
@@ -1410,46 +1360,12 @@ function GeneralSettingsContents() {
                             <div className="space-y-8">
                                 <div className="p-6 bg-blue-50 rounded-2xl border border-blue-100">
                                     <div className="flex items-start gap-4">
-                                        <div className="p-3 bg-blue-100 rounded-xl text-blue-600"><Download className="w-6 h-6" /></div>
+                                        <div className="p-3 bg-blue-100 rounded-xl text-blue-600"><Server className="w-6 h-6" /></div>
                                         <div className="flex-1">
-                                            <h3 className="text-lg font-bold text-blue-900 mb-1">{t('detailExportSystemData')}</h3>
-                                            <p className="text-sm text-blue-700 mb-4">{t('detailDownloadACompleteBackupOfYourStudioIncludingAllDatabaseRecordsAndUploadedMediaFiles')}</p>
-                                            <button onClick={handleExportSystem} disabled={isExporting} className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition-all disabled:opacity-50 shadow-md shadow-blue-200">
-                                                {isExporting ? <><Loader2 className="w-5 h-5 animate-spin" />{t('detailPreparingExport')}</> : <><Download className="w-5 h-5" />{t('detailDownloadMigrationBundleZip')}</>}
-                                            </button>
+                                            <h3 className="text-lg font-bold text-blue-900 mb-1">Verschlüsselte Datensicherung</h3>
+                                            <p className="text-sm text-blue-700">Datensicherung und Wiederherstellung erfolgen aus Sicherheitsgründen ausschließlich über den administrativen Serverzugang. Die Sicherung enthält die Datenbank, Dateien und Serverkonfiguration. Der bisherige unverschlüsselte ZIP-Export ist deaktiviert.</p>
                                         </div>
                                     </div>
-                                </div>
-
-                                <div className="p-6 bg-orange-50 rounded-2xl border border-orange-100">
-                                    <div className="flex items-start gap-4">
-                                        <div className="p-3 bg-orange-100 rounded-xl text-orange-600"><Upload className="w-6 h-6" /></div>
-                                        <div className="flex-1">
-                                            <h3 className="text-lg font-bold text-orange-900 mb-1">{t('detailImportSystemData')}</h3>
-                                            <p className="text-sm text-orange-700 mb-2">{t('detailRestoreYourStudioFromAPreviouslyExportedMigrationBundle')}</p>
-                                            <div className="flex items-center gap-2 mb-4 p-3 bg-white/50 rounded-lg border border-orange-200">
-                                                <ShieldAlert className="w-5 h-5 text-orange-600 shrink-0" />
-                                                <p className="text-xs font-bold text-orange-800">{t('detailCRITICALThisWillOverwriteALLExistingDataThisActionCannotBeUndone')}</p>
-                                            </div>
-                                            <label className={`inline-flex items-center gap-2 px-6 py-3 bg-orange-600 text-white rounded-xl font-bold hover:bg-orange-700 transition-all cursor-pointer shadow-md shadow-orange-200 ${isImporting ? 'opacity-50 pointer-events-none' : ''}`}>
-                                                {isImporting ? <><Loader2 className="w-5 h-5 animate-spin" />{t('detailRestoringSystem')}</> : <><Upload className="w-5 h-5" />{t('detailSelectBackupFileZip')}</>}
-                                                <input type="file" accept=".zip" onChange={handleImportSystem} className="hidden" disabled={isImporting} />
-                                            </label>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className="p-6 bg-gray-50 rounded-2xl border border-gray-200">
-                                    <h3 className="font-bold text-gray-900 mb-4 flex items-center gap-2">
-                                        <Server className="w-5 h-5" />
-                                        {t('detailHowToMigrateToANewHost')}
-                                    </h3>
-                                    <ol className="space-y-3 text-sm text-gray-600 list-decimal pl-4">
-                                        <li><strong>{t('detailOnYourCurrentMachine')}</strong> {t('detailDownloadTheMigrationBundleUsingTheButtonAbove')}</li>
-                                        <li><strong>{t('detailOnYourNewVPS')}</strong> {t('detailInstallStudioSyncAndRunTheInitialSetupWizard')}</li>
-                                        <li><strong>{t('detailInTheNewInstance')}</strong> {t('detailGoToSettingsGtMaintenanceAndUploadTheMigrationBundle')}</li>
-                                        <li><strong>{t('detailVerify')}</strong> {t('detailCheckThatYourStudentsLessonsAndMediaAreAllPresent')}</li>
-                                    </ol>
                                 </div>
                             </div>
                         </div>

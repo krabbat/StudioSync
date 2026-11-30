@@ -25,4 +25,4 @@ docker run --rm --network "$net" \
     -e REDIS_URL=redis://redis:6379/0 -e SECRET_KEY=isolated-security-test-only-secret \
     -e DEBUG=False -e ALLOWED_HOSTS=testserver,localhost -e HA_ATTENDANCE_DIAGNOSTICS=0 \
     studiosync-backend python -m pytest -o addopts= -q \
-      tests/api/test_musart_access_boundaries.py tests/api/test_authorization.py tests/api/test_family_billing_portal.py tests/api/test_encrypted_credentials_and_media.py
+      tests/api/test_musart_access_boundaries.py tests/api/test_authorization.py tests/api/test_family_billing_portal.py tests/api/test_encrypted_credentials_and_media.py tests/core/test_backup.py
