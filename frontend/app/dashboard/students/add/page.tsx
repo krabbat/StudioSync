@@ -1,12 +1,12 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useEffectEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, User, Mail, Phone, Music, Users, Info, Plus, Camera, X } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import api from '@/services/api'
-import { INTERNATIONAL_EMAIL_PATTERN, INTERNATIONAL_EMAIL_HINT } from '@/lib/internationalEmail'
+import { INTERNATIONAL_EMAIL_PATTERN } from '@/lib/internationalEmail'
 import { formatPhoneNumber } from '@/lib/utils'
 import ImageCropper from '@/components/ImageCropper'
 import { useTeachers } from '@/hooks/useDashboardData'
@@ -26,6 +26,10 @@ function calcAge(birthDate: string): number | null {
 
 export default function AddStudentPage() {
     const tr = useTranslations('StudentAdd')
+    const common = useTranslations('Common')
+    const notifyFamilyLoadError = useEffectEvent(() => {
+        toast.error(tr('familyLoadFailed'))
+    })
     const router = useRouter()
     const { currentUser } = useUser()
     const { teachers } = useTeachers()
@@ -41,7 +45,7 @@ export default function AddStudentPage() {
             setFamilies(rows)
             const requested = new URLSearchParams(window.location.search).get('family')
             if (requested && rows.some((f: any) => f.id === requested)) setFamilyId(requested)
-        }).catch(() => toast.error('Familien konnten nicht geladen werden.'))
+        }).catch(() => notifyFamilyLoadError())
     }, [currentUser?.role])
     const [primaryTeacherId, setPrimaryTeacherId] = useState('')
     const [teacherChoiceTouched, setTeacherChoiceTouched] = useState(false)
@@ -262,8 +266,8 @@ export default function AddStudentPage() {
                                     <label className="block text-sm font-medium text-gray-700 mb-1">
                                         Kontakt-E-Mail
                                     </label>
-                                    <input type="text" inputMode="email" autoComplete="email" name="email" pattern={INTERNATIONAL_EMAIL_PATTERN} title={INTERNATIONAL_EMAIL_HINT} value={formData.email} onChange={handleChange} className={inputClass} placeholder={tr('exampleEmail')} />
-                                    <p className="text-xs text-gray-500 mt-1">Bei Minderjährigen kann die Adresse des Erziehungsberechtigten verwendet werden.</p>
+                                    <input type="text" inputMode="email" autoComplete="email" name="email" pattern={INTERNATIONAL_EMAIL_PATTERN} title={common('internationalEmailHint')} value={formData.email} onChange={handleChange} className={inputClass} placeholder={tr('exampleEmail')} />
+                                    <p className="text-xs text-gray-500 mt-1">{tr('minorEmailHint')}</p>
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
@@ -291,8 +295,8 @@ export default function AddStudentPage() {
                         {/* ── Student login ── */}
                         <section className="space-y-4">
                             <h2 className="text-lg font-semibold text-gray-900">{tr('studentLogin')}</h2>
-                            <select className={inputClass} value={accessMode} onChange={e=>setAccessMode(e.target.value as 'none'|'own')}><option value="none">Kein persönlicher Zugang</option><option value="own">Eigener Zugang</option></select>
-                            {accessMode==='own' && <><label className="block text-sm">Login-E-Mail (optional abweichend von Kontakt-E-Mail)<input type="text" inputMode="email" className={inputClass} value={loginEmail} onChange={e=>setLoginEmail(e.target.value)}/></label>
+                            <select className={inputClass} value={accessMode} onChange={e=>setAccessMode(e.target.value as 'none'|'own')}><option value="none">{tr('noPersonalLogin')}</option><option value="own">{tr('personalLogin')}</option></select>
+                            {accessMode==='own' && <><label className="block text-sm">{tr('alternateLoginEmail')}<input type="text" inputMode="email" className={inputClass} value={loginEmail} onChange={e=>setLoginEmail(e.target.value)}/></label>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <label htmlFor="new-student-password" className="block text-sm font-medium text-gray-700 mb-1">{tr('newPassword')}</label>
@@ -367,17 +371,17 @@ export default function AddStudentPage() {
                         </section>
 
                         {currentUser?.role === 'admin' && <section>
-                            <label htmlFor="student-family" className="block text-sm font-medium mb-2">Familienzugehörigkeit</label>
+                            <label htmlFor="student-family" className="block text-sm font-medium mb-2">{tr('familyMembership')}</label>
                             <select id="student-family" className={inputClass} value={familyId} onChange={e=>{setFamilyId(e.target.value);setPersonIndex('')}}>
-                                <option value="">Keine Familie</option>
+                                <option value="">{tr('noFamily')}</option>
                                 {families.map(f=><option key={f.id} value={f.id}>{f.display_name}</option>)}
                             </select>
                             {family && <div className="space-y-3 mt-3">
-                                <button type="button" className="border rounded-lg p-2" onClick={()=>setFormData(o=>({...o,address_line1:family.address_line1,postal_code:family.postal_code,city:family.city}))}>Familienanschrift übernehmen</button>
-                                <select className={inputClass} value={personIndex} onChange={e=>setPersonIndex(e.target.value)}><option value="">Familienperson auswählen</option>{(family.contacts||[]).map((p,i)=><option key={i} value={i}>{p.name}</option>)}</select>
+                                <button type="button" className="border rounded-lg p-2" onClick={()=>setFormData(o=>({...o,address_line1:family.address_line1,postal_code:family.postal_code,city:family.city}))}>{tr('useFamilyAddress')}</button>
+                                <select className={inputClass} value={personIndex} onChange={e=>setPersonIndex(e.target.value)}><option value="">{tr('chooseFamilyPerson')}</option>{(family.contacts||[]).map((p,i)=><option key={i} value={i}>{p.name}</option>)}</select>
                                 {personIndex!=='' && person && <div className="flex flex-wrap gap-2">
-                                    <button type="button" className="border rounded-lg p-2" onClick={()=>setFormData(o=>({...o,...personNames(person),email:person.email,phone:person.phone,address_line1:family.address_line1,postal_code:family.postal_code,city:family.city}))}>Als Schüler übernehmen</button>
-                                    <button type="button" className="border rounded-lg p-2" onClick={()=>{const n=personNames(person);setFormData(o=>({...o,emergency_contact_first_name:n.first_name,emergency_contact_last_name:n.last_name,emergency_contact_phone:person.phone,email:person.email||o.email}))}}>Als Ansprechpartner übernehmen</button>
+                                    <button type="button" className="border rounded-lg p-2" onClick={()=>setFormData(o=>({...o,...personNames(person),email:person.email,phone:person.phone,address_line1:family.address_line1,postal_code:family.postal_code,city:family.city}))}>{tr('useAsStudent')}</button>
+                                    <button type="button" className="border rounded-lg p-2" onClick={()=>{const n=personNames(person);setFormData(o=>({...o,emergency_contact_first_name:n.first_name,emergency_contact_last_name:n.last_name,emergency_contact_phone:person.phone,email:person.email||o.email}))}}>{tr('useAsContact')}</button>
                                 </div>}
                             </div>}
                         </section>}
@@ -422,17 +426,17 @@ export default function AddStudentPage() {
 
                                 {family && (family.contacts || []).length > 0 && (
                                     <div className="rounded-lg border border-gray-200 bg-white p-3 space-y-2">
-                                        <label htmlFor="guardian-family-source" className="block text-sm font-medium">Ansprechpartner aus der Familie übernehmen</label>
+                                        <label htmlFor="guardian-family-source" className="block text-sm font-medium">{tr('copyFamilyContact')}</label>
                                         <div className="flex flex-wrap items-center gap-2">
                                             <select id="guardian-family-source" className={inputClass+' flex-1'} value={personIndex} onChange={e=>setPersonIndex(e.target.value)}>
-                                                <option value="">Ansprechpartner auswählen</option>
+                                                <option value="">{tr('chooseContact')}</option>
                                                 {(family.contacts||[]).map((p,i)=><option key={i} value={i}>{[p.first_name,p.last_name].filter(Boolean).join(' ')||p.name}{p.phone?' – '+p.phone:''}</option>)}
                                             </select>
                                             <button type="button" disabled={personIndex===''||!person} className="border rounded-lg px-4 py-2 disabled:opacity-50" onClick={()=>{
                                                 if(!person||personIndex==='')return
                                                 const n=personNames(person)
                                                 setFormData(o=>({...o,emergency_contact_first_name:n.first_name,emergency_contact_last_name:n.last_name,emergency_contact_phone:person.phone||''}))
-                                            }}>Daten übernehmen</button>
+                                            }}>{tr('copyContactDetails')}</button>
                                         </div>
                                     </div>
                                 )}
@@ -444,8 +448,8 @@ export default function AddStudentPage() {
                                 )}
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <label className="block text-sm">Vorname Ansprechpartner<input className={inputClass} name="emergency_contact_first_name" value={formData.emergency_contact_first_name} onChange={handleChange} required={isMinor}/></label>
-                                    <label className="block text-sm">Nachname Ansprechpartner<input className={inputClass} name="emergency_contact_last_name" value={formData.emergency_contact_last_name} onChange={handleChange} required={isMinor}/></label>
+                                    <label className="block text-sm">{tr('contactFirstName')}<input className={inputClass} name="emergency_contact_first_name" value={formData.emergency_contact_first_name} onChange={handleChange} required={isMinor}/></label>
+                                    <label className="block text-sm">{tr('contactLastName')}<input className={inputClass} name="emergency_contact_last_name" value={formData.emergency_contact_last_name} onChange={handleChange} required={isMinor}/></label>
                                     <div>
                                         <label className="block text-sm font-medium text-gray-700 mb-1">
                                             {tr('guardianPhone')}

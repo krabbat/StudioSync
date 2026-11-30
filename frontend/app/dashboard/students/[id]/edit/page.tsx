@@ -144,12 +144,12 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                     await api.patch(`/core/users/${studentAccountId}/`, upload)
                 } catch (photoError) {
                     console.error('Student details saved; avatar upload failed', photoError)
-                    toast.error('Stammdaten gespeichert, aber das Profilfoto konnte nicht hochgeladen werden.')
+                    toast.error(te('savedPhotoUploadFailed'))
                     router.push(`/dashboard/students/${studentId}`)
                     return
                 }
             }
-            toast.success('Schülerprofil gespeichert.')
+            toast.success(te('profileSaved'))
             router.push(`/dashboard/students/${studentId}`)
         } catch (error: any) {
             console.error('Failed to update student:', error)
@@ -252,17 +252,17 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                     <div className="flex flex-wrap items-center gap-5 mb-8">
                         <div className="h-20 w-20 overflow-hidden rounded-2xl border border-gray-200 bg-gray-100 flex items-center justify-center">
                             {avatarPreview || avatarUrl ? (
-                                <PrivateImage src={avatarPreview || proxyFileUrl(avatarUrl) || undefined} alt="Profilfoto" className="h-full w-full object-cover" />
+                                <PrivateImage src={avatarPreview || proxyFileUrl(avatarUrl) || undefined} alt={te('profilePhoto')} className="h-full w-full object-cover" />
                             ) : <User className="h-9 w-9 text-gray-400" />}
                         </div>
                         <div className="space-y-2">
                             <label htmlFor="edit-student-avatar" className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-gray-300 px-4 py-2 font-medium text-gray-700">
-                                <Camera className="h-4 w-4" /> Profilfoto ändern
+                                <Camera className="h-4 w-4" /> {te('changePhoto')}
                             </label>
                             <input id="edit-student-avatar" type="file" accept="image/png,image/jpeg,image/webp" onChange={handlePhotoSelection} className="hidden" />
                             {avatarBlob && (
                                 <button type="button" className="block text-sm text-gray-500 underline" onClick={() => { setAvatarBlob(null); setAvatarPreview(null) }}>
-                                    Fotoänderung verwerfen
+                                    {te('discardPhotoChange')}
                                 </button>
                             )}
                         </div>
