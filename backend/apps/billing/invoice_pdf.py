@@ -99,6 +99,7 @@ def invoice_snapshot(invoice):
     return {
         "invoice_number": invoice.invoice_number,
         "test_only": invoice.monthly_test or bool(getattr(getattr(invoice, "block_bill", None), "test_only", False)),
+        "monthly_test": invoice.monthly_test,
         "family_name": str(family) if family else "",
         "issue_date": date_de(invoice.issue_date),
         "due_date": date_de(effective_due_date(invoice)),
@@ -188,8 +189,9 @@ def render_invoice_pdf(data):
     right = ParagraphStyle("right", parent=body, alignment=TA_RIGHT)
     right_small = ParagraphStyle("right-small", parent=small, alignment=TA_RIGHT)
     tablehead = ParagraphStyle("tablehead", parent=small, fontName="Helvetica-Bold", textColor=ink)
-    amount = ParagraphStyle("amount", parent=right, fontName="Helvetica-Bold", fontSize=16, leading=20)
-    page_width = A4[0] - 46 * mm
+    amount = ParagraphStyle("amount", parent=subheading, alignment=TA_RIGHT)
+    # SimpleDocTemplate uses a frame with 6pt padding on each side.
+    page_width = document.width - 12
 
     def paragraph(s, style=body):
         return Paragraph(_p(s), style)
@@ -210,7 +212,7 @@ def render_invoice_pdf(data):
         paragraph(line(data["sender_postal_code"], data["sender_city"]), right_small),
         paragraph(data["sender_email"], right_small),
     ]
-    header = Table([[brand, header_right]], colWidths=[84 * mm, page_width - 84 * mm])
+    header = Table([[brand, header_right]], colWidths=[84 * mm, page_width - 84 * mm], hAlign="LEFT")
     header.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), 0),
@@ -218,27 +220,27 @@ def render_invoice_pdf(data):
     ]))
     story = [header, Spacer(1, 15 * mm), HRFlowable(width="100%", thickness=1, color=colors.HexColor("#DDE4ED")), Spacer(1, 9 * mm)]
     recipient = [
-        paragraph("RECHNUNG AN", small),
-        Spacer(1, 4 * mm),
+        paragraph("TESTRECHNUNG" if data.get("test_only") and not data.get("monthly_test") else "RECHNUNG", heading),
+        Spacer(1, 2 * mm),
+        paragraph("an", small),
+        Spacer(1, 1 * mm),
         paragraph(data["recipient_name"], subheading),
         paragraph(data["recipient_street"]),
         paragraph(line(data["recipient_postal_code"], data["recipient_city"])),
     ]
     dates = [
-        paragraph("TESTRECHNUNG" if data.get("test_only") else "RECHNUNG", heading),
-        Spacer(1, 3 * mm),
         paragraph("Nr. " + data["invoice_number"], right),
         paragraph("Rechnungsdatum: " + data["issue_date"], right_small),
         paragraph("Fällig am: " + data["due_date"], right_small),
     ]
-    block = Table([[recipient, dates]], colWidths=[page_width * 0.54, page_width * 0.46])
+    block = Table([[recipient, dates]], colWidths=[page_width * 0.54, page_width * 0.46], hAlign="LEFT")
     block.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
         ("LEFTPADDING", (0, 0), (-1, -1), 0),
         ("RIGHTPADDING", (0, 0), (-1, -1), 0),
     ]))
     story += [block, Spacer(1, 12 * mm)]
-    if data.get("test_only"):
+    if data.get("test_only") and not data.get("monthly_test"):
         story += [paragraph("Nur zur Prüfung – keine Zahlungsaufforderung.", subheading)]
     if data["student_name"]:
         story += [paragraph(
@@ -286,7 +288,8 @@ def render_invoice_pdf(data):
         ("TOPPADDING", (0, -1), (-1, -1), 10),
         ("BOTTOMPADDING", (0, -1), (-1, -1), 10),
         ("LEFTPADDING", (0, 0), (-1, -1), 8),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 9),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
     ]))
     story += [
         table, Spacer(1, 7 * mm),
