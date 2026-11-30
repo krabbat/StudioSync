@@ -1,4 +1,20 @@
 {
+  "MessagingCenter": {
+    "title": "Nachrichten",
+    "compose": "Neue Nachricht",
+    "sent": "Nachricht gesendet!",
+    "createFailed": "Unterhaltung konnte nicht erstellt werden.",
+    "recipient": "Empfänger",
+    "chooseRecipient": "Person auswählen…",
+    "message": "Nachricht",
+    "placeholder": "Nachricht schreiben…",
+    "sending": "Wird gesendet…",
+    "startChat": "Unterhaltung starten",
+    "roleAdmin": "Administrator",
+    "roleTeacher": "Lehrkraft",
+    "roleStudent": "Schüler",
+    "roleParent": "Erziehungsberechtigte"
+  },
   "InvoicePayments": {
     "receivedOn": "Eingang: {date}",
     "recordedOn": "Erfasst: {date}",

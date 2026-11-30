@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useEffect, useState, ReactNode } from "react";
-import { useTranslations } from "next-intl";
-import { Chat, useCreateChatClient } from "stream-chat-react";
+import React, { useEffect, useMemo, useState, ReactNode } from "react";
+import { useLocale, useTranslations } from "next-intl";
+import { Chat, Streami18n, useCreateChatClient } from "stream-chat-react";
 import "stream-chat-react/dist/css/v2/index.css";
 import { useUser } from "@/contexts/UserContext";
 import { useAppearance } from "@/contexts/AppearanceContext";
@@ -21,6 +21,8 @@ type ChatClientProviderProps = {
 
 const ChatClientProvider: React.FC<ChatClientProviderProps> = ({ children, user, token, apiKey }) => {
     const { theme } = useAppearance();
+    const locale = useLocale();
+    const i18n = useMemo(() => new Streami18n({ language: locale === 'en' ? 'en' : 'de' }), [locale]);
     const client = useCreateChatClient({
         apiKey: apiKey,
         tokenOrProvider: token,
@@ -43,7 +45,7 @@ const ChatClientProvider: React.FC<ChatClientProviderProps> = ({ children, user,
     const streamTheme = isDark ? 'str-chat__theme-dark' : 'str-chat__theme-light';
 
     return (
-        <Chat client={client} theme={streamTheme}>
+        <Chat client={client} theme={streamTheme} i18nInstance={i18n}>
             {children}
         </Chat>
     );

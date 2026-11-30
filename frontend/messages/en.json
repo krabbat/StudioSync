@@ -1,4 +1,20 @@
 {
+  "MessagingCenter": {
+    "title": "Messages",
+    "compose": "New message",
+    "sent": "Message sent!",
+    "createFailed": "Could not create the conversation.",
+    "recipient": "Send to",
+    "chooseRecipient": "Choose a person…",
+    "message": "Message",
+    "placeholder": "Write your message…",
+    "sending": "Sending…",
+    "startChat": "Start chat",
+    "roleAdmin": "Admin",
+    "roleTeacher": "Teacher",
+    "roleStudent": "Student",
+    "roleParent": "Guardian"
+  },
   "InvoicePayments": {
     "receivedOn": "Received: {date}",
     "recordedOn": "Recorded: {date}",
