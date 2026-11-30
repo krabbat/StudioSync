@@ -818,3 +818,16 @@ class MailDraftAttachment(models.Model):
 
     class Meta:
         db_table = "mail_draft_attachments"
+
+
+class TwoFactorSettings(models.Model):
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="two_factor_settings")
+    enabled = models.BooleanField(default=False)
+    secret = models.TextField(blank=True)
+    pending_secret = models.TextField(blank=True)
+    pending_until = models.DateTimeField(null=True, blank=True)
+    version = models.UUIDField(default=uuid.uuid4)
+    last_counter = models.BigIntegerField(default=-1)
+    recovery_hashes = models.JSONField(default=list, blank=True)
+    failures = models.PositiveSmallIntegerField(default=0)
+    locked_until = models.DateTimeField(null=True, blank=True)

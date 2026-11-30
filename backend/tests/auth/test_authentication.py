@@ -146,3 +146,33 @@ def test_logout_blacklists_refresh_token(api_client, admin_user):
     refresh = response.data["refresh"]
     assert api_client.post(reverse("token_logout"), {"refresh":refresh},format="json").status_code == 200
     assert api_client.post(reverse("token_refresh"), {"refresh":refresh},format="json").status_code == 401
+
+
+@pytest.mark.auth
+@pytest.mark.django_db
+def test_totp_enrollment_login_recovery_and_old_tokens(api_client, admin_user):
+    import pyotp
+    from apps.core.models import TwoFactorSettings
+    from apps.auth.two_factor import decrypt
+    login = {"email":admin_user.email,"password":"testpass123"}
+    first = api_client.post(reverse("token_obtain_pair"),login,format="json").data
+    api_client.credentials(HTTP_AUTHORIZATION="Bearer "+first["access"])
+    setup = api_client.post(reverse("two_factor"),{"action":"setup","password":"testpass123"},format="json")
+    assert setup.status_code==200,setup.data
+    secret = setup.data["secret"]
+    confirm = api_client.post(reverse("two_factor"),{"action":"confirm","password":"testpass123","code":pyotp.TOTP(secret).now()},format="json")
+    assert confirm.status_code==200,confirm.data
+    assert len(confirm.data["recovery_codes"])==10
+    state=TwoFactorSettings.objects.get(user=admin_user)
+    assert state.secret!=secret and decrypt(state.secret)==secret
+    assert api_client.get(reverse("user_me")).status_code==401
+    api_client.credentials()
+    assert api_client.post(reverse("token_obtain_pair"),login,format="json").status_code==401
+    code=confirm.data["recovery_codes"][0]
+    response=api_client.post(reverse("token_obtain_pair"),{**login,"otp":code},format="json")
+    assert response.status_code==200,response.data
+    assert api_client.post(reverse("token_obtain_pair"),{**login,"otp":code},format="json").status_code==401
+    rotated=api_client.post(reverse("token_refresh"),{"refresh":response.data["refresh"]},format="json")
+    assert rotated.status_code==200,rotated.data
+    api_client.credentials(HTTP_AUTHORIZATION="Bearer "+rotated.data["access"])
+    assert api_client.get(reverse("user_me")).status_code==200

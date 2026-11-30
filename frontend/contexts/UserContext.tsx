@@ -31,7 +31,7 @@ interface UserContextType {
     currentUser: User | null
     isLoading: boolean
     connectionError: boolean
-    login: (email: string, pass: string) => Promise<void>
+    login: (email: string, pass: string, otp?: string) => Promise<void>
     logout: () => void
     checkAuth: () => Promise<void>
     setCurrentUser: (user: User | null) => void
@@ -127,7 +127,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         }
     }, [checkAuth])
 
-    const login = async (email: string, pass: string) => {
+    const login = async (email: string, pass: string, otp?:string) => {
         if (typeof window === 'undefined') return
 
         generation.current++
@@ -138,12 +138,12 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 credentials: 'include',
-                body: JSON.stringify({ email, password: pass })
+                body: JSON.stringify({ email, password: pass, otp })
             })
 
             if (!res.ok) {
                 const error = await res.json()
-                throw new Error(error.detail || 'Login failed')
+                throw Object.assign(new Error(typeof error.detail==='string'?error.detail:'Anmeldung fehlgeschlagen'), {code:error.code})
             }
 
             const data = await res.json()

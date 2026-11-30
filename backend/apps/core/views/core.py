@@ -240,8 +240,13 @@ class UserViewSet(viewsets.ModelViewSet):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
+        from apps.auth.two_factor import verify_step_up
+        if not verify_step_up(user, request.data.get("otp")):
+            return Response({"detail": "Sicherheitscode ungültig oder fehlt."}, status=400)
         user.set_password(new_password)
         user.save()
+        from apps.core.security import revoke_user_tokens
+        revoke_user_tokens(user)
         return Response({"detail": "Password updated successfully."})
 
     def create(self, request):

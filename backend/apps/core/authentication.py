@@ -51,3 +51,15 @@ class APIKeyAuthentication(BaseAuthentication):
 
     def authenticate_header(self, request):
         return 'Bearer realm="StudioSync API"'
+
+
+from rest_framework_simplejwt.authentication import JWTAuthentication
+
+
+class TwoFactorJWTAuthentication(JWTAuthentication):
+    def get_user(self, validated_token):
+        user = super().get_user(validated_token)
+        from apps.auth.two_factor import token_allowed
+        if not token_allowed(user, validated_token):
+            raise AuthenticationFailed("Sitzung nicht mehr gültig. Bitte erneut anmelden.")
+        return user

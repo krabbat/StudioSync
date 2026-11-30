@@ -48,6 +48,8 @@ export default function LoginPage() {
     useEffect(()=>{if(currentUser)router.replace('/dashboard')},[currentUser,router])
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
+    const [otp,setOtp] = useState('')
+    const [otpRequired,setOtpRequired] = useState(false)
     const [isLoading, setIsLoading] = useState(false)
     const [demoLoading, setDemoLoading] = useState<string | null>(null)
     const [error, setError] = useState('')
@@ -69,9 +71,12 @@ export default function LoginPage() {
         setError('')
         setIsLoading(true)
         try {
-            await login(email, password)
+            await login(email, password, otp)
         } catch (err: any) {
-            if (err.message === 'Failed to fetch' || err.message?.includes('NetworkError')) {
+            if (err.code==='otp_required'||err.code==='otp_invalid') {
+                setOtpRequired(true)
+                setError(err.code==='otp_invalid'?err.message:'')
+            } else if (err.message === 'Failed to fetch' || err.message?.includes('NetworkError')) {
                 setError(t('serverUnavailable'))
             } else {
                 setError(err.message || t('invalidLogin'))
@@ -219,6 +224,9 @@ export default function LoginPage() {
                                 </div>
                             </div>
 
+                            {otpRequired&&<label className="block text-sm">Sicherheitscode aus Authy oder Wiederherstellungscode
+                                <input autoFocus required autoComplete="one-time-code" className="block w-full border rounded-xl p-3 mt-1" value={otp} onChange={e=>setOtp(e.target.value)} />
+                            </label>}
                             <div className="flex items-center justify-between">
                                 <span className="text-sm" style={{ color: A.muted }}>Angemeldet bleiben</span>
                                 <Link

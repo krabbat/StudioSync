@@ -232,7 +232,7 @@ APPEND_SLASH = False
 REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": [
         "apps.core.authentication.APIKeyAuthentication",
-        "rest_framework_simplejwt.authentication.JWTAuthentication",
+        "apps.core.authentication.TwoFactorJWTAuthentication",
     ],
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
@@ -258,6 +258,9 @@ SPECTACULAR_SETTINGS = {
     if DEBUG
     else ["rest_framework.permissions.IsAuthenticated"],
 }
+
+# Enable only after locally enrolling every administrator.
+REQUIRE_ADMIN_2FA = os.getenv("REQUIRE_ADMIN_2FA", "False") == "True"
 
 # JWT settings
 SIMPLE_JWT = {

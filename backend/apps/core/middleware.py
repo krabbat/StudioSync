@@ -20,7 +20,9 @@ def get_user(token_key):
         # Validate token
         access_token = AccessToken(token_key)
         user_id = access_token.payload.get("user_id")
-        return User.objects.get(id=user_id)
+        user = User.objects.get(id=user_id)
+        from apps.auth.two_factor import token_allowed
+        return user if token_allowed(user, access_token) else AnonymousUser()
     except Exception as e:
         logger.error(f"WebSocket JWT Auth Error: {e}")
         return AnonymousUser()

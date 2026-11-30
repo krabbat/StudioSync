@@ -12,6 +12,7 @@ import ICloudCalendarSettings from '@/components/ICloudCalendarSettings'
 import HomeAssistantConnectionSettings from '@/components/HomeAssistantConnectionSettings'
 import BillingAutomationSettings from '@/components/BillingAutomationSettings'
 import PaymentReconciliationSettings from '@/components/PaymentReconciliationSettings'
+import TwoFactorSettings from '@/components/TwoFactorSettings'
 import { formatPhoneNumber } from '@/lib/utils'
 import { TIMEZONES, CURRENCIES } from '@/types/setup'
 import { detectLocation } from '@/lib/geolocate'
@@ -41,7 +42,7 @@ function GeneralSettingsContents() {
     useEffect(() => {
         const tab = searchParams.get('tab')
         if (currentUser?.role === 'student') {
-            setActiveTab(tab && ['appearance', 'notifications', 'communication'].includes(tab) ? tab : 'appearance')
+            setActiveTab(tab && ['appearance', 'notifications', 'communication', 'security'].includes(tab) ? tab : 'appearance')
         } else {
             setActiveTab(tab || 'profile')
         }
@@ -275,7 +276,7 @@ function GeneralSettingsContents() {
         { id: 'notifications', label: t('tabNotifications'), icon: Bell },
         { id: 'technical', label: t('tabTechnical'), icon: Server, roles: ['admin'] },
         { id: 'maintenance', label: t('tabMaintenance'), icon: Database, roles: ['admin'] },
-    ].filter(tab => currentUser?.role !== 'student' || ['appearance', 'notifications', 'communication'].includes(tab.id))
+    ].filter(tab => currentUser?.role !== 'student' || ['appearance', 'notifications', 'communication', 'security'].includes(tab.id))
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
@@ -834,9 +835,10 @@ function GeneralSettingsContents() {
                     )}
 
                     {/* Security Tab */}
-                    {activeTab === 'security' && currentUser?.role !== 'student' && (
+                    {activeTab === 'security' && (
                         <div className="max-w-2xl">
                             <h2 className="text-2xl font-black text-gray-900 mb-6">{t('securitySettings')}</h2>
+                            <TwoFactorSettings/>
                             <form onSubmit={async (e) => {
                                 e.preventDefault()
                                 const form = e.currentTarget
@@ -852,7 +854,8 @@ function GeneralSettingsContents() {
                                 try {
                                     await api.post('/core/users/change_password/', {
                                         current_password,
-                                        new_password
+                                        new_password,
+                                        otp: (form.elements.namedItem('otp') as HTMLInputElement).value
                                     })
                                     toast.success(t('msgPasswordChangedSuccessfully'))
                                     form.reset()
@@ -874,6 +877,7 @@ function GeneralSettingsContents() {
                                     <label className="block text-sm font-medium text-gray-700 mb-1">{t('confirmNewPassword')}</label>
                                     <input type="password" name="confirm_password" required minLength={8} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                                 </div>
+                                <label className="block text-sm">Sicherheitscode (bei aktivierter 2FA)<input name="otp" autoComplete="one-time-code" className="w-full px-3 py-2 border rounded-lg"/></label>
                                 <div className="pt-4 border-t border-gray-200">
                                     <button
                                         type="submit"
