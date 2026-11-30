@@ -9,7 +9,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
 from django.db.models import Q
 from apps.core.tenancy import studios_for_request
-from apps.core.models import SignedDocument, User, Band, Student
+from apps.core.models import SignedDocument, User, Band
 from apps.resources.models import Resource
 
 PUBLIC_PREFIXES = ("studio_logos/", "studio_covers/")

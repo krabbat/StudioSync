@@ -19,7 +19,7 @@ export default function PrivateImage({ src, ...props }: Props) {
         let active = true
         let objectUrl: string | undefined
         const controller = new AbortController()
-        const get = (token: string) => fetch(path, {
+        const get = (token: string) => fetch(path!, {
             headers: { Authorization: 'Bearer ' + token },
             cache: 'no-store', signal: controller.signal,
         })
