@@ -9,9 +9,9 @@ for cmd in docker gpg tar sha256sum git openssl; do
     command -v "$cmd" >/dev/null || { echo "Missing command: $cmd"; exit 1; }
 done
 mode=${1:-}
-case "$mode" in create|archive-legacy) ;; verify) [[ $# == 2 ]] || exit 2 ;; *) echo "Usage: bash scripts/secure-backup.sh create | verify PATH | archive-legacy"; exit 2 ;; esac
+case "$mode" in create|create-verify|archive-legacy) ;; verify) [[ $# == 2 ]] || exit 2 ;; *) echo "Usage: bash scripts/secure-backup.sh create | create-verify | verify PATH | archive-legacy"; exit 2 ;; esac
 base=/root/studiosync-backups
-install -d -m 700 "$base"
+install -d -m 700 "$base" /root/.gnupg
 stage=
 restore_id=
 running=()
@@ -30,12 +30,12 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-read -rsp "Backup-Passphrase (nicht SECRET_KEY): " password
+IFS= read -r -s -p "Backup-Passphrase (nicht SECRET_KEY): " password </dev/tty
 echo
 [[ -n "$password" ]] || { echo "Empty passphrase."; exit 1; }
-if [[ "$mode" == create || "$mode" == archive-legacy ]]; then
+if [[ "$mode" == create || "$mode" == create-verify || "$mode" == archive-legacy ]]; then
     [[ ${#password} -ge 20 ]] || { echo "Mindestens 20 Zeichen verwenden."; exit 1; }
-    read -rsp "Passphrase wiederholen: " confirmation
+    IFS= read -r -s -p "Passphrase wiederholen: " confirmation </dev/tty
     echo
     [[ "$password" == "$confirmation" ]] || { echo "Passphrases differ."; exit 1; }
     unset confirmation
@@ -51,7 +51,7 @@ dec() {
 db() {
     docker compose exec -T db sh -c 'export PGPASSWORD="$POSTGRES_PASSWORD"; exec "$@"' sh "$@"
 }
-if [[ "$mode" == create ]]; then
+if [[ "$mode" == create || "$mode" == create-verify ]]; then
     [[ -r .env && -r /root/studiosync-secrets/migration.env ]] || { echo "Missing recovery configuration."; exit 1; }
     backend_id=$(docker compose ps -aq backend)
     [[ -n "$backend_id" ]] || { echo "Backend container missing."; exit 1; }
@@ -91,14 +91,22 @@ if [[ "$mode" == create ]]; then
         running=()
     fi
     echo "BACKUP OK: $bundle"
+    rm -rf -- "$stage"; stage=
+    if [[ "$mode" == create ]]; then exit 0; fi
 elif [[ "$mode" == verify ]]; then
     bundle=$(realpath -- "$2")
+fi
+if [[ "$mode" == verify || "$mode" == create-verify ]]; then
     [[ -f "$bundle" ]] || exit 1
     stage=$(mktemp -d "$base/.verify.XXXXXXXX")
     for member in database.gpg roles.gpg pg_hba.gpg media.gpg config.gpg manifest.txt SHA256SUMS; do
         tar -xOf "$bundle" "$member" > "$stage/$member"
     done
     (cd "$stage"; sha256sum database.gpg roles.gpg pg_hba.gpg media.gpg config.gpg manifest.txt | cmp - SHA256SUMS)
+    if ! dec "$stage/config.gpg" >/dev/null; then
+        echo "Entschluesselung fehlgeschlagen. Passphrase oder verschluesselte Datei stimmt nicht. Keine Wiederherstellung ausgefuehrt." >&2
+        exit 1
+    fi
     dec "$stage/config.gpg" | tar -tf - >/dev/null
     dec "$stage/pg_hba.gpg" >/dev/null
     # A disposable database, no production volumes, no external connectivity.
@@ -147,6 +155,6 @@ elif [[ "$mode" == archive-legacy ]]; then
         if [[ "$answer" == ja ]]; then rm -- "$original"; fi
     done
 else
-    echo "Usage: bash scripts/secure-backup.sh create | verify PATH | archive-legacy"
+    echo "Usage: bash scripts/secure-backup.sh create | create-verify | verify PATH | archive-legacy"
     exit 2
 fi

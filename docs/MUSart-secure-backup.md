@@ -17,6 +17,14 @@ Redis-Cache und statische Build-Dateien sind regenerierbar. Der genaue
 Git-Commit ist im Manifest dokumentiert, Quellcode im GitHub-Repository.
 Eine verschlüsselte Kopie außerhalb der VM ist erforderlich.
 
+## Erstellen und sofort vollständig prüfen (empfohlen)
+`bash scripts/secure-backup.sh create-verify`
+Nach der doppelten Eingabe wird dieselbe Passphrase intern für die vollständige
+Wiederherstellungsprobe verwendet. Keine dritte Eingabe. Die App-Dienste
+laufen während der isolierten Prüfung wieder. Die anschließende unabhängige
+Prüfung mit der offline aufbewahrten Passphrase bleibt vor dem Löschen alter
+Sicherungen wichtig.
+
 ## Prüfen
 `bash scripts/secure-backup.sh verify /root/studiosync-backups/studiosync-....tar`
 Prüft Prüfsummen, GPG-Integrität und Konfigurationsarchiv; restauriert
