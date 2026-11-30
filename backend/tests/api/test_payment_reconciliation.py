@@ -225,6 +225,32 @@ def test_rule_settings_and_schedule(authenticated_client, student_authenticated_
     assert not automatic_due(config, now+timedelta(hours=2))
     assert automatic_due(config, now+timedelta(hours=8))
     assert automatic_start(config,now) == config.import_from
+    config.import_from = now.date()-timedelta(days=90)
+    assert automatic_start(config,now) == now.date()-timedelta(days=13)
+    config.last_auto_success = now-timedelta(days=30)
+    assert automatic_start(config,now) == now.date()-timedelta(days=30)
     assert authenticated_client.put(url,{"automatic":False},format="json").status_code == 200
     config.refresh_from_db()
     assert not automatic_due(config,now+timedelta(days=1))
+
+
+@pytest.mark.django_db
+def test_surplus_is_not_lost_or_booked_twice(studio, student):
+    config = config_for(studio)
+    invoice = invoice_for(studio, student, amount="50.00")
+    incoming = IncomingPayment.objects.create(studio=studio,external_id="surplus",
+        payer_name=student.user.get_full_name(),received_at=timezone.now(),amount=Decimal("80.00"))
+    assert reconcile_one(config, incoming.pk)
+    incoming.refresh_from_db()
+    assert incoming.state == "partial"
+    from apps.billing.reconciliation import unallocated
+    assert unallocated(incoming) == Decimal("30.00")
+    assert not reconcile_one(config,incoming.pk)
+    next_invoice = invoice_for(studio, student, amount="60.00")
+    assert reconcile_one(config,incoming.pk,next_invoice.pk)
+    incoming.refresh_from_db()
+    next_invoice.refresh_from_db()
+    assert incoming.state == "booked"
+    assert next_invoice.amount_paid == Decimal("30.00")
+    assert unallocated(incoming) == 0
+    assert Payment.objects.filter(transaction_id="surplus").count() == 2

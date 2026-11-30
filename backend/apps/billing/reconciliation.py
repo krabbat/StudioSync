@@ -254,7 +254,8 @@ def automatic_start(config, now):
     today = now.astimezone(BERLIN).date()
     start = today - timedelta(days=config.lookback_days-1)
     if config.last_auto_success:
-        start = min(start, config.last_auto_success.astimezone(BERLIN).date() - timedelta(days=config.lookback_days-1))
+        # Extend only for an outage longer than the ordinary lookback.
+        start = min(start, config.last_auto_success.astimezone(BERLIN).date())
     return max(config.import_from, start)
 
 
@@ -328,7 +329,7 @@ def run_import(studio_id, manual=False, from_date=None):
                 Q(state="pending", external_id__in=snapshot.keys(), received_at__gte=boundary) | Q(state="partial")
             ).order_by("received_at", "pk").values_list("pk", flat=True):
                 config.refresh_from_db()
-                if not config.automatic:
+                if not config.automatic or config.last_attempt != now:
                     break
                 reconcile_one(config, pk, automatic_only=True)
         else:
