@@ -44,8 +44,7 @@ services:
       - ha_diagnostics:/app/ha-diagnostics
     environment:
       DEBUG: ${DEBUG:-False}
-      DATABASE_URL: postgresql://studio_user:${POSTGRES_PASSWORD:-studio_password}@db:5432/studiosync
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-studio_password}
+      DATABASE_URL: ${STUDIO_APP_DATABASE_URL:-postgresql://studio_user:${POSTGRES_PASSWORD:-studio_password}@db:5432/studiosync}
       REDIS_URL: redis://redis:6379/0
       SECRET_KEY: ${SECRET_KEY:-dev-secret-key-change-in-production}
       ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,backend}
@@ -86,7 +85,7 @@ services:
       - ha_diagnostics:/app/ha-diagnostics
     environment:
       DEBUG: ${DEBUG:-False}
-      DATABASE_URL: postgresql://studio_user:${POSTGRES_PASSWORD:-studio_password}@db:5432/studiosync
+      DATABASE_URL: ${STUDIO_APP_DATABASE_URL:-postgresql://studio_user:${POSTGRES_PASSWORD:-studio_password}@db:5432/studiosync}
       REDIS_URL: redis://redis:6379/0
       SECRET_KEY: ${SECRET_KEY:-dev-secret-key-change-in-production}
       # Reserve the same read-only configuration for future attendance checks.
