@@ -8,7 +8,8 @@ cd "$(dirname "$0")/.."
 for cmd in docker gpg tar sha256sum git openssl; do
     command -v "$cmd" >/dev/null || { echo "Missing command: $cmd"; exit 1; }
 done
-mode=$1
+mode=${1:-}
+case "$mode" in create|archive-legacy) ;; verify) [[ $# == 2 ]] || exit 2 ;; *) echo "Usage: bash scripts/secure-backup.sh create | verify PATH | archive-legacy"; exit 2 ;; esac
 base=/root/studiosync-backups
 install -d -m 700 "$base"
 stage=
@@ -58,9 +59,10 @@ if [[ "$mode" == create ]]; then
     stamp=$(date -u +%Y%m%dT%H%M%SZ)
     bundle="$base/studiosync-$stamp.tar"
     [[ ! -e "$bundle" ]] || exit 1
+    running_services=$(docker compose ps --status running --services)
     while IFS= read -r service; do
         case "$service" in frontend|backend|q_cluster) running+=("$service");; esac
-    done < <(docker compose ps --status running --services)
+    done <<< "$running_services"
     if (( ${#running[@]} )); then docker compose stop "${running[@]}"; fi
     db pg_dump -w -U studio_user -d studiosync -Fc | enc "$stage/database.gpg"
     db pg_dumpall -w -U studio_user --globals-only | enc "$stage/roles.gpg"
@@ -74,7 +76,7 @@ if [[ "$mode" == create ]]; then
     done
     tar -C / -cf - "${files[@]}" | enc "$stage/config.gpg"
     # Verify decryption and format before publishing the finished bundle.
-    dec "$stage/database.gpg" | docker compose exec -T db pg_restore --list >/dev/null
+    dec "$stage/database.gpg" | docker compose exec -T db pg_restore --exit-on-error --file=/dev/null
     dec "$stage/roles.gpg" >/dev/null
     dec "$stage/pg_hba.gpg" >/dev/null
     dec "$stage/media.gpg" | tar -tf - >/dev/null
@@ -84,6 +86,10 @@ if [[ "$mode" == create ]]; then
     tar -C "$stage" -cf "$stage/bundle.tar" database.gpg roles.gpg pg_hba.gpg media.gpg config.gpg manifest.txt SHA256SUMS
     mv -- "$stage/bundle.tar" "$bundle"
     chmod 600 "$bundle"
+    if (( ${#running[@]} )); then
+        docker compose start "${running[@]}"
+        running=()
+    fi
     echo "BACKUP OK: $bundle"
 elif [[ "$mode" == verify ]]; then
     bundle=$(realpath -- "$2")
@@ -92,11 +98,11 @@ elif [[ "$mode" == verify ]]; then
     for member in database.gpg roles.gpg pg_hba.gpg media.gpg config.gpg manifest.txt SHA256SUMS; do
         tar -xOf "$bundle" "$member" > "$stage/$member"
     done
-    (cd "$stage"; sha256sum -c SHA256SUMS)
+    (cd "$stage"; sha256sum database.gpg roles.gpg pg_hba.gpg media.gpg config.gpg manifest.txt | cmp - SHA256SUMS)
     dec "$stage/config.gpg" | tar -tf - >/dev/null
     dec "$stage/pg_hba.gpg" >/dev/null
     # A disposable database, no production volumes, no external connectivity.
-    restore_id="studiosync-restore-test-$$"
+    restore_id="studiosync-restore-test-$(openssl rand -hex 8)"
     docker run --rm -d --name "$restore_id" --network none \
         -e POSTGRES_USER=restore_admin -e POSTGRES_PASSWORD="$(openssl rand -hex 32)" \
         -e POSTGRES_DB=postgres postgres:16-alpine >/dev/null
@@ -111,7 +117,7 @@ elif [[ "$mode" == verify ]]; then
     dec "$stage/roles.gpg" | docker exec -i "$restore_id" psql -X -v ON_ERROR_STOP=1 -U restore_admin -d postgres >/dev/null
     dec "$stage/database.gpg" | docker exec -i "$restore_id" pg_restore --exit-on-error --create -U restore_admin -d postgres
     docker exec "$restore_id" psql -X -v ON_ERROR_STOP=1 -U restore_admin -d studiosync -c \
-        "SELECT (SELECT count(*) FROM users) AS users, (SELECT count(*) FROM students) AS students, (SELECT count(*) FROM lessons) AS lessons, (SELECT count(*) FROM billing_invoices) AS invoices;"
+        "SELECT (SELECT count(*) FROM users) AS users, (SELECT count(*) FROM students) AS students, (SELECT count(*) FROM lessons) AS lessons, (SELECT count(*) FROM invoices) AS invoices;"
     docker exec "$restore_id" mkdir -p /tmp/restored-media
     dec "$stage/media.gpg" | docker exec -i "$restore_id" tar -C /tmp/restored-media -xf -
     docker exec "$restore_id" sh -c 'test -d /tmp/restored-media/media && test -d /tmp/restored-media/ha-diagnostics && find /tmp/restored-media/media -type f | wc -l'
