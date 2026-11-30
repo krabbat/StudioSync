@@ -26,7 +26,11 @@ export default function PaymentReconciliationSettings(){
     function hydrate(value:Data){
         setData(value);setClient(value.client_id);setStart(value.import_from||'2026-12-25');setAutomatic(value.automatic);setSecret('')
     }
-    function failure(e:any){const d=e?.response?.data;setError(d?.detail || (Array.isArray(d)?d.join(' '):'Zahlungsabgleich fehlgeschlagen.'))}
+    function failure(e:any){
+        const d=e?.response?.data
+        const detail=typeof d?.detail==='string'?d.detail:Array.isArray(d)?d.join(' '):d&&typeof d==='object'?Object.values(d).flat().filter(v=>typeof v==='string').join(' '):''
+        setError(detail||('Zahlungsabgleich fehlgeschlagen.'+(e?.response?.status?' (HTTP '+e.response.status+')':'')))
+    }
     useEffect(()=>{api.get(endpoint).then(r=>hydrate(r.data)).catch(failure)},[])
     async function save(){
         if(automatic&&!data?.automatic&&!window.confirm('Echte Zahlungseingänge automatisch auf offene Rechnungen buchen?'))return

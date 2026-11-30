@@ -93,3 +93,35 @@ def test_preview_then_family_payment_and_remember_alias(authenticated_client, st
     invoice.refresh_from_db()
     assert invoice.status=="paid"
     assert authenticated_client.delete("/api/billing/invoices/"+str(invoice.pk)+"/").status_code==400
+
+
+@pytest.mark.django_db
+def test_manual_full_family_payment_without_automatic_reconciliation(authenticated_client, studio, student):
+    from django.db import connection, transaction
+    from apps.billing.reconciliation import eligible_invoices
+    family = Family.objects.create(studio=studio, name="Testfamilie")
+    student.family = family
+    student.save(update_fields=["family"])
+    config = config_for(studio, False)
+    invoice = invoice_for(studio, student, family=family, allocate=True, amount="120.00")
+    incoming = IncomingPayment.objects.create(studio=studio, external_id="family-full",
+        payer_name="Abweichender Name", received_at=timezone.now(), amount=Decimal("120.00"))
+    # Do not introduce an optional outer join into the PostgreSQL row lock.
+    with transaction.atomic():
+        locked = eligible_invoices(studio.pk).select_for_update().filter(pk=invoice.pk)
+        assert "LEFT OUTER JOIN" not in str(locked.query).upper()
+        assert locked.get().pk == invoice.pk
+    url = "/api/billing/reconciliation/"
+    data = {"action": "assign", "id": incoming.pk, "invoice": str(invoice.pk), "remember": True}
+    response = authenticated_client.post(url, data, format="json")
+    assert response.status_code == 200, response.data
+    incoming.refresh_from_db()
+    invoice.refresh_from_db()
+    config.refresh_from_db()
+    assert incoming.state == "booked"
+    assert invoice.status == "paid"
+    assert invoice.amount_paid == Decimal("120.00")
+    assert config.automatic is False
+    assert config.aliases[normalized(incoming.payer_name)] == "family:" + str(family.pk)
+    assert authenticated_client.post(url, data, format="json").status_code == 400
+    assert Payment.objects.filter(invoice=invoice).count() == 1

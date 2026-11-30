@@ -10,7 +10,7 @@ from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 from zoneinfo import ZoneInfo
 
-from django.db import transaction
+from django.db import DatabaseError, transaction
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
@@ -19,7 +19,7 @@ from rest_framework.views import APIView
 
 from apps.core.models import Student, Studio
 from apps.core.tenancy import studio_for_request
-from .models import Invoice, IncomingPayment, PaymentReconciliationConfig, Payment
+from .models import BlockInvoice, Invoice, IncomingPayment, PaymentReconciliationConfig, Payment
 from .family_payments import book_allocated_payment, line_paid
 from .payment_status import open_amount
 
@@ -93,8 +93,12 @@ def incoming_values(row):
 
 
 def eligible_invoices(studio_id):
+    # A reverse optional one-to-one exclusion may generate a LEFT OUTER JOIN.
+    # PostgreSQL cannot lock its nullable side using SELECT FOR UPDATE.
+    # Keep the locking query on the invoice table using a subquery instead.
+    test_blocks = BlockInvoice.objects.filter(test_only=True).values("invoice_id")
     return Invoice.objects.filter(studio_id=studio_id, monthly_test=False, sent_at__isnull=False,
-        status__in=["sent", "partial", "overdue"]).exclude(block_bill__test_only=True).exclude(invoice_number__startswith="TEST-")
+        status__in=["sent", "partial", "overdue"]).exclude(pk__in=test_blocks).exclude(invoice_number__startswith="TEST-")
 
 
 def targets(config, payer):
@@ -172,6 +176,8 @@ def book(incoming, invoice, actor=None, line_id=None):
 def reconcile_one(config, pk, invoice_id=None, actor=None, remember=False, line_id=None):
     incoming = IncomingPayment.objects.select_for_update().get(pk=pk, studio_id=config.studio_id)
     if incoming.state != "pending":
+        if actor:
+            raise ValidationError({"detail": "Zahlung wurde bereits bearbeitet. Bitte Ansicht aktualisieren."})
         return False
     if invoice_id is None:
         invoice, reason = candidate_for(config, incoming)
@@ -343,8 +349,25 @@ class ReconciliationView(APIView):
                     line = UUID(str(request.data["line"])) if request.data.get("line") else None
                 except (ValueError, TypeError):
                     raise ValidationError("Ungültige Rechnungs-ID.")
-                reconcile_one(config, row.pk, invoice_id, request.user,
-                    request.data.get("remember") is True, line)
+                try:
+                    reconcile_one(config, row.pk, invoice_id, request.user,
+                        request.data.get("remember") is True, line)
+                except DatabaseError:
+                    LOG.exception("Database error in manual payment reconciliation (incoming %s)", row.pk)
+                    raise ValidationError({"detail": "Datenbankfehler beim Verbuchen. Die Buchung wurde zurückgerollt; siehe Backend-Protokoll."}) from None
+                except ValidationError as exc:
+                    codes = {"invalid_invoice": "Rechnung nicht für diese Buchung geeignet.",
+                        "unallocated_payment": "Vorherige Zahlungen sind nicht vollständig den Rechnungspositionen zugeordnet.",
+                        "invalid_allocation": "Bitte gültige Rechnungsposition auswählen.",
+                        "invalid_amount": "Zahlungsbetrag ist ungültig.",
+                        "amount_exceeds_line": "Zahlung übersteigt den offenen Betrag der ausgewählten Position.",
+                        "invalid_method": "Zahlungsart nicht unterstützt."}
+                    if isinstance(exc.detail, dict) and "code" in exc.detail:
+                        raise ValidationError({"detail": codes.get(str(exc.detail["code"]), str(exc.detail["code"]))}) from None
+                    raise
+                except Exception:
+                    LOG.exception("Unexpected manual payment reconciliation error (incoming %s)", row.pk)
+                    raise ValidationError({"detail": "Interner Fehler bei der Buchung. Die Buchung wurde zurückgerollt; siehe Backend-Protokoll."}) from None
         elif action == "remove_alias":
             with transaction.atomic():
                 locked = PaymentReconciliationConfig.objects.select_for_update().get(pk=config.pk)
