@@ -28,8 +28,13 @@ test('schedule and teaching planning use exactly the same booking component', ()
     assert.match(page, /onSubmit=\{handleBooking\}/)
     assert.match(list, /onSubmit=\{saveLessonBooking\}/)
     assert.doesNotMatch(list, /lessonData|setLessonData|isSpecialBooking/)
-    assert.match(editor, /Notizen \/ Terminbeschreibung/)
-    assert.match(editor, /Sondertermin/)
+    assert.match(editor, /tr\(['"]bookingNotes['"]\)/)
+    assert.match(editor, /tr\(['"]modeSpecial['"]\)/)
+    for (const language of ['de', 'en']) {
+        const schedule = JSON.parse(source('messages/' + language + '.json')).Schedule
+        assert.ok(schedule.bookingNotes)
+        assert.ok(schedule.modeSpecial)
+    }
     assert.match(editor, /newBooking\.cancellation_reason/)
 })
 

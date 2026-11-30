@@ -186,7 +186,7 @@ export default function LessonBookingDialog({
                       : undefined
                   }
                 >
-                  {mode === "individual" ? tr("modeIndividual") : mode === "band" ? groupT("groupLesson") : mode === "special" ? "Sondertermin" : tr("modeEvent")}
+                  {mode === "individual" ? tr("modeIndividual") : mode === "band" ? groupT("groupLesson") : mode === "special" ? tr("modeSpecial") : tr("modeEvent")}
                 </Button>
               ))}
             </div>
@@ -207,7 +207,7 @@ export default function LessonBookingDialog({
                       className="w-full px-4 py-3 bg-gray-50 border-transparent focus:bg-white border-2 focus:border-primary rounded-xl font-bold text-gray-700 outline-none transition-all appearance-none"
                     >
                       <option value="">
-                        {teachers.length === 0 ? "No instructors found" : "Select Instructor..."}
+                        {teachers.length === 0 ? tr("noInstructors") : tr("selectInstructor")}
                       </option>
                       {teachers.map((t: any) => (
                         <option key={t.id} value={t.id}>
@@ -226,7 +226,7 @@ export default function LessonBookingDialog({
                     <label className="text-xs font-black text-gray-400 uppercase tracking-widest">
                       {bookingMode === "band"
                         ? groupT("source")
-                        : bookingMode === "special" ? "Name"
+                        : bookingMode === "special" ? tr("guestName")
                         : bookingMode === "individual"
                           ? tr("student")
                           : tr("targetOptional")}
@@ -236,7 +236,7 @@ export default function LessonBookingDialog({
                       <input
                         type="text"
                         required
-                        placeholder="Vorname und Nachname"
+                        placeholder={tr('guestNamePlaceholder')}
                         value={newBooking.guest_name}
                         onChange={(e) => setNewBooking({ ...newBooking, guest_name: e.target.value })}
                         className="w-full px-4 py-3 bg-gray-50 border-transparent focus:bg-white border-2 focus:border-primary rounded-xl font-bold text-gray-700"
@@ -285,7 +285,7 @@ export default function LessonBookingDialog({
                         <option value="">{tr('selectStudent')}</option>
                         {students.map((s: any) => (
                           <option key={s.id} value={s.id}>
-                            {s.name || s.user?.email || "Student"}
+                            {s.name || s.user?.email || tr('student')}
                           </option>
                         ))}
                       </select>
@@ -306,7 +306,7 @@ export default function LessonBookingDialog({
                         className="w-full px-4 py-3 bg-gray-50 border-transparent focus:bg-white border-2 focus:border-primary rounded-xl font-bold text-gray-700 outline-none transition-all appearance-none"
                       >
                         <option value="">{groupT('noSpecificStudent')}</option>
-                        <optgroup label="Students">
+                        <optgroup label={groupT('students')}>
                           {students.map((s: any) => (
                             <option key={s.id} value={s.id}>
                               {s.name || s.user?.email}
@@ -327,7 +327,7 @@ export default function LessonBookingDialog({
               ) : (
                 <div className="space-y-2">
                   <label className="text-xs font-black text-gray-400 uppercase tracking-widest">
-                    Instructor{" "}
+                    {tr('instructor')}{" "}
                     <span className="normal-case font-medium text-gray-400">{tr('optional')}</span>
                   </label>
                   <select
@@ -339,7 +339,7 @@ export default function LessonBookingDialog({
                     className="w-full px-4 py-3 bg-gray-50 border-transparent focus:bg-white border-2 focus:border-primary rounded-xl font-bold text-gray-700 outline-none transition-all appearance-none"
                   >
                     <option value="">
-                      {teachers.length === 0 ? "No instructors found" : "Select Instructor..."}
+                      {teachers.length === 0 ? tr("noInstructors") : tr("selectInstructor")}
                     </option>
                     {teachers.map((t: any) => (
                       <option key={t.id} value={t.id}>
@@ -356,7 +356,7 @@ export default function LessonBookingDialog({
                 {bookingMode === "special" ? (
                   <input
                     type="text"
-                    placeholder="Straße, Hausnummer, PLZ, Ort"
+                    placeholder={tr('guestAddressPlaceholder')}
                     value={newBooking.guest_address}
                     onChange={(e) => setNewBooking({ ...newBooking, guest_address: e.target.value })}
                     className="w-full px-4 py-3 bg-gray-50 border-2 border-transparent focus:bg-white focus:border-primary rounded-xl font-medium text-gray-700"
@@ -469,11 +469,11 @@ export default function LessonBookingDialog({
 
             <div className="space-y-2">
               <label className="text-xs font-black text-gray-400 uppercase tracking-widest">
-                Notizen / Terminbeschreibung
+                {tr('bookingNotes')}
               </label>
               <textarea
                 rows={3}
-                placeholder="z. B. Probestunde, Ersatztermin, Unterrichtsmaterial oder weitere Hinweise"
+                placeholder={tr('bookingNotesPlaceholder')}
                 value={newBooking.summary}
                 onChange={(e) => setNewBooking({ ...newBooking, summary: e.target.value })}
                 className="w-full px-4 py-3 bg-gray-50 border-2 border-transparent rounded-xl font-medium text-gray-700 outline-none focus:bg-white focus:border-primary resize-y"
@@ -484,19 +484,19 @@ export default function LessonBookingDialog({
               currentUser?.preferences?.technical?.icloud_calendar_url && (
               <div className="grid grid-cols-1 gap-3 rounded-xl border border-indigo-100 bg-indigo-50 p-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-gray-700">Wiederholung (Apple-Kalender)</label>
+                  <label className="text-xs font-bold text-gray-700">{tr('appleRecurrence')}</label>
                   <select value={newBooking.recurrence}
                     onChange={e => setNewBooking({ ...newBooking, recurrence: e.target.value as LessonBookingData['recurrence'] })}
                     className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm">
-                    <option value="none">Einmaliger Termin</option>
-                    <option value="weekly">Jede Woche</option>
-                    <option value="biweekly">Alle zwei Wochen</option>
-                    <option value="monthly">Jeden Monat</option>
+                    <option value="none">{tr('singleAppointment')}</option>
+                    <option value="weekly">{tr('weekly')}</option>
+                    <option value="biweekly">{tr('everyTwoWeeks')}</option>
+                    <option value="monthly">{tr('monthly')}</option>
                   </select>
                 </div>
                 {newBooking.recurrence !== 'none' && (
                   <div className="space-y-2">
-                    <label className="text-xs font-bold text-gray-700">Wiederholen bis (optional)</label>
+                    <label className="text-xs font-bold text-gray-700">{tr('repeatUntilOptional')}</label>
                     <input type="date" value={newBooking.recurrence_until}
                       min={newBooking.date || undefined}
                       onChange={e => setNewBooking({ ...newBooking, recurrence_until: e.target.value })}
@@ -520,7 +520,7 @@ export default function LessonBookingDialog({
                         }`}
                     >
                       <option value="scheduled">{tr('scheduled')}</option>
-                      <option value="in_progress">Läuft</option>
+                      <option value="in_progress">{tr('inProgress')}</option>
                       <option value="completed">{tr('completed')}</option>
                       <option value="cancelled">{tr('cancelled')}</option>
                       <option value="no_show">{tr('noShow')}</option>
@@ -594,7 +594,7 @@ export default function LessonBookingDialog({
               {deletingLessonId === editingLessonId
                 ? <Loader2 className="w-4 h-4 animate-spin" />
                 : <Trash2 className="w-4 h-4" />}
-              Termin löschen
+              {tr('deleteBooking')}
             </Button>
           )}
           <Button
