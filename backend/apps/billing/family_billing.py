@@ -7,7 +7,7 @@ from django.db import transaction
 from django.db.models import Q
 from rest_framework.exceptions import ValidationError
 
-from apps.core.models import Family, Student, Studio
+from apps.core.models import Family, Student, Studio, TeachingGroup
 from .models import Invoice, InvoiceLineItem, TuitionMonth
 from .invoice_pdf import lesson_subject
 from .payment_status import berlin_today
@@ -23,7 +23,7 @@ def existing_period(student, start, end):
 
 
 @transaction.atomic
-def generate_month(studio_id, month, family_id=None, *, monthly_test=False):
+def generate_month(studio_id, month, family_id=None, *, monthly_test=False, group_id=None, due_date=None):
     """Serialize with manual creation; one charge per student and month.
 
     Contract starts during the month are flagged for manual review, not prorated
@@ -37,8 +37,18 @@ def generate_month(studio_id, month, family_id=None, *, monthly_test=False):
         raise ValidationError({"code": "invalid_family"})
     students = Student.objects.filter(studio=studio, is_active=True, user__role="student",
                                        teaching_contract__isnull=False).exclude(block_billing__enabled=True)
+    if family_id is not None and group_id is not None:
+        raise ValidationError({"detail": "Bitte Familie oder Gruppe auswählen."})
     if family_id is not None:
         students = students.filter(family_id=family_id)
+    if group_id is not None:
+        group = TeachingGroup.objects.filter(pk=group_id, studio=studio, archived_at__isnull=True).first()
+        if group is None:
+            raise ValidationError({"detail": "Unterrichtsgruppe nicht gefunden."})
+        member_ids = group.members.filter(studio=studio, is_active=True).values_list("pk", flat=True)
+        collective_ids = group.members.filter(studio=studio, is_active=True,
+            family__in=[f.pk for f in families.values() if not f.individual_billing]).values_list("family_id", flat=True)
+        students = students.filter(Q(pk__in=member_ids) | Q(family_id__in=collective_ids))
     students = list(students.select_related("user", "teaching_contract").order_by("pk"))
     end = month.replace(day=monthrange(month.year, month.month)[1])
     skipped = []
@@ -62,7 +72,7 @@ def generate_month(studio_id, month, family_id=None, *, monthly_test=False):
         today = berlin_today()
         invoice = Invoice.objects.create(studio=studio, family=family, monthly_test=monthly_test,
             student=None if family else members[0], service_month=month,
-            issue_date=today, due_date=today+timedelta(days=7), status="draft")
+            issue_date=today, due_date=due_date or today+timedelta(days=7), status="draft")
         for student in members:
             name = student.user.get_full_name()
             item = InvoiceLineItem.objects.create(invoice=invoice, student=student,

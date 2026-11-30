@@ -272,3 +272,25 @@ def test_admin_can_delete_unpaid_sent_family_invoice_and_release_months(authenti
         assert len(recreated.data["invoices"]) == 1
         assert not recreated.data["invoices"][0]["email_sent"]
         assert len(mail.outbox) == 1
+
+
+@pytest.mark.django_db
+def test_group_generation_uses_contracts_and_prevents_duplicate_months(authenticated_client, studio, student, admin_user):
+    from apps.core.models import TeachingGroup
+    _, month = setup_student(studio, student, admin_user, payment="bank_transfer")
+    group = TeachingGroup.objects.create(studio=studio, name="Gitarrengruppe")
+    group.members.add(student)
+    response = authenticated_client.get("/api/billing/invoices/billing-targets/")
+    assert response.status_code == 200, response.data
+    assert response.data["groups"][0]["members"][0]["id"] == str(student.pk)
+    url = "/api/billing/invoices/generate-month/"
+    payload = {"group": str(group.pk), "month": str(month), "send_now": False}
+    result = authenticated_client.post(url, payload, format="json")
+    assert result.status_code == 200, result.data
+    assert len(result.data["invoices"]) == 1
+    assert Invoice.objects.get().student_id == student.pk
+    assert TuitionMonth.objects.filter(student=student, month=month).count() == 1
+    again = authenticated_client.post(url, payload, format="json")
+    assert again.status_code == 200
+    assert again.data["invoices"] == []
+    assert again.data["skipped"][0]["code"] == "already_billed"

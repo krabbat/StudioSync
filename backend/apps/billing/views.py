@@ -138,6 +138,33 @@ class InvoiceViewSet(viewsets.ModelViewSet):
             return Response(save_settings(studio, request.data))
         return Response(settings_payload(studio))
 
+    @action(detail=False, methods=["get"], url_path="billing-targets")
+    def billing_targets(self, request):
+        if request.user.role != "admin":
+            raise PermissionDenied()
+        studio = studio_for_request(request)
+        if studio is None:
+            raise ValidationError({"detail": "Kein zugeordnetes Studio vorhanden."})
+        from apps.core.models import Family, TeachingGroup, Student
+        students = Student.objects.filter(studio=studio, is_active=True, user__role="student",
+            teaching_contract__isnull=False).exclude(block_billing__enabled=True).select_related("user", "family", "teaching_contract")
+        families = list(Family.objects.filter(studio=studio, archived_at__isnull=True))
+        collective = {family.pk for family in families if not family.individual_billing}
+        def member(s):
+            return {"id": str(s.pk), "name": s.user.get_full_name(),
+                "monthly_amount": str(s.teaching_contract.monthly_amount),
+                "family": str(s.family) if s.family_id in collective else ""}
+        rows = list(students)
+        return Response({
+            "families": [{"id": str(f.pk), "name": str(f), "individual": f.individual_billing,
+                "members": [member(s) for s in rows if s.family_id == f.pk]} for f in families],
+            "groups": [{"id": str(g.pk), "name": g.name, "members": [
+                member(s) for s in rows if s.pk in ids or s.family_id in linked
+            ]} for g in TeachingGroup.objects.filter(studio=studio, archived_at__isnull=True)
+                for ids in [set(g.members.filter(studio=studio, is_active=True).values_list("pk", flat=True))]
+                for linked in [set(g.members.filter(pk__in=ids, family_id__in=collective).values_list("family_id", flat=True))]]
+        })
+
     @action(detail=False, methods=["post"], url_path="generate-month")
     def generate_monthly(self, request):
         if request.user.role != "admin":
@@ -148,10 +175,26 @@ class InvoiceViewSet(viewsets.ModelViewSet):
         from datetime import date
         try:
             month = date.fromisoformat(request.data.get("month", ""))
+            end = date.fromisoformat(request.data["month_end"]) if request.data.get("month_end") else month
             family_id = UUID(str(request.data["family"])) if request.data.get("family") else None
+            group_id = UUID(str(request.data["group"])) if request.data.get("group") else None
+            due_date = date.fromisoformat(request.data["due_date"]) if request.data.get("due_date") else None
+            if month.day != 1 or end.day != 1 or end < month or (end.year-month.year)*12+end.month-month.month >= 24:
+                raise ValueError
+            if family_id and group_id:
+                raise ValueError
         except (ValueError, TypeError):
-            raise ValidationError({"code": "invalid_month"})
-        invoices, skipped = generate_month(studio.pk, month, family_id)
+            raise ValidationError({"detail": "Ungültiger Zeitraum oder Rechnungsempfänger (maximal 24 Monate)."})
+        invoices, skipped = [], []
+        with transaction.atomic():
+            current = month
+            while current <= end:
+                created, excluded = generate_month(studio.pk, current, family_id, group_id=group_id, due_date=due_date)
+                invoices.extend(created)
+                skipped.extend({**row, "month": current.isoformat()} for row in excluded)
+                current = date(current.year + (current.month == 12), current.month % 12 + 1, 1)
+                if current > end:
+                    break
         # Generate and commit all allocations first. Only then send the newly
         # created invoices, never existing invoices from an earlier run.
         errors = {}
