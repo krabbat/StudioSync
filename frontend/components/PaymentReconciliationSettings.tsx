@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import api from '@/services/api'
+import BankReconciliationSettings from '@/components/BankReconciliationSettings'
 
 type Invoice = {id:string;number:string;name:string;month:string|null;remaining:string;lines:{id:string;name:string;remaining:string}[]}
 type Row = {id:number;name:string;date:string;amount:string;state:string;reason:string;invoice:string|null}
@@ -83,6 +84,6 @@ export default function PaymentReconciliationSettings(){
         })}
         <h4 className="font-bold">Gespeicherte Namenszuordnungen</h4>
         {Object.entries(data?.aliases||{}).map(([name,target])=><div key={name} className="flex items-center justify-between text-sm gap-2"><span>{name} → {data?.alias_names?.[target]||target}</span><button className={button} disabled={busy} onClick={()=>void action({action:'remove_alias',name})}>Entfernen</button></div>)}
-        <p className="text-sm text-gray-500">Bank (FinTS/S-pushTAN): noch nicht eingerichtet.</p>
+        <BankReconciliationSettings />
     </div>
 }

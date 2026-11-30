@@ -12,6 +12,7 @@ from .stripe_views import (
 )
 from .views import InvoiceViewSet, SubscriptionPlanViewSet, SubscriptionViewSet
 from .reconciliation import ReconciliationView
+from .bank_reconciliation import BankReconciliationSetupView
 
 router = OptionalSlashRouter()
 router.register(r"invoices", InvoiceViewSet, basename="invoice")
@@ -20,6 +21,7 @@ router.register(r"subscriptions", SubscriptionViewSet, basename="subscription")
 
 urlpatterns = [
     path("reconciliation/", ReconciliationView.as_view(), name="payment-reconciliation"),
+    path("reconciliation/bank/", BankReconciliationSetupView.as_view(), name="bank-reconciliation-setup"),
     path(
         "create-checkout-session/<str:invoice_id>/",
         CreateCheckoutSessionView.as_view(),

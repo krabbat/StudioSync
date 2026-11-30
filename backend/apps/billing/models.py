@@ -502,3 +502,12 @@ class IncomingPayment(models.Model):
     class Meta:
         ordering = ["-received_at", "-pk"]
         constraints = [models.UniqueConstraint(fields=["studio", "provider", "external_id"], name="unique_incoming_transaction")]
+
+
+class BankReconciliationConfig(models.Model):
+    """FinTS setup only; no bank credentials or live connection are required yet."""
+    studio = models.OneToOneField(Studio, on_delete=models.CASCADE, related_name="bank_reconciliation")
+    product_id = models.CharField(max_length=100, blank=True)
+    login_name = models.CharField(max_length=100, blank=True)
+    iban = models.CharField(max_length=34, blank=True)
+    import_from = models.DateField(null=True, blank=True)
