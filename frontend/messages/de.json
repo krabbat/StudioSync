@@ -413,6 +413,8 @@
     "viewProfile": "Schülerprofil ansehen"
   },
   "DashboardHeader": {
+    "parent": "Erziehungsberechtigte",
+    "accountMenu": "Kontomenü",
     "allMarkedRead": "Alle Benachrichtigungen als gelesen markiert",
     "allCleared": "Alle Benachrichtigungen gelöscht",
     "openMenu": "Menü öffnen",
@@ -438,6 +440,12 @@
     "logout": "Abmelden"
   },
   "Dashboard": {
+    "pendingAndOverdue": "Ausstehend und überfällig",
+    "pendingInvoices": "Ausstehende Rechnungen",
+    "paidInvoices": "Bezahlte Rechnungen",
+    "overdueInvoices": "Überfällige Rechnungen",
+    "scheduledActivityTime": "Termin: {dateTime} Uhr",
+    "activityTime": "{time} Uhr",
     "hideWidget": "Widget ausblenden",
     "showWidget": "Widget anzeigen",
     "loadErrorTitle": "Dashboard konnte nicht geladen werden",

@@ -323,10 +323,11 @@ export default function DashboardHeader({ compact = false }: DashboardHeaderProp
             <Search className="w-5 h-5" />
           </Button>
 
-          <Link href="/dashboard/settings" className="hidden sm:block">
+          <Link href="/dashboard/settings" className="hidden sm:block" aria-label={t("settings")}>
             <Button
               variant="ghost"
               size="icon"
+              aria-label={t("settings")}
               style={{ color: H.muted }}
             >
               <Settings className="w-5 h-5" />
@@ -338,6 +339,8 @@ export default function DashboardHeader({ compact = false }: DashboardHeaderProp
             <Button
               variant="ghost"
               onClick={() => setShowUserMenu(!showUserMenu)}
+              aria-label={t("accountMenu")}
+              aria-expanded={showUserMenu}
               className="flex items-center gap-2 h-auto p-2 rounded-lg"
               style={{ color: H.text }}
             >
@@ -372,7 +375,7 @@ export default function DashboardHeader({ compact = false }: DashboardHeaderProp
                 <div className="text-xs capitalize" style={{ color: H.muted }}>
                   {currentUser?.role === "teacher"
                     ? t("instructor")
-                    : currentUser?.role === "student" ? t("student") : currentUser?.role === "admin" ? t("admin") : currentUser?.role}
+                    : currentUser?.role === "student" ? t("student") : currentUser?.role === "admin" ? t("admin") : currentUser?.role === "parent" ? t("parent") : currentUser?.role}
                 </div>
               </div>
               <span

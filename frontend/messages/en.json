@@ -413,6 +413,8 @@
     "viewProfile": "View student profile"
   },
   "DashboardHeader": {
+    "parent": "Guardian",
+    "accountMenu": "Account menu",
     "allMarkedRead": "All notifications marked as read",
     "allCleared": "All notifications cleared",
     "openMenu": "Open menu",
@@ -438,6 +440,12 @@
     "logout": "Log Out"
   },
   "Dashboard": {
+    "pendingAndOverdue": "Pending and overdue",
+    "pendingInvoices": "Pending invoices",
+    "paidInvoices": "Paid invoices",
+    "overdueInvoices": "Overdue invoices",
+    "scheduledActivityTime": "Scheduled for {dateTime}",
+    "activityTime": "{time}",
     "hideWidget": "Hide Widget",
     "showWidget": "Show Widget",
     "loadErrorTitle": "Error Loading Dashboard",

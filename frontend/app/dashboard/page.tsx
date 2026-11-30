@@ -42,7 +42,7 @@ import { RevenueChart } from "@/components/charts/RevenueChart";
 import { StudentGrowthChart } from "@/components/charts/StudentGrowthChart";
 import { AttendanceChart } from "@/components/charts/AttendanceChart";
 import { DashboardSkeleton } from "@/components/SkeletonLoader";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import FamilyPortalPage from "./family/page";
 import { useStudioFormatting } from "@/lib/useStudioFormatting";
 
@@ -401,7 +401,7 @@ function StudioDashboardPage() {
       <MetricCard
         title={t("unpaidInvoices")}
         value={money(overview.unpaid_invoices?.value || 0)}
-        subtitle="Ausstehend und überfällig"
+        subtitle={t("pendingAndOverdue")}
         trend={{
           value: localizeTrend(overview.unpaid_invoices?.trend),
           positive: !!overview.unpaid_invoices?.positive,
@@ -444,7 +444,7 @@ function StudioDashboardPage() {
     // Admin invoice payment totals: all issued invoices in this studio.
     invoice_pending: (
       <MetricCard
-        title="Ausstehende Rechnungen"
+        title={t("pendingInvoices")}
         value={money(overview.invoice_pending?.value || 0)}
         color="orange"
         icon={<DollarSignIcon className="w-6 h-6" />}
@@ -454,7 +454,7 @@ function StudioDashboardPage() {
     ),
     invoice_paid: (
       <MetricCard
-        title="Bezahlte Rechnungen"
+        title={t("paidInvoices")}
         value={money(overview.invoice_paid?.value || 0)}
         color="green"
         icon={<Check className="w-6 h-6" />}
@@ -464,7 +464,7 @@ function StudioDashboardPage() {
     ),
     invoice_overdue: (
       <MetricCard
-        title="Überfällige Rechnungen"
+        title={t("overdueInvoices")}
         value={money(overview.invoice_overdue?.value || 0)}
         color="red"
         icon={<DollarSignIcon className="w-6 h-6" />}
@@ -751,6 +751,10 @@ function StudioDashboardPage() {
 // Helper for Activity List
 function ActivityList({ activities }: { activities: any[] }) {
   const t = useTranslations("Dashboard");
+  const locale = useLocale() === "en" ? "en-GB" : "de-DE";
+  const dateOptions = { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" } as const;
+  const timeOptions = { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" } as const;
+
   if (!activities || activities.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12">
@@ -785,17 +789,14 @@ function ActivityList({ activities }: { activities: any[] }) {
               <span className="text-sm font-semibold text-gray-900">{activity.text}</span>
               {activity.scheduled_start && (
                 <p className="text-xs text-gray-500 mt-1">
-                  Termin: {new Date(activity.scheduled_start).toLocaleString("de-DE", {
-                    timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric",
-                    hour: "2-digit", minute: "2-digit"
-                  })} Uhr
+                  {t("scheduledActivityTime", { dateTime: new Date(activity.scheduled_start).toLocaleString(locale, { ...dateOptions, ...timeOptions }) })}
                 </p>
               )}
             </div>
           </div>
           <time dateTime={activity.time} className="ml-3 shrink-0 text-right text-xs text-gray-500 font-bold tabular-nums">
-            {new Date(activity.time).toLocaleDateString("de-DE", { timeZone: "Europe/Berlin", day: "2-digit", month: "2-digit", year: "numeric" })}
-            <span className="block mt-1">{new Date(activity.time).toLocaleTimeString("de-DE", { timeZone: "Europe/Berlin", hour: "2-digit", minute: "2-digit" })} Uhr</span>
+            {new Date(activity.time).toLocaleDateString(locale, dateOptions)}
+            <span className="block mt-1">{t("activityTime", { time: new Date(activity.time).toLocaleTimeString(locale, timeOptions) })}</span>
           </time>
         </div>
       ))}
