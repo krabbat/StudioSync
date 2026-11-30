@@ -182,3 +182,49 @@ def test_manual_fetch_uses_requested_start_even_after_recent_sync(studio):
         from datetime import datetime, time, timezone as utc
         expected = datetime.combine(start,time.min,BERLIN).astimezone(utc.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         assert query["start_date"] == [expected]
+
+
+@pytest.mark.django_db
+def test_automatic_fills_oldest_invoice_and_leaves_remaining_balance(studio, student):
+    config = config_for(studio)
+    old = invoice_for(studio, student, amount="70.00")
+    old.service_month = (old.service_month-timedelta(days=1)).replace(day=1)
+    old.save(update_fields=["service_month"])
+    current = invoice_for(studio, student, amount="135.00")
+    incoming = IncomingPayment.objects.create(studio=studio,external_id="split",payer_name=student.user.get_full_name(),
+        received_at=timezone.now(),amount=Decimal("100.00"))
+    assert reconcile_one(config, incoming.pk)
+    old.refresh_from_db()
+    current.refresh_from_db()
+    incoming.refresh_from_db()
+    assert old.status == "paid"
+    assert current.amount_paid == Decimal("30.00")
+    assert current.status == "partial"
+    assert incoming.state == "booked"
+    assert incoming.additional_parts.count() == 1
+    assert not reconcile_one(config, incoming.pk)
+
+
+@pytest.mark.django_db
+def test_rule_settings_and_schedule(authenticated_client, student_authenticated_client, studio):
+    from datetime import datetime, time
+    from apps.billing.reconciliation import automatic_due, automatic_start
+    config = config_for(studio, False)
+    url = "/api/billing/reconciliation/rules/"
+    assert student_authenticated_client.get(url).status_code == 403
+    data = {"automatic": True, "frequency":2, "first_time":"10:00", "second_time":"18:00",
+            "lookback_days":14, "cutoff_day":25, "retry_minutes":60}
+    assert authenticated_client.put(url,data,format="json").status_code == 200
+    config.refresh_from_db()
+    now = datetime.combine(timezone.localdate(timezone=BERLIN),time(10,1),BERLIN)
+    assert automatic_due(config, now)
+    config.last_auto_attempt = now
+    assert not automatic_due(config, now+timedelta(minutes=30))
+    assert automatic_due(config, now+timedelta(minutes=61))
+    config.last_auto_success = now
+    assert not automatic_due(config, now+timedelta(hours=2))
+    assert automatic_due(config, now+timedelta(hours=8))
+    assert automatic_start(config,now) == config.import_from
+    assert authenticated_client.put(url,{"automatic":False},format="json").status_code == 200
+    config.refresh_from_db()
+    assert not automatic_due(config,now+timedelta(days=1))

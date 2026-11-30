@@ -44,8 +44,11 @@ class InvoiceSerializer(serializers.ModelSerializer):
 
     def get_payment_entries(self, obj):
         entries = []
-        for payment in obj.payments.filter(status="completed").select_related("incoming_transaction").prefetch_related("allocations__line_item").order_by("processed_at", "pk"):
+        for payment in obj.payments.filter(status="completed").select_related("incoming_transaction", "incoming_part__incoming").prefetch_related("allocations__line_item").order_by("processed_at", "pk"):
             incoming = getattr(payment, "incoming_transaction", None)
+            if incoming is None:
+                part = getattr(payment, "incoming_part", None)
+                incoming = part.incoming if part else None
             entries.append({
                 "id": str(payment.pk), "amount": str(payment.amount),
                 "method": payment.payment_method,

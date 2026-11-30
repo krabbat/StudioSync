@@ -332,7 +332,7 @@ class InvoiceViewSet(viewsets.ModelViewSet):
         invoice = self.get_object()
         with transaction.atomic():
             invoice = Invoice.objects.select_for_update().get(pk=invoice.pk)
-            if invoice.payments.filter(incoming_transaction__isnull=False).exists():
+            if invoice.payments.filter(Q(incoming_transaction__isnull=False) | Q(incoming_part__isnull=False)).exists():
                 raise ValidationError({"detail": "Rechnung mit abgeglichenem Zahlungseingang kann nicht gelöscht werden."})
             if invoice.monthly_test:
                 invoice.payments.all().delete()

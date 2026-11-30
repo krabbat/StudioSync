@@ -481,6 +481,14 @@ class PaymentReconciliationConfig(models.Model):
     paypal_secret = models.TextField(blank=True)
     import_from = models.DateField(null=True, blank=True)
     automatic = models.BooleanField(default=False)
+    frequency = models.PositiveSmallIntegerField(default=1)
+    first_time = models.TimeField(default="10:00")
+    second_time = models.TimeField(default="18:00")
+    lookback_days = models.PositiveSmallIntegerField(default=14)
+    cutoff_day = models.PositiveSmallIntegerField(default=25)
+    retry_minutes = models.PositiveSmallIntegerField(default=60)
+    last_auto_attempt = models.DateTimeField(null=True, blank=True)
+    last_auto_success = models.DateTimeField(null=True, blank=True)
     aliases = models.JSONField(default=dict, blank=True)
     last_attempt = models.DateTimeField(null=True, blank=True)
     last_success = models.DateTimeField(null=True, blank=True)
@@ -511,3 +519,9 @@ class BankReconciliationConfig(models.Model):
     login_name = models.CharField(max_length=100, blank=True)
     iban = models.CharField(max_length=34, blank=True)
     import_from = models.DateField(null=True, blank=True)
+
+
+class IncomingPaymentPart(models.Model):
+    """Additional invoice allocations of one external transaction."""
+    incoming = models.ForeignKey(IncomingPayment, on_delete=models.PROTECT, related_name="additional_parts")
+    payment = models.OneToOneField(Payment, on_delete=models.PROTECT, related_name="incoming_part")

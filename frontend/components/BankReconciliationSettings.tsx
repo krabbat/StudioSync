@@ -53,7 +53,6 @@ export default function BankReconciliationSettings(){
                 <label className="text-sm">Online-Banking-PIN<input className={field} type="password" disabled placeholder="Noch nicht freigeschaltet" autoComplete="new-password"/></label>
                 <label className="text-sm">IBAN des abzurufenden Kontos<input className={field} maxLength={42} value={setup.iban} onChange={e=>update('iban',e.target.value)} placeholder="DE…"/></label>
                 <label className="text-sm">Zahlungseingänge ab<input className={field} type="date" value={setup.import_from||''} onChange={e=>update('import_from',e.target.value)}/></label>
-                <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={setup.automatic} disabled/> Automatischer täglicher Abruf und Verbuchung</label>
             </div>
             <div className="flex flex-wrap gap-2">
                 <button type="submit" disabled={busy} className="border rounded-lg px-3 py-2 font-semibold text-sm disabled:opacity-50">Speichern</button>

@@ -11,6 +11,8 @@ from urllib.error import HTTPError, URLError
 from zoneinfo import ZoneInfo
 
 from django.db import DatabaseError, transaction
+from django.db.models import Q
+from rest_framework import serializers
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.permissions import IsAuthenticated
@@ -19,7 +21,7 @@ from rest_framework.views import APIView
 
 from apps.core.models import Student, Studio
 from apps.core.tenancy import studio_for_request
-from .models import BlockInvoice, Invoice, IncomingPayment, PaymentReconciliationConfig, Payment
+from .models import BlockInvoice, Invoice, IncomingPayment, IncomingPaymentPart, PaymentReconciliationConfig, Payment
 from .family_payments import book_allocated_payment, line_paid
 from .payment_status import open_amount
 
@@ -54,8 +56,6 @@ def paypal_rows(config, now, *, from_date=None, manual=False):
         raise ValueError("PayPal-Zugriffstoken fehlt.")
     headers = {"Authorization": "Bearer " + token["access_token"], "Accept": "application/json"}
     start = datetime.combine(from_date or config.import_from, time.min, BERLIN).astimezone(utc.utc)
-    if config.last_success and not manual:
-        start = max(start, config.last_success.astimezone(utc.utc) - timedelta(days=7))
     end = now.astimezone(utc.utc)
     while start < end:
         stop = min(end, start + timedelta(days=30))
@@ -124,92 +124,161 @@ def target_of(invoice):
 
 def candidate_for(config, incoming, from_date=None):
     matches = targets(config, incoming.payer_name)
+    if incoming.payment_id:
+        # Keep any remaining credit with its already assigned recipient.
+        matches = {target_of(incoming.payment.invoice)}
     if len(matches) != 1:
         return None, "Name nicht zugeordnet" if not matches else "Name nicht eindeutig"
     kind, pk = next(iter(matches)).split(":", 1)
     local_day = incoming.received_at.astimezone(BERLIN).date()
-    max_month = (local_day + timedelta(days=7)).replace(day=1)
-    # Oldest open monthly charge, never a later month except early payments
-    # within seven days before the month begins.
-    qs = eligible_invoices(config.studio_id).filter(service_month__isnull=False,
-        service_month__lte=max_month, service_month__gte=(from_date or config.import_from).replace(day=1))
-    qs = qs.filter(**{kind + "_id": pk}).order_by("service_month", "issue_date", "pk")
-    rows = [i for i in qs if open_amount(i) > ZERO]
+    month = local_day.replace(day=1)
+    max_month = (month.replace(day=28) + timedelta(days=4)).replace(day=1) if local_day.day >= config.cutoff_day else month
+    qs = eligible_invoices(config.studio_id).filter(**{kind + "_id": pk}).filter(
+        Q(service_month__lte=max_month) | Q(service_month__isnull=True, issue_date__lte=local_day))
+    rows = sorted((i for i in qs if open_amount(i) > ZERO),
+                  key=lambda i: (i.service_month or i.issue_date, i.issue_date, str(i.pk)))
     if not rows:
-        return None, "Keine offene Monatsrechnung"
-    if len(rows) > 1 and rows[0].service_month == rows[1].service_month:
-        return None, "Mehrere Rechnungen im selben Monat"
+        return None, "Keine passende offene Rechnung"
+    # An earlier manual posting for this recipient/provider could be the same
+    # transaction. Do not book it again automatically without review.
+    if not incoming.payment_id:
+        from .payment_status import MANUAL_PAYMENT_NOTE
+        manual = Payment.objects.filter(invoice__studio_id=config.studio_id,
+            **{"invoice__" + kind + "_id": pk}, status="completed",
+            notes=MANUAL_PAYMENT_NOTE, payment_method=incoming.provider,
+            amount=incoming.amount, processed_at__date__range=(local_day-timedelta(days=7), local_day+timedelta(days=7)))
+        if manual.exists():
+            return None, "Möglicherweise bereits manuell verbucht – bitte prüfen"
     return rows[0], ""
+
+
+def linked_payments(incoming):
+    first = [incoming.payment] if incoming.payment_id else []
+    return first + [part.payment for part in incoming.additional_parts.select_related("payment__invoice").all()]
+
+
+def unallocated(incoming):
+    return incoming.amount - sum((p.amount for p in linked_payments(incoming)), ZERO)
 
 
 def book(incoming, invoice, actor=None, line_id=None):
     remaining = open_amount(invoice)
-    if incoming.amount > remaining or remaining <= ZERO:
-        raise ValidationError("Betrag übersteigt den offenen Rechnungsbetrag.")
+    amount = min(unallocated(incoming), remaining)
+    if amount <= ZERO:
+        raise ValidationError("Kein offener Betrag vorhanden.")
     if invoice.tuition_months.exists():
-        lines = [(line, line.total_price - line_paid(line)) for line in invoice.line_items.all()]
+        lines = [(line, line.total_price - line_paid(line)) for line in invoice.line_items.order_by("created_at", "pk")]
         lines = [(line, value) for line, value in lines if value > ZERO]
-        if incoming.amount == remaining:
-            allocations = {str(line.pk): str(value) for line, value in lines}
-        elif line_id:
-            allocations = {str(line_id): str(incoming.amount)}
-        elif len(lines) == 1:
-            allocations = {str(lines[0][0].pk): str(incoming.amount)}
-        else:
+        if line_id and amount < remaining:
+            allocations = {str(line_id): str(amount)}
+        elif actor and amount < remaining and len(lines)>1:
             raise ValidationError("Teilzahlung einer Familienrechnung: Bitte Rechnungsposition auswählen.")
+        else:
+            allocations = {}
+            rest = amount
+            for line, value in lines:
+                part = min(rest, value)
+                if part > ZERO:
+                    allocations[str(line.pk)] = str(part)
+                    rest -= part
+            if rest != ZERO:
+                raise ValidationError("Rechnungspositionen stimmen nicht mit dem offenen Betrag überein.")
         payment = book_allocated_payment(invoice, allocations, incoming.provider, actor,
             notes=NOTE, transaction_id=incoming.external_id, processed_at=incoming.received_at)
     else:
-        payment = Payment.objects.create(invoice=invoice, amount=incoming.amount,
+        payment = Payment.objects.create(invoice=invoice, amount=amount,
             payment_method=incoming.provider, transaction_id=incoming.external_id,
             notes=NOTE, status="completed", processed_by=actor, processed_at=incoming.received_at)
-        invoice.amount_paid += incoming.amount
+        invoice.amount_paid += amount
         invoice.status = "paid" if invoice.amount_paid == invoice.total_amount else "partial"
         invoice.paid_date = incoming.received_at.astimezone(BERLIN).date() if invoice.status == "paid" else None
         invoice.save(update_fields=["amount_paid", "status", "paid_date", "updated_at"])
-    incoming.payment = payment
-    incoming.state, incoming.reason = "booked", ""
+    if incoming.payment_id:
+        IncomingPaymentPart.objects.create(incoming=incoming, payment=payment)
+    else:
+        incoming.payment = payment
+    rest = unallocated(incoming)
+    incoming.state = "booked" if rest == ZERO else "partial"
+    incoming.reason = "" if rest == ZERO else "Restbetrag noch nicht zugeordnet"
     incoming.save(update_fields=["payment", "state", "reason"])
 
 
 @transaction.atomic
-def reconcile_one(config, pk, invoice_id=None, actor=None, remember=False, line_id=None):
-    # Lock in the same order as snapshot replacement and manual deletion.
+def reconcile_one(config, pk, invoice_id=None, actor=None, remember=False, line_id=None, *, automatic_only=False):
     config = PaymentReconciliationConfig.objects.select_for_update().get(pk=config.pk)
+    if automatic_only and not config.automatic:
+        return False
     incoming = IncomingPayment.objects.select_for_update().filter(pk=pk, studio_id=config.studio_id).first()
-    if incoming is None:
+    if incoming is None or incoming.state not in ("pending", "partial"):
         if actor:
-            raise ValidationError({"detail": "Zahlung gehört nicht mehr zum aktuellen Abruf."})
+            raise ValidationError({"detail": "Zahlung nicht verfügbar oder bereits verbucht."})
         return False
-    if incoming.state != "pending":
-        if actor:
-            raise ValidationError({"detail": "Zahlung wurde bereits bearbeitet. Bitte Ansicht aktualisieren."})
-        return False
-    if invoice_id is None:
-        invoice, reason = candidate_for(config, incoming)
-        if not invoice:
-            incoming.reason = reason
+    manual = invoice_id is not None
+    booked = False
+    while unallocated(incoming) > ZERO:
+        if not manual:
+            invoice, reason = candidate_for(config, incoming)
+            if not invoice:
+                incoming.reason = reason
+                incoming.save(update_fields=["reason"])
+                break
+            invoice_id = invoice.pk
+        invoice = eligible_invoices(config.studio_id).select_for_update().filter(pk=invoice_id).first()
+        if not invoice or not (invoice.family_id or invoice.student_id):
+            if actor:
+                raise ValidationError("Rechnung nicht verfügbar.")
+            break
+        if incoming.payment_id and target_of(incoming.payment.invoice) != target_of(invoice):
+            if actor:
+                raise ValidationError("Restbetrag gehört zu einem anderen Rechnungsempfänger.")
+            break
+        try:
+            with transaction.atomic():
+                book(incoming, invoice, actor, line_id)
+        except ValidationError as exc:
+            if actor:
+                raise
+            incoming.reason = str(exc.detail[0] if isinstance(exc.detail, list) else exc.detail)[:255]
             incoming.save(update_fields=["reason"])
-            return False
-        invoice_id = invoice.pk
-    invoice = eligible_invoices(config.studio_id).select_for_update().filter(pk=invoice_id).first()
-    if not invoice or not (invoice.family_id or invoice.student_id):
-        if actor:
-            raise ValidationError("Rechnung nicht verfügbar.")
+            break
+        booked = True
+        if remember and normalized(incoming.payer_name):
+            config.aliases = {**config.aliases, normalized(incoming.payer_name): target_of(invoice)}
+            config.save(update_fields=["aliases"])
+        if manual:
+            break
+    return booked
+
+
+def automatic_start(config, now):
+    today = now.astimezone(BERLIN).date()
+    start = today - timedelta(days=config.lookback_days-1)
+    if config.last_auto_success:
+        start = min(start, config.last_auto_success.astimezone(BERLIN).date() - timedelta(days=config.lookback_days-1))
+    return max(config.import_from, start)
+
+
+def automatic_due(config, now):
+    if not config.automatic or config.frequency not in (1, 2):
         return False
-    try:
-        with transaction.atomic():
-            book(incoming, invoice, actor, line_id)
-    except ValidationError as exc:
-        if actor:
-            raise
-        incoming.reason = str(exc.detail[0] if isinstance(exc.detail, list) else exc.detail)[:255]
-        incoming.save(update_fields=["reason"])
+    local = now.astimezone(BERLIN)
+    if not config.import_from or config.import_from > local.date():
         return False
-    if remember and normalized(incoming.payer_name):
-        locked = PaymentReconciliationConfig.objects.select_for_update().get(pk=config.pk)
-        locked.aliases = {**locked.aliases, normalized(incoming.payer_name): target_of(invoice)}
-        locked.save(update_fields=["aliases"])
+    times = [config.first_time]
+    if config.frequency == 2:
+        times.append(config.second_time)
+    times = [time.fromisoformat(t) if isinstance(t, str) else t for t in times]
+    offsets = (-1, 0) if config.last_auto_success or config.last_auto_attempt else (0,)
+    slots = [datetime.combine(local.date()+timedelta(days=offset), t, BERLIN)
+             for offset in offsets for t in times]
+    elapsed = [slot for slot in slots if slot <= local]
+    if not elapsed:
+        return False
+    latest = max(elapsed)
+    if config.last_auto_success and config.last_auto_success >= latest:
+        return False
+    if config.last_auto_attempt and now-config.last_auto_attempt < timedelta(minutes=config.retry_minutes):
+        return False
     return True
 
 
@@ -219,14 +288,14 @@ def run_import(studio_id, manual=False, from_date=None):
         config = PaymentReconciliationConfig.objects.select_for_update().get(studio_id=studio_id)
         if not (config.paypal_client_id and config.paypal_secret and config.import_from):
             raise ValueError("PayPal-Zugangsdaten und Abrufbeginn speichern.")
-        if not manual and config.last_attempt and now - config.last_attempt < timedelta(minutes=5):
-            return
-        if not manual and (not config.automatic or (config.last_success and now - config.last_success < timedelta(hours=24))):
+        if not manual and not automatic_due(config, now):
             return
         config.last_attempt = now
-        config.save(update_fields=["last_attempt"])
+        if not manual:
+            config.last_auto_attempt = now
+        config.save(update_fields=["last_attempt", "last_auto_attempt"])
     try:
-        start_date = from_date or config.import_from
+        start_date = (from_date or config.import_from) if manual else automatic_start(config, now)
         # Fetch all pages before replacing the current list. A failed or partial
         # API response must not erase the previous successful result.
         snapshot = {}
@@ -255,18 +324,22 @@ def run_import(studio_id, manual=False, from_date=None):
         config.refresh_from_db()
         if config.automatic:
             boundary = datetime.combine(start_date, time.min, BERLIN)
-            for pk in IncomingPayment.objects.filter(studio_id=studio_id, provider="paypal", state="pending",
-                external_id__in=snapshot.keys(), received_at__gte=boundary).order_by("received_at", "pk").values_list("pk", flat=True):
+            for pk in IncomingPayment.objects.filter(studio_id=studio_id, provider="paypal").filter(
+                Q(state="pending", external_id__in=snapshot.keys(), received_at__gte=boundary) | Q(state="partial")
+            ).order_by("received_at", "pk").values_list("pk", flat=True):
                 config.refresh_from_db()
                 if not config.automatic:
                     break
-                reconcile_one(config, pk)
+                reconcile_one(config, pk, automatic_only=True)
         else:
             for incoming in IncomingPayment.objects.filter(studio_id=studio_id, provider="paypal", state="pending", external_id__in=snapshot.keys()):
                 candidate, reason = candidate_for(config, incoming, start_date)
                 IncomingPayment.objects.filter(pk=incoming.pk, state="pending").update(
                     reason=("Vorschlag: " + candidate.invoice_number) if candidate else reason)
-        PaymentReconciliationConfig.objects.filter(pk=config.pk, last_attempt=now).update(last_success=now, error="")
+        updates = {"last_success": now, "error": ""}
+        if not manual:
+            updates["last_auto_success"] = now
+        PaymentReconciliationConfig.objects.filter(pk=config.pk, last_attempt=now).update(**updates)
     except Exception as exc:
         LOG.warning("PayPal reconciliation failed for studio %s (%s)", studio_id, type(exc).__name__)
         message = str(exc) if type(exc) is ValueError else "Abruf oder Abgleich fehlgeschlagen. Serverprotokoll prüfen."
@@ -286,7 +359,7 @@ def payload(config):
     # The current retrieval includes previously booked transactions, but
     # clearing the display never deletes their accounting records.
     rows = IncomingPayment.objects.filter(studio_id=config.studio_id, provider="paypal",
-        in_current_result=True, state__in=["pending", "booked"]).select_related("payment__invoice")
+        in_current_result=True, state__in=["pending", "partial", "booked"]).select_related("payment__invoice")
     invoices = []
     for invoice in eligible_invoices(config.studio_id).select_related("student__user", "family"):
         if open_amount(invoice) > ZERO:
@@ -309,7 +382,8 @@ def payload(config):
         "aliases": config.aliases, "invoices": invoices, "rows": [
         {"id": row.pk, "name": row.payer_name, "date": row.received_at, "amount": str(row.amount),
          "state": row.state, "reason": row.reason,
-         "invoice": row.payment.invoice.invoice_number if row.payment_id else None}
+         "invoice": ", ".join(p.invoice.invoice_number for p in linked_payments(row)) or None,
+         "unallocated": str(unallocated(row))}
         for row in rows]}
 
 
@@ -343,8 +417,7 @@ class ReconciliationView(APIView):
         if secret:
             config.paypal_secret = secret
             config.last_success = None
-        config.automatic = request.data.get("automatic") is True
-        config.save(update_fields=["paypal_client_id", "paypal_secret", "import_from", "automatic", "last_success"])
+        config.save(update_fields=["paypal_client_id", "paypal_secret", "import_from", "last_success"])
         return Response(payload(config))
 
     def post(self, request):
@@ -376,9 +449,9 @@ class ReconciliationView(APIView):
                 with transaction.atomic():
                     PaymentReconciliationConfig.objects.select_for_update().get(pk=config.pk)
                     IncomingPayment.objects.filter(pk=row.pk, state="pending", payment__isnull=True).delete()
-                    IncomingPayment.objects.filter(pk=row.pk, state="booked").update(in_current_result=False)
+                    IncomingPayment.objects.filter(pk=row.pk, state__in=["booked","partial"]).update(in_current_result=False)
             else:
-                if row.state != "pending" or row.payment_id:
+                if row.state not in ("pending", "partial"):
                     raise ValidationError({"detail": "Zahlung ist bereits verbucht."})
                 if not request.data.get("invoice"):
                     raise ValidationError("Bitte Rechnung wählen.")
@@ -416,3 +489,42 @@ class ReconciliationView(APIView):
             raise ValidationError("Ungültige Aktion.")
         config.refresh_from_db()
         return Response(payload(config))
+
+
+class RulesSerializer(serializers.ModelSerializer):
+    frequency = serializers.ChoiceField(choices=[1, 2])
+    lookback_days = serializers.IntegerField(min_value=1, max_value=90)
+    cutoff_day = serializers.IntegerField(min_value=20, max_value=28)
+    retry_minutes = serializers.IntegerField(min_value=15, max_value=1440)
+
+    class Meta:
+        model = PaymentReconciliationConfig
+        fields = ("automatic", "frequency", "first_time", "second_time", "lookback_days", "cutoff_day", "retry_minutes",
+                  "last_auto_attempt", "last_auto_success")
+        read_only_fields = ("last_auto_attempt", "last_auto_success")
+
+    def validate(self, attrs):
+        config = self.instance
+        if attrs.get("frequency", config.frequency) == 2:
+            if attrs.get("second_time", config.second_time) <= attrs.get("first_time", config.first_time):
+                raise ValidationError({"detail": "Die zweite Abrufzeit muss nach der ersten liegen."})
+        if attrs.get("automatic", config.automatic) and not (config.paypal_client_id and config.paypal_secret and config.import_from):
+            raise ValidationError({"detail": "Bitte zuerst PayPal-Zugangsdaten und Abrufbeginn speichern."})
+        return attrs
+
+
+class ReconciliationRulesView(ReconciliationView):
+    def get(self, request):
+        return Response(RulesSerializer(self.config(request)).data)
+
+    def put(self, request):
+        config = self.config(request)
+        with transaction.atomic():
+            config = PaymentReconciliationConfig.objects.select_for_update().get(pk=config.pk)
+            serializer = RulesSerializer(config, data=request.data, partial=True)
+            serializer.is_valid(raise_exception=True)
+            serializer.save()
+        return Response(serializer.data)
+
+    def post(self, request):
+        return Response(status=405)
