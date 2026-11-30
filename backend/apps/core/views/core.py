@@ -13,6 +13,7 @@ from rest_framework.views import APIView
 
 from apps.core.models import Band, Family, Student, Studio, Teacher, User
 from apps.core.security import assert_public_host
+from apps.core.permissions import StaffWritePermission, AdminOnlyPermission
 from apps.core.tenancy import studio_for_request, studios_for_request
 from apps.core.serializers import (
     BandSerializer,
@@ -28,7 +29,7 @@ class BandViewSet(viewsets.ModelViewSet):
     """API endpoint for managing bands/groups"""
 
     serializer_class = BandSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [StaffWritePermission]
 
     def get_queryset(self):
         user = self.request.user
@@ -39,9 +40,7 @@ class BandViewSet(viewsets.ModelViewSet):
         if user.role in ("admin", "teacher"):
             return queryset
         if user.role == "parent":
-            return queryset.filter(
-                models.Q(primary_contact=user) | models.Q(members__family__primary_parent=user)
-            ).distinct()
+            return Band.objects.none()
         return Band.objects.none()
 
     def perform_create(self, serializer):
@@ -166,8 +165,8 @@ class UserViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"])
     def link_family(self, request, pk=None):
         """Link a parent to a student (creates a Family if needed)"""
-        if request.user.role not in ("admin", "teacher"):
-            raise PermissionDenied("Only admins and teachers can link families.")
+        if request.user.role != "admin":
+            raise PermissionDenied("Only administrators can link families.")
         target_user = self.get_object()  # The student
         parent_id = request.data.get("parent_id")
 
@@ -759,7 +758,7 @@ class StudentViewSet(viewsets.ModelViewSet):
     """
 
     serializer_class = StudentSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [AdminOnlyPermission]
 
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ["user__email", "user__first_name", "user__last_name", "instrument"]

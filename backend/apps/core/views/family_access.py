@@ -243,11 +243,17 @@ def family_message_query(grant):
 
 def family_message_matches(grant, row, catalog, by_address):
     # Do not expose drafts, manual exclusions or messages outside the granted family.
-    ids = {str(pk) for pk in grant.family.students.values_list("pk",flat=True)}
+    ids = {str(pk) for pk in allowed_students(grant).values_list("pk",flat=True)}
     if row.manual_student_ids is not None:
-        return bool(ids.intersection(str(v) for v in row.manual_student_ids))
-    if ids.intersection(assigned_student_ids(row,catalog,by_address)):
-        return True
+        matched = {str(v) for v in row.manual_student_ids}
+        return bool(matched) and matched.issubset(ids)
+    matched = {str(v) for v in assigned_student_ids(row,catalog,by_address)}
+    if matched:
+        return matched.issubset(ids)
+    # Unassigned correspondence with a shared family address is only visible
+    # if the grant includes every pupil in that family.
+    if ids != {str(pk) for pk in grant.family.students.values_list("pk", flat=True)}:
+        return False
     addresses = {normalize_address(c.get("email")) for c in grant.family.contacts or [] if isinstance(c,dict)}
     addresses.add(normalize_address(grant.family.billing_email))
     addresses.discard("")

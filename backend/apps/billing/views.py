@@ -16,6 +16,7 @@ from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 from apps.core.tenancy import studio_for_request, studios_for_request
+from apps.core.permissions import StaffWritePermission
 
 from .models import Invoice, Payment, Subscription, SubscriptionPlan
 from .family_billing import existing_period, generate_month
@@ -36,11 +37,9 @@ def visible_invoices(user):
         return Invoice.objects.filter(studio=user.teacher_profile.studio).exclude(block_bill__test_only=True).filter(monthly_test=False)
     if hasattr(user, "student_profile"):
         student = user.student_profile
-        return Invoice.objects.filter(Q(student=student) | Q(band__in=student.bands.all())).exclude(block_bill__test_only=True).filter(monthly_test=False).distinct()
-    if getattr(user, "role", None) == "parent":
-        return Invoice.objects.filter(
-            Q(student__family__primary_parent=user) | Q(student__family__secondary_parent=user)
-        ).exclude(block_bill__test_only=True).filter(monthly_test=False).distinct()
+        return Invoice.objects.filter(student=student, studio=student.studio, family__isnull=True, band__isnull=True).exclude(block_bill__test_only=True).filter(monthly_test=False).distinct()
+    # Guardians and collective invoices are handled through the family portal,
+    # which checks the explicit grant and every pupil on a collective PDF.
     return Invoice.objects.none()
 
 
@@ -355,7 +354,7 @@ class InvoiceViewSet(viewsets.ModelViewSet):
 
 class SubscriptionPlanViewSet(viewsets.ModelViewSet):
     serializer_class = SubscriptionPlanSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [StaffWritePermission]
 
     def get_queryset(self):
         user = self.request.user
@@ -384,7 +383,7 @@ class SubscriptionPlanViewSet(viewsets.ModelViewSet):
 
 class SubscriptionViewSet(viewsets.ModelViewSet):
     serializer_class = SubscriptionSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [StaffWritePermission]
 
     def get_queryset(self):
         user = self.request.user

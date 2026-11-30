@@ -73,6 +73,14 @@ class StudentDetailSerializer(serializers.ModelSerializer):
     shared_lessons_total = serializers.SerializerMethodField()
     next_lesson = serializers.SerializerMethodField()
 
+    def get_fields(self):
+        fields = super().get_fields()
+        actor = getattr(self.context.get("request"), "user", None)
+        if actor and actor.role not in ("admin", "teacher"):
+            for key in ("notes", "additional_guardians", "shared_lessons_delta"):
+                fields.pop(key, None)
+        return fields
+
     def _history(self, obj):
         from apps.students.lesson_history import history_response
         if not hasattr(self, "_profile_history"):

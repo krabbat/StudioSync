@@ -26,35 +26,7 @@ class APIKeyViewSet(ListModelMixin, GenericViewSet):
         return APIKey.objects.filter(studio=studio)
 
     def create(self, request):
-        serializer = APIKeyCreateSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-
-        studio = Studio.objects.filter(owner=request.user).first()
-        if not studio:
-            return Response({"detail": "No studio found."}, status=status.HTTP_400_BAD_REQUEST)
-
-        raw_key = "ss_" + secrets.token_hex(32)
-        prefix = raw_key[:16]  # "ss_" + 13 hex chars
-        key_hash = hashlib.sha256(raw_key.encode()).hexdigest()
-
-        api_key = APIKey.objects.create(
-            studio=studio,
-            created_by=request.user,
-            name=serializer.validated_data["name"],
-            prefix=prefix,
-            key_hash=key_hash,
-        )
-
-        return Response(
-            {
-                "id": str(api_key.id),
-                "name": api_key.name,
-                "key": raw_key,  # returned ONCE — never stored in plaintext
-                "prefix": prefix,
-                "created_at": api_key.created_at,
-            },
-            status=status.HTTP_201_CREATED,
-        )
+        return Response({"detail": "API-key authentication is disabled."}, status=status.HTTP_403_FORBIDDEN)
 
     @action(detail=True, methods=["post"])
     def revoke(self, request, pk=None):

@@ -22,6 +22,15 @@ class ResourceFolderSerializer(serializers.ModelSerializer):
         ]
         read_only_fields = ["created_by"]
 
+    def get_fields(self):
+        fields = super().get_fields()
+        actor = getattr(self.context.get("request"), "user", None)
+        if actor and actor.role not in ("admin", "teacher"):
+            fields.pop("children_count", None)
+            fields.pop("resources_count", None)
+            fields.pop("created_by", None)
+        return fields
+
     def get_children_count(self, obj):
         return obj.children.count()
 

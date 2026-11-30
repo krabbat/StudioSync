@@ -14,6 +14,8 @@ from .models import Resource, ResourceFolder
 from .serializers import ResourceFolderSerializer, ResourceSerializer
 
 from django.db.models import Q
+from apps.core.permissions import StaffWritePermission
+from apps.core.tenancy import studios_for_request
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -49,7 +51,7 @@ class PublicResourceViewSet(viewsets.ReadOnlyModelViewSet):
     """
 
     serializer_class = ResourceSerializer
-    permission_classes = [permissions.AllowAny]
+    permission_classes = [StaffWritePermission]
     filter_backends = [filters.SearchFilter, filters.OrderingFilter, DjangoFilterBackend]
     filterset_fields = ["resource_type", "instrument", "category"]
 
@@ -57,7 +59,7 @@ class PublicResourceViewSet(viewsets.ReadOnlyModelViewSet):
     ordering_fields = ["created_at", "title"]
 
     def get_queryset(self):
-        return Resource.objects.filter(is_public=True).select_related("studio", "uploaded_by")
+        return Resource.objects.filter(is_public=True, studio__in=studios_for_request(self.request)).select_related("studio", "uploaded_by")
 
 
 
@@ -67,7 +69,7 @@ class ResourceFolderViewSet(viewsets.ModelViewSet):
     """
 
     serializer_class = ResourceFolderSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [StaffWritePermission]
     filter_backends = [filters.SearchFilter, DjangoFilterBackend]
     filterset_fields = ["parent"]
     search_fields = ["name"]
@@ -77,7 +79,22 @@ class ResourceFolderViewSet(viewsets.ModelViewSet):
         studio = _get_studio_for_user(user)
         if not studio:
             return ResourceFolder.objects.none()
-        return ResourceFolder.objects.filter(studio=studio).prefetch_related("children")
+        folders = ResourceFolder.objects.filter(studio=studio)
+        if user.role in ("admin", "teacher"):
+            return folders.prefetch_related("children")
+        if user.role != "student" or not hasattr(user, "student_profile"):
+            return folders.none()
+        pupil = user.student_profile
+        visible = Resource.objects.filter(studio=studio).filter(Q(is_public=True)|Q(shared_with_students=pupil)|Q(band__in=pupil.bands.all()))
+        ids = set(visible.exclude(folder=None).values_list("folder_id", flat=True))
+        parents = dict(folders.values_list("pk", "parent_id"))
+        frontier = list(ids)
+        while frontier:
+            parent = parents.get(frontier.pop())
+            if parent and parent not in ids:
+                ids.add(parent)
+                frontier.append(parent)
+        return folders.filter(pk__in=ids).prefetch_related("children")
 
     def perform_create(self, serializer):
         user = self.request.user
@@ -89,7 +106,7 @@ class ResourceFolderViewSet(viewsets.ModelViewSet):
 
 class ResourceViewSet(viewsets.ModelViewSet):
     serializer_class = ResourceSerializer
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [StaffWritePermission]
     parser_classes = [MultiPartParser, FormParser, JSONParser]
     filter_backends = [filters.SearchFilter, filters.OrderingFilter, DjangoFilterBackend]
     filterset_fields = ["resource_type", "instrument", "category", "folder"]
@@ -123,6 +140,8 @@ class ResourceViewSet(viewsets.ModelViewSet):
                 Q(band__in=student.bands.all()) | 
                 Q(shared_with_students=student)
             ).distinct()
+        elif user.role not in ("admin", "teacher"):
+            return qs.none()
         # Admin and Teachers see all resources within their studio context
 
         # 4 & 5. Band/folder filtering only applies to list — detail actions (retrieve,

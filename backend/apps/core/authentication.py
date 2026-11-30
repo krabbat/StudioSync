@@ -1,12 +1,5 @@
-import hashlib
-import logging
-
-from django.utils import timezone
 from rest_framework.authentication import BaseAuthentication
-from rest_framework.exceptions import AuthenticationFailed, PermissionDenied
-
-logger = logging.getLogger(__name__)
-
+from rest_framework.exceptions import AuthenticationFailed
 
 class APIKeyAuthentication(BaseAuthentication):
     """
@@ -17,8 +10,6 @@ class APIKeyAuthentication(BaseAuthentication):
     """
 
     def authenticate(self, request):
-        from .models import APIKey
-
         key = None
         auth_header = request.META.get("HTTP_AUTHORIZATION", "")
         if auth_header.startswith("Bearer ss_"):
@@ -29,25 +20,10 @@ class APIKeyAuthentication(BaseAuthentication):
         if not key:
             return None
 
-        key_hash = hashlib.sha256(key.encode()).hexdigest()
-        try:
-            api_key = (
-                APIKey.objects.select_related("created_by", "studio")
-                .get(key_hash=key_hash, is_active=True)
-            )
-        except APIKey.DoesNotExist:
-            raise AuthenticationFailed("Invalid API key.")
+        # API keys are intentionally unavailable on the MUSart deployment:
+        # they would otherwise impersonate the administrator without MFA.
+        raise AuthenticationFailed("API-key authentication is disabled.")
 
-        if api_key.revoked_at:
-            raise AuthenticationFailed("API key has been revoked.")
-
-        if api_key.access == "read" and request.method not in ("GET", "HEAD", "OPTIONS"):
-            raise PermissionDenied("This API key is read-only.")
-
-        APIKey.objects.filter(pk=api_key.pk).update(last_used_at=timezone.now())
-        # Views must scope querysets to this studio instead of the user's other studios.
-        request.studio = api_key.studio
-        return (api_key.created_by, api_key)
 
     def authenticate_header(self, request):
         return 'Bearer realm="StudioSync API"'

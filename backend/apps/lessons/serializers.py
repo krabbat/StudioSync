@@ -50,7 +50,8 @@ class LessonListSerializer(GroupLessonReadMixin, serializers.ModelSerializer):
         fields = super().get_fields()
         request = self.context.get("request")
         if request is not None and request.user.role not in ("admin", "teacher"):
-            fields.pop("ha_attendance", None)
+            for name in ("ha_attendance", "group_ha_zone", "student_address", "guest_address", "guest_name", "summary", "cancellation_reason"):
+                fields.pop(name, None)
         return fields
 
     def get_student_address(self, obj):
@@ -163,7 +164,7 @@ class LessonDetailSerializer(GroupLessonReadMixin, serializers.ModelSerializer):
         fields = super().get_fields()
         request = self.context.get("request")
         if request is not None and request.user.role not in ("admin", "teacher"):
-            for name in ("ha_attendance", "ha_finalized_at", "ha_manual_override", "ha_watch_active"):
+            for name in ("ha_attendance", "ha_finalized_at", "ha_manual_override", "ha_watch_active", "group_ha_zone", "student_address", "guest_address", "guest_name", "summary", "cancellation_reason", "rate", "cancelled_by", "recurring_pattern"):
                 fields.pop(name, None)
         return fields
 

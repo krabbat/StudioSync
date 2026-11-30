@@ -16,6 +16,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from apps.core.tenancy import studios_for_request
+from apps.core.permissions import StaffWritePermission
 from apps.lessons.models import Lesson, LessonPlan, StudentGoal
 from apps.lessons.serializers import (
     LessonCreateSerializer,
@@ -70,9 +71,7 @@ class LessonViewSet(viewsets.ModelViewSet):
         elif user.role == "student" and hasattr(user, "student_profile"):
             queryset = queryset.filter(Q(student=user.student_profile)|Q(participants__student=user.student_profile)).distinct()
         elif user.role == "parent":
-            queryset = queryset.filter(
-                Q(student__family__primary_parent=user) | Q(student__family__secondary_parent=user)
-            )
+            queryset = Lesson.objects.none()
         else:
             queryset = Lesson.objects.none()
 
@@ -337,15 +336,6 @@ class LessonViewSet(viewsets.ModelViewSet):
         user = self.request.user
         if hasattr(user, "teacher_profile") and user.role == "teacher":
             serializer.save(teacher=user.teacher_profile, studio=user.teacher_profile.studio)
-        elif hasattr(user, "student_profile") and user.role == "student":
-            # Students can request a scheduled lesson for themselves. They cannot
-            # set status, rate, or a studio other than their own.
-            serializer.save(
-                student=user.student_profile,
-                studio=user.student_profile.studio,
-                status="scheduled",
-                rate=None,
-            )
         elif user.role == "admin":
             studio = serializer.validated_data.get("studio")
             allowed = studios_for_request(self.request)
@@ -361,7 +351,7 @@ class LessonPlanViewSet(viewsets.ModelViewSet):
     API endpoints for lesson plans
     """
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [StaffWritePermission]
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ["title", "description", "tags"]
     ordering_fields = ["created_at", "title"]
@@ -437,7 +427,7 @@ class StudentGoalViewSet(viewsets.ModelViewSet):
     API endpoints for student goals
     """
 
-    permission_classes = [IsAuthenticated]
+    permission_classes = [StaffWritePermission]
     filter_backends = [filters.SearchFilter, filters.OrderingFilter]
     search_fields = ["title", "student__user__first_name", "student__user__last_name"]
     ordering_fields = ["target_date", "progress_percentage"]

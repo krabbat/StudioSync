@@ -39,8 +39,8 @@ def _can_view_student(user, student):
             return True
         return student.lessons.filter(teacher=user.teacher_profile).exists()
     if user.role == "parent":
-        family = student.family
-        return family is not None and user.pk in {family.primary_parent_id, family.secondary_parent_id}
+        from apps.core.views.family_access import portal_grants, allowed_students
+        return any(allowed_students(grant).filter(pk=student.pk).exists() for grant in portal_grants(user))
     return False
 
 

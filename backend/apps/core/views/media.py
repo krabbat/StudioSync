@@ -12,6 +12,10 @@ from django.http import FileResponse, Http404, JsonResponse
 
 from rest_framework.permissions import AllowAny
 from rest_framework.views import APIView
+from django.db.models import Q
+from apps.core.tenancy import studios_for_request
+from apps.core.models import SignedDocument
+from apps.resources.models import Resource
 
 PUBLIC_PREFIXES = ("avatars/", "studio_logos/", "studio_covers/", "bands/")
 
@@ -30,8 +34,31 @@ class ProtectedMediaView(APIView):
         if not full.is_file():
             raise Http404
 
-        is_public = relative.startswith(PUBLIC_PREFIXES)
-        if not is_public and not request.user.is_authenticated:
-            return JsonResponse({"detail": "Authentication required."}, status=401)
+        if relative.startswith(PUBLIC_PREFIXES):
+            return FileResponse(full.open("rb"))
 
-        return FileResponse(full.open("rb"))
+        user = request.user
+        if not user.is_authenticated:
+            return JsonResponse({"detail": "Authentication required."}, status=401)
+        studios = studios_for_request(request)
+        allowed = False
+        if relative.startswith("resources/"):
+            resources = Resource.objects.filter(file=relative, studio__in=studios)
+            if user.role in ("admin", "teacher"):
+                allowed = resources.exists()
+            elif user.role == "student" and hasattr(user, "student_profile"):
+                pupil = user.student_profile
+                allowed = resources.filter(Q(is_public=True)|Q(shared_with_students=pupil)|Q(band__in=pupil.bands.all())).exists()
+            # Parents use the dedicated authenticated family-portal download.
+        elif relative.startswith("signatures/"):
+            docs = SignedDocument.objects.filter(signature_image=relative, studio__in=studios)
+            if user.role == "admin":
+                allowed = docs.exists()
+            elif user.role == "student":
+                allowed = docs.filter(student__user=user, signer_user=user).exists()
+        if not allowed:
+            raise Http404
+        response = FileResponse(full.open("rb"))
+        response["Cache-Control"] = "private, no-store"
+        response["X-Content-Type-Options"] = "nosniff"
+        return response

@@ -55,20 +55,9 @@ class StudentViewSet(viewsets.ModelViewSet):
         if user.role == "teacher" and hasattr(user, "teacher_profile"):
             return queryset.filter(primary_teacher=user.teacher_profile)
 
-        if user.role == "parent":
-            return queryset.filter(
-                models.Q(family__primary_parent=user) | models.Q(family__secondary_parent=user)
-            )
-
-        if hasattr(user, "student_profile"):
-            student_profile = user.student_profile
-            # Bandmates are visible for scheduling, but retrieve() hides medical fields.
-            user_bands = student_profile.bands.all()
-            if user_bands.exists():
-                return queryset.filter(
-                    models.Q(id=student_profile.id) | models.Q(bands__in=user_bands)
-                ).distinct()
-            return queryset.filter(id=student_profile.id)
+        # Guardians use the explicitly scoped family portal, never this management API.
+        if user.role == "student" and hasattr(user, "student_profile"):
+            return queryset.filter(id=user.student_profile.id)
 
         return queryset.none()
 
