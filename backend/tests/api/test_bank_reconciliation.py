@@ -21,3 +21,14 @@ def test_bank_setup_can_be_saved_without_credentials(authenticated_client, stude
     assert authenticated_client.put(url, {"pin": "not-a-real-pin"}, format="json").status_code == 400
     assert authenticated_client.put(url, {"iban": "DE00000000000000000000"}, format="json").status_code == 400
     assert BankReconciliationConfig.objects.filter(studio=studio).count() == 1
+
+
+@pytest.mark.django_db
+def test_bank_retrieval_is_not_available_until_fints_is_implemented(authenticated_client, student_authenticated_client):
+    url = "/api/billing/reconciliation/bank/"
+    setup = authenticated_client.get(url).data
+    assert setup["automatic"] is False
+    assert setup["last_success"] is None
+    assert setup["rows"] == []
+    assert authenticated_client.post(url, {"action":"sync","from_date":"2026-11-01"}, format="json").status_code == 409
+    assert student_authenticated_client.post(url, {"action":"sync"}, format="json").status_code == 403

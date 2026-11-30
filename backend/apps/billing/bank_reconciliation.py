@@ -37,7 +37,8 @@ def payload(config):
         "bank_name": "Mittelbrandenburgische Sparkasse",
         "bank_code": BANK_CODE, "server_url": BANK_URL,
         "protocol": "FinTS 3.0", "tan_method": "S-pushTAN",
-        "connection_available": False}
+        "connection_available": False, "automatic": False, "last_success": None,
+        "rows": [], "invoices": []}
 
 
 class BankReconciliationSetupView(APIView):
@@ -60,3 +61,7 @@ class BankReconciliationSetupView(APIView):
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(payload(config))
+
+    def post(self, request):
+        self.config(request)
+        return Response({"detail": "FinTS-Verbindung noch nicht verfügbar."}, status=409)
