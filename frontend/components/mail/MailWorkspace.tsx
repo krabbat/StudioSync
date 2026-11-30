@@ -5,6 +5,7 @@ import {
     type CSSProperties, type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { createPortal } from 'react-dom'
+import { useTranslations } from 'next-intl'
 import {
     Archive, CheckCheck, ChevronDown, ChevronRight, FileText, Filter, Forward,
     File as FileIcon, FileAudio, FileImage, FileVideo, Inbox, Mail, MailOpen, Menu, MoreHorizontal,
@@ -144,14 +145,14 @@ const attachmentIcon = (name: string, mime = '') => {
     return FileIcon
 }
 
-const FOLDERS: { id: FolderId; name: string; icon: typeof Inbox }[] = [
-    { id: 'inbox', name: 'Posteingang', icon: Inbox },
-    { id: 'sent', name: 'Gesendet', icon: Send },
-    { id: 'drafts', name: 'Entwürfe', icon: Pencil },
-    { id: 'outbox', name: 'Postausgang', icon: Mail },
-    { id: 'archive', name: 'Archiv', icon: Archive },
-    { id: 'spam', name: 'Spam', icon: Filter },
-    { id: 'trash', name: 'Papierkorb', icon: Trash2 },
+const FOLDERS: { id: FolderId; icon: typeof Inbox }[] = [
+    { id: 'inbox', icon: Inbox },
+    { id: 'sent', icon: Send },
+    { id: 'drafts', icon: Pencil },
+    { id: 'outbox', icon: Mail },
+    { id: 'archive', icon: Archive },
+    { id: 'spam', icon: Filter },
+    { id: 'trash', icon: Trash2 },
 ]
 
 const dateLabel = (iso: string) => iso ? new Intl.DateTimeFormat('de-DE', {
@@ -171,6 +172,7 @@ const localDateKey = (iso: string) => {
 }
 
 export default function MailWorkspace() {
+    const t = useTranslations('MailWorkspace')
     const areaRef = useRef<HTMLElement>(null)
     const fileInputRef = useRef<HTMLInputElement>(null)
     const [listWidth, setListWidth] = useState(32)
@@ -1074,7 +1076,7 @@ export default function MailWorkspace() {
         <section
             className="mail-workspace"
             ref={areaRef}
-            aria-label="StudioSync E-Mail-Zentrale"
+            aria-label={t('workspace')}
             style={{ '--mail-list-width': String(listWidth) + '%' } as CSSProperties}
         >
             <div className="mail-list-pane">
@@ -1083,16 +1085,16 @@ export default function MailWorkspace() {
                         <button type="button" className="mail-folder-button"
                             onClick={() => setFolderMenuOpen(!folderMenuOpen)}
                             disabled={mailActionBusy}
-                            aria-expanded={folderMenuOpen} aria-label="Postfach auswählen">
+                            aria-expanded={folderMenuOpen} aria-label={t('folderSelect')}>
                             <Menu size={18} />
-                            <span>{activeFolder.name}</span>
+                            <span>{t(`folder.${activeFolder.id}`)}</span>
                             <ChevronDown size={14} />
                         </button>
                         {folderMenuOpen && (
                             <>
-                                <button type="button" className="mail-popover-dismiss" aria-label="Postfachmenü schließen"
+                                <button type="button" className="mail-popover-dismiss" aria-label={t('closeFolderMenu')}
                                     onClick={() => setFolderMenuOpen(false)} />
-                                <div className="mail-folder-popover" role="navigation" aria-label="Mailordner">
+                                <div className="mail-folder-popover" role="navigation" aria-label={t('folders')}>
                                     {FOLDERS.map((item) => {
                                         const Icon = item.icon
                                         return (
@@ -1101,7 +1103,7 @@ export default function MailWorkspace() {
                                                 onClick={() => selectFolder(item.id)}
                                                 disabled={mailActionBusy}>
                                                 <Icon size={17} />
-                                                <span>{item.name}</span>
+                                                <span>{t(`folder.${item.id}`)}</span>
                                                 <span className="mail-folder-count">
                                                     {messages.filter((m) => m.folder === item.id).length || ''}
                                                 </span>
@@ -1114,24 +1116,24 @@ export default function MailWorkspace() {
                     </div>
                     <div className="mail-toolbar-actions">
                         <button type="button" className={searchOpen ? 'mail-icon is-active' : 'mail-icon'}
-                            aria-label="Suche einblenden" title="Nachrichten durchsuchen"
+                            aria-label={t('showSearch')} title={t('searchMessages')}
                             onClick={() => setSearchOpen(!searchOpen)}>
                             <Search size={18} />
                         </button>
                         <button type="button" className={filterOpen || activeFilters ? 'mail-icon is-active' : 'mail-icon'}
-                            aria-label="Filter einblenden" title="Filter"
+                            aria-label={t('showFilters')} title={t('filters')}
                             onClick={() => setFilterOpen(!filterOpen)}>
                             <Filter size={18} />
                         </button>
                         <button type="button" className="mail-fetch-button"
                             onClick={() => void refreshFolder()}
                             disabled={mailLoading || mailActionBusy || cacheSyncing}
-                            aria-label="Mails abrufen" title="IMAP-Abgleich im Hintergrund starten">
+                            aria-label={t('fetchMail')} title={t('fetchHint')}>
                             <RefreshCw size={16} className={mailLoading || cacheSyncing ? 'animate-spin' : ''} />
-                            <span>{cacheSyncing ? 'Gleicht ab …' : 'Abrufen'}</span>
+                            <span>{cacheSyncing ? t('syncing') : t('fetch')}</span>
                         </button>
-                        <button type="button" className="mail-primary-icon" aria-label="Neue E-Mail"
-                            title="Neue E-Mail entwerfen" onClick={() => compose()}>
+                        <button type="button" className="mail-primary-icon" aria-label={t('newEmail')}
+                            title={t('composeEmail')} onClick={() => compose()}>
                             <Pencil size={18} />
                         </button>
                     </div>
@@ -1142,92 +1144,92 @@ export default function MailWorkspace() {
                         <Search size={16} aria-hidden="true" />
                         <input autoFocus type="search" value={query}
                             onChange={(e) => setQuery(e.target.value)}
-                            placeholder="Absender, Betreff …" aria-label="Geladene Nachrichten durchsuchen" />
+                            placeholder={t('searchPlaceholder')} aria-label={t('searchLoaded')} />
                         {query && <button type="button" className="mail-icon" onClick={() => setQuery('')}
-                            aria-label="Suche löschen"><X size={16} /></button>}
+                            aria-label={t('clearSearch')}><X size={16} /></button>}
                     </div>
                 )}
 
                 {filterOpen && (
                     <div className="mail-filters">
                         <div className="mail-filter-fields">
-                            <label>Schüler
+                            <label>{t('student')}
                                 <select value={studentFilter} onChange={(event) => setStudentFilter(event.target.value)}>
-                                    <option value="">Alle Schüler</option>
+                                    <option value="">{t('allStudents')}</option>
                                     {mailStudents.map((student) => (
                                         <option key={student.id} value={student.id}>{student.name}</option>
                                     ))}
                                 </select>
                             </label>
-                            <label>Instrument
+                            <label>{t('instrument')}
                                 <select value={instrumentFilter} onChange={(event) => setInstrumentFilter(event.target.value)}>
-                                    <option value="">Alle Instrumente</option>
+                                    <option value="">{t('allInstruments')}</option>
                                     {Array.from(new Set(mailStudents.flatMap(student => student.instruments)))
                                         .sort((a, b) => a.localeCompare(b, 'de')).map((name) => (
                                             <option key={name} value={name}>{name}</option>
                                         ))}
                                 </select>
                             </label>
-                            <label>Von
+                            <label>{t('from')}
                                 <input type="date" value={dateFrom} max={dateTo || undefined}
                                     onChange={(e) => setDateFrom(e.target.value)} />
                             </label>
-                            <label>Bis
+                            <label>{t('to')}
                                 <input type="date" value={dateTo} min={dateFrom || undefined}
                                     onChange={(e) => setDateTo(e.target.value)} />
                             </label>
                         </div>
                         <div className="mail-filter-bottom">
                             <label><input type="checkbox" checked={unreadOnly}
-                                onChange={(e) => setUnreadOnly(e.target.checked)} /> Ungelesen</label>
+                                onChange={(e) => setUnreadOnly(e.target.checked)} /> {t('unread')}</label>
                             <label><input type="checkbox" checked={attachmentOnly}
-                                onChange={(e) => setAttachmentOnly(e.target.checked)} /> Mit Anhang</label>
-                            <button type="button" onClick={resetFilters}>Zurücksetzen</button>
+                                onChange={(e) => setAttachmentOnly(e.target.checked)} /> {t('withAttachment')}</label>
+                            <button type="button" onClick={resetFilters}>{t('resetFilters')}</button>
                         </div>
                     </div>
                 )}
 
                 <div className="mail-list-summary">
-                    <label className="mail-select-all" title="Alle sichtbaren Nachrichten auswählen">
+                    <label className="mail-select-all" title={t('selectVisible')}>
                         <input type="checkbox"
                             checked={allVisibleSelected}
                             ref={(element) => { if (element) element.indeterminate = partiallySelected }}
                             onChange={toggleAllVisible}
                             disabled={visible.length === 0 || mailActionBusy || folder === 'drafts'}
-                            aria-label="Alle sichtbaren Nachrichten auswählen"
+                            aria-label={t('selectVisible')}
                         />
                         <span>{selectedVisibleIds.length > 0
-                            ? `${selectedVisibleIds.length} ausgewählt`
-                            : `${activeFolder.name} · IMAP`}</span>
+                            ? t('selected', { count: selectedVisibleIds.length })
+                            : `${t(`folder.${activeFolder.id}`)} · IMAP`}</span>
                     </label>
-                    <span>{folder === 'outbox' ? '0' : `${messages.length} / ${total}`} Mails</span>
+                    <span>{t('messageCount', { count: folder === 'outbox' ? '0' : `${messages.length} / ${total}` })}</span>
                 </div>
                 {folder !== 'drafts' && selectedVisibleIds.length > 0 && (
                     <div className="mail-bulk-toolbar" role="toolbar"
-                        aria-label="Aktionen für ausgewählte Nachrichten">
+                        aria-label={t('selectedActions')}>
                         <button type="button" disabled={mailActionBusy}
                             onClick={() => void runMailAction('read', selectedVisibleIds)}
-                            title="Ausgewählte als gelesen markieren">
-                            <CheckCheck size={16} /> <span>Gelesen</span>
+                            title={t('markSelectedRead')}>
+                            <CheckCheck size={16} /> <span>{t('read')}</span>
                         </button>
                         <button type="button" disabled={mailActionBusy}
                             onClick={() => void runMailAction('unread', selectedVisibleIds)}
-                            title="Ausgewählte als ungelesen markieren">
-                            <Mail size={16} /> <span>Ungelesen</span>
+                            title={t('markSelectedUnread')}>
+                            <Mail size={16} /> <span>{t('unread')}</span>
                         </button>
                         {folder !== 'spam' && <button type="button" disabled={mailActionBusy}
                             onClick={() => void runMailAction('spam', selectedVisibleIds)}
-                            title="Ausgewählte in Spam verschieben">
-                            <ShieldAlert size={16} /> <span>Spam</span>
+                            title={t('selectedSpam')}>
+                            <ShieldAlert size={16} /> <span>{t('folder.spam')}</span>
                         </button>}
                         {folder !== 'archive' && <button type="button" disabled={mailActionBusy}
                             onClick={() => void runMailAction('archive', selectedVisibleIds)}
-                            title="Ausgewählte archivieren">
-                            <Archive size={16} /> <span>Archiv</span>
+                            title={t('selectedArchive')}>
+                            <Archive size={16} /> <span>{t('folder.archive')}</span>
                         </button>}
                         {folder !== 'trash' && <button type="button" disabled={mailActionBusy}
                             onClick={() => void runMailAction('delete', selectedVisibleIds)}
-                            title="Ausgewählte in den Papierkorb verschieben">
+                            title={t('selectedTrash')}>
                             <Trash2 size={16} /> <span>Löschen</span>
                         </button>}
                         {(['trash', 'archive', 'spam'] as FolderId[]).includes(folder) &&

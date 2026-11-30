@@ -51,8 +51,13 @@ test('mail filters use student UUID and instrument assignments from backend', ()
     assert.match(client, /\/core\/mail\/cache\/students\//)
     assert.match(client, /m\.student_ids\.includes\(studentFilter\)/)
     assert.match(client, /m\.instruments\.includes\(instrumentFilter\)/)
-    assert.match(client, /option value="">Alle Schüler</)
-    assert.match(client, /option value="">Alle Instrumente</)
+    assert.match(client, /option value="">\{t\('allStudents'\)\}</)
+    for (const language of ['de', 'en']) {
+        const mail = JSON.parse(read('messages/' + language + '.json')).MailWorkspace
+        assert.ok(mail.allStudents)
+        assert.ok(mail.allInstruments)
+    }
+    assert.match(client, /option value="">\{t\('allInstruments'\)\}</)
     assert.match(client, /saveMailAssociation/)
     assert.match(client, /automati[sS]ch/i)
     assert.match(client, /setStudentFilter\(sid\)/)

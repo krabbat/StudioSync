@@ -51,7 +51,10 @@ test('real inbox is backed by PostgreSQL with a working background refresh butto
     assert.match(jsx, /api\.get<InboxPage>/)
     assert.match(jsx, /\/core\/mail\/cache\/folders\//)
     assert.match(jsx, /api\.get<InboxApiMessage & \{ body: string \}>/)
-    assert.match(jsx, /aria-label="Mails abrufen"/)
+    assert.match(jsx, /aria-label=\{t\('fetchMail'\)\}/)
+    for (const language of ['de', 'en']) {
+        assert.ok(JSON.parse(source('messages/' + language + '.json')).MailWorkspace.fetchMail)
+    }
     assert.match(jsx, /void refreshFolder\(\)/)
     assert.match(jsx, /Weitere Nachrichten laden/)
     assert.match(jsx, /uidvalidity/)
