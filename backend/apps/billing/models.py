@@ -473,3 +473,31 @@ class BillingRunItem(models.Model):
     pdf_document = models.BinaryField(null=True, blank=True)
     state = models.CharField(max_length=20, default="pending")
     error = models.TextField(default="", blank=True)
+
+
+class PaymentReconciliationConfig(models.Model):
+    studio = models.OneToOneField(Studio, on_delete=models.CASCADE, related_name="payment_reconciliation")
+    paypal_client_id = models.CharField(max_length=255, blank=True)
+    paypal_secret = models.TextField(blank=True)
+    import_from = models.DateField(null=True, blank=True)
+    automatic = models.BooleanField(default=False)
+    aliases = models.JSONField(default=dict, blank=True)
+    last_attempt = models.DateTimeField(null=True, blank=True)
+    last_success = models.DateTimeField(null=True, blank=True)
+    error = models.TextField(blank=True)
+
+
+class IncomingPayment(models.Model):
+    studio = models.ForeignKey(Studio, on_delete=models.CASCADE, related_name="incoming_payments")
+    provider = models.CharField(max_length=20, default="paypal")
+    external_id = models.CharField(max_length=200)
+    payer_name = models.CharField(max_length=255, blank=True)
+    received_at = models.DateTimeField()
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    state = models.CharField(max_length=20, default="pending")
+    reason = models.CharField(max_length=255, blank=True)
+    payment = models.OneToOneField(Payment, on_delete=models.PROTECT, null=True, blank=True, related_name="incoming_transaction")
+
+    class Meta:
+        ordering = ["-received_at", "-pk"]
+        constraints = [models.UniqueConstraint(fields=["studio", "provider", "external_id"], name="unique_incoming_transaction")]

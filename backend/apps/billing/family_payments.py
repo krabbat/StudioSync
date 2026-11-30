@@ -13,7 +13,7 @@ def line_paid(line):
         total=Sum("amount"))["total"] or ZERO
 
 
-def book_allocated_payment(invoice, raw_allocations, method, actor, manual_full=False):
+def book_allocated_payment(invoice, raw_allocations, method, actor, manual_full=False, *, notes=MANUAL_PAYMENT_NOTE, transaction_id='', processed_at=None):
     """Call inside transaction with invoice row locked."""
     if invoice.status == "cancelled" or not (invoice.monthly_test or invoice.tuition_months.exists()):
         raise ValidationError({"code": "invalid_invoice"})
@@ -44,7 +44,8 @@ def book_allocated_payment(invoice, raw_allocations, method, actor, manual_full=
     if total <= 0 or invoice.amount_paid+total > invoice.total_amount:
         raise ValidationError({"code": "invalid_amount"})
     payment = Payment.objects.create(invoice=invoice, amount=total, payment_method=method,
-        status="completed", processed_by=actor, notes=MANUAL_PAYMENT_NOTE)
+        status="completed", processed_by=actor, notes=notes, transaction_id=transaction_id,
+        **({"processed_at": processed_at} if processed_at else {}))
     PaymentAllocation.objects.bulk_create([PaymentAllocation(payment=payment,line_item=lines[key],amount=amount)
                                             for key,amount in amounts.items()])
     invoice.amount_paid += total

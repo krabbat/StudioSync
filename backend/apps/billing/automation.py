@@ -243,4 +243,6 @@ def run_billing_automation():
             run.status = "review" if run.items.filter(state__in=["error", "attempted"]).exists() else "finished"
             run.save(update_fields=["status"])
             results["runs"] += 1
+    from .reconciliation import run_due_reconciliation
+    run_due_reconciliation()
     return results
