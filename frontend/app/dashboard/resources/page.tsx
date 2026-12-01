@@ -1,8 +1,8 @@
 'use client'
 
 import { useLocale, useTranslations } from 'next-intl'
-import { useRouter } from 'next/navigation'
-import { useState, useRef, useCallback, useEffect } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { Suspense, useState, useRef, useCallback, useEffect } from 'react'
 import { useUser } from '@/contexts/UserContext'
 import { possessiveName } from '@/lib/materialLabels.mjs'
 import { materialDownloadName, materialError, materialPath, safeMaterialLink, type MaterialFile, type MaterialFolder } from '@/lib/materialManager'
@@ -145,7 +145,15 @@ function ResourceIcon({ type, size = 'w-5 h-5' }: { type: ResourceType; size?: s
 // ─────────────────────────────────────────────
 
 export default function ResourcesPage() {
+    return <Suspense fallback={null}><ResourceLibrary /></Suspense>
+}
+
+function ResourceLibrary() {
     const t = useTranslations('Resources')
+    const board = useTranslations('LessonBoard')
+    const route = useSearchParams()
+    const linkedFolder = route.get('folder')
+    const linkedResource = route.get('resource')
     const locale = useLocale()
     const { currentUser } = useUser()
     const role = currentUser?.role
@@ -183,6 +191,7 @@ export default function ResourcesPage() {
 
     const fileInputRef = useRef<HTMLInputElement>(null)
     const newFolderInputRef = useRef<HTMLInputElement>(null)
+    const openedFolder = useRef<string | null>(null)
 
     // ── Load folders ──────────────────────────
 
@@ -200,6 +209,34 @@ export default function ResourcesPage() {
     }, [])
 
     useEffect(() => { fetchFolders() }, [fetchFolders])
+
+    useEffect(() => {
+        if (!linkedFolder) {
+            openedFolder.current = null
+            return
+        }
+        if (foldersLoading || openedFolder.current === linkedFolder) return
+        openedFolder.current = linkedFolder
+        const path = materialPath(folders, linkedFolder)
+        if (!path.length) {
+            toast.error(board('targetNotAvailable'))
+            return
+        }
+        setActiveFolderId(linkedFolder)
+        setBreadcrumb(path)
+        setSearchQuery('')
+        setFilterType('all')
+    }, [board, folders, foldersLoading, linkedFolder])
+
+    useEffect(() => {
+        if (!linkedResource || !/^[a-f0-9-]{36}$/i.test(linkedResource)) return
+        const abort = new AbortController()
+        void api.get<Resource>(`/resources/library/${linkedResource}/`, { signal: abort.signal }).then(
+            ({ data }) => setPreview(data),
+            () => { if (!abort.signal.aborted) toast.error(board('targetNotAvailable')) },
+        )
+        return () => abort.abort()
+    }, [board, linkedResource])
 
     // ── Folder navigation ─────────────────────
 
