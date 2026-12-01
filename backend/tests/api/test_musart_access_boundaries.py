@@ -6,7 +6,7 @@ import pytest
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from apps.core.models import APIKey, Band, Family, FamilyAccess, Student, User
+from apps.core.models import APIKey, Band, Family, FamilyAccess, Student, Studio, User
 from apps.billing.models import Invoice
 from apps.lessons.models import Lesson, LessonPlan
 from apps.resources.models import Resource, ResourceFolder
@@ -99,3 +99,62 @@ def test_admin_api_key_no_longer_authenticates(studio, admin_user):
     c.credentials(HTTP_AUTHORIZATION=f"Bearer {raw}")
     assert c.get("/api/core/users/me/").status_code == 401
     assert client(admin_user).post("/api/core/api-keys/", {"name":"New"}, format="json").status_code == 403
+
+@pytest.mark.django_db
+def test_band_material_access_uses_same_studio_for_library_and_download(
+    studio, student, sibling, admin_user, settings, tmp_path
+):
+    from apps.core.models import Studio
+
+    settings.MEDIA_ROOT = str(tmp_path)
+    directory = tmp_path / "resources"
+    directory.mkdir()
+    other_admin = User.objects.create_user(email="other-studio-material@example.test", role="admin")
+    other_studio = Studio.objects.create(owner=other_admin, name="Other studio")
+    local_band = Band.objects.create(studio=studio, name="Local band")
+    other_band = Band.objects.create(studio=other_studio, name="Other band")
+    student.bands.add(local_band, other_band)
+
+    for name, resource_studio, band, expected in (
+        ("local", studio, local_band, 200),
+        ("foreign_band", studio, other_band, 404),
+        ("foreign_studio", other_studio, other_band, 404),
+    ):
+        (directory / f"{name}.pdf").write_bytes(b"%PDF test")
+        resource = Resource.objects.create(
+            studio=resource_studio,
+            title=name,
+            resource_type="pdf",
+            file=f"resources/{name}.pdf",
+            band=band,
+        )
+        for path in (f"/api/resources/library/{resource.pk}/", f"/media/resources/{name}.pdf"):
+            assert client(student.user).get(path).status_code == expected
+            assert client(sibling.user).get(path).status_code == 404
+
+
+@pytest.mark.django_db
+def test_material_writes_reject_foreign_relations_and_folder_cycles(studio, admin_user):
+    foreign_owner = User.objects.create_user(email="folder-owner@example.test", role="admin")
+    foreign_studio = Studio.objects.create(owner=foreign_owner, name="Other studio")
+    foreign_folder = ResourceFolder.objects.create(studio=foreign_studio, name="Other folder")
+    foreign_band = Band.objects.create(studio=foreign_studio, name="Other band")
+    parent = ResourceFolder.objects.create(studio=studio, name="Parent")
+    child = ResourceFolder.objects.create(studio=studio, name="Child", parent=parent)
+    admin = client(admin_user)
+
+    for target in (parent, child, foreign_folder):
+        response = admin.patch(
+            f"/api/resources/folders/{parent.pk}/", {"parent": str(target.pk)}, format="json"
+        )
+        assert response.status_code == 400
+    parent.refresh_from_db()
+    assert parent.parent_id is None
+
+    for field, foreign in (("folder", foreign_folder), ("band", foreign_band)):
+        response = admin.post(
+            "/api/resources/library/", {"title": "New", "resource_type": "pdf", field: str(foreign.pk)},
+            format="json",
+        )
+        assert response.status_code == 400
+    assert not Resource.objects.filter(title="New").exists()

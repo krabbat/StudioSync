@@ -1,5 +1,8 @@
 import os
 
+from django.db import transaction
+from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext as _
 from django_filters.rest_framework import DjangoFilterBackend
 
 from rest_framework import filters, permissions
@@ -10,12 +13,13 @@ from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.response import Response
 
 
+from .access import resources_visible_to_student
 from .models import Resource, ResourceFolder
 from .serializers import ResourceFolderSerializer, ResourceSerializer
 
-from django.db.models import Q
+from apps.core.models import Studio
 from apps.core.permissions import StaffWritePermission
-from apps.core.tenancy import studios_for_request
+from apps.core.tenancy import studio_for_request, studios_for_request
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -31,13 +35,6 @@ def _detect_resource_type(file) -> str:
         if content_type.startswith(prefix):
             return rtype
     return "other"
-
-
-def _get_studio_for_user(user):
-    """Return one studio this user belongs to, or None."""
-    from apps.core.tenancy import studios_for_user
-
-    return studios_for_user(user).order_by("created_at").first()
 
 
 # ---------------------------------------------------------------------------
@@ -76,7 +73,7 @@ class ResourceFolderViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
-        studio = _get_studio_for_user(user)
+        studio = studio_for_request(self.request)
         if not studio:
             return ResourceFolder.objects.none()
         folders = ResourceFolder.objects.filter(studio=studio)
@@ -85,23 +82,53 @@ class ResourceFolderViewSet(viewsets.ModelViewSet):
         if user.role != "student" or not hasattr(user, "student_profile"):
             return folders.none()
         pupil = user.student_profile
-        visible = Resource.objects.filter(studio=studio).filter(Q(is_public=True)|Q(shared_with_students=pupil)|Q(band__in=pupil.bands.all()))
+        visible = resources_visible_to_student(Resource.objects.filter(studio=studio), pupil)
         ids = set(visible.exclude(folder=None).values_list("folder_id", flat=True))
         parents = dict(folders.values_list("pk", "parent_id"))
+        ids.intersection_update(parents)
         frontier = list(ids)
         while frontier:
             parent = parents.get(frontier.pop())
-            if parent and parent not in ids:
+            if parent in parents and parent not in ids:
                 ids.add(parent)
                 frontier.append(parent)
         return folders.filter(pk__in=ids).prefetch_related("children")
 
     def perform_create(self, serializer):
         user = self.request.user
-        studio = _get_studio_for_user(user)
+        studio = studio_for_request(self.request)
         if not studio:
             raise drf_serializers.ValidationError("Cannot determine studio context for this user.")
         serializer.save(created_by=user, studio=studio)
+
+
+    @transaction.atomic
+    def perform_update(self, serializer):
+        folder = serializer.instance
+        # A concurrent rename must also save the current parent, not a stale one.
+        Studio.objects.select_for_update().get(pk=folder.studio_id)
+        serializer.instance = get_object_or_404(
+            ResourceFolder, pk=folder.pk, studio_id=folder.studio_id
+        )
+        if "parent" in serializer.validated_data:
+            parent = serializer.validated_data["parent"]
+            parent_id = parent.pk if parent else None
+            ancestors = {folder.pk}
+            while parent_id:
+                if parent_id in ancestors:
+                    raise drf_serializers.ValidationError(
+                        {"parent": _("Select a valid choice.")}, code="folder_cycle"
+                    )
+                ancestors.add(parent_id)
+                try:
+                    parent_id = ResourceFolder.objects.values_list("parent_id", flat=True).get(
+                        pk=parent_id, studio_id=folder.studio_id
+                    )
+                except ResourceFolder.DoesNotExist:
+                    raise drf_serializers.ValidationError(
+                        {"parent": _("Select a valid choice.")}, code="invalid_folder"
+                    ) from None
+        serializer.save()
 
 
 class ResourceViewSet(viewsets.ModelViewSet):
@@ -120,7 +147,7 @@ class ResourceViewSet(viewsets.ModelViewSet):
         qs = Resource.objects.select_related("studio", "uploaded_by", "folder", "band")
 
         # 1. Determine the Studio context
-        studio = _get_studio_for_user(user)
+        studio = studio_for_request(self.request)
         if not studio:
             return Resource.objects.none()
 
@@ -130,16 +157,7 @@ class ResourceViewSet(viewsets.ModelViewSet):
 
         # 3. Role-based visibility
         if user.role == "student" and hasattr(user, "student_profile"):
-            student = user.student_profile
-            # Students can see:
-            # - Public resources in their studio
-            # - Resources assigned to bands they are members of
-            # - Resources shared with them individually
-            qs = qs.filter(
-                Q(is_public=True) | 
-                Q(band__in=student.bands.all()) | 
-                Q(shared_with_students=student)
-            ).distinct()
+            qs = resources_visible_to_student(qs, user.student_profile)
         elif user.role not in ("admin", "teacher"):
             return qs.none()
         # Admin and Teachers see all resources within their studio context
@@ -165,7 +183,7 @@ class ResourceViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         """Assign studio and uploader based on user role."""
         user = self.request.user
-        studio = _get_studio_for_user(user)
+        studio = studio_for_request(self.request)
         if not studio:
             raise drf_serializers.ValidationError("Cannot determine studio context for this user")
         serializer.save(uploaded_by=user, studio=studio)
@@ -188,7 +206,7 @@ class ResourceViewSet(viewsets.ModelViewSet):
           - description     – optional shared description
         """
         user = request.user
-        studio = _get_studio_for_user(user)
+        studio = studio_for_request(self.request)
         if not studio:
             return Response(
                 {"detail": "Cannot determine studio context for this user."},

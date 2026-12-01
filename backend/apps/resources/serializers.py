@@ -1,6 +1,16 @@
 from rest_framework import serializers
 
+from apps.core.tenancy import studio_for_request
+
 from .models import Resource, ResourceCheckout, ResourceFolder
+
+
+def scope_studio_relations(fields, request, *names):
+    if request is not None and request.method not in ("GET", "HEAD", "OPTIONS"):
+        studio = studio_for_request(request)
+        for name in names:
+            field = fields[name]
+            field.queryset = field.queryset.filter(studio=studio) if studio else field.queryset.none()
 
 
 class ResourceFolderSerializer(serializers.ModelSerializer):
@@ -24,7 +34,9 @@ class ResourceFolderSerializer(serializers.ModelSerializer):
 
     def get_fields(self):
         fields = super().get_fields()
-        actor = getattr(self.context.get("request"), "user", None)
+        request = self.context.get("request")
+        scope_studio_relations(fields, request, "parent")
+        actor = getattr(request, "user", None)
         if actor and actor.role not in ("admin", "teacher"):
             fields.pop("children_count", None)
             fields.pop("resources_count", None)
@@ -73,6 +85,11 @@ class ResourceSerializer(serializers.ModelSerializer):
             "chord_content",
         ]
         read_only_fields = ["uploaded_by", "file_size"]
+
+    def get_fields(self):
+        fields = super().get_fields()
+        scope_studio_relations(fields, self.context.get("request"), "folder", "band")
+        return fields
 
     def get_uploaded_by_name(self, obj):
         if obj.uploaded_by:

@@ -27,6 +27,7 @@ from apps.billing.payment_status import payment_state, paid_amount
 from apps.students.serializers import TeachingContractSerializer
 from apps.students.lesson_account import lesson_account_response
 from apps.lessons.models import Lesson
+from apps.resources.access import resources_visible_to_student
 from apps.resources.models import Resource
 
 
@@ -221,8 +222,7 @@ def invoice_share(invoice, student):
 
 
 def allowed_resources(student):
-    return Resource.objects.filter(studio=student.studio).filter(
-        Q(is_public=True)|Q(shared_with_students=student)|Q(band__in=student.bands.all())).distinct()
+    return resources_visible_to_student(Resource.objects.all(), student)
 
 
 def mailbox_config(grant):
