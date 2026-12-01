@@ -125,7 +125,12 @@ export default function BoardProfile({ profile, students, entries, staff, loadin
 
     return <section className="flex min-h-full w-full flex-col gap-3 p-3">
         <header className="flex flex-wrap items-center gap-2">
-            {staff && <Link href={boardHref()} className={button}><ArrowLeft size={16} />{t('overview')}</Link>}
+            {staff && <Link href={boardHref()} className={`${button} max-[1439px]:size-10 max-[1439px]:shrink-0 max-[1439px]:!p-0`}
+                aria-label={t('overview')} title={t('overview')}>
+                <ArrowLeft size={16} className="hidden min-[1440px]:block" />
+                <ArrowLeft size={23} strokeWidth={2.8} className="min-[1440px]:hidden" />
+                <span className="hidden min-[1440px]:inline">{t('overview')}</span>
+            </Link>}
             <div className={staff ? 'hidden min-w-0 flex-1 min-[1440px]:block' : 'min-w-0 flex-1'}>
                 <h1 className="break-words text-lg font-semibold leading-tight">{staff ? profile.name : t('notebook')}</h1>
                 <p className="text-sm text-gray-600">{profileInfo}</p>
