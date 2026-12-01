@@ -859,6 +859,7 @@
     "allStudents": "Alle Schüler",
     "chooseStudent": "Schüler auswählen",
     "switchStudent": "Schüler wechseln",
+    "profileInfo": "Schülerinformationen",
     "openProfile": "Zum Unterrichtsprofil",
     "nextLesson": "Nächster Unterricht: {value}",
     "entry": "Unterrichtseintrag",

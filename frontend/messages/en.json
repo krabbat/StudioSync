@@ -859,6 +859,7 @@
     "allStudents": "All students",
     "chooseStudent": "Choose a student",
     "switchStudent": "Switch student",
+    "profileInfo": "Student information",
     "openProfile": "Open lesson profile",
     "nextLesson": "Next lesson: {value}",
     "entry": "Lesson entry",

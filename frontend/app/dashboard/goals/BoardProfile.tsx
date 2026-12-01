@@ -9,7 +9,7 @@ import {
 import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import {
-    Archive, ArrowLeft, ArrowRight, BookOpen, ChevronDown, ChevronUp, Clock, Folder, GripVertical, List,
+    Archive, ArrowLeft, ArrowRight, BookOpen, ChevronDown, ChevronUp, Clock, Folder, GripVertical, Info, List,
     Lock, MessageSquare, Music, Pencil, Plus, Target,
 } from 'lucide-react'
 import { toast } from 'react-hot-toast'
@@ -40,6 +40,7 @@ export default function BoardProfile({ profile, students, entries, staff, loadin
     const [collapsed, setCollapsed] = useState<Record<string, boolean>>({})
     const [categoryEditor, setCategoryEditor] = useState<Category | 'new' | null>(null)
     const [templateOpen, setTemplateOpen] = useState(false)
+    const [profileInfoOpen, setProfileInfoOpen] = useState(false)
     const [copyFrom, setCopyFrom] = useState('')
     const [saving, setSaving] = useState(false)
     const gridRef = useRef<HTMLDivElement>(null)
@@ -118,23 +119,24 @@ export default function BoardProfile({ profile, students, entries, staff, loadin
     }
 
     const instrument = profile.instruments?.length > 0 ? profile.instruments.join(', ') : profile.instrument
+    const profileInfo = [staff ? '' : profile.name, instrument, profile.next_lesson ? t('nextLesson', {
+        value: format.dateTime(new Date(profile.next_lesson), { dateStyle: 'medium', timeStyle: 'short' }),
+    }) : ''].filter(Boolean).join(' · ')
 
     return <section className="flex min-h-full w-full flex-col gap-3 p-3">
         <header className="flex flex-wrap items-center gap-2">
             {staff && <Link href={boardHref()} className={button}><ArrowLeft size={16} />{t('overview')}</Link>}
-            <div className="min-w-0 flex-1">
+            <div className={staff ? 'hidden min-w-0 flex-1 min-[1440px]:block' : 'min-w-0 flex-1'}>
                 <h1 className="break-words text-lg font-semibold leading-tight">{staff ? profile.name : t('notebook')}</h1>
-                <p className="text-sm text-gray-600">
-                    {[staff ? '' : profile.name, instrument, profile.next_lesson ? t('nextLesson', {
-                        value: format.dateTime(new Date(profile.next_lesson), { dateStyle: 'medium', timeStyle: 'short' }),
-                    }) : ''].filter(Boolean).join(' · ')}
-                </p>
+                <p className="text-sm text-gray-600">{profileInfo}</p>
             </div>
-            {staff && <select aria-label={t('switchStudent')} className={control} value={profile.id}
+            {staff && <select aria-label={t('switchStudent')} className={`${control} min-w-0 max-[1439px]:max-w-[12rem]`} value={profile.id}
                 onChange={(event) => changeStudent(event.target.value)}>
                 {students.length === 0 && <option value={profile.id}>{profile.name}</option>}
                 {students.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>}
+            {staff && <button type="button" className={`${button} size-10 shrink-0 !p-0 min-[1440px]:hidden`}
+                aria-label={t('profileInfo')} title={t('profileInfo')} onClick={() => setProfileInfoOpen(true)}><Info size={18} /></button>}
             {(!staff || canManage) && <button type="button" className={primary} onClick={() => newEntry()}>
                 <Plus size={16} />{t(staff ? 'newEntry' : 'newContribution')}
             </button>}
@@ -184,6 +186,9 @@ export default function BoardProfile({ profile, students, entries, staff, loadin
                 setOverrides(null)
                 refresh()
             }} />}
+        {profileInfoOpen && <BoardDialog title={profile.name} close={() => setProfileInfoOpen(false)}>
+            <p className="text-sm text-gray-700">{profileInfo}</p>
+        </BoardDialog>}
         {templateOpen && <BoardDialog title={t('applyTemplate')} close={() => setTemplateOpen(false)}>
             <label className="grid gap-1 text-sm font-medium">
                 {t('templateFrom')}
