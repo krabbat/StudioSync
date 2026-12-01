@@ -1,16 +1,33 @@
 from rest_framework import serializers
+from rest_framework.fields import empty
 
-from apps.core.tenancy import studio_for_request
+from apps.core.models import Student
 
 from .models import Resource, ResourceCheckout, ResourceFolder
+from .uploads import validate_upload
 
 
-def scope_studio_relations(fields, request, *names):
-    if request is not None and request.method not in ("GET", "HEAD", "OPTIONS"):
-        studio = studio_for_request(request)
+def scope_studio_relations(fields, context, *names):
+    view = context.get("view")
+    request = context.get("request")
+    if hasattr(view, "lock_studio") and request.method not in ("GET", "HEAD", "OPTIONS"):
         for name in names:
             field = fields[name]
-            field.queryset = field.queryset.filter(studio=studio) if studio else field.queryset.none()
+            relation = getattr(field, "child_relation", field)
+            relation.queryset = relation.queryset.filter(studio=view.studio) if view.studio else relation.queryset.none()
+
+
+def can_edit(context, obj, owner_id):
+    view = context.get("view")
+    actor = getattr(context.get("request"), "user", None)
+    if not actor:
+        return False
+    if isinstance(obj, ResourceFolder) and obj.kind != "normal":
+        return False
+    if actor.role in ("admin", "teacher"):
+        return True
+    folder_id = obj.pk if isinstance(obj, ResourceFolder) else obj.folder_id
+    return bool(getattr(view, "student", None) and view.access.personal(folder_id) and actor.pk == owner_id)
 
 
 class ResourceFolderSerializer(serializers.ModelSerializer):
@@ -18,6 +35,12 @@ class ResourceFolderSerializer(serializers.ModelSerializer):
 
     children_count = serializers.SerializerMethodField()
     resources_count = serializers.SerializerMethodField()
+    can_edit = serializers.SerializerMethodField()
+    can_delete = serializers.SerializerMethodField()
+    first_name = serializers.SerializerMethodField()
+    shared_students = serializers.PrimaryKeyRelatedField(
+        many=True, required=False, queryset=Student.objects.all(),
+    )
 
     class Meta:
         model = ResourceFolder
@@ -25,17 +48,24 @@ class ResourceFolderSerializer(serializers.ModelSerializer):
             "id",
             "name",
             "parent",
+            "kind",
+            "audience",
+            "shared_students",
+            "first_name",
+            "can_edit",
+            "can_delete",
+            "updated_at",
             "children_count",
             "resources_count",
             "created_by",
             "created_at",
         ]
-        read_only_fields = ["created_by"]
+        read_only_fields = ["created_by", "kind", "updated_at"]
 
     def get_fields(self):
         fields = super().get_fields()
         request = self.context.get("request")
-        scope_studio_relations(fields, request, "parent")
+        scope_studio_relations(fields, self.context, "parent", "shared_students")
         actor = getattr(request, "user", None)
         if actor and actor.role not in ("admin", "teacher"):
             fields.pop("children_count", None)
@@ -43,7 +73,36 @@ class ResourceFolderSerializer(serializers.ModelSerializer):
             fields.pop("created_by", None)
         return fields
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        actor = getattr(self.context.get("request"), "user", None)
+        if actor and actor.role != "admin":
+            data.pop("shared_students", None)
+            data.pop("audience", None)
+        visible = self.context.get("visible_folder_ids")
+        if visible is not None and instance.parent_id not in visible:
+            data["parent"] = None
+        return data
+
+    def get_first_name(self, obj):
+        actor = getattr(self.context.get("request"), "user", None)
+        if obj.kind == "personal" and actor and actor.role == "student":
+            return actor.first_name
+        return None
+
+    def get_can_edit(self, obj):
+        return can_edit(self.context, obj, obj.created_by_id)
+
+    def get_can_delete(self, obj):
+        view = self.context.get("view")
+        if getattr(view, "student", None):
+            return obj.pk in view.deletable_folder_ids
+        return self.get_can_edit(obj)
+
     def get_children_count(self, obj):
+        actor = getattr(self.context.get("request"), "user", None)
+        if actor and actor.role == "teacher":
+            return obj.children.filter(kind="normal", studio_id=obj.studio_id).exclude(audience="admin").count()
         return obj.children.count()
 
     def get_resources_count(self, obj):
@@ -54,6 +113,8 @@ class ResourceSerializer(serializers.ModelSerializer):
     uploaded_by_name = serializers.SerializerMethodField()
     file_url = serializers.FileField(source="file", read_only=True)
     folder_name = serializers.SerializerMethodField()
+    can_edit = serializers.SerializerMethodField()
+    can_delete = serializers.SerializerMethodField()
 
     class Meta:
         model = Resource
@@ -64,6 +125,10 @@ class ResourceSerializer(serializers.ModelSerializer):
             "resource_type",
             "file",
             "file_url",
+            "file_size",
+            "can_edit",
+            "can_delete",
+            "updated_at",
             "external_url",
             "tags",
             "category",
@@ -88,8 +153,31 @@ class ResourceSerializer(serializers.ModelSerializer):
 
     def get_fields(self):
         fields = super().get_fields()
-        scope_studio_relations(fields, self.context.get("request"), "folder", "band")
+        scope_studio_relations(fields, self.context, "folder", "band")
+        if getattr(self.context.get("view"), "student", None):
+            fields["resource_type"].required = False
         return fields
+
+    def get_can_edit(self, obj):
+        return can_edit(self.context, obj, obj.uploaded_by_id)
+
+    def get_can_delete(self, obj):
+        view = self.context.get("view")
+        return self.get_can_edit(obj) and (
+            not getattr(view, "student", None) or not obj.checkouts.exists()
+        )
+
+    def validate_file(self, file):
+        if file:
+            validate_upload(file)
+        return file
+
+    def update(self, instance, validated_data):
+        file = validated_data.get("file", empty)
+        if file is not empty:
+            validated_data["file_size"] = file.size if file else None
+            validated_data["mime_type"] = getattr(file, "content_type", "")
+        return super().update(instance, validated_data)
 
     def get_uploaded_by_name(self, obj):
         if obj.uploaded_by:
@@ -112,6 +200,7 @@ class ResourceSerializer(serializers.ModelSerializer):
         # Set file size if file is present
         if "file" in validated_data and validated_data["file"]:
             validated_data["file_size"] = validated_data["file"].size
+            validated_data["mime_type"] = getattr(validated_data["file"], "content_type", "")
 
         return super().create(validated_data)
 

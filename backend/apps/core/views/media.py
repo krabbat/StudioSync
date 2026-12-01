@@ -10,7 +10,7 @@ from rest_framework.views import APIView
 from django.db.models import Q
 from apps.core.tenancy import studios_for_request
 from apps.core.models import SignedDocument, User, Band
-from apps.resources.access import resources_visible_to_student
+from apps.resources.access import FolderAccess, material_studios, resources_outside_personal, resources_visible_to_student
 from apps.resources.models import Resource
 
 PUBLIC_PREFIXES = ("studio_logos/", "studio_covers/")
@@ -67,9 +67,17 @@ class ProtectedMediaView(APIView):
             elif user.role == "student":
                 allowed = bands.filter(members__user=user).exists()
         elif relative.startswith("resources/"):
+            studios = material_studios(request)
             resources = Resource.objects.filter(file=relative, studio__in=studios)
-            if user.role in ("admin", "teacher"):
+            if user.role == "admin":
                 allowed = resources.exists()
+            elif user.role == "teacher":
+                allowed = any(
+                    resources_outside_personal(
+                        resources.filter(studio_id=studio_id), FolderAccess(studio_id)
+                    ).exists()
+                    for studio_id in studios.values_list("pk", flat=True)
+                )
             elif user.role == "student" and hasattr(user, "student_profile"):
                 allowed = resources_visible_to_student(resources, user.student_profile).exists()
             # Parents use the dedicated authenticated family-portal download.

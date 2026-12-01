@@ -26,7 +26,19 @@ class ResourceFolder(models.Model):
         related_name="children",
         help_text="Parent folder. Null means this is a root-level folder.",
     )
-    name = models.CharField(max_length=200)
+    name = models.CharField(max_length=320)
+    kind = models.CharField(max_length=12, default="normal", choices=[
+        ("normal", "Normal"), ("students", "Student folders"), ("personal", "Personal"),
+    ])
+    student = models.OneToOneField(
+        Student, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="material_folder",
+    )
+    audience = models.CharField(max_length=12, default="inherit", choices=[
+        ("inherit", "Inherited"), ("legacy", "Existing file permissions"),
+        ("admin", "Administrators"), ("all", "All pupils"), ("selected", "Selected pupils"),
+    ])
+    shared_students = models.ManyToManyField(Student, blank=True, related_name="shared_material_folders")
     created_by = models.ForeignKey(
         User, on_delete=models.SET_NULL, null=True, related_name="created_folders"
     )
@@ -36,7 +48,16 @@ class ResourceFolder(models.Model):
     class Meta:
         db_table = "resource_folders"
         ordering = ["name"]
-        unique_together = ("studio", "parent", "name")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["studio", "parent", "name"], condition=models.Q(kind="normal"),
+                name="resource_normal_folder_name_unique",
+            ),
+            models.UniqueConstraint(
+                fields=["studio"], condition=models.Q(kind="students"),
+                name="resource_student_roster_unique",
+            ),
+        ]
 
     def __str__(self):
         return self.name
@@ -132,6 +153,7 @@ class Resource(models.Model):
     checkout_duration_days = models.IntegerField(default=14)
 
     # Visibility
+    inherits_folder_access = models.BooleanField(default=False)
     is_public = models.BooleanField(default=False)  # Visible to all students
     shared_with_students = models.ManyToManyField(
         Student, blank=True, related_name="shared_resources"

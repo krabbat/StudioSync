@@ -1,275 +1,408 @@
-import os
+"""Studio-scoped virtual folder and material library endpoints."""
 
-from django.db import transaction
+from pathlib import Path
+
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import IntegrityError, transaction
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
-from django.utils.translation import gettext as _
+from django.utils.functional import cached_property
 from django_filters.rest_framework import DjangoFilterBackend
-
-from rest_framework import filters, permissions
-from rest_framework import serializers as drf_serializers
-from rest_framework import status, viewsets
+from rest_framework import filters, viewsets
 from rest_framework.decorators import action
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
+from rest_framework.permissions import BasePermission, SAFE_METHODS
 from rest_framework.response import Response
-
-
-from .access import resources_visible_to_student
-from .models import Resource, ResourceFolder
-from .serializers import ResourceFolderSerializer, ResourceSerializer
 
 from apps.core.models import Studio
 from apps.core.permissions import StaffWritePermission
-from apps.core.tenancy import studio_for_request, studios_for_request
 
-# ---------------------------------------------------------------------------
-# Helpers
-# ---------------------------------------------------------------------------
+from .access import FolderAccess, material_studios, resources_outside_personal, resources_visible_to_student
+from .models import Resource, ResourceFolder
+from .personal import provision_studio
+from .operations import DeleteFields, TransferFields, delete_material, erase, subtree, transfer_material
+from .serializers import ResourceFolderSerializer, ResourceSerializer
+from .uploads import MAX_BATCH_BYTES, MAX_BATCH_FILES, validate_upload
 
 
-def _detect_resource_type(file) -> str:
-    """Derive a resource_type string from a file's content_type."""
+def detect_resource_type(file):
     content_type = getattr(file, "content_type", "") or ""
-    if content_type == "application/pdf":
+    if content_type == "application/pdf" or Path(file.name).suffix.lower() == ".pdf":
         return "pdf"
-    for prefix, rtype in [("audio/", "audio"), ("video/", "video"), ("image/", "image")]:
-        if content_type.startswith(prefix):
-            return rtype
+    for prefix in ("audio", "video", "image"):
+        if content_type.startswith(prefix + "/"):
+            return prefix
     return "other"
 
 
-# ---------------------------------------------------------------------------
-# ViewSets
-# ---------------------------------------------------------------------------
+def reject(code):
+    raise ValidationError({"code": code})
+
+
+class MaterialPermission(BasePermission):
+    def has_permission(self, request, view):
+        actor = request.user
+        if not actor.is_authenticated:
+            return False
+        if request.method in SAFE_METHODS or actor.role in ("admin", "teacher"):
+            return True
+        return actor.role == "student" and view.action in {
+            "create", "partial_update", "destroy", "bulk_upload",
+        }
+
+
+class MaterialScope:
+    @cached_property
+    def student(self):
+        actor = self.request.user
+        return getattr(actor, "student_profile", None) if actor.role == "student" else None
+
+    @cached_property
+    def studio(self):
+        return material_studios(self.request).order_by("created_at").first()
+
+    @cached_property
+    def access(self):
+        return FolderAccess(self.studio.pk, self.student.pk if self.student else None)
+
+    def lock_studio(self):
+        if not self.studio:
+            raise PermissionDenied()
+        Studio.objects.select_for_update().get(pk=self.studio.pk)
+        self.__dict__.pop("access", None)
+
+    def check_target(self, folder):
+        target = folder.pk if folder else None
+        zone, _, audience, _ = self.access.rule(target)
+        actor = self.request.user
+        if self.student:
+            if not self.access.personal(target):
+                raise PermissionDenied()
+        elif actor.role == "admin" and zone in ("general", "personal"):
+            return
+        elif actor.role == "teacher" and zone == "general" and audience != "admin":
+            return
+        else:
+            raise PermissionDenied()
+
+    def check_same_boundary(self, source_id, target_id):
+        source = self.access.rule(source_id)
+        target = self.access.rule(target_id)
+        # Different effective audiences or personal boundaries require the transfer endpoint.
+        if source[:3] != target[:3] or (source[2] == "selected" and source[3] != target[3]):
+            reject("use_transfer")
 
 
 class PublicResourceViewSet(viewsets.ReadOnlyModelViewSet):
-    """
-    A viewset for accessing public resources (read-only).
-    """
-
     serializer_class = ResourceSerializer
     permission_classes = [StaffWritePermission]
     filter_backends = [filters.SearchFilter, filters.OrderingFilter, DjangoFilterBackend]
     filterset_fields = ["resource_type", "instrument", "category"]
-
     search_fields = ["title", "description", "tags", "composer"]
     ordering_fields = ["created_at", "title"]
 
     def get_queryset(self):
-        return Resource.objects.filter(is_public=True, studio__in=studios_for_request(self.request)).select_related("studio", "uploaded_by")
+        studios = material_studios(self.request)
+        user = self.request.user
+        qs = Resource.objects.filter(is_public=True, studio__in=studios).select_related(
+            "studio", "uploaded_by", "folder"
+        )
+        student = getattr(user, "student_profile", None) if user.role == "student" else None
+        if student:
+            return resources_visible_to_student(qs, student, allow_personal=False)
+        allowed = Q(folder__isnull=True)
+        for studio_id in studios.values_list("pk", flat=True):
+            access = FolderAccess(studio_id)
+            visible = access.general_folders(include_private=user.role == "admin")
+            if user.role not in ("admin", "teacher"):
+                visible = [pk for pk in visible if access.rule(pk)[2] == "legacy"]
+            allowed |= Q(studio_id=studio_id, folder_id__in=visible)
+        return qs.filter(allowed)
 
 
-
-class ResourceFolderViewSet(viewsets.ModelViewSet):
-    """
-    CRUD for virtual resource folders, scoped to the user's studio.
-    """
-
+class ResourceFolderViewSet(MaterialScope, viewsets.ModelViewSet):
     serializer_class = ResourceFolderSerializer
-    permission_classes = [StaffWritePermission]
+    permission_classes = [MaterialPermission]
     filter_backends = [filters.SearchFilter, DjangoFilterBackend]
     filterset_fields = ["parent"]
     search_fields = ["name"]
 
+    @cached_property
+    def visible_folder_ids(self):
+        resources = resources_visible_to_student(
+            Resource.objects.all(), self.student, access=self.access
+        )
+        return self.access.student_folders(resources)
+
     def get_queryset(self):
-        user = self.request.user
-        studio = studio_for_request(self.request)
-        if not studio:
+        if not self.studio:
             return ResourceFolder.objects.none()
-        folders = ResourceFolder.objects.filter(studio=studio)
-        if user.role in ("admin", "teacher"):
-            return folders.prefetch_related("children")
-        if user.role != "student" or not hasattr(user, "student_profile"):
-            return folders.none()
-        pupil = user.student_profile
-        visible = resources_visible_to_student(Resource.objects.filter(studio=studio), pupil)
-        ids = set(visible.exclude(folder=None).values_list("folder_id", flat=True))
-        parents = dict(folders.values_list("pk", "parent_id"))
-        ids.intersection_update(parents)
-        frontier = list(ids)
-        while frontier:
-            parent = parents.get(frontier.pop())
-            if parent in parents and parent not in ids:
-                ids.add(parent)
-                frontier.append(parent)
-        return folders.filter(pk__in=ids).prefetch_related("children")
+        folders = ResourceFolder.objects.filter(studio=self.studio)
+        role = self.request.user.role
+        if role == "admin":
+            return folders
+        if role == "teacher":
+            return folders.filter(pk__in=self.access.general_folders(include_private=False))
+        if self.student:
+            return folders.filter(pk__in=self.visible_folder_ids)
+        return folders.none()
 
+    @cached_property
+    def deletable_folder_ids(self):
+        return self.access.student_deletable_folders(self.request.user.pk)
+
+    def get_serializer_context(self):
+        context = super().get_serializer_context()
+        if self.student and self.studio:
+            context["visible_folder_ids"] = self.visible_folder_ids
+        return context
+
+    def _grants(self, data, folder=None):
+        if not {"audience", "shared_students"} & data.keys():
+            return
+        if self.request.user.role != "admin":
+            raise PermissionDenied()
+        target_id = folder.pk if folder else getattr(data.get("parent"), "pk", None)
+        if self.access.rule(target_id)[0] != "general":
+            raise PermissionDenied()
+        audience = data.get("audience", folder.audience if folder else "inherit")
+        pupils = data.get("shared_students")
+        if data.get("audience") == "legacy":
+            reject("invalid_audience")
+        if audience == "selected":
+            if pupils is None and folder and folder.shared_students.exists():
+                return
+            if not pupils:
+                reject("select_students")
+        elif pupils:
+            reject("select_students")
+        elif folder:
+            data["shared_students"] = []
+
+    @transaction.atomic
     def perform_create(self, serializer):
-        user = self.request.user
-        studio = studio_for_request(self.request)
-        if not studio:
-            raise drf_serializers.ValidationError("Cannot determine studio context for this user.")
-        serializer.save(created_by=user, studio=studio)
-
+        self.lock_studio()
+        actor = self.request.user
+        data = serializer.validated_data
+        self.check_target(data.get("parent"))
+        self._grants(data)
+        if actor.role == "admin" and not data.get("parent") and "audience" not in data:
+            data["audience"] = "all"
+        try:
+            with transaction.atomic():
+                serializer.save(created_by=actor, studio=self.studio)
+        except IntegrityError:
+            reject("name_conflict")
 
     @transaction.atomic
     def perform_update(self, serializer):
-        folder = serializer.instance
-        # A concurrent rename must also save the current parent, not a stale one.
-        Studio.objects.select_for_update().get(pk=folder.studio_id)
-        serializer.instance = get_object_or_404(
-            ResourceFolder, pk=folder.pk, studio_id=folder.studio_id
-        )
-        if "parent" in serializer.validated_data:
-            parent = serializer.validated_data["parent"]
-            parent_id = parent.pk if parent else None
+        self.lock_studio()
+        folder = get_object_or_404(ResourceFolder, pk=serializer.instance.pk, studio=self.studio)
+        if folder.kind != "normal":
+            raise PermissionDenied()
+        self.check_target(folder)
+        serializer.instance = folder
+        data = serializer.validated_data
+        if self.student:
+            if set(self.request.data) - {"name"} or folder.created_by_id != self.request.user.pk:
+                raise PermissionDenied()
+        self._grants(data, folder)
+        if "parent" in data:
+            parent = data["parent"]
+            self.check_target(parent)
+            self.check_same_boundary(folder.parent_id, getattr(parent, "pk", None))
             ancestors = {folder.pk}
-            while parent_id:
-                if parent_id in ancestors:
-                    raise drf_serializers.ValidationError(
-                        {"parent": _("Select a valid choice.")}, code="folder_cycle"
-                    )
-                ancestors.add(parent_id)
-                try:
-                    parent_id = ResourceFolder.objects.values_list("parent_id", flat=True).get(
-                        pk=parent_id, studio_id=folder.studio_id
-                    )
-                except ResourceFolder.DoesNotExist:
-                    raise drf_serializers.ValidationError(
-                        {"parent": _("Select a valid choice.")}, code="invalid_folder"
-                    ) from None
-        serializer.save()
+            pk = getattr(parent, "pk", None)
+            while pk:
+                if pk in ancestors:
+                    reject("folder_cycle")
+                ancestors.add(pk)
+                row = self.access.rows.get(pk)
+                if row is None:
+                    reject("invalid_folder")
+                pk = row.parent_id
+        try:
+            with transaction.atomic():
+                serializer.save()
+        except IntegrityError:
+            reject("name_conflict")
+
+    @transaction.atomic
+    def perform_destroy(self, instance):
+        self.lock_studio()
+        folder = get_object_or_404(ResourceFolder, pk=instance.pk, studio=self.studio)
+        if folder.kind != "normal":
+            raise PermissionDenied()
+        self.check_target(folder)
+        if not self.student:
+            if folder.children.exists() or folder.resources.exists():
+                reject("nonempty_folder")
+            folder.delete()
+            return
+        folders, resources = subtree(self, folder)
+        actor_id = self.request.user.pk
+        if any(row.created_by_id != actor_id for row in folders) or any(
+            row.uploaded_by_id != actor_id or row.checkout_count for row in resources
+        ):
+            raise PermissionDenied()
+        erase(folder, folders, resources)
+
+    @action(detail=False, methods=["post"], url_path="provision-students")
+    def provision_students(self, request):
+        if request.user.role != "admin" or not self.studio:
+            raise PermissionDenied()
+        return Response({"created": provision_studio(self.studio)})
 
 
-class ResourceViewSet(viewsets.ModelViewSet):
+class ResourceViewSet(MaterialScope, viewsets.ModelViewSet):
     serializer_class = ResourceSerializer
-    permission_classes = [StaffWritePermission]
+    permission_classes = [MaterialPermission]
     parser_classes = [MultiPartParser, FormParser, JSONParser]
     filter_backends = [filters.SearchFilter, filters.OrderingFilter, DjangoFilterBackend]
-    filterset_fields = ["resource_type", "instrument", "category", "folder"]
-
+    filterset_fields = ["resource_type", "instrument", "category"]
     search_fields = ["title", "description", "tags", "composer"]
-    ordering_fields = ["created_at", "title"]
+    ordering_fields = ["created_at", "title", "file_size", "resource_type"]
 
     def get_queryset(self):
-        user = self.request.user
-        # Optimize with select_related
-        qs = Resource.objects.select_related("studio", "uploaded_by", "folder", "band")
-
-        # 1. Determine the Studio context
-        studio = studio_for_request(self.request)
-        if not studio:
+        if not self.studio:
             return Resource.objects.none()
-
-        # 2. Filter by studio if we found one
-        if studio:
-            qs = qs.filter(studio=studio)
-
-        # 3. Role-based visibility
-        if user.role == "student" and hasattr(user, "student_profile"):
-            qs = resources_visible_to_student(qs, user.student_profile)
-        elif user.role not in ("admin", "teacher"):
+        actor = self.request.user
+        qs = Resource.objects.filter(studio=self.studio).select_related("uploaded_by", "folder", "band")
+        if self.student:
+            qs = resources_visible_to_student(qs, self.student, access=self.access)
+        elif actor.role == "teacher":
+            qs = resources_outside_personal(qs, self.access)
+        elif actor.role != "admin":
             return qs.none()
-        # Admin and Teachers see all resources within their studio context
-
-        # 4 & 5. Band/folder filtering only applies to list — detail actions (retrieve,
-        # update, destroy) must be able to find any studio-scoped resource regardless
-        # of whether it belongs to a band or folder.
         if self.action == "list":
-            band_param = self.request.query_params.get("band")
-            if band_param:
-                qs = qs.filter(band_id=band_param)
-            else:
+            band = self.request.query_params.get("band")
+            folder = self.request.query_params.get("folder")
+            if band:
+                qs = qs.filter(band_id=self.checked_uuid(band))
+            elif self.request.query_params.get("include_bands") != "true" or actor.role != "admin":
                 qs = qs.filter(band__isnull=True)
-
-            folder_param = self.request.query_params.get("folder")
-            if folder_param == "root":
+            if folder == "root":
                 qs = qs.filter(folder__isnull=True)
-            elif folder_param:
-                qs = qs.filter(folder_id=folder_param)
-
+            elif folder:
+                qs = qs.filter(folder_id=self.checked_uuid(folder))
         return qs
 
+    @staticmethod
+    def checked_uuid(value):
+        try:
+            return ResourceFolder._meta.pk.to_python(value)
+        except DjangoValidationError:
+            reject("invalid_folder")
+
+    def _defaults(self, folder):
+        folder_id = folder.pk if folder else None
+        zone, _, _, _ = self.access.rule(folder_id)
+        return {
+            "studio": self.studio,
+            "uploaded_by": self.request.user,
+            "inherits_folder_access": zone == "general" and (
+                folder is not None or self.request.user.role == "admin"
+            ),
+        }
+
+    @transaction.atomic
     def perform_create(self, serializer):
-        """Assign studio and uploader based on user role."""
-        user = self.request.user
-        studio = studio_for_request(self.request)
-        if not studio:
-            raise drf_serializers.ValidationError("Cannot determine studio context for this user")
-        serializer.save(uploaded_by=user, studio=studio)
+        self.lock_studio()
+        data = serializer.validated_data
+        folder = data.get("folder")
+        self.check_target(folder)
+        if self.student and (set(self.request.data) - {"title", "file", "folder"} or not data.get("file")):
+            raise PermissionDenied()
+        kwargs = self._defaults(folder)
+        if self.student:
+            kwargs.update(resource_type=detect_resource_type(data["file"]), is_public=False)
+        if "is_public" in data or data.get("band"):
+            kwargs["inherits_folder_access"] = False
+        serializer.save(**kwargs)
 
-    @action(
-        detail=False,
-        methods=["post"],
-        url_path="bulk-upload",
-        parser_classes=[MultiPartParser, FormParser],
-    )
+    @transaction.atomic
+    def perform_update(self, serializer):
+        self.lock_studio()
+        resource = get_object_or_404(Resource, pk=serializer.instance.pk, studio=self.studio)
+        serializer.instance = resource
+        self.check_target(resource.folder)
+        if self.student:
+            if set(self.request.data) - {"title"} or resource.uploaded_by_id != self.request.user.pk:
+                raise PermissionDenied()
+        if "folder" in serializer.validated_data:
+            folder = serializer.validated_data["folder"]
+            self.check_target(folder)
+            self.check_same_boundary(resource.folder_id, getattr(folder, "pk", None))
+        kwargs = {"inherits_folder_access": False} if "is_public" in serializer.validated_data else {}
+        serializer.save(**kwargs)
+
+    @transaction.atomic
+    def perform_destroy(self, instance):
+        self.lock_studio()
+        instance = get_object_or_404(Resource, pk=instance.pk, studio=self.studio)
+        self.check_target(instance.folder)
+        if self.student:
+            if instance.uploaded_by_id != self.request.user.pk or instance.checkouts.exists():
+                raise PermissionDenied()
+        instance.delete()
+
+    @action(detail=False, methods=["post"], url_path="transfer")
+    def transfer(self, request):
+        if request.user.role != "admin":
+            raise PermissionDenied()
+        payload = TransferFields(data=request.data)
+        payload.is_valid(raise_exception=True)
+        return Response(transfer_material(self, payload.validated_data))
+
+    @action(detail=False, methods=["post"], url_path="delete-entry")
+    def delete_entry(self, request):
+        if request.user.role != "admin":
+            raise PermissionDenied()
+        payload = DeleteFields(data=request.data)
+        payload.is_valid(raise_exception=True)
+        delete_material(self, payload.validated_data)
+        return Response(status=204)
+
+    @action(detail=False, methods=["post"], url_path="bulk-upload", parser_classes=[MultiPartParser, FormParser])
     def bulk_upload(self, request):
-        """
-        Upload multiple files in a single request.
-
-        Expected multipart fields:
-          - files           – one or more file fields (repeat the key for each file)
-          - resource_type   – optional; auto-detected from MIME type when missing
-          - category        – optional shared category for all files
-          - folder          – optional UUID of target ResourceFolder
-          - description     – optional shared description
-        """
-        user = request.user
-        studio = studio_for_request(self.request)
-        if not studio:
-            return Response(
-                {"detail": "Cannot determine studio context for this user."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
         files = request.FILES.getlist("files")
-        if not files:
-            return Response(
-                {"detail": "No files provided. Send at least one file under the key 'files'."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
-
-        # Optional shared metadata
-        shared_category = request.data.get("category", "")
-        shared_description = request.data.get("description", "")
-        folder_id = request.data.get("folder", None)
-        explicit_type = request.data.get("resource_type", None)
-
-        # Resolve folder
-        folder = None
-        if folder_id:
-            try:
-                folder = ResourceFolder.objects.get(id=folder_id, studio=studio)
-            except ResourceFolder.DoesNotExist:
-                return Response(
-                    {"detail": f"Folder '{folder_id}' not found in this studio."},
-                    status=status.HTTP_400_BAD_REQUEST,
-                )
-
-        created = []
-        errors = []
-
+        if not files or len(files) > MAX_BATCH_FILES or sum(file.size for file in files) > MAX_BATCH_BYTES:
+            reject("upload_batch")
+        if self.student and set(request.data) - {"files", "folder"}:
+            raise PermissionDenied()
+        if not self.studio:
+            raise PermissionDenied()
+        folder_id = self.checked_uuid(request.data.get("folder")) if request.data.get("folder") else None
+        # Check the target before touching storage, then recheck under the write lock.
+        folder = get_object_or_404(ResourceFolder, pk=folder_id, studio=self.studio) if folder_id else None
+        self.check_target(folder)
+        created, errors = [], []
         for file in files:
-            resource_type = explicit_type or _detect_resource_type(file)
-            # Derive a clean title from the filename
-            title = os.path.splitext(file.name)[0].replace("_", " ").replace("-", " ").strip()
-
-            resource = Resource(
-                studio=studio,
-                uploaded_by=user,
-                title=title,
-                description=shared_description,
-                resource_type=resource_type,
-                category=shared_category,
-                folder=folder,
-                file=file,
-                file_size=file.size,
-                mime_type=getattr(file, "content_type", ""),
-            )
+            resource = None
             try:
-                resource.full_clean(exclude=["studio", "uploaded_by"])
-                resource.save()
+                validate_upload(file)
+                with transaction.atomic():
+                    self.lock_studio()
+                    folder = get_object_or_404(ResourceFolder, pk=folder_id, studio=self.studio) if folder_id else None
+                    self.check_target(folder)
+                    resource = Resource(
+                        title=Path(file.name).stem.replace("_", " ").replace("-", " ")[:200].strip() or file.name[:200],
+                        resource_type=request.data.get("resource_type") or detect_resource_type(file),
+                        description=request.data.get("description", ""),
+                        category=request.data.get("category", ""),
+                        folder=folder, file=file, file_size=file.size,
+                        mime_type=getattr(file, "content_type", ""),
+                        **self._defaults(folder),
+                    )
+                    resource.full_clean(exclude=["studio", "uploaded_by"])
+                    resource.save()
                 created.append(resource)
-            except Exception as exc:  # noqa: BLE001
-                errors.append({"file": file.name, "error": str(exc)})
-
-        serializer = ResourceSerializer(created, many=True, context={"request": request})
-        response_data = {"created": serializer.data}
-        if errors:
-            response_data["errors"] = errors
-
-        http_status = status.HTTP_201_CREATED if created else status.HTTP_400_BAD_REQUEST
-        return Response(response_data, status=http_status)
-
-
+            except ValidationError as exc:
+                errors.append({"file": file.name, "code": str(exc.detail.get("code", "invalid_upload"))})
+            except (DjangoValidationError, IntegrityError, OSError):
+                if resource and resource.file._committed:
+                    resource.file.delete(save=False)
+                errors.append({"file": file.name, "code": "invalid_upload"})
+        data = self.get_serializer(created, many=True).data
+        return Response({"created": data, "errors": errors}, status=201 if created else 400)

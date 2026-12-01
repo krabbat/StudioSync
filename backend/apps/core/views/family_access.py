@@ -222,7 +222,7 @@ def invoice_share(invoice, student):
 
 
 def allowed_resources(student):
-    return resources_visible_to_student(Resource.objects.all(), student)
+    return resources_visible_to_student(Resource.objects.all(), student, allow_personal=False, allow_folder_grants=False)
 
 
 def mailbox_config(grant):

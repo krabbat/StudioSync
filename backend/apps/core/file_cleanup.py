@@ -1,6 +1,7 @@
 import os
 
-from django.db.models.signals import post_delete, pre_save
+from django.db import transaction
+from django.db.models.signals import post_delete, post_save, pre_save
 from django.dispatch import receiver
 
 from apps.resources.models import Resource
@@ -106,29 +107,34 @@ def auto_delete_studio_cover_post_save(sender, instance, **kwargs):
         delattr(instance, '_old_cover_image_path')
 
 
+def _discard_unreferenced_material(file, using):
+    if not file:
+        return
+    storage, name = file.storage, file.name
+
+    def discard():
+        if not Resource.objects.using(using).filter(file=name).exists():
+            storage.delete(name)
+
+    transaction.on_commit(discard, using=using, robust=True)
+
+
 @receiver(post_delete, sender=Resource)
-def auto_delete_resource_file_on_delete(sender, instance, **kwargs):
-    if instance.file:
-        if os.path.isfile(instance.file.path):
-            os.remove(instance.file.path)
+def auto_delete_resource_file_on_delete(sender, instance, using, **kwargs):
+    _discard_unreferenced_material(instance.file, using)
 
 
 @receiver(pre_save, sender=Resource)
-def auto_delete_resource_file_on_change(sender, instance, **kwargs):
-    if not instance.pk:
+def auto_delete_resource_file_on_change(sender, instance, using, **kwargs):
+    if instance._state.adding:
         return
-    try:
-        old_file = Resource.objects.get(pk=instance.pk).file
-    except Resource.DoesNotExist:
-        return
-    new_file = instance.file
-    if not old_file == new_file:
-        instance._old_resource_path = old_file.path if old_file else None
+    old = Resource.objects.using(using).filter(pk=instance.pk).only("file").first()
+    if old and old.file != instance.file:
+        instance._old_resource_file = old.file
 
 
-@receiver(models.signals.post_save, sender=Resource)
-def auto_delete_resource_file_post_save(sender, instance, **kwargs):
-    if hasattr(instance, '_old_resource_path') and instance._old_resource_path:
-        if os.path.isfile(instance._old_resource_path):
-            os.remove(instance._old_resource_path)
-        delattr(instance, '_old_resource_path')
+@receiver(post_save, sender=Resource)
+def auto_delete_resource_file_post_save(sender, instance, using, **kwargs):
+    old_file = instance.__dict__.pop("_old_resource_file", None)
+    if old_file and old_file != instance.file:
+        _discard_unreferenced_material(old_file, using)
