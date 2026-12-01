@@ -5,12 +5,14 @@ from pathlib import Path
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Q
+from django.http import Http404
 from django.shortcuts import get_object_or_404
 from django.utils.functional import cached_property
 from django_filters.rest_framework import DjangoFilterBackend
 from rest_framework import filters, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied, ValidationError
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import BasePermission, SAFE_METHODS
 from rest_framework.response import Response
@@ -19,9 +21,10 @@ from apps.core.models import Studio
 from apps.core.permissions import StaffWritePermission
 
 from .access import FolderAccess, material_studios, resources_outside_personal, resources_visible_to_student
-from .models import Resource, ResourceFolder
+from .models import MaterialPdfMark, MaterialPlayback, MaterialPracticePair, Resource, ResourceFolder
 from .personal import provision_studio
 from .operations import DeleteFields, TransferFields, delete_material, erase, subtree, transfer_material
+from .practice import MarkBatchFields, PlaybackFields, PracticePairFields, is_material_format, material_file_version
 from .serializers import ResourceFolderSerializer, ResourceSerializer
 from .uploads import MAX_BATCH_BYTES, MAX_BATCH_FILES, validate_upload
 
@@ -40,6 +43,11 @@ def reject(code):
     raise ValidationError({"code": code})
 
 
+class MaterialPagination(PageNumberPagination):
+    page_size_query_param = "page_size"
+    max_page_size = 200
+
+
 class MaterialPermission(BasePermission):
     def has_permission(self, request, view):
         actor = request.user
@@ -48,7 +56,7 @@ class MaterialPermission(BasePermission):
         if request.method in SAFE_METHODS or actor.role in ("admin", "teacher"):
             return True
         return actor.role == "student" and view.action in {
-            "create", "partial_update", "destroy", "bulk_upload",
+            "create", "partial_update", "destroy", "bulk_upload", "playback", "practice_pair", "pdf_marks",
         }
 
 
@@ -124,6 +132,7 @@ class PublicResourceViewSet(viewsets.ReadOnlyModelViewSet):
 class ResourceFolderViewSet(MaterialScope, viewsets.ModelViewSet):
     serializer_class = ResourceFolderSerializer
     permission_classes = [MaterialPermission]
+    pagination_class = MaterialPagination
     filter_backends = [filters.SearchFilter, DjangoFilterBackend]
     filterset_fields = ["parent"]
     search_fields = ["name"]
@@ -258,6 +267,7 @@ class ResourceFolderViewSet(MaterialScope, viewsets.ModelViewSet):
 class ResourceViewSet(MaterialScope, viewsets.ModelViewSet):
     serializer_class = ResourceSerializer
     permission_classes = [MaterialPermission]
+    pagination_class = MaterialPagination
     parser_classes = [MultiPartParser, FormParser, JSONParser]
     filter_backends = [filters.SearchFilter, filters.OrderingFilter, DjangoFilterBackend]
     filterset_fields = ["resource_type", "instrument", "category"]
@@ -287,6 +297,96 @@ class ResourceViewSet(MaterialScope, viewsets.ModelViewSet):
             elif folder:
                 qs = qs.filter(folder_id=self.checked_uuid(folder))
         return qs
+
+    @action(detail=True, methods=["get", "put"])
+    @transaction.atomic
+    def playback(self, request, pk=None):
+        if request.method == "PUT":
+            self.lock_studio()
+        resource = self.get_object()
+        if not is_material_format(resource, "audio"):
+            raise Http404
+        key = {"user": request.user, "resource": resource}
+        filename = resource.file.name
+        if request.method == "PUT":
+            fields = PlaybackFields(data=request.data)
+            fields.is_valid(raise_exception=True)
+            defaults = {"filename": filename, **fields.validated_data}
+            entry, _ = MaterialPlayback.objects.update_or_create(**key, defaults=defaults)
+        else:
+            entry = MaterialPlayback.objects.filter(**key, filename=filename).first()
+        return Response({"position": entry.position if entry else 0})
+
+    @action(detail=True, methods=["get", "put", "delete"], url_path="practice-pair")
+    @transaction.atomic
+    def practice_pair(self, request, pk=None):
+        if request.method != "GET":
+            self.lock_studio()
+        pdf = self.get_object()
+        if not is_material_format(pdf, "pdf"):
+            raise Http404
+        key = {"user": request.user, "pdf": pdf}
+        if request.method == "DELETE":
+            MaterialPracticePair.objects.filter(**key).delete()
+            return Response(status=204)
+        if request.method == "PUT":
+            fields = PracticePairFields(data=request.data)
+            fields.is_valid(raise_exception=True)
+            audio = get_object_or_404(self.get_queryset(), pk=fields.validated_data["audio"])
+            if not is_material_format(audio, "audio"):
+                raise Http404
+            MaterialPracticePair.objects.update_or_create(**key, defaults={"audio": audio})
+        else:
+            audio_id = MaterialPracticePair.objects.filter(**key).values_list("audio_id", flat=True).first()
+            audio = self.get_queryset().filter(pk=audio_id).first() if audio_id else None
+        return Response({"audio": self.get_serializer(audio).data if audio and is_material_format(audio, "audio") else None})
+
+    @action(detail=True, methods=["get", "patch"], url_path="pdf-marks")
+    @transaction.atomic
+    def pdf_marks(self, request, pk=None):
+        if request.method == "PATCH":
+            self.lock_studio()
+        resource = self.get_object()
+        zone, student_id, _, _ = self.access.rule(resource.folder_id)
+        if zone != "personal" or not student_id or not is_material_format(resource, "pdf"):
+            raise Http404
+        version = material_file_version(resource)
+        marks = MaterialPdfMark.objects.filter(resource=resource, student_id=student_id, version=version)
+        staff = request.user.role in ("admin", "teacher")
+        if request.method == "PATCH":
+            batch = MarkBatchFields(data=request.data)
+            batch.is_valid(raise_exception=True)
+            data = batch.validated_data
+            if data["version"] != version:
+                return Response({"code": "material_changed"}, status=409)
+            upsert = {item["id"]: item for item in data["upsert"]}
+            existing = MaterialPdfMark.objects.in_bulk([*upsert, *data["remove"]])
+            for mark in existing.values():
+                if (
+                    mark.resource_id != resource.pk or mark.version != version or mark.student_id != student_id
+                    or (not staff and mark.author_id != request.user.pk)
+                ):
+                    raise PermissionDenied()
+            for item in upsert.values():
+                mark_id = item["id"]
+                drawing = {key: value for key, value in item.items() if key not in {"id", "page"}}
+                mark = existing.get(mark_id)
+                if mark:
+                    mark.page = item["page"]
+                    mark.drawing = drawing
+                    mark.save(update_fields=["page", "drawing"])
+                else:
+                    MaterialPdfMark.objects.create(
+                        id=mark_id, resource=resource, student_id=student_id, version=version,
+                        author=request.user, page=item["page"], drawing=drawing,
+                    )
+            marks.filter(pk__in=data["remove"]).delete()
+            return Response(status=204)
+        result = [
+            {"id": mark.pk, "page": mark.page, **mark.drawing, "can_edit": staff or mark.author_id == request.user.pk}
+            for mark in marks.order_by("pk")
+        ]
+        return Response({"version": version, "marks": result})
 
     @staticmethod
     def checked_uuid(value):

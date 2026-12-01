@@ -225,3 +225,45 @@ class ResourceCheckout(models.Model):
         return timezone.now().date() > self.due_date
 
 
+
+
+class MaterialPlayback(models.Model):
+    """Last playback position for this account and stored file version."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    resource = models.ForeignKey(Resource, on_delete=models.CASCADE)
+    filename = models.CharField(max_length=1024)
+    position = models.FloatField()
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "resource"], name="material_playback_owner_uniq"),
+        ]
+
+
+class MaterialPracticePair(models.Model):
+    """An account's preferred audio for an independently accessible score."""
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    pdf = models.ForeignKey(Resource, on_delete=models.CASCADE, related_name="+")
+    audio = models.ForeignKey(Resource, on_delete=models.CASCADE, related_name="+")
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["user", "pdf"], name="material_practice_pair_owner_uniq"),
+        ]
+
+
+class MaterialPdfMark(models.Model):
+    """One editable mark over a single page of a personal score."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    resource = models.ForeignKey(Resource, on_delete=models.CASCADE)
+    student = models.ForeignKey(Student, on_delete=models.CASCADE)
+    author = models.ForeignKey(User, on_delete=models.CASCADE)
+    version = models.CharField(max_length=64)
+    page = models.PositiveIntegerField()
+    drawing = models.JSONField()
+
+    class Meta:
+        indexes = [models.Index(fields=["resource", "student", "version"])]

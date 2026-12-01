@@ -4,7 +4,9 @@ from rest_framework.fields import empty
 from apps.core.models import Student
 
 from .models import Resource, ResourceCheckout, ResourceFolder
+from .musicxml import check_musicxml
 from .uploads import validate_upload
+from .practice import material_file_version
 
 
 def scope_studio_relations(fields, context, *names):
@@ -112,6 +114,8 @@ class ResourceFolderSerializer(serializers.ModelSerializer):
 class ResourceSerializer(serializers.ModelSerializer):
     uploaded_by_name = serializers.SerializerMethodField()
     file_url = serializers.FileField(source="file", read_only=True)
+    file_version = serializers.SerializerMethodField()
+    is_musicxml = serializers.SerializerMethodField()
     folder_name = serializers.SerializerMethodField()
     can_edit = serializers.SerializerMethodField()
     can_delete = serializers.SerializerMethodField()
@@ -125,6 +129,8 @@ class ResourceSerializer(serializers.ModelSerializer):
             "resource_type",
             "file",
             "file_url",
+            "file_version",
+            "is_musicxml",
             "file_size",
             "can_edit",
             "can_delete",
@@ -150,6 +156,12 @@ class ResourceSerializer(serializers.ModelSerializer):
             "chord_content",
         ]
         read_only_fields = ["uploaded_by", "file_size"]
+
+    def get_is_musicxml(self, obj):
+        return bool(obj.file and check_musicxml(obj.file.storage, obj.file.name))
+
+    def get_file_version(self, obj):
+        return material_file_version(obj)
 
     def get_fields(self):
         fields = super().get_fields()
