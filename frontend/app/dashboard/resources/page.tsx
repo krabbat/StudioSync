@@ -1,8 +1,13 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
 import { useState, useRef, useCallback, useEffect } from 'react'
+import { useUser } from '@/contexts/UserContext'
+import { possessiveName } from '@/lib/materialLabels.mjs'
+import { materialDownloadName, materialError, materialPath, safeMaterialLink, type MaterialFile, type MaterialFolder } from '@/lib/materialManager'
+import MaterialManager from './MaterialManager'
+import { MaterialPreview } from './MaterialDialogs'
 import { useResources } from '@/hooks/useDashboardData'
 import { fetchAllLibraryPages, filterLibraryResources, isGlobalLibraryView } from '@/lib/materialLibrary.mjs'
 import api from '@/services/api'
@@ -38,6 +43,9 @@ import {
     Target,
     Share2,
     Mail,
+    Columns2,
+    Eye,
+    Pencil,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { downloadAuthenticatedFile } from '@/lib/utils'
@@ -49,9 +57,7 @@ import { shareProtectedResource, shareFilesOrDownload } from '@/lib/shareFile'
 
 type ResourceType = 'pdf' | 'audio' | 'video' | 'image' | 'link' | 'other'
 
-interface Resource {
-    id: string
-    title: string
+interface Resource extends MaterialFile {
     description: string
     resource_type: ResourceType
     file: string | null
@@ -62,18 +68,11 @@ interface Resource {
     folder: string | null
     folder_name: string | null
     uploaded_by_name: string
+    uploaded_by?: string | null
     created_at: string
-    file_size?: number
 }
 
-interface ResourceFolder {
-    id: string
-    name: string
-    parent: string | null
-    children_count: number
-    resources_count: number
-    created_at: string
-}
+type ResourceFolder = MaterialFolder
 
 type UploadStatus = 'idle' | 'uploading' | 'done' | 'error'
 
@@ -146,7 +145,12 @@ function ResourceIcon({ type, size = 'w-5 h-5' }: { type: ResourceType; size?: s
 // ─────────────────────────────────────────────
 
 export default function ResourcesPage() {
-  const t = useTranslations('Resources')
+    const t = useTranslations('Resources')
+    const locale = useLocale()
+    const { currentUser } = useUser()
+    const role = currentUser?.role
+    const admin = role === 'admin'
+    const staff = admin || role === 'teacher'
     const router = useRouter()
     const { resources, loading, refetch } = useResources(undefined, true)
 
@@ -171,6 +175,10 @@ export default function ResourcesPage() {
     const [filterType, setFilterType] = useState<ResourceType | 'all'>('all')
     const [deleting, setDeleting] = useState<string | null>(null)
     const [movingResource, setMovingResource] = useState<Resource | null>(null)
+    const [showManager, setShowManager] = useState(false)
+    const [managerEntry, setManagerEntry] = useState<Resource | null>(null)
+    const [preview, setPreview] = useState<Resource | null>(null)
+    const [provisioning, setProvisioning] = useState(false)
     const [openMenuId, setOpenMenuId] = useState<string | null>(null)
 
     const fileInputRef = useRef<HTMLInputElement>(null)
@@ -216,9 +224,55 @@ export default function ResourcesPage() {
     // Children of active folder
     const childFolders = folders.filter(f => f.parent === activeFolderId)
     const visibleFolders = activeFolderId === 'root' ? rootFolders : childFolders
+    const activePath = materialPath(folders, activeFolderId)
+    const canWriteHere = (staff && activePath.at(-1)?.kind !== 'students')
+        || (role === 'student' && activePath.some(folder => folder.kind === 'personal'))
+    const folderLabel = (folder: ResourceFolder | undefined) => {
+        if (!folder) return t('root')
+        if (folder.kind === 'students') return t('studentFolders')
+        if (role === 'student' && folder.kind === 'personal') {
+            return folder.first_name ? t('personalFolder', { name: possessiveName(folder.first_name, locale) }) : t('ownFolder')
+        }
+        return folder.name
+    }
+    const changeFolder = async (folder: ResourceFolder, action: 'rename' | 'delete') => {
+        if (action === 'rename') {
+            const name = window.prompt(t('rename'), folder.name)?.trim()
+            if (!name || name === folder.name) return
+            try {
+                await api.patch('/resources/folders/' + folder.id + '/', { name })
+                await fetchFolders()
+            } catch { toast.error(t('operationFailed')) }
+        } else {
+            if (!window.confirm(t('deleteTreeHelp', { count: 1 }))) return
+            try {
+                await api.delete('/resources/folders/' + folder.id + '/')
+                await fetchFolders()
+                refetch()
+            } catch { toast.error(t('folderDeleteFailed')) }
+        }
+    }
+    const provisionFolders = async () => {
+        setProvisioning(true)
+        try {
+            const { data } = await api.post('/resources/folders/provision-students/')
+            await fetchFolders()
+            toast.success(t('provisioned', { count: data.created }))
+        } catch { toast.error(t('msgFailedToCreateFolder')) }
+        finally { setProvisioning(false) }
+    }
+    const renameResource = async (resource: Resource) => {
+        const title = window.prompt(t('rename'), resource.title)?.trim()
+        if (!title || title === resource.title) return
+        try {
+            await api.patch('/resources/library/' + resource.id + '/', { title })
+            refetch()
+        } catch { toast.error(t('operationFailed')) }
+    }
+    const refreshLibrary = () => { void fetchFolders(); refetch() }
 
     const createFolder = async () => {
-        if (!newFolderName.trim()) return
+        if (!canWriteHere || !newFolderName.trim()) return
         setCreatingFolder(true)
         try {
             await api.post('/resources/folders/', {
@@ -262,9 +316,10 @@ export default function ResourcesPage() {
     // ── Drag & drop (page level) ──────────────
 
     const handlePageDragOver = useCallback((e: React.DragEvent) => {
+        if (!canWriteHere || !e.dataTransfer.types.includes('Files')) return
         e.preventDefault()
         setIsDragging(true)
-    }, [])
+    }, [canWriteHere])
 
     const handlePageDragLeave = useCallback((e: React.DragEvent) => {
         if (e.currentTarget === e.target) setIsDragging(false)
@@ -274,11 +329,11 @@ export default function ResourcesPage() {
         e.preventDefault()
         setIsDragging(false)
         const files = e.dataTransfer.files
-        if (files.length > 0) {
+        if (canWriteHere && files.length > 0) {
             addFilesToQueue(files)
             setShowUploadPanel(true)
         }
-    }, [])
+    }, [canWriteHere])
 
     // ── Panel drag & drop ─────────────────────
 
@@ -303,38 +358,33 @@ export default function ResourcesPage() {
 
     const uploadAll = async () => {
         const pending = queue.filter(q => q.status === 'idle')
-        if (pending.length === 0) return
-
+        if (!canWriteHere || pending.length === 0) return
         setUploadingAll(true)
-
-        await Promise.all(pending.map(async (item) => {
+        let done = 0
+        for (const item of pending) {
             updateQueueItem(item.id, { status: 'uploading', progress: 0 })
             try {
                 const fd = new FormData()
                 fd.append('files', item.file)
                 if (activeFolderId !== 'root') fd.append('folder', activeFolderId)
-
                 await api.post('/resources/library/bulk-upload/', fd, {
-                    headers: { 'Content-Type': 'multipart/form-data' },
                     onUploadProgress: (evt) => {
-                        if (evt.total) {
-                            const pct = Math.round((evt.loaded / evt.total) * 100)
-                            updateQueueItem(item.id, { progress: pct })
-                        }
+                        if (evt.total) updateQueueItem(item.id, { progress: Math.round(evt.loaded / evt.total * 100) })
                     },
                 })
                 updateQueueItem(item.id, { status: 'done', progress: 100 })
-            } catch (err: any) {
-                const msg = err.response?.data?.detail || err.message || 'Upload failed'
-                updateQueueItem(item.id, { status: 'error', error: msg })
+                done++
+            } catch (error) {
+                const details = (error as { response?: { data?: { errors?: { code: string }[] } } })?.response?.data
+                const code = details?.errors?.[0]?.code ?? materialError(error).code
+                const key = 'error_' + code
+                updateQueueItem(item.id, { status: 'error', error: t.has(key) ? t(key) : t('operationFailed') })
             }
-        }))
-
+        }
         setUploadingAll(false)
-        const anyDone = queue.some(q => q.status === 'done')
-        if (anyDone) {
-            refetch()
-            toast.success(t('msgFilesUploadedSuccessfully'))
+        if (done) {
+            refreshLibrary()
+            toast.success(t('uploadedCount', { count: done }))
         }
     }
 
@@ -346,12 +396,13 @@ export default function ResourcesPage() {
 
     const handleDownload = async (resource: Resource) => {
         if (resource.resource_type === 'link') {
-            window.open(resource.external_url, '_blank')
+            const url = safeMaterialLink(resource.external_url)
+            if (url) window.open(url, '_blank', 'noopener,noreferrer')
             return
         }
         if (!resource.file_url) { toast.error(t('msgFileURLUnavailable')); return }
         try {
-            await downloadAuthenticatedFile(resource.file_url, resource.title)
+            await downloadAuthenticatedFile(resource.file_url, materialDownloadName(resource))
             toast.success(t('msgDownloadStarted'))
         } catch {
             toast.error(t('msgDownloadFailed'))
@@ -363,11 +414,11 @@ export default function ResourcesPage() {
             if (resource.resource_type === 'link') {
                 const result = await shareFilesOrDownload([], resource.title,
                     resource.external_url || '')
-                if (result === 'downloaded') toast('Teile den geöffneten Link in WhatsApp.')
+                if (result === 'downloaded') toast(t('shareLinkFallback'))
                 return
             }
             if (!resource.file_url) {
-                toast.error('Datei nicht verfügbar.')
+                toast.error(t('msgFileURLUnavailable'))
                 return
             }
             const filename = resource.file?.split('/').pop() ||
@@ -376,10 +427,10 @@ export default function ResourcesPage() {
                 resource.file_url, filename, resource.title,
             )
             if (result === 'downloaded') {
-                toast('Datei heruntergeladen. Für WhatsApp bitte manuell anhängen.')
+                toast(t('shareFileFallback'))
             }
         } catch {
-            toast.error('Datei konnte nicht geteilt werden.')
+            toast.error(t('shareFailed'))
         }
     }
 
@@ -401,7 +452,7 @@ export default function ResourcesPage() {
         if (!movingResource) return
         try {
             await api.patch(`/resources/library/${movingResource.id}/`, { folder: folderId })
-            toast.success(folderId ? 'Moved to folder' : 'Moved to root')
+            toast.success(t('moved'))
             refetch()
         } catch {
             toast.error(t('msgMoveFailed'))
@@ -419,9 +470,9 @@ export default function ResourcesPage() {
 
     const typeFilters: { value: ResourceType | 'all'; label: string }[] = [
         { value: 'all', label: t('filterAll') },
-        { value: 'pdf', label: 'PDF' },
-        { value: 'audio', label: 'Audio' },
-        { value: 'video', label: 'Video' },
+        { value: 'pdf', label: t('type_pdf') },
+        { value: 'audio', label: t('type_audio') },
+        { value: 'video', label: t('type_video') },
         { value: 'image', label: t('filterImages') },
         { value: 'other', label: t('filterOther') },
     ]
@@ -465,27 +516,34 @@ export default function ResourcesPage() {
                     <h1 className="text-2xl md:text-4xl font-black text-gray-900 tracking-tight flex flex-col md:flex-row items-center gap-2 md:gap-3">
                         {t('resourcesLibrary')}
                         <div className="bg-primary/10 px-3 py-1 rounded-full text-[10px] font-black text-primary uppercase tracking-widest">
-                            {resources.length} Files
+                            {t('fileCount', { count: resources.length })}
                         </div>
                     </h1>
-                    <p className="text-gray-500 font-medium max-w-lg mx-auto md:mx-0 text-sm md:text-base">{t('yourStudioSCloudFileStorageDragDropOrPickMultipleFilesAtOnce')}</p>
+                    <p className="text-gray-500 font-medium max-w-lg mx-auto md:mx-0 text-sm md:text-base">{t(canWriteHere ? 'yourStudioSCloudFileStorageDragDropOrPickMultipleFilesAtOnce' : 'materialsRead')}</p>
                 </div>
-                <Button
-                    onClick={() => setShowUploadPanel(true)}
-                    className="gap-2 hover:scale-105 shadow-xl shadow-primary/20 transition-all py-6 px-10 font-black uppercase tracking-widest text-[10px] w-full md:w-auto"
-                >
-                    <CloudUpload className="w-4 h-4" />
-                    {t('uploadFiles')}
-                </Button>
+                <div className="flex flex-wrap justify-center gap-2 md:justify-end">
+                    {admin && <>
+                        <Button variant="outline" className="min-h-11" onClick={provisionFolders} disabled={provisioning}>
+                            {t('provisionStudents')}
+                        </Button>
+                        <Button variant="outline" className="min-h-11 gap-2" onClick={() => {
+                            setManagerEntry(null); setShowManager(true)
+                        }}><Columns2 className="size-4" /> {t('manager')}</Button>
+                    </>}
+                    {canWriteHere && <Button onClick={() => setShowUploadPanel(true)}
+                        className="gap-2 hover:scale-105 shadow-xl shadow-primary/20 transition-all py-6 px-10 font-black uppercase tracking-widest text-[10px] w-full md:w-auto">
+                        <CloudUpload className="size-4" /> {t('uploadFiles')}
+                    </Button>}
+                </div>
             </header>
 
             {/* ── Stats ── */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
                 {[
-                    { label: 'Total Files', value: resources.length, icon: Grid, color: 'blue' },
-                    { label: 'Folders', value: folders.length, icon: Folder, color: 'amber' },
-                    { label: 'Links', value: (resources as Resource[]).filter(r => r.resource_type === 'link').length, icon: LinkIcon, color: 'purple' },
-                    { label: 'Categories', value: new Set((resources as Resource[]).map(r => r.category).filter(Boolean)).size, icon: Target, color: 'orange' },
+                    { label: t('totalFiles'), value: resources.length, icon: Grid, color: 'blue' },
+                    { label: t('libraryFolders'), value: folders.length, icon: Folder, color: 'amber' },
+                    { label: t('links'), value: (resources as Resource[]).filter(r => r.resource_type === 'link').length, icon: LinkIcon, color: 'purple' },
+                    { label: t('categories'), value: new Set((resources as Resource[]).map(r => r.category).filter(Boolean)).size, icon: Target, color: 'orange' },
                 ].map((stat, i) => (
                     <div key={i} className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow group text-center sm:text-left">
                         <div className={`w-8 h-8 sm:w-10 sm:h-10 mx-auto sm:mx-0 bg-gray-50 rounded-lg sm:rounded-xl flex items-center justify-center mb-3 sm:mb-4 group-hover:scale-110 transition-transform`}>
@@ -505,16 +563,16 @@ export default function ResourcesPage() {
                     <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-5 space-y-4">
                         <div className="flex items-center justify-between">
                             <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{t('libraryFolders')}</p>
-                            <button
+                            {canWriteHere && <button
                                 onClick={() => { setShowNewFolderInput(v => !v); setTimeout(() => newFolderInputRef.current?.focus(), 50) }}
                                 className="w-7 h-7 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 flex items-center justify-center transition-colors px-0 py-0"
                                 title={t('newFolder')}
                             >
                                 <FolderPlus className="w-3.5 h-3.5" />
-                            </button>
+                            </button>}
                         </div>
 
-                        {showNewFolderInput && (
+                        {canWriteHere && showNewFolderInput && (
                             <div className="flex gap-2 animate-in slide-in-from-top-2">
                                 <input
                                     ref={newFolderInputRef}
@@ -563,7 +621,7 @@ export default function ResourcesPage() {
                                                 <span key={f.id} className="flex items-center gap-1 shrink-0">
                                                     <ChevronRight className="w-2.5 h-2.5 opacity-30" />
                                                     <button onClick={() => navigateToFolder(f)} className={`transition-colors ${i === breadcrumb.length - 1 ? 'text-primary' : 'hover:text-primary'}`}>
-                                                        {f.name.toUpperCase()}
+                                                        {folderLabel(f)}
                                                     </button>
                                                 </span>
                                             ))}
@@ -576,8 +634,8 @@ export default function ResourcesPage() {
 
                                     <div className="max-h-[300px] md:max-h-none overflow-y-auto no-scrollbar space-y-1">
                                         {visibleFolders.map(folder => (
+                                            <div key={folder.id} className="flex items-center">
                                             <button
-                                                key={folder.id}
                                                 onClick={() => navigateToFolder(folder)}
                                                 className={`w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold transition-all group ${activeFolderId === folder.id ? 'bg-primary/10 text-primary' : 'text-gray-600 hover:bg-gray-50'
                                                     }`}
@@ -586,10 +644,19 @@ export default function ResourcesPage() {
                                                     ? <FolderOpen className="w-3.5 h-3.5 shrink-0 text-primary" />
                                                     : <Folder className="w-3.5 h-3.5 shrink-0 text-amber-400 opacity-70 group-hover:opacity-100" />
                                                 }
-                                                <span className="truncate">{folder.name}</span>
+                                                <span className="truncate">{folderLabel(folder)}</span>
                                                 <span className="ml-auto text-[10px] opacity-40 shrink-0 tabular-nums">{folder.resources_count}</span>
-                                                {folder.children_count > 0 && <ChevronRight className="w-3 h-3 opacity-30 shrink-0 ml-1" />}
+                                                {!!folder.children_count && <ChevronRight className="w-3 h-3 opacity-30 shrink-0 ml-1" />}
                                             </button>
+                                            {role === 'student' && folder.can_edit && <>
+                                                <Button size="icon" variant="ghost" aria-label={t('rename')} onClick={() => void changeFolder(folder, 'rename')}>
+                                                    <Pencil className="size-4" />
+                                                </Button>
+                                                {folder.can_delete && <Button size="icon" variant="ghost" aria-label={t('delete')} onClick={() => void changeFolder(folder, 'delete')}>
+                                                    <Trash className="size-4" />
+                                                </Button>}
+                                            </>}
+                                            </div>
                                         ))}
                                     </div>
                                 </div>
@@ -643,13 +710,13 @@ export default function ResourcesPage() {
 
                                     <div className="flex items-start justify-between mb-6 sm:mb-8 relative z-10">
                                         <div className="w-12 h-12 sm:w-14 sm:h-14 bg-gray-50 rounded-2xl flex items-center justify-center border-2 border-white shadow-sm group-hover:scale-110 transition-transform">
-                                            <ResourceIcon type={resource.resource_type} size="w-5 h-5 sm:w-6 sm:h-6" />
+                                            <ResourceIcon type={getResourceCategory(resource)} size="w-5 h-5 sm:w-6 sm:h-6" />
                                         </div>
                                         <div className="flex items-center gap-1">
-                                            <span className="text-[9px] sm:text-[10px] font-black text-gray-300 uppercase tracking-widest">{resource.resource_type}</span>
+                                            <span className="text-[9px] sm:text-[10px] font-black text-gray-300 uppercase tracking-widest">{t.has('type_' + resource.resource_type) ? t('type_' + resource.resource_type) : t('filterOther')}</span>
                                             {/* Kebab menu */}
-                                            <div className="relative">
-                                                <button
+                                            {resource.can_edit && <div className="relative">
+                                                <button aria-label={t('entryActions')}
                                                     onClick={() => setOpenMenuId(openMenuId === resource.id ? null : resource.id)}
                                                     className="p-1 rounded-lg hover:bg-gray-100 text-gray-300 hover:text-gray-600 transition-colors"
                                                 >
@@ -657,37 +724,45 @@ export default function ResourcesPage() {
                                                 </button>
                                                 {openMenuId === resource.id && (
                                                     <div className="absolute right-0 top-7 z-20 bg-white rounded-2xl shadow-2xl border border-gray-100 py-2 w-44 animate-in zoom-in-95 fade-in">
-                                                        <button
-                                                            onClick={() => { setMovingResource(resource); setOpenMenuId(null) }}
+                                                        {staff && <button
+                                                            onClick={() => {
+                                                                if (admin) { setManagerEntry(resource); setShowManager(true) }
+                                                                else setMovingResource(resource)
+                                                                setOpenMenuId(null)
+                                                            }}
                                                             className="w-full flex items-center gap-2 px-4 py-2.5 text-[11px] sm:text-xs font-bold text-gray-700 hover:bg-gray-50 hover:text-primary transition-colors text-left"
                                                         >
                                                             <MoveRight className="w-3.5 h-3.5" /> {t('moveToFolder')}
+                                                        </button>}
+                                                        <button onClick={() => { void renameResource(resource); setOpenMenuId(null) }}
+                                                            className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold hover:bg-gray-50">
+                                                            <Pencil className="size-4" /> {t('rename')}
                                                         </button>
-                                                        <button
+                                                        {resource.can_delete && <button
                                                             onClick={() => { handleDelete(resource.id); setOpenMenuId(null) }}
                                                             className="w-full flex items-center gap-2 px-4 py-2.5 text-[11px] sm:text-xs font-bold text-red-500 hover:bg-red-50 transition-colors text-left"
                                                         >
                                                             <Trash className="w-3.5 h-3.5" /> {t('delete')}
-                                                        </button>
+                                                        </button>}
                                                     </div>
                                                 )}
-                                            </div>
+                                            </div>}
                                         </div>
                                     </div>
 
                                     <div className="flex-1 space-y-2 relative z-10">
                                         <h3 className="text-sm sm:text-base font-black text-gray-900 uppercase tracking-tighter leading-tight line-clamp-2">{resource.title}</h3>
-                                        <p className="text-[11px] sm:text-xs font-medium text-gray-500 line-clamp-2 leading-relaxed">{resource.description || 'No description.'}</p>
+                                        {resource.description && <p className="text-[11px] sm:text-xs font-medium text-gray-500 line-clamp-2 leading-relaxed">{resource.description}</p>}
                                         {resource.folder_name && (
                                             <div className="flex items-center gap-1.5 text-[9px] sm:text-[10px] font-black text-amber-600 uppercase tracking-wider">
-                                                <Folder className="w-3 h-3" /> {resource.folder_name}
+                                                <Folder className="w-3 h-3" /> {folderLabel(folders.find(folder => folder.id === resource.folder))}
                                             </div>
                                         )}
                                     </div>
 
                                     <div className="mt-4 sm:mt-6 pt-4 border-t border-gray-50 flex items-center justify-between text-[9px] sm:text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                                        <span className="truncate max-w-[80px]">{resource.uploaded_by_name?.split(' ')[0]}</span>
-                                        <span>{new Date(resource.created_at).toLocaleDateString()}</span>
+                                        <span className="truncate max-w-[80px]">{resource.uploaded_by && resource.uploaded_by_name?.split(' ')[0]}</span>
+                                        <span>{new Date(resource.created_at).toLocaleDateString(locale)}</span>
                                     </div>
 
                                     <div className="mt-4 flex gap-2 relative z-10">
@@ -696,24 +771,28 @@ export default function ResourcesPage() {
                                             className="flex-1 px-3 sm:px-4 rounded-xl sm:rounded-[1.25rem] text-[9px] sm:text-[10px] font-black uppercase tracking-widest gap-2 py-4 sm:py-5 shadow-lg shadow-primary/10"
                                         >
                                             {resource.resource_type === 'link' ? <ExternalLink className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5" />}
-                                            {resource.resource_type === 'link' ? 'Open' : 'Download'}
+                                            {resource.resource_type === 'link' ? t('open') : t('download')}
                                         </Button>
-                                        <Button variant="ghost" size="icon"
-                                            aria-label={resource.title + ' per Mail versenden'}
-                                            title="Per Mail über StudioSync versenden"
+                                        {(resource.file_url || safeMaterialLink(resource.external_url)) && <Button variant="ghost" size="icon"
+                                            aria-label={t('preview')} title={t('preview')} onClick={() => setPreview(resource)}>
+                                            <Eye className="size-4" />
+                                        </Button>}
+                                        {admin && <Button variant="ghost" size="icon"
+                                            aria-label={t('mailNamed', { name: resource.title })}
+                                            title={t('mailAction')}
                                             onClick={() => router.push(
                                                 '/dashboard/messages?compose=1&resource=' +
                                                     encodeURIComponent(resource.id)
                                             )}>
                                             <Mail className="w-4 h-4" />
-                                        </Button>
-                                        <Button variant="ghost" size="icon"
-                                            aria-label={resource.title + ' über WhatsApp teilen'}
-                                            title="Über das Teilen-Menü versenden (z. B. WhatsApp)"
+                                        </Button>}
+                                        {staff && <Button variant="ghost" size="icon"
+                                            aria-label={t('shareNamed', { name: resource.title })}
+                                            title={t('shareAction')}
                                             onClick={() => void handleShare(resource)}>
                                             <Share2 className="w-4 h-4" />
-                                        </Button>
-                                        <Button
+                                        </Button>}
+                                        {resource.can_delete && <Button aria-label={t('delete')}
                                             variant="ghost"
                                             size="icon"
                                             onClick={() => handleDelete(resource.id)}
@@ -721,7 +800,7 @@ export default function ResourcesPage() {
                                             className="p-4 rounded-xl sm:rounded-[1.25rem] text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all py-4 sm:py-5 h-auto"
                                         >
                                             {deleting === resource.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash className="w-4 h-4" />}
-                                        </Button>
+                                        </Button>}
                                     </div>
                                 </div>
                             ))}
@@ -738,9 +817,9 @@ export default function ResourcesPage() {
                                         {globalView ? t('noResultsAllFolders') : t('emptyDirectory')}
                                     </p>
                                 </div>
-                                <Button onClick={() => setShowUploadPanel(true)} className="px-6 sm:px-10 py-5 sm:py-6 rounded-2xl shadow-lg shadow-primary/10 w-full sm:w-auto">
+                                {canWriteHere && <Button onClick={() => setShowUploadPanel(true)} className="px-6 sm:px-10 py-5 sm:py-6 rounded-2xl shadow-lg shadow-primary/10 w-full sm:w-auto">
                                     <CloudUpload className="w-4 h-4 mr-2" /> {t('uploadFiles')}
-                                </Button>
+                                </Button>}
                             </div>
                         </div>
                     )}
@@ -750,7 +829,7 @@ export default function ResourcesPage() {
             {/* ══════════════════════════════════════════════════
                 Upload Side Panel (Drawer)
             ══════════════════════════════════════════════════ */}
-            {showUploadPanel && (
+            {canWriteHere && showUploadPanel && (
                 <>
                     {/* Backdrop */}
                     <div
@@ -766,9 +845,7 @@ export default function ResourcesPage() {
                             <div>
                                 <h2 className="text-lg font-black text-gray-900 uppercase tracking-tighter">{t('uploadFiles')}</h2>
                                 <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-0.5">
-                                    {activeFolderId !== 'root'
-                                        ? `Uploading to: ${folders.find(f => f.id === activeFolderId)?.name}`
-                                        : 'Uploading to: Root'}
+                                    {t('uploadingTo', { folder: folderLabel(activePath.at(-1)) })}
                                 </p>
                             </div>
                             <button
@@ -861,7 +938,7 @@ export default function ResourcesPage() {
                                 {uploadingAll ? (
                                     <><Loader2 className="w-4 h-4 animate-spin" /> {t('uploading')}</>
                                 ) : (
-                                    <><Sparkles className="w-4 h-4" /> Upload All ({queue.filter(q => q.status === 'idle').length})</>
+                                    <><Sparkles className="w-4 h-4" /> {t('uploadAll', { count: queue.filter(q => q.status === 'idle').length })}</>
                                 )}
                             </Button>
                         </div>
@@ -878,7 +955,7 @@ export default function ResourcesPage() {
                         <div className="bg-white rounded-t-[2rem] sm:rounded-[2.5rem] shadow-2xl w-full max-w-md p-6 sm:p-10 space-y-6 animate-in slide-in-from-bottom sm:zoom-in-95">
                             <div>
                                 <h2 className="text-lg font-black text-gray-900 uppercase tracking-tighter">{t('moveResource')}</h2>
-                                <p className="text-xs text-gray-500 mt-1 font-medium">{t('chooseADestinationFor')} <span className="font-black text-gray-800">"{movingResource.title}"</span></p>
+                                <p className="text-xs text-gray-500 mt-1 font-medium">{t('chooseADestinationFor')} <span className="font-black text-gray-800">{movingResource.title}</span></p>
                             </div>
 
                             <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
@@ -899,7 +976,7 @@ export default function ResourcesPage() {
                                         className="w-full flex items-center gap-3 px-4 py-3 rounded-2xl hover:bg-primary/5 hover:text-primary text-gray-600 transition-all text-left disabled:opacity-40 disabled:cursor-not-allowed"
                                     >
                                         <Folder className="w-4 h-4 text-amber-400 shrink-0" />
-                                        <span className="text-sm font-bold">{folder.name}</span>
+                                        <span className="text-sm font-bold">{folderLabel(folder)}</span>
                                         {movingResource.folder === folder.id && (
                                             <span className="ml-auto text-[10px] font-black text-primary uppercase">{t('current')}</span>
                                         )}
@@ -914,6 +991,9 @@ export default function ResourcesPage() {
                     </div>
                 </>
             )}
+            {admin && showManager && <MaterialManager initialMove={managerEntry}
+                close={() => setShowManager(false)} refreshLibrary={refreshLibrary} />}
+            {preview && <MaterialPreview file={preview} close={() => setPreview(null)} />}
         </div>
     )
 }
