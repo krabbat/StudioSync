@@ -479,6 +479,12 @@ export default function ResourcesPage() {
 
     // ── Loading ───────────────────────────────
 
+    // Keep the manager inside the dashboard workspace and mounted during refreshes.
+    if (admin && showManager) {
+        return <MaterialManager initialMove={managerEntry}
+            close={() => setShowManager(false)} refreshLibrary={refreshLibrary} />
+    }
+
     if (loading) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
@@ -991,8 +997,6 @@ export default function ResourcesPage() {
                     </div>
                 </>
             )}
-            {admin && showManager && <MaterialManager initialMove={managerEntry}
-                close={() => setShowManager(false)} refreshLibrary={refreshLibrary} />}
             {preview && <MaterialPreview file={preview} close={() => setPreview(null)} />}
         </div>
     )

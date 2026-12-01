@@ -55,7 +55,7 @@ export function MaterialPane({ side, pane, active, activate, all, folders, ready
         return (sorted || name) * (pane.desc ? -1 : 1)
     })
     return <section aria-label={t(side)} data-material-pane={side} onFocus={activate} onPointerDown={activate}
-        className={'flex min-w-0 flex-col overflow-hidden rounded-xl border-2 bg-white ' +
+        className={'flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border-2 bg-white ' +
             (drag.dragging?.key === targetKey ? 'border-blue-600 bg-blue-50'
                 : active ? 'border-primary' : 'border-gray-200')}
         onDragOver={event => {
@@ -73,7 +73,7 @@ export function MaterialPane({ side, pane, active, activate, all, folders, ready
             }
         }}
         data-material-drop={roster ? 'blocked' : pane.folder ?? ''}>
-        <div className={'flex min-w-0 items-center gap-1 border-b px-1 ' + (active ? 'bg-primary/10' : 'bg-gray-50')}>
+        <div className={'flex min-w-0 shrink-0 items-center gap-1 border-b px-1 ' + (active ? 'bg-primary/10' : 'bg-gray-50')}>
             <Button className={touchButton} variant="ghost" aria-label={t('back')}
                 disabled={!pane.history.length} onClick={back}><ArrowLeft className="size-4" /></Button>
             <Button className={touchButton} variant="ghost" aria-label={t('up')}
@@ -89,7 +89,7 @@ export function MaterialPane({ side, pane, active, activate, all, folders, ready
             </div>
             <span className="hidden px-2 text-xs font-semibold md:inline">{t(side)}</span>
         </div>
-        <div className="flex min-w-0 gap-1 border-b px-2 py-1">
+        <div className="flex min-w-0 shrink-0 gap-1 border-b px-2 py-1">
             <input className="min-h-11 min-w-0 flex-1 rounded border px-2 text-sm"
                 placeholder={t('searchResources')} aria-label={t('searchResources')} value={pane.query}
                 onChange={event => update({ query: event.target.value, selected: [] })} />
@@ -142,7 +142,7 @@ export function MaterialPane({ side, pane, active, activate, all, folders, ready
                 </div>
             })}
         </div>
-        <footer className="flex justify-between gap-1 border-t px-2 py-1 text-xs text-gray-600">
+        <footer className="flex shrink-0 justify-between gap-1 border-t px-2 py-1 text-xs text-gray-600">
             <label className="flex min-h-11 items-center gap-2">
                 <input type="checkbox" checked={rows.length > 0 && rows.every(row => pane.selected.includes(entryId(row)))}
                     onChange={event => update({ selected: event.target.checked ? rows.map(entryId) : [] })} />

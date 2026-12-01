@@ -244,10 +244,12 @@ export default function MaterialManager({ close, refreshLibrary, initialMove }: 
         return failures
     }, false)
 
-    return <MaterialDialog label={t('manager')} close={busy ? () => {} : close} full>
-        <div className="flex h-full flex-col overflow-hidden" onKeyDown={event => {
+    return <section aria-label={t('manager')} className="relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border bg-gray-50 text-gray-900">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden" onKeyDown={event => {
             const editing = event.target instanceof HTMLElement && !!event.target.closest('input:not([type=checkbox]):not([type=radio]), textarea, select, [contenteditable]')
-            if (event.key === 'F5' || event.key === 'F6') {
+            if (event.key === 'Escape' && !busy) {
+                event.preventDefault(); close()
+            } else if (event.key === 'F5' || event.key === 'F6') {
                 event.preventDefault()
                 if (!editing && transferReady) transfer(movable, targetPane.folder, event.key === 'F5' ? 'copy' : 'move')
             } else if (!editing && ready && event.key === 'F2') {
@@ -256,23 +258,23 @@ export default function MaterialManager({ close, refreshLibrary, initialMove }: 
                 event.preventDefault(); remove()
             }
         }}>
-            <header className="flex min-h-12 items-center justify-between border-b bg-white px-3">
+            <header className="flex min-h-12 shrink-0 items-center justify-between border-b bg-white px-3">
                 <h1 className="text-base font-semibold">{t('manager')}</h1>
                 <div className="flex items-center gap-2">
                     {loading && <Loader2 className="size-4 animate-spin" aria-label={t('loadingLibrary')} />}
-                    <Button className={touchButton} variant="ghost" onClick={close} disabled={busy} aria-label={t('close')}><X className="size-5" /></Button>
+                    <Button autoFocus className={touchButton} variant="ghost" onClick={close} disabled={busy} aria-label={t('close')}><X className="size-5" /></Button>
                 </div>
             </header>
-            <div className="grid min-h-0 flex-1 grid-cols-2 gap-2 p-2">
+            <div className="grid min-h-0 min-w-0 flex-1 grid-cols-2 grid-rows-[minmax(0,1fr)] gap-2 p-2">
                 {sides.map(side => <MaterialPane key={side} side={side} pane={panes[side]} active={active === side}
                     activate={() => setActive(side)} all={all} folders={folders} ready={ready} loading={loading} drag={drag}
                     navigate={id => navigate(side, id)} back={() => back(side)} update={patch => updatePane(side, patch)}
                     upload={upload} />)}
             </div>
-            {reports.length > 0 && <div role="status" className="mx-2 mb-1 max-h-24 overflow-y-auto rounded border bg-white p-2 text-sm">
+            {reports.length > 0 && <div role="status" className="mx-2 mb-1 max-h-24 shrink-0 overflow-y-auto rounded border bg-white p-2 text-sm">
                 {reports.map((message, index) => <p key={index}>{message}</p>)}
             </div>}
-            <footer className="flex flex-wrap gap-1 border-t bg-white p-2">
+            <footer className="flex shrink-0 flex-wrap gap-1 border-t bg-white p-2">
                 <input ref={uploadInput} type="file" multiple hidden onChange={event => {
                     if (event.target.files) upload(event.target.files, panes[active].folder)
                     event.target.value = ''
@@ -318,5 +320,5 @@ export default function MaterialManager({ close, refreshLibrary, initialMove }: 
         {preview && <MaterialPreview file={preview} close={() => setPreview(null)} />}
         {sharing && <MaterialSharing folder={sharing} close={() => setSharing(null)}
             saved={() => { setSharing(null); void load(); refreshLibrary() }} />}
-    </MaterialDialog>
+    </section>
 }
