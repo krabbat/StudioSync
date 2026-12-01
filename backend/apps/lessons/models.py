@@ -4,6 +4,7 @@ Lesson models - Lesson, LessonNote, RecurringPattern
 
 import uuid
 
+from django.conf import settings
 from django.db import models
 
 from apps.core.models import Student, Studio, Teacher
@@ -271,16 +272,44 @@ class LessonNote(models.Model):
         return f"Note for {self.lesson}"
 
 
+class LessonBoardCategory(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="board_categories")
+    key = models.CharField(max_length=32, blank=True)
+    name = models.CharField(max_length=100, blank=True)
+    is_private = models.BooleanField(default=False)
+    icon = models.CharField(max_length=24, default="folder")
+    color = models.CharField(max_length=20, default="blue")
+    position = models.PositiveIntegerField(default=0)
+    width = models.PositiveSmallIntegerField(default=1)
+    height = models.PositiveSmallIntegerField(default=1)
+    hidden = models.BooleanField(default=False)
+    collapsed = models.BooleanField(default=False)
+    retired = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["position", "id"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["student", "key"], condition=~models.Q(key=""), name="unique_board_category_key",
+            ),
+        ]
+
+
 class StudentGoal(models.Model):
     """
     Individual goals for students
     """
 
     STATUS_CHOICES = [
+        ("", "No status"),
+        ("planned", "Planned"),
         ("active", "Active"),
+        ("paused", "Paused"),
         ("achieved", "Achieved"),
         ("abandoned", "Abandoned"),
     ]
+    PRIORITY_CHOICES = [("", "No priority"), ("low", "Low"), ("normal", "Normal"), ("high", "High")]
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="goals")
@@ -291,14 +320,25 @@ class StudentGoal(models.Model):
     # Goal details
     title = models.CharField(max_length=200)
     description = models.TextField(blank=True)
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="active")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="active", blank=True)
 
     # Timeline
     target_date = models.DateField(null=True, blank=True)
     achieved_date = models.DateField(null=True, blank=True)
 
     # Progress
-    progress_percentage = models.IntegerField(default=0, help_text="0-100")
+    progress_percentage = models.IntegerField(default=0, null=True, blank=True, help_text="0-100")
+
+    # Legacy goals retain their IDs and historical permissions.
+    legacy = models.BooleanField(default=True)
+    category = models.ForeignKey(
+        LessonBoardCategory, null=True, blank=True, on_delete=models.SET_NULL, related_name="entries"
+    )
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True)
+    is_private = models.BooleanField(default=False)
+    archived = models.BooleanField(default=False)
+    priority = models.CharField(max_length=8, choices=PRIORITY_CHOICES, blank=True, default="")
+    materials = models.ManyToManyField("resources.Resource", related_name="board_entries", blank=True)
 
     # Timestamps
     created_at = models.DateTimeField(auto_now_add=True)
@@ -310,6 +350,18 @@ class StudentGoal(models.Model):
 
     def __str__(self):
         return f"{self.student.user.get_full_name()}: {self.title}"
+
+
+class LessonBoardComment(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    entry = models.ForeignKey(StudentGoal, on_delete=models.CASCADE, related_name="board_comments")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True)
+    text = models.TextField()
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["created_at", "id"]
 
 
 class LessonPlan(models.Model):
