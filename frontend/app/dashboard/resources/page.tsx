@@ -2,14 +2,18 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Suspense, useState, useRef, useCallback, useEffect } from 'react'
+import { Suspense, useState, useRef, useCallback, useEffect, useMemo } from 'react'
 import { useUser } from '@/contexts/UserContext'
 import { possessiveName } from '@/lib/materialLabels.mjs'
 import { materialDownloadName, materialError, materialPath, safeMaterialLink, type MaterialFile, type MaterialFolder } from '@/lib/materialManager'
 import MaterialManager from './MaterialManager'
 import { MaterialPreview } from './MaterialDialogs'
+import { MaterialThumbnail } from './MaterialThumbnail'
+import { MaterialOpenButton } from './MaterialOpenButton'
+import { MaterialPractice } from './MaterialPractice'
+import { MaterialPdfViewer } from './MaterialPdfViewer'
 import { useResources } from '@/hooks/useDashboardData'
-import { fetchAllLibraryPages, filterLibraryResources, isGlobalLibraryView } from '@/lib/materialLibrary.mjs'
+import { fetchAllLibraryPages, filterLibraryResources, libraryFolderIds, sortLibraryResources } from '@/lib/materialLibrary.mjs'
 import api from '@/services/api'
 import { toast } from 'react-hot-toast'
 import {
@@ -23,24 +27,18 @@ import {
     Image as ImageIcon,
     File,
     Trash,
-    Search,
     X,
     Plus,
-    ExternalLink,
-    Grid,
-    BookOpen,
     Sparkles,
-    Folder,
-    FolderOpen,
-    FolderPlus,
-    ChevronRight,
     Home,
+    Folder,
+    ExternalLink,
+    FolderPlus,
     MoreVertical,
     MoveRight,
     CheckCircle2,
     AlertCircle,
     CloudUpload,
-    Target,
     Share2,
     Mail,
     Columns2,
@@ -57,6 +55,10 @@ import { shareProtectedResource, shareFilesOrDownload } from '@/lib/shareFile'
 
 type ResourceType = 'pdf' | 'audio' | 'video' | 'image' | 'link' | 'other'
 
+type DisplayType = ResourceType | 'musicxml'
+const LIBRARY_QUERY = { page_size: 200 }
+const PAGE_SIZE = 60
+
 interface Resource extends MaterialFile {
     description: string
     resource_type: ResourceType
@@ -64,6 +66,8 @@ interface Resource extends MaterialFile {
     file_url: string | null
     external_url: string
     tags: string[]
+    composer?: string
+    is_musicxml?: boolean
     category: string
     folder: string | null
     folder_name: string | null
@@ -101,11 +105,12 @@ function detectType(file: File): ResourceType {
 // Derive the display category from the actual file URL extension so that files
 // uploaded via the Songbook (resource_type = 'tablature', 'sheet_music', etc.)
 // still appear under the correct tab in the Resources filter.
-function getResourceCategory(r: Resource): ResourceType {
+function getResourceCategory(r: Resource): DisplayType {
     if (r.resource_type === 'link' || (!r.file_url && r.external_url)) return 'link'
     const url = (r.file_url ?? '').toLowerCase().split('?')[0]
+    if (r.is_musicxml) return 'musicxml'
     if (url.endsWith('.pdf')) return 'pdf'
-    if (/\.(mp3|wav|ogg|flac|aac|m4a|aiff)$/.test(url)) return 'audio'
+    if (/\.(mp3|wav|ogg|flac|aac|m4a|aiff|opus)$/.test(url)) return 'audio'
     if (/\.(mp4|mov|avi|mkv|webm|m4v)$/.test(url)) return 'video'
     if (/\.(png|jpe?g|gif|webp|svg|heic)$/.test(url)) return 'image'
     // Fall back to resource_type only when it's a recognised category value
@@ -129,8 +134,9 @@ function localId() {
 // Icon helper
 // ─────────────────────────────────────────────
 
-function ResourceIcon({ type, size = 'w-5 h-5' }: { type: ResourceType; size?: string }) {
+function ResourceIcon({ type, size = 'w-5 h-5' }: { type: DisplayType; size?: string }) {
     switch (type) {
+        case 'musicxml': return <Music className={`${size} text-emerald-600`} />
         case 'audio': return <Music className={`${size} text-blue-500`} />
         case 'video': return <Video className={`${size} text-red-500`} />
         case 'image': return <ImageIcon className={`${size} text-purple-500`} />
@@ -155,18 +161,17 @@ function ResourceLibrary() {
     const linkedFolder = route.get('folder')
     const linkedResource = route.get('resource')
     const locale = useLocale()
-    const { currentUser } = useUser()
+    const { currentUser, setCurrentUser } = useUser()
     const role = currentUser?.role
     const admin = role === 'admin'
     const staff = admin || role === 'teacher'
     const router = useRouter()
-    const { resources, loading, refetch } = useResources(undefined, true)
+    const { resources, loading, refetch } = useResources(LIBRARY_QUERY, true)
 
     // Folder state
     const [folders, setFolders] = useState<ResourceFolder[]>([])
     const [foldersLoading, setFoldersLoading] = useState(true)
     const [activeFolderId, setActiveFolderId] = useState<string | 'root'>('root')
-    const [breadcrumb, setBreadcrumb] = useState<ResourceFolder[]>([])
     const [newFolderName, setNewFolderName] = useState('')
     const [creatingFolder, setCreatingFolder] = useState(false)
     const [showNewFolderInput, setShowNewFolderInput] = useState(false)
@@ -180,7 +185,59 @@ function ResourceLibrary() {
 
     // Resource management
     const [searchQuery, setSearchQuery] = useState('')
-    const [filterType, setFilterType] = useState<ResourceType | 'all'>('all')
+    const [filterType, setFilterType] = useState<'all' | 'pdf' | 'audio' | 'image' | 'musicxml' | 'other'>('all')
+    const [includeChildren, setIncludeChildren] = useState(false)
+    const [sort, setSort] = useState('title')
+    const [page, setPage] = useState(0)
+    const savedView = currentUser?.preferences?.material_library
+    const [jumpOverride, setJumpOverride] = useState<number | null>(null)
+    const savedJump = jumpOverride ?? ([2, 5, 10, 15, 30].includes(currentUser?.preferences?.material_jump) ? currentUser!.preferences!.material_jump as number : 5)
+    const [viewOverride, setViewOverride] = useState<{ list: boolean; columns: number } | null>(null)
+    const view = viewOverride ?? { list: savedView?.list === true, columns: [3, 4, 5].includes(savedView?.columns) ? savedView.columns as number : 4 }
+    const savingView = useRef(Promise.resolve())
+    const savePreference = (preferences: Record<string, unknown>) => {
+        savingView.current = savingView.current.then(async () => {
+            try {
+                const { data } = await api.patch('/core/users/me/', { preferences })
+                if (data.id === currentUser?.id) setCurrentUser(data)
+            } catch { toast.error(t('operationFailed')) }
+        })
+    }
+    const changeView = (next: typeof view) => {
+        setViewOverride(next)
+        savePreference({ material_library: next })
+    }
+    const [practiceScore, setPracticeScore] = useState<Resource | null>(null)
+    const [practice, setPractice] = useState<{ audio: MaterialFile; pdf: MaterialFile | null; remembered: boolean } | null>(null)
+    const practiceRequest = useRef<AbortController | null>(null)
+    useEffect(() => () => practiceRequest.current?.abort(), [])
+    const openMaterial = (resource: Resource) => {
+        const type = getResourceCategory(resource)
+        if (type === 'musicxml') { void handleShare(resource); return }
+        if (type === 'audio' && resource.file_url) {
+            setPractice({ audio: resource, pdf: practiceScore, remembered: false })
+            setPracticeScore(null)
+            return
+        }
+        if (resource.file_url || safeMaterialLink(resource.external_url)) setPreview(resource)
+        else void handleDownload(resource)
+    }
+    const selectPracticeScore = async (pdf: Resource, useSaved = true) => {
+        practiceRequest.current?.abort()
+        const abort = new AbortController()
+        practiceRequest.current = abort
+        setOpenMenuId(null)
+        setPracticeScore(pdf)
+        setPage(0)
+        if (!useSaved) return
+        try {
+            const { data } = await api.get<{ audio: MaterialFile | null }>(`/resources/library/${pdf.id}/practice-pair/`, { signal: abort.signal })
+            if (!abort.signal.aborted && data.audio) {
+                setPractice({ audio: data.audio, pdf, remembered: true })
+                setPracticeScore(null)
+            }
+        } catch { /* The authorized library remains available for manual selection. */ }
+    }
     const [deleting, setDeleting] = useState<string | null>(null)
     const [movingResource, setMovingResource] = useState<Resource | null>(null)
     const [showManager, setShowManager] = useState(false)
@@ -199,7 +256,7 @@ function ResourceLibrary() {
         setFoldersLoading(true)
         try {
             const allFolders = await fetchAllLibraryPages(async (page: number) =>
-                (await api.get('/resources/folders/', { params: { page } })).data)
+                (await api.get('/resources/folders/', { params: { ...LIBRARY_QUERY, page } })).data)
             setFolders(allFolders)
         } catch {
             // non-fatal
@@ -223,7 +280,6 @@ function ResourceLibrary() {
             return
         }
         setActiveFolderId(linkedFolder)
-        setBreadcrumb(path)
         setSearchQuery('')
         setFilterType('all')
     }, [board, folders, foldersLoading, linkedFolder])
@@ -232,36 +288,17 @@ function ResourceLibrary() {
         if (!linkedResource || !/^[a-f0-9-]{36}$/i.test(linkedResource)) return
         const abort = new AbortController()
         void api.get<Resource>(`/resources/library/${linkedResource}/`, { signal: abort.signal }).then(
-            ({ data }) => setPreview(data),
+            ({ data }) => {
+                if (getResourceCategory(data) === 'audio' && data.file_url) setPractice({ audio: data, pdf: null, remembered: false })
+                else setPreview(data)
+            },
             () => { if (!abort.signal.aborted) toast.error(board('targetNotAvailable')) },
         )
         return () => abort.abort()
     }, [board, linkedResource])
 
-    // ── Folder navigation ─────────────────────
-
-    const navigateToFolder = (folder: ResourceFolder | null) => {
-        setSearchQuery('')
-        setFilterType('all')
-        if (!folder) {
-            setActiveFolderId('root')
-            setBreadcrumb([])
-        } else {
-            setActiveFolderId(folder.id)
-            setBreadcrumb(prev => {
-                const idx = prev.findIndex(f => f.id === folder.id)
-                if (idx !== -1) return prev.slice(0, idx + 1)
-                return [...prev, folder]
-            })
-        }
-    }
-
-    // Root-level folders (no parent)
-    const rootFolders = folders.filter(f => f.parent === null)
-    // Children of active folder
-    const childFolders = folders.filter(f => f.parent === activeFolderId)
-    const visibleFolders = activeFolderId === 'root' ? rootFolders : childFolders
     const activePath = materialPath(folders, activeFolderId)
+    const selectedFolder = activePath.at(-1)
     const canWriteHere = (staff && activePath.at(-1)?.kind !== 'students')
         || (role === 'student' && activePath.some(folder => folder.kind === 'personal'))
     const folderLabel = (folder: ResourceFolder | undefined) => {
@@ -284,6 +321,7 @@ function ResourceLibrary() {
             if (!window.confirm(t('deleteTreeHelp', { count: 1 }))) return
             try {
                 await api.delete('/resources/folders/' + folder.id + '/')
+                setActiveFolderId(folder.parent ?? 'root')
                 await fetchFolders()
                 refetch()
             } catch { toast.error(t('folderDeleteFailed')) }
@@ -500,19 +538,41 @@ function ResourceLibrary() {
 
     // ── Filter ────────────────────────────────
 
-    const globalView = isGlobalLibraryView(activeFolderId, filterType, searchQuery)
-    const filteredResources: Resource[] = filterLibraryResources(
-        resources as Resource[], activeFolderId, filterType, searchQuery, getResourceCategory
-    )
-
-    const typeFilters: { value: ResourceType | 'all'; label: string }[] = [
-        { value: 'all', label: t('filterAll') },
-        { value: 'pdf', label: t('type_pdf') },
-        { value: 'audio', label: t('type_audio') },
-        { value: 'video', label: t('type_video') },
-        { value: 'image', label: t('filterImages') },
-        { value: 'other', label: t('filterOther') },
-    ]
+    const filteredResources = useMemo(() => {
+        const scope = libraryFolderIds(folders, activeFolderId, includeChildren)
+        const matching = filterLibraryResources(
+            resources as Resource[], scope, practiceScore ? 'audio' : filterType, searchQuery,
+            (resource: Resource) => {
+                const type = getResourceCategory(resource)
+                return type === 'video' || type === 'link' ? 'other' : type
+            },
+        )
+        return sortLibraryResources(matching, sort, locale, getResourceCategory)
+    }, [resources, folders, activeFolderId, includeChildren, filterType, searchQuery, sort, locale, practiceScore])
+    const matchingAudio = useMemo(() => {
+        if (!practiceScore) return []
+        const normalize = (text?: string | null) => (text ?? '').normalize('NFKC').toLowerCase()
+            .replace(/\.[a-z0-9]+$/, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
+        return (resources as Resource[]).filter(file => {
+            if (getResourceCategory(file) !== 'audio' || !file.file_url) return false
+            const matchingComposer = !file.composer || !practiceScore.composer ||
+                normalize(file.composer) === normalize(practiceScore.composer)
+            if (!matchingComposer) return false
+            return normalize(file.title) === normalize(practiceScore.title) ||
+                normalize(file.file_url.split('/').pop()) === normalize(practiceScore.file_url?.split('/').pop())
+        })
+    }, [resources, practiceScore])
+    const pageCount = Math.ceil(filteredResources.length / PAGE_SIZE)
+    const currentPage = Math.min(page, Math.max(0, pageCount - 1))
+    const pageResources = filteredResources.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE)
+    const folderPaths = folders.map(folder => ({
+        id: folder.id,
+        label: materialPath(folders, folder.id).map(folderLabel).join(' / '),
+    })).sort((a, b) => a.label.localeCompare(b.label, locale, { numeric: true }))
+    const pathLabels = new Map(folderPaths.map(folder => [folder.id, folder.label]))
+    const filterClass = 'min-h-10 rounded-md border border-gray-200 bg-white px-2 text-sm'
+    const typeLabel = (type: DisplayType) => t('type_' + type)
+    const typeFilters: DisplayType[] = ['pdf', 'audio', 'image', 'musicxml', 'other']
 
     // ── Loading ───────────────────────────────
 
@@ -537,7 +597,7 @@ function ResourceLibrary() {
 
     return (
         <div
-            className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700"
+            className="min-w-0 px-3 sm:px-4 pb-5 space-y-3"
             onDragOver={handlePageDragOver}
             onDragLeave={handlePageDragLeave}
             onDrop={handlePageDrop}
@@ -554,16 +614,8 @@ function ResourceLibrary() {
             )}
 
             {/* ── Header ── */}
-            <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 pt-4 text-center md:text-left">
-                <div className="space-y-2">
-                    <h1 className="text-2xl md:text-4xl font-black text-gray-900 tracking-tight flex flex-col md:flex-row items-center gap-2 md:gap-3">
-                        {t('resourcesLibrary')}
-                        <div className="bg-primary/10 px-3 py-1 rounded-full text-[10px] font-black text-primary uppercase tracking-widest">
-                            {t('fileCount', { count: resources.length })}
-                        </div>
-                    </h1>
-                    <p className="text-gray-500 font-medium max-w-lg mx-auto md:mx-0 text-sm md:text-base">{t(canWriteHere ? 'yourStudioSCloudFileStorageDragDropOrPickMultipleFilesAtOnce' : 'materialsRead')}</p>
-                </div>
+            <header className="flex flex-wrap items-center justify-between gap-2">
+                <h1 className="text-2xl font-bold text-gray-900">{t('resourcesLibrary')}</h1>
                 <div className="flex flex-wrap justify-center gap-2 md:justify-end">
                     {admin && <>
                         <Button variant="outline" className="min-h-11" onClick={provisionFolders} disabled={provisioning}>
@@ -574,300 +626,142 @@ function ResourceLibrary() {
                         }}><Columns2 className="size-4" /> {t('manager')}</Button>
                     </>}
                     {canWriteHere && <Button onClick={() => setShowUploadPanel(true)}
-                        className="gap-2 hover:scale-105 shadow-xl shadow-primary/20 transition-all py-6 px-10 font-black uppercase tracking-widest text-[10px] w-full md:w-auto">
+                        className="min-h-11 gap-2">
                         <CloudUpload className="size-4" /> {t('uploadFiles')}
                     </Button>}
                 </div>
             </header>
 
-            {/* ── Stats ── */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
-                {[
-                    { label: t('totalFiles'), value: resources.length, icon: Grid, color: 'blue' },
-                    { label: t('libraryFolders'), value: folders.length, icon: Folder, color: 'amber' },
-                    { label: t('links'), value: (resources as Resource[]).filter(r => r.resource_type === 'link').length, icon: LinkIcon, color: 'purple' },
-                    { label: t('categories'), value: new Set((resources as Resource[]).map(r => r.category).filter(Boolean)).size, icon: Target, color: 'orange' },
-                ].map((stat, i) => (
-                    <div key={i} className="bg-white p-4 sm:p-6 rounded-2xl sm:rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow group text-center sm:text-left">
-                        <div className={`w-8 h-8 sm:w-10 sm:h-10 mx-auto sm:mx-0 bg-gray-50 rounded-lg sm:rounded-xl flex items-center justify-center mb-3 sm:mb-4 group-hover:scale-110 transition-transform`}>
-                            <stat.icon className={`w-4 h-4 sm:w-5 sm:h-5 text-gray-600`} />
-                        </div>
-                        <p className="text-[9px] sm:text-[10px] font-black text-gray-400 uppercase tracking-widest mb-0.5 sm:mb-1">{stat.label}</p>
-                        <h3 className="text-xl sm:text-2xl font-black text-gray-900 tabular-nums">{stat.value}</h3>
-                    </div>
-                ))}
+            {practiceScore && <div className="flex flex-wrap items-center gap-2 rounded-md border bg-white p-2">
+                <p className="text-sm font-semibold">{t('choosePracticeAudio', { title: practiceScore.title })}</p>
+                {matchingAudio.map(audio => <Button key={audio.id} size="sm" variant="outline"
+                    onClick={() => { practiceRequest.current?.abort(); openMaterial(audio) }}>{audio.title}</Button>)}
+                <Button className="ml-auto" variant="ghost" onClick={() => {
+                    practiceRequest.current?.abort()
+                    setPracticeScore(null)
+                }}>{t('cancel')}</Button>
+            </div>}
+            <div className="flex flex-wrap items-center gap-2">
+                <select aria-label={t('libraryFolders')} className={filterClass + ' max-w-56'}
+                    value={activeFolderId} onChange={event => { setActiveFolderId(event.target.value); setPage(0) }}>
+                    <option value="root">{t('allFolders')}</option>
+                    {folderPaths.map(folder => <option key={folder.id} value={folder.id}>{folder.label}</option>)}
+                </select>
+                <label className="flex min-h-10 items-center gap-1 text-sm">
+                    <input type="checkbox" checked={includeChildren} disabled={activeFolderId === 'root'}
+                        onChange={event => { setIncludeChildren(event.target.checked); setPage(0) }} />
+                    {t('includeSubfolders')}
+                </label>
+                <select aria-label={t('fileType')} className={filterClass}
+                    disabled={Boolean(practiceScore)} value={practiceScore ? 'audio' : filterType} onChange={event => { setFilterType(event.target.value as typeof filterType); setPage(0) }}>
+                    <option value="all">{t('allFileTypes')}</option>
+                    {typeFilters.map(type => <option key={type} value={type}>{typeLabel(type)}</option>)}
+                </select>
+                <input type="search" aria-label={t('searchResources')} className={filterClass + ' min-w-32 flex-1'}
+                    placeholder={t('searchResources')} value={searchQuery}
+                    onChange={event => { setSearchQuery(event.target.value); setPage(0) }} />
+                <select aria-label={t('sortOrder')} className={filterClass} value={sort}
+                    onChange={event => { setSort(event.target.value); setPage(0) }}>
+                    {['title', 'date', 'type', 'size'].map(value => <option key={value} value={value}>{t('sort_' + value)}</option>)}
+                </select>
+                <select aria-label={t('viewMode')} className={filterClass} value={view.list ? 'list' : 'thumbs'}
+                    onChange={event => changeView({ ...view, list: event.target.value === 'list' })}>
+                    <option value="thumbs">{t('thumbnailView')}</option>
+                    <option value="list">{t('listView')}</option>
+                </select>
+                {!view.list && <select aria-label={t('thumbnailSize')} className={filterClass} value={view.columns}
+                    onChange={event => changeView({ ...view, columns: Number(event.target.value) })}>
+                    {[3, 4, 5].map(columns => <option key={columns} value={columns}>{t('tilesPerRow', { count: columns })}</option>)}
+                </select>}
+                {canWriteHere && <Button variant="ghost" size="icon" title={t('newFolder')} aria-label={t('newFolder')}
+                    onClick={() => { setShowNewFolderInput(value => !value); setTimeout(() => newFolderInputRef.current?.focus(), 0) }}>
+                    <FolderPlus className="size-4" />
+                </Button>}
+                {role === 'student' && selectedFolder?.can_edit && <>
+                    <Button variant="ghost" size="icon" aria-label={t('rename')} onClick={() => void changeFolder(selectedFolder, 'rename')}><Pencil className="size-4" /></Button>
+                    {selectedFolder.can_delete && <Button variant="ghost" size="icon" aria-label={t('delete')} onClick={() => void changeFolder(selectedFolder, 'delete')}><Trash className="size-4" /></Button>}
+                </>}
             </div>
-
-            {/* ── Main layout: sidebar + grid ── */}
-            <div className="flex flex-col md:flex-row gap-8">
-
-                {/* ─── Folder Navigation (Sidebar on desktop, Row on mobile) ─── */}
-                <aside className="w-full md:w-64 shrink-0 space-y-4 md:sticky md:top-6 self-start">
-                    <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm p-5 space-y-4">
-                        <div className="flex items-center justify-between">
-                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{t('libraryFolders')}</p>
-                            {canWriteHere && <button
-                                onClick={() => { setShowNewFolderInput(v => !v); setTimeout(() => newFolderInputRef.current?.focus(), 50) }}
-                                className="w-7 h-7 rounded-xl bg-primary/10 text-primary hover:bg-primary/20 flex items-center justify-center transition-colors px-0 py-0"
-                                title={t('newFolder')}
-                            >
-                                <FolderPlus className="w-3.5 h-3.5" />
-                            </button>}
+            {canWriteHere && showNewFolderInput && <form className="flex gap-2"
+                onSubmit={event => { event.preventDefault(); void createFolder() }}>
+                <input ref={newFolderInputRef} className={filterClass} aria-label={t('folderName')} placeholder={t('folderName')}
+                    value={newFolderName} onChange={event => setNewFolderName(event.target.value)} />
+                <Button type="submit" disabled={creatingFolder || !newFolderName.trim()}>{t('newFolder')}</Button>
+                <Button type="button" variant="ghost" size="icon" aria-label={t('closeWindow')} onClick={() => setShowNewFolderInput(false)}><X className="size-4" /></Button>
+            </form>}
+            {pageResources.length ? <div className={view.list ? 'overflow-x-auto' : 'grid gap-2'}
+                style={view.list ? undefined : { gridTemplateColumns: `repeat(${view.columns}, minmax(0, 1fr))` }}
+                role={view.list ? 'table' : undefined}>
+                {view.list && <div role="row" className="grid min-w-[35rem] grid-cols-[2fr_1fr_1.5fr_5rem_7rem_3rem] gap-2 bg-gray-100 px-2 py-2 text-xs font-semibold">
+                    {['sort_title', 'fileType', 'libraryFolders', 'sort_size', 'sort_date', 'entryActions'].map(key =>
+                        <span role="columnheader" key={key} className={key === 'entryActions' ? 'sr-only' : undefined}>{t(key)}</span>)}
+                </div>}
+                {pageResources.map(resource => {
+                    const type = getResourceCategory(resource)
+                    const open = () => {
+                        practiceRequest.current?.abort()
+                        openMaterial(resource)
+                    }
+                    const toggleMenu = () => setOpenMenuId(openMenuId === resource.id ? null : resource.id)
+                    return <div key={resource.id} role={view.list ? 'row' : undefined}
+                        className={view.list
+                            ? 'grid min-w-[35rem] grid-cols-[2fr_1fr_1.5fr_5rem_7rem_3rem] items-center gap-2 border-b px-2 text-sm'
+                            : 'relative min-w-0 rounded-lg border bg-white'}>
+                        <div role={view.list ? 'cell' : undefined} className="min-w-0">
+                            <MaterialOpenButton className={view.list
+                                ? 'flex min-h-10 w-full items-center gap-2 text-left'
+                                : 'flex min-h-28 w-full select-none flex-col items-center justify-center gap-2 p-2 text-center text-sm'}
+                                open={open} singleClick={Boolean(practiceScore)} context={() => setOpenMenuId(resource.id)} title={resource.title}>
+                                {
+                                    !view.list && currentUser && resource.file_url && (type === 'pdf' || type === 'image')
+                                        ? <MaterialThumbnail key={JSON.stringify([currentUser.id, resource.updated_at, resource.file_url])}
+                                            file={resource} kind={type} userId={currentUser.id} fallback={<ResourceIcon type={type} />} />
+                                        : <ResourceIcon type={type} />
+                                }
+                                <span className="min-w-0 break-words font-medium">{resource.title}</span>
+                            </MaterialOpenButton>
                         </div>
-
-                        {canWriteHere && showNewFolderInput && (
-                            <div className="flex gap-2 animate-in slide-in-from-top-2">
-                                <input
-                                    ref={newFolderInputRef}
-                                    value={newFolderName}
-                                    onChange={e => setNewFolderName(e.target.value)}
-                                    onKeyDown={e => { if (e.key === 'Enter') createFolder(); if (e.key === 'Escape') setShowNewFolderInput(false) }}
-                                    placeholder={t('folderName')}
-                                    className="flex-1 min-w-0 px-3 py-2 rounded-xl bg-gray-50 border-2 border-transparent focus:border-primary text-xs font-bold outline-none"
-                                />
-                                <button
-                                    onClick={createFolder}
-                                    disabled={creatingFolder || !newFolderName.trim()}
-                                    className="px-3 py-2 rounded-xl bg-primary text-white text-xs font-black disabled:opacity-40"
-                                >
-                                    {creatingFolder ? <Loader2 className="w-3 h-3 animate-spin" /> : <Plus className="w-3 h-3" />}
-                                </button>
-                            </div>
-                        )}
-
-                        <div className="flex flex-col gap-1">
-                            {/* Root */}
-                            <button
-                                onClick={() => navigateToFolder(null)}
-                                className={`w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all ${activeFolderId === 'root' ? 'bg-primary/10 text-primary' : 'text-gray-500 hover:bg-gray-50'
-                                    }`}
-                            >
-                                <Home className="w-3.5 h-3.5 shrink-0" />
-                                {t('allMaterials')}
-                                <span className="ml-auto text-[10px] font-bold opacity-50">
-                                    {resources.length}
-                                </span>
-                            </button>
-
-                            {/* Folder list */}
-                            {foldersLoading ? (
-                                <div className="flex justify-center py-4">
-                                    <Loader2 className="w-4 h-4 text-gray-300 animate-spin" />
-                                </div>
-                            ) : (
-                                <div className="space-y-1">
-                                    {/* Breadcrumb back navigation */}
-                                    {breadcrumb.length > 0 && (
-                                        <div className="flex items-center gap-1 text-[10px] font-black text-gray-400 uppercase tracking-wider px-1 pb-2 overflow-x-auto no-scrollbar pt-2 border-t border-gray-50 mt-2">
-                                            <button onClick={() => navigateToFolder(null)} className="hover:text-primary shrink-0 transition-colors">{t('root')}</button>
-                                            {breadcrumb.map((f, i) => (
-                                                <span key={f.id} className="flex items-center gap-1 shrink-0">
-                                                    <ChevronRight className="w-2.5 h-2.5 opacity-30" />
-                                                    <button onClick={() => navigateToFolder(f)} className={`transition-colors ${i === breadcrumb.length - 1 ? 'text-primary' : 'hover:text-primary'}`}>
-                                                        {folderLabel(f)}
-                                                    </button>
-                                                </span>
-                                            ))}
-                                        </div>
-                                    )}
-
-                                    {visibleFolders.length === 0 && (
-                                        <p className="text-[10px] text-gray-300 font-bold uppercase tracking-widest text-center py-4">{t('emptyDirectory')}</p>
-                                    )}
-
-                                    <div className="max-h-[300px] md:max-h-none overflow-y-auto no-scrollbar space-y-1">
-                                        {visibleFolders.map(folder => (
-                                            <div key={folder.id} className="flex items-center">
-                                            <button
-                                                onClick={() => navigateToFolder(folder)}
-                                                className={`w-full flex items-center gap-2 px-3 py-2.5 rounded-xl text-xs font-bold transition-all group ${activeFolderId === folder.id ? 'bg-primary/10 text-primary' : 'text-gray-600 hover:bg-gray-50'
-                                                    }`}
-                                            >
-                                                {activeFolderId === folder.id
-                                                    ? <FolderOpen className="w-3.5 h-3.5 shrink-0 text-primary" />
-                                                    : <Folder className="w-3.5 h-3.5 shrink-0 text-amber-400 opacity-70 group-hover:opacity-100" />
-                                                }
-                                                <span className="truncate">{folderLabel(folder)}</span>
-                                                <span className="ml-auto text-[10px] opacity-40 shrink-0 tabular-nums">{folder.resources_count}</span>
-                                                {!!folder.children_count && <ChevronRight className="w-3 h-3 opacity-30 shrink-0 ml-1" />}
-                                            </button>
-                                            {role === 'student' && folder.can_edit && <>
-                                                <Button size="icon" variant="ghost" aria-label={t('rename')} onClick={() => void changeFolder(folder, 'rename')}>
-                                                    <Pencil className="size-4" />
-                                                </Button>
-                                                {folder.can_delete && <Button size="icon" variant="ghost" aria-label={t('delete')} onClick={() => void changeFolder(folder, 'delete')}>
-                                                    <Trash className="size-4" />
-                                                </Button>}
-                                            </>}
-                                            </div>
-                                        ))}
-                                    </div>
-                                </div>
-                            )}
+                        {view.list && <>
+                            <span role="cell">{typeLabel(type)}</span>
+                            <span role="cell" className="break-words">{pathLabels.get(resource.folder ?? '') ?? t('root')}</span>
+                            <span role="cell">{resource.file_size == null ? '—' : formatBytes(resource.file_size)}</span>
+                            <span role="cell">{new Date(resource.updated_at).toLocaleDateString(locale)}</span>
+                        </>}
+                        <div role={view.list ? 'cell' : undefined} className={view.list ? 'relative' : 'absolute right-0 top-0'}>
+                            <Button variant="ghost" size="icon" aria-label={t('entryActions')} aria-expanded={openMenuId === resource.id}
+                                onClick={toggleMenu}><MoreVertical className="size-4" /></Button>
+                            {openMenuId === resource.id && <div className={view.list
+                                ? 'fixed right-6 top-1/3 z-30 grid min-w-40 rounded-md border bg-white p-1 shadow-lg'
+                                : 'absolute right-0 top-full z-30 grid min-w-40 rounded-md border bg-white p-1 shadow-lg'}>
+                                {type === 'pdf' && resource.file_url && <>
+                                    <Button variant="ghost" onClick={() => void selectPracticeScore(resource)}><Music className="size-4" /> {t('practiceAction')}</Button>
+                                    <Button variant="ghost" onClick={() => void selectPracticeScore(resource, false)}>{t('chooseOtherAudio')}</Button>
+                                </>}
+                                <Button variant="ghost" onClick={() => { open(); setOpenMenuId(null) }}><Eye className="size-4" /> {t('preview')}</Button>
+                                <Button variant="ghost" onClick={() => { void handleDownload(resource); setOpenMenuId(null) }}>
+                                    {type === 'link' ? <ExternalLink className="size-4" /> : <Download className="size-4" />}
+                                    {t(type === 'link' ? 'open' : 'download')}
+                                </Button>
+                                {admin && <Button variant="ghost" onClick={() => router.push('/dashboard/messages?compose=1&resource=' + encodeURIComponent(resource.id))}><Mail className="size-4" /> {t('mailAction')}</Button>}
+                                {staff && <Button variant="ghost" onClick={() => { void handleShare(resource); setOpenMenuId(null) }}><Share2 className="size-4" /> {t('shareAction')}</Button>}
+                                {staff && resource.can_edit && <Button variant="ghost" onClick={() => {
+                                    if (admin) { setManagerEntry(resource); setShowManager(true) }
+                                    else setMovingResource(resource)
+                                    setOpenMenuId(null)
+                                }}><MoveRight className="size-4" /> {t('moveToFolder')}</Button>}
+                                {resource.can_edit && <Button variant="ghost" onClick={() => { void renameResource(resource); setOpenMenuId(null) }}><Pencil className="size-4" /> {t('rename')}</Button>}
+                                {resource.can_delete && <Button variant="ghost" disabled={deleting === resource.id}
+                                    onClick={() => { void handleDelete(resource.id); setOpenMenuId(null) }}><Trash className="size-4" /> {t('delete')}</Button>}
+                            </div>}
                         </div>
                     </div>
-                </aside>
-
-                {/* ─── Content area ─── */}
-                <div className="flex-1 min-w-0 space-y-6">
-
-                    {/* Search + filter bar */}
-                    <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-white p-4 rounded-3xl border border-gray-100 shadow-xl">
-                        <div className="relative flex-1 w-full max-w-xl">
-                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                            <input
-                                type="text"
-                                placeholder={t('searchResources')}
-                                value={searchQuery}
-                                onChange={e => setSearchQuery(e.target.value)}
-                                className="w-full pl-12 pr-4 py-3.5 bg-gray-50 border-transparent focus:bg-white border-2 focus:border-primary rounded-2xl font-bold text-sm text-gray-700 outline-none transition-all"
-                            />
-                        </div>
-                        <div className="flex p-1 bg-gray-50 rounded-2xl border border-gray-100 overflow-x-auto no-scrollbar">
-                            {typeFilters.map(t => (
-                                <button
-                                    key={t.value}
-                                    onClick={() => setFilterType(t.value)}
-                                    className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${filterType === t.value ? 'bg-white text-primary shadow-sm' : 'text-gray-400 hover:text-gray-600'
-                                        }`}
-                                >
-                                    {t.label}
-                                </button>
-                            ))}
-                        </div>
-                    </div>
-
-                    <p className="text-xs text-gray-500" aria-live="polite">
-                        {globalView ? t('scopeAllFolders') : t('scopeCurrentFolder')} · {filteredResources.length} {t('fileCountLabel')}
-                    </p>
-
-                    {/* Resource grid */}
-                    {filteredResources.length > 0 ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-                            {filteredResources.map((resource: Resource) => (
-                                <div
-                                    key={resource.id}
-                                    className="bg-white rounded-[2rem] sm:rounded-[2.5rem] border border-gray-100 p-6 sm:p-8 shadow-sm hover:shadow-2xl hover:-translate-y-1 transition-all group relative overflow-hidden flex flex-col"
-                                >
-                                    <div className="absolute top-0 right-0 w-24 h-24 bg-gray-50 rounded-full translate-x-1/2 -translate-y-1/2 group-hover:bg-primary/5 transition-colors" />
-
-                                    <div className="flex items-start justify-between mb-6 sm:mb-8 relative z-10">
-                                        <div className="w-12 h-12 sm:w-14 sm:h-14 bg-gray-50 rounded-2xl flex items-center justify-center border-2 border-white shadow-sm group-hover:scale-110 transition-transform">
-                                            <ResourceIcon type={getResourceCategory(resource)} size="w-5 h-5 sm:w-6 sm:h-6" />
-                                        </div>
-                                        <div className="flex items-center gap-1">
-                                            <span className="text-[9px] sm:text-[10px] font-black text-gray-300 uppercase tracking-widest">{t.has('type_' + resource.resource_type) ? t('type_' + resource.resource_type) : t('filterOther')}</span>
-                                            {/* Kebab menu */}
-                                            {resource.can_edit && <div className="relative">
-                                                <button aria-label={t('entryActions')}
-                                                    onClick={() => setOpenMenuId(openMenuId === resource.id ? null : resource.id)}
-                                                    className="p-1 rounded-lg hover:bg-gray-100 text-gray-300 hover:text-gray-600 transition-colors"
-                                                >
-                                                    <MoreVertical className="w-4 h-4" />
-                                                </button>
-                                                {openMenuId === resource.id && (
-                                                    <div className="absolute right-0 top-7 z-20 bg-white rounded-2xl shadow-2xl border border-gray-100 py-2 w-44 animate-in zoom-in-95 fade-in">
-                                                        {staff && <button
-                                                            onClick={() => {
-                                                                if (admin) { setManagerEntry(resource); setShowManager(true) }
-                                                                else setMovingResource(resource)
-                                                                setOpenMenuId(null)
-                                                            }}
-                                                            className="w-full flex items-center gap-2 px-4 py-2.5 text-[11px] sm:text-xs font-bold text-gray-700 hover:bg-gray-50 hover:text-primary transition-colors text-left"
-                                                        >
-                                                            <MoveRight className="w-3.5 h-3.5" /> {t('moveToFolder')}
-                                                        </button>}
-                                                        <button onClick={() => { void renameResource(resource); setOpenMenuId(null) }}
-                                                            className="w-full flex items-center gap-2 px-4 py-2.5 text-xs font-bold hover:bg-gray-50">
-                                                            <Pencil className="size-4" /> {t('rename')}
-                                                        </button>
-                                                        {resource.can_delete && <button
-                                                            onClick={() => { handleDelete(resource.id); setOpenMenuId(null) }}
-                                                            className="w-full flex items-center gap-2 px-4 py-2.5 text-[11px] sm:text-xs font-bold text-red-500 hover:bg-red-50 transition-colors text-left"
-                                                        >
-                                                            <Trash className="w-3.5 h-3.5" /> {t('delete')}
-                                                        </button>}
-                                                    </div>
-                                                )}
-                                            </div>}
-                                        </div>
-                                    </div>
-
-                                    <div className="flex-1 space-y-2 relative z-10">
-                                        <h3 className="text-sm sm:text-base font-black text-gray-900 uppercase tracking-tighter leading-tight line-clamp-2">{resource.title}</h3>
-                                        {resource.description && <p className="text-[11px] sm:text-xs font-medium text-gray-500 line-clamp-2 leading-relaxed">{resource.description}</p>}
-                                        {resource.folder_name && (
-                                            <div className="flex items-center gap-1.5 text-[9px] sm:text-[10px] font-black text-amber-600 uppercase tracking-wider">
-                                                <Folder className="w-3 h-3" /> {folderLabel(folders.find(folder => folder.id === resource.folder))}
-                                            </div>
-                                        )}
-                                    </div>
-
-                                    <div className="mt-4 sm:mt-6 pt-4 border-t border-gray-50 flex items-center justify-between text-[9px] sm:text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                                        <span className="truncate max-w-[80px]">{resource.uploaded_by && resource.uploaded_by_name?.split(' ')[0]}</span>
-                                        <span>{new Date(resource.created_at).toLocaleDateString(locale)}</span>
-                                    </div>
-
-                                    <div className="mt-4 flex gap-2 relative z-10">
-                                        <Button
-                                            onClick={() => handleDownload(resource)}
-                                            className="flex-1 px-3 sm:px-4 rounded-xl sm:rounded-[1.25rem] text-[9px] sm:text-[10px] font-black uppercase tracking-widest gap-2 py-4 sm:py-5 shadow-lg shadow-primary/10"
-                                        >
-                                            {resource.resource_type === 'link' ? <ExternalLink className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5" />}
-                                            {resource.resource_type === 'link' ? t('open') : t('download')}
-                                        </Button>
-                                        {(resource.file_url || safeMaterialLink(resource.external_url)) && <Button variant="ghost" size="icon"
-                                            aria-label={t('preview')} title={t('preview')} onClick={() => setPreview(resource)}>
-                                            <Eye className="size-4" />
-                                        </Button>}
-                                        {admin && <Button variant="ghost" size="icon"
-                                            aria-label={t('mailNamed', { name: resource.title })}
-                                            title={t('mailAction')}
-                                            onClick={() => router.push(
-                                                '/dashboard/messages?compose=1&resource=' +
-                                                    encodeURIComponent(resource.id)
-                                            )}>
-                                            <Mail className="w-4 h-4" />
-                                        </Button>}
-                                        {staff && <Button variant="ghost" size="icon"
-                                            aria-label={t('shareNamed', { name: resource.title })}
-                                            title={t('shareAction')}
-                                            onClick={() => void handleShare(resource)}>
-                                            <Share2 className="w-4 h-4" />
-                                        </Button>}
-                                        {resource.can_delete && <Button aria-label={t('delete')}
-                                            variant="ghost"
-                                            size="icon"
-                                            onClick={() => handleDelete(resource.id)}
-                                            disabled={deleting === resource.id}
-                                            className="p-4 rounded-xl sm:rounded-[1.25rem] text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all py-4 sm:py-5 h-auto"
-                                        >
-                                            {deleting === resource.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash className="w-4 h-4" />}
-                                        </Button>}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    ) : (
-                        <div className="bg-white rounded-[2rem] sm:rounded-[3rem] border border-gray-100 shadow-xl p-12 sm:p-24 text-center">
-                            <div className="flex flex-col items-center gap-6">
-                                <div className="w-16 h-16 sm:w-24 sm:h-24 bg-gray-50 rounded-[1.5rem] sm:rounded-[2rem] flex items-center justify-center border-2 border-dashed border-gray-200">
-                                    <BookOpen className="w-8 h-8 sm:w-12 sm:h-12 text-gray-200" />
-                                </div>
-                                <div className="space-y-1 sm:space-y-2">
-                                    <h3 className="text-xl sm:text-2xl font-black text-gray-900 uppercase tracking-tighter">{t('noMatchingMaterials')}</h3>
-                                    <p className="text-[11px] sm:text-sm font-medium text-gray-500 max-w-sm mx-auto leading-relaxed">
-                                        {globalView ? t('noResultsAllFolders') : t('emptyDirectory')}
-                                    </p>
-                                </div>
-                                {canWriteHere && <Button onClick={() => setShowUploadPanel(true)} className="px-6 sm:px-10 py-5 sm:py-6 rounded-2xl shadow-lg shadow-primary/10 w-full sm:w-auto">
-                                    <CloudUpload className="w-4 h-4 mr-2" /> {t('uploadFiles')}
-                                </Button>}
-                            </div>
-                        </div>
-                    )}
-                </div>
-            </div>
+                })}
+            </div> : <p className="py-8 text-center text-sm text-gray-500">{t('noMatchingMaterials')}</p>}
+            {pageCount > 1 && <div className="flex items-center justify-center gap-2">
+                <Button variant="outline" disabled={!currentPage} onClick={() => { setPage(currentPage - 1); setOpenMenuId(null) }}>{t('previousPage')}</Button>
+                <span aria-live="polite" className="text-sm">{t('pageNumber', { page: currentPage + 1, total: pageCount })}</span>
+                <Button variant="outline" disabled={currentPage + 1 >= pageCount} onClick={() => { setPage(currentPage + 1); setOpenMenuId(null) }}>{t('nextPage')}</Button>
+            </div>}
 
             {/* ══════════════════════════════════════════════════
                 Upload Side Panel (Drawer)
@@ -1034,7 +928,13 @@ function ResourceLibrary() {
                     </div>
                 </>
             )}
-            {preview && <MaterialPreview file={preview} close={() => setPreview(null)} />}
+            {practice && <MaterialPractice key={practice.audio.id} audio={practice.audio} initialPdf={practice.pdf}
+                remembered={practice.remembered} close={() => setPractice(null)} savedJump={savedJump}
+                changeJump={value => { setJumpOverride(value); savePreference({ material_jump: value }) }}
+                scores={(resources as Resource[]).filter(resource => getResourceCategory(resource) === 'pdf' && resource.file_url)} />}
+            {preview && (getResourceCategory(preview) === 'pdf' && preview.file_url
+                ? <MaterialPdfViewer key={preview.id} file={preview} close={() => setPreview(null)} />
+                : <MaterialPreview file={preview} close={() => setPreview(null)} />)}
         </div>
     )
 }

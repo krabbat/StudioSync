@@ -21,19 +21,42 @@ function filename(resource) {
     try { return decodeURIComponent(name) } catch { return name }
 }
 
-export function isGlobalLibraryView(folderId, type, query) {
-    return folderId === 'root' || type !== 'all' || Boolean(query.trim())
+export function libraryFolderIds(folders, folderId, includeChildren) {
+    if (folderId === 'root') return null
+    const children = new Map()
+    for (const folder of folders) {
+        if (!children.has(folder.parent)) children.set(folder.parent, [])
+        children.get(folder.parent).push(folder.id)
+    }
+    const ids = new Set([folderId])
+    if (includeChildren) {
+        for (const id of ids) {
+            for (const child of children.get(id) ?? []) ids.add(child)
+        }
+    }
+    return ids
 }
 
-export function filterLibraryResources(resources, folderId, type, query, getCategory) {
+export function filterLibraryResources(resources, scope, type, query, getCategory) {
     const search = normalize(query.trim())
     const simplified = value => normalize(value).replace(/[_-]+/g, ' ').replace(/\s+/g, ' ')
-    const global = isGlobalLibraryView(folderId, type, query)
+    const simplifiedSearch = simplified(search)
     return resources.filter(resource => {
-        if (!global && resource.folder !== folderId) return false
+        if (scope && !scope.has(resource.folder)) return false
         if (type !== 'all' && getCategory(resource) !== type) return false
         if (!search) return true
         return [resource.title, resource.description, filename(resource)].some(value =>
-            normalize(value).includes(search) || simplified(value).includes(simplified(search)))
+            normalize(value).includes(search) || simplified(value).includes(simplifiedSearch))
     })
+}
+
+export function sortLibraryResources(resources, order, locale, getCategory) {
+    const compare = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' }).compare
+    const primary = {
+        date: (a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at),
+        size: (a, b) => (b.file_size ?? 0) - (a.file_size ?? 0),
+        type: (a, b) => compare(getCategory(a), getCategory(b)),
+    }[order]
+    return [...resources].sort((a, b) => primary?.(a, b) ||
+        compare(a.title || filename(a), b.title || filename(b)) || compare(a.id, b.id))
 }

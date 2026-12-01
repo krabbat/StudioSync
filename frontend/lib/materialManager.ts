@@ -25,6 +25,7 @@ export interface MaterialFile {
     title: string
     resource_type: string
     file_url: string | null
+    file_version?: string | null
     external_url: string
     folder: string | null
     file_size?: number | null
