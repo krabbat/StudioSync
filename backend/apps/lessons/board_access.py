@@ -30,7 +30,7 @@ DEFAULT_CATEGORIES = (
 )
 
 
-def board_students(request):
+def board_students(request, *, include_legacy=False):
     user = request.user
     studios = studios_for_request(request)
     if user.role == "admin":
@@ -41,16 +41,18 @@ def board_students(request):
         teacher = getattr(user, "teacher_profile", None)
         if teacher:
             lessons = Lesson.objects.filter(studio_id=teacher.studio_id, teacher=teacher)
-            goals = StudentGoal.objects.filter(teacher=teacher, legacy=True)
+            assigned = (
+                Q(primary_teacher=teacher)
+                | Q(pk__in=lessons.values("student_id"))
+                | Q(pk__in=lessons.values("participants__student_id"))
+                | Q(bands__in=lessons.values("band_id"))
+            )
+            if include_legacy:
+                goals = StudentGoal.objects.filter(teacher=teacher, legacy=True, is_private=False)
+                assigned |= Q(pk__in=goals.values("student_id"))
             return (
                 Student.objects.filter(studio__in=studios, studio_id=teacher.studio_id)
-                .filter(
-                    Q(primary_teacher=teacher)
-                    | Q(pk__in=lessons.values("student_id"))
-                    | Q(pk__in=lessons.values("participants__student_id"))
-                    | Q(bands__in=lessons.values("band_id"))
-                    | Q(pk__in=goals.values("student_id"))
-                )
+                .filter(assigned)
                 .distinct()
             )
     return Student.objects.none()
@@ -58,13 +60,16 @@ def board_students(request):
 
 def board_entries(request):
     user = request.user
-    entries = StudentGoal.objects.filter(student__in=board_students(request))
+    entries = StudentGoal.objects.filter(student__in=board_students(request, include_legacy=True))
     if user.role == "student":
         return entries.filter(is_private=False).filter(
             Q(category__isnull=True) | Q(category__is_private=False)
         )
     if user.role == "teacher":
-        return entries.filter(Q(legacy=False) | Q(teacher=getattr(user, "teacher_profile", None)))
+        return entries.filter(
+            Q(legacy=False, student__in=board_students(request))
+            | Q(legacy=True, is_private=False, teacher=getattr(user, "teacher_profile", None))
+        )
     return entries
 
 

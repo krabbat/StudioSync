@@ -426,7 +426,8 @@ class StudentGoalSerializer(serializers.ModelSerializer):
 
         if self.instance and student.pk != self.instance.student_id and self.instance.category_id:
             raise serializers.ValidationError("The goal is already part of a lesson board.")
-        if not board_students(self.context["request"]).filter(pk=student.pk).exists():
+        existing_student = self.instance is not None and student.pk == self.instance.student_id
+        if not board_students(self.context["request"], include_legacy=existing_student).filter(pk=student.pk).exists():
             raise serializers.ValidationError("Student is outside your lesson board.")
         return student
 

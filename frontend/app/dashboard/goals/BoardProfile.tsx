@@ -46,6 +46,7 @@ export default function BoardProfile({ profile, students, entries, staff, loadin
     const [columns, setColumns] = useState(1)
     const categories = draft ?? overrides ?? profile.categories
     const visible = draft ? categories : categories.filter((item) => !item.hidden)
+    const canManage = staff && profile.can_manage
     const sensors = useSensors(
         useSensor(PointerSensor, { activationConstraint: { distance: 7 } }),
         useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
@@ -130,10 +131,10 @@ export default function BoardProfile({ profile, students, entries, staff, loadin
                 {students.length === 0 && <option value={profile.id}>{profile.name}</option>}
                 {students.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
             </select>}
-            <button type="button" className={primary} onClick={() => newEntry()}>
+            {(!staff || canManage) && <button type="button" className={primary} onClick={() => newEntry()}>
                 <Plus size={16} />{t(staff ? 'newEntry' : 'newContribution')}
-            </button>
-            {staff && !draft && <>
+            </button>}
+            {canManage && !draft && <>
                 <button type="button" className={button} onClick={() => setCategoryEditor('new')}><Plus size={16} />{t('addCategory')}</button>
                 <button type="button" className={button} onClick={() => setDraft(categories)}><GripVertical size={16} />{t('editLayout')}</button>
                 {students.length > 1 && <button type="button" className={button} onClick={() => setTemplateOpen(true)}>{t('applyTemplate')}</button>}
@@ -160,9 +161,10 @@ export default function BoardProfile({ profile, students, entries, staff, loadin
                     {visible.map((item) => {
                         const items = entries.filter((entry) => item.key === 'archive'
                             ? entry.archived
-                            : !entry.archived && (entry.category === item.id || (!entry.category && item.key === entry.category_key)))
+                            : !entry.archived && (entry.category === item.id || (!entry.category && item.key === entry.category_key)
+                                || (staff && !canManage && item.key === 'shortGoals')))
                         if (item.key === 'history') items.sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
-                        return <Tile key={item.id} category={item} entries={items} profile={profile} columns={columns} staff={staff}
+                        return <Tile key={item.id} category={item} entries={items} profile={profile} columns={columns} staff={staff} canManage={canManage}
                             editing={Boolean(draft)} editingCollapsed={draft ? item.collapsed : (collapsed[item.id] ?? item.collapsed)}
                             toggle={() => draft ? adjustCategory(item.id, { collapsed: !item.collapsed })
                                 : setCollapsed({ ...collapsed, [item.id]: !(collapsed[item.id] ?? item.collapsed) })}
@@ -195,8 +197,8 @@ export default function BoardProfile({ profile, students, entries, staff, loadin
     </section>
 }
 
-function Tile({ category, entries, profile, columns, staff, editing, editingCollapsed, toggle, edit, add, resize }: {
-    category: Category; entries: Entry[]; profile: Profile; columns: number; staff: boolean; editing: boolean;
+function Tile({ category, entries, profile, columns, staff, canManage, editing, editingCollapsed, toggle, edit, add, resize }: {
+    category: Category; entries: Entry[]; profile: Profile; columns: number; staff: boolean; canManage: boolean; editing: boolean;
     editingCollapsed: boolean; toggle: () => void; edit: () => void; add: () => void; resize: (change: Partial<Category>) => void
 }) {
     const t = useTranslations('LessonBoard')
@@ -204,7 +206,7 @@ function Tile({ category, entries, profile, columns, staff, editing, editingColl
     const { setNodeRef, setActivatorNodeRef, attributes, listeners, transform, transition, isDragging } =
         useSortable({ id: category.id, disabled: !editing })
     const Icon = icons[category.icon] ?? Folder
-    const canAdd = category.key !== 'archive' && (staff || STUDENT_CATEGORIES.includes(category.key))
+    const canAdd = category.key !== 'archive' && (staff ? canManage : STUDENT_CATEGORIES.includes(category.key))
     const width = Math.min(category.width, columns)
     const display = categoryLabel(t, category)
     const dragStyle = {
@@ -224,7 +226,7 @@ function Tile({ category, entries, profile, columns, staff, editing, editingColl
             {category.is_private && category.key !== 'privateNotes' && <Lock size={14} aria-label={t('privateCategory')} />}
             {!editing && canAdd && <button type="button" className="grid size-10 shrink-0 place-items-center rounded-lg hover:bg-white/60"
                 onClick={add} aria-label={t('newInCategory', { name: display })} title={t('newInCategory', { name: display })}><Plus size={17} /></button>}
-            {!editing && staff && <button type="button" className="grid size-10 shrink-0 place-items-center rounded-lg hover:bg-white/60"
+            {!editing && canManage && <button type="button" className="grid size-10 shrink-0 place-items-center rounded-lg hover:bg-white/60"
                 onClick={edit} aria-label={t('editNamedCategory', { name: display })} title={t('editNamedCategory', { name: display })}><Pencil size={15} /></button>}
             <button type="button" className="grid size-10 shrink-0 place-items-center rounded-lg hover:bg-white/60"
                 aria-expanded={!editingCollapsed} aria-label={t(editingCollapsed ? 'expand' : 'collapse', { name: display })} onClick={toggle}>

@@ -33,6 +33,7 @@ export type Profile = Student & {
     instruments: string[]
     next_lesson: string | null
     material_folder: string | null
+    can_manage: boolean
     categories: Category[]
 }
 

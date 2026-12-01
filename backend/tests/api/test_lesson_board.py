@@ -3,7 +3,7 @@ from uuid import uuid4
 import pytest
 from rest_framework.test import APIClient
 
-from apps.core.models import Family, Student, Studio, User
+from apps.core.models import Family, Student, Studio, Teacher, User
 from apps.lessons.models import StudentGoal
 from apps.resources.models import Resource
 
@@ -124,6 +124,30 @@ def test_legacy_goals_keep_identity_and_access(admin_user, student, teacher):
     assert moved.status_code == 200, moved.data
     assert moved.data["id"] == str(goal.pk)
     assert own.get(f"/api/lessons/goals/{goal.pk}/").data["status"] == "achieved"
+
+
+def test_previous_goal_does_not_authorize_the_rest_of_a_students_board(admin_user, student, studio):
+    former_user = User.objects.create_user(email="former@example.test", role="teacher")
+    former, _ = Teacher.objects.get_or_create(user=former_user, defaults={"studio": studio})
+    old = StudentGoal.objects.create(student=student, teacher=former, title="Legacy lesson goal")
+    admin = client_for(admin_user)
+    private = create_entry(admin, student, categories(admin, student.pk)["privateNotes"])
+    address = f"{ENTRIES}{private['id']}/"
+    former_client = client_for(former_user)
+    previous_profile = profile(former_client, student.pk)
+    assert previous_profile["can_manage"] is False
+    assert {row["key"] for row in previous_profile["categories"]} == {"shortGoals", "archive"}
+    assert [row["id"] for row in list_entries(former_client, student=str(student.pk))] == [
+        str(old.pk)
+    ]
+    assert former_client.get(address).status_code == 404
+    assert former_client.get(f"{STUDENTS}{student.pk}/materials/").status_code == 404
+    assert (
+        former_client.patch(
+            f"{ENTRIES}{old.pk}/", {"title": "Edited goal"}, format="json"
+        ).status_code
+        == 200
+    )
 
 
 def test_student_contributions_and_comment_timestamps(admin_user, student):

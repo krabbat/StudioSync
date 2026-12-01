@@ -33,8 +33,8 @@ def require_staff(request):
         raise PermissionDenied()
 
 
-def get_student(request, raw_id=None, *, lock=False):
-    queryset = board_students(request)
+def get_student(request, raw_id=None, *, lock=False, include_legacy=False):
+    queryset = board_students(request, include_legacy=include_legacy)
     if raw_id not in (None, "me"):
         student_id = serializers.UUIDField().run_validation(raw_id)
         queryset = queryset.filter(pk=student_id)
@@ -52,11 +52,11 @@ class BoardStudentViewSet(viewsets.ViewSet):
 
     def list(self, request):
         require_staff(request)
-        students = board_students(request).select_related("user")
+        students = board_students(request, include_legacy=True).select_related("user")
         return Response([{"id": s.pk, "name": s.user.get_full_name()} for s in students])
 
     def retrieve(self, request, pk=None):
-        student = get_student(request, pk)
+        student = get_student(request, pk, include_legacy=True)
         ensure_categories(student)
         categories = student.board_categories.filter(retired=False)
         lessons = Lesson.objects.filter(
@@ -65,6 +65,7 @@ class BoardStudentViewSet(viewsets.ViewSet):
             Q(student=student) | Q(participants__student=student) | Q(band__in=student.bands.all())
         )
         folder_id = None
+        can_manage = request.user.role in BOARD_STAFF
         if request.user.role == "student" or request.user.role == "admin":
             folder_id = (
                 ResourceFolder.objects.filter(
@@ -79,6 +80,9 @@ class BoardStudentViewSet(viewsets.ViewSet):
             categories = categories.filter(is_private=False)
         if request.user.role == "teacher":
             lessons = lessons.filter(teacher=request.user.teacher_profile)
+            can_manage = board_students(request).filter(pk=student.pk).exists()
+            if not can_manage:
+                categories = categories.filter(key__in=["shortGoals", "archive"], is_private=False)
         return Response(
             {
                 "id": student.pk,
@@ -89,6 +93,7 @@ class BoardStudentViewSet(viewsets.ViewSet):
                 .values_list("scheduled_start", flat=True)
                 .first(),
                 "material_folder": folder_id,
+                "can_manage": can_manage,
                 "categories": BoardCategorySerializer(categories, many=True).data,
             }
         )
@@ -255,7 +260,9 @@ class BoardEntryViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewse
         if self.action == "list":
             student = self.request.query_params.get("student")
             if student:
-                entries = entries.filter(student=get_student(self.request, student))
+                entries = entries.filter(
+                    student=get_student(self.request, student, include_legacy=True)
+                )
             selected = self.request.query_params.get("status")
             if selected:
                 entries = entries.filter(status=selected)
@@ -278,7 +285,7 @@ class BoardEntryViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewse
 
     def locked_entry(self):
         entry = self.get_object()
-        get_student(self.request, entry.student_id, lock=True)
+        get_student(self.request, entry.student_id, lock=True, include_legacy=entry.legacy)
         return self.get_object()
 
     @transaction.atomic
@@ -286,6 +293,8 @@ class BoardEntryViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewse
         entry = self.locked_entry()
         if request.user.role == "student" and (entry.legacy or entry.author_id != request.user.pk):
             raise PermissionDenied()
+        if {"category", "material_ids"} & set(request.data) and request.user.role == "teacher":
+            get_student(request, entry.student_id)
         serializer = self.get_serializer(
             entry,
             data=request.data,

@@ -45,8 +45,9 @@ export default function BoardEntryEditor({ detail, profile, students, initialStu
             ? !detail || item.is_private === detail.is_private
             : STUDENT_CATEGORIES.includes(item.key)))
     const selected = categories.find((item) => item.id === category)
-    const retired = Boolean(detail?.category && !categories.some((item) => item.id === detail.category))
-    const canSubmit = Boolean(student && title.trim() && (detail || selected) && (!retired || archive || selected))
+    const canManage = Boolean(staff && selectedProfile?.can_manage)
+    const retired = Boolean(canManage && detail?.category && !categories.some((item) => item.id === detail.category))
+    const canSubmit = Boolean(student && title.trim() && (detail || (selected && (!staff || canManage))) && (!retired || archive || selected))
 
     async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
@@ -60,8 +61,8 @@ export default function BoardEntryEditor({ detail, profile, students, initialStu
             Object.assign(payload, {
                 status, priority, target_date: due || null,
                 progress_percentage: progress === '' ? null : Number(progress), archived: archive,
-                material_ids: materials.map((item) => item.id),
             })
+            if (canManage) payload.material_ids = materials.map((item) => item.id)
         }
         try {
             const response = detail
@@ -95,13 +96,14 @@ export default function BoardEntryEditor({ detail, profile, students, initialStu
                     {t('entryTitle')}
                     <input className={control} required maxLength={200} value={title} onChange={(event) => setTitle(event.target.value)} />
                 </label>
-                {(staff || !detail) && <label className="grid gap-1 text-sm font-medium">
+                {(canManage || !detail) && <label className="grid gap-1 text-sm font-medium">
                     {t('category')}
                     <select className={control} required={!detail} value={selected ? category : ''} onChange={(event) => setCategory(event.target.value)}>
                         <option value="">{detail ? t('keepCategory') : t('chooseCategory')}</option>
                         {categories.map((item) => <option key={item.id} value={item.id}>{categoryLabel(t, item)}</option>)}
                     </select>
                 </label>}
+                {staff && !detail && selectedProfile && !canManage && <p role="status" className="text-sm text-gray-600">{t('accessDenied')}</p>}
                 {(detail?.is_private || selected?.is_private) && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{t('privateEntry')}</p>}
                 <label className="grid gap-1 text-sm font-medium">
                     {t('description')}
@@ -135,7 +137,7 @@ export default function BoardEntryEditor({ detail, profile, students, initialStu
                     <input type="checkbox" checked={archive} onChange={(event) => setArchive(event.target.checked)} />
                     {t('archived')}
                 </label>}
-                {staff && selectedProfile && <MaterialPicker student={selectedProfile.id} selected={materials} changed={setMaterials} />}
+                {canManage && selectedProfile && <MaterialPicker student={selectedProfile.id} selected={materials} changed={setMaterials} />}
                 {failure && <p role="alert" className="text-sm text-red-700">{failure}</p>}
                 <div className="flex flex-wrap justify-end gap-2">
                     <button className={button} type="button" onClick={close}>{t('cancel')}</button>
