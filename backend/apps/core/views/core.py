@@ -947,13 +947,14 @@ class ReportsExportView(APIView):
             headers = ["student", "goal", "status", "progress", "target_date"]
             from apps.lessons.models import StudentGoal
 
-            goals = StudentGoal.objects.none()
+            legacy_goals = StudentGoal.objects.filter(legacy=True, is_private=False)
+            goals = legacy_goals.none()
             if studio:
-                goals = StudentGoal.objects.filter(student__studio=studio).select_related(
+                goals = legacy_goals.filter(student__studio=studio).select_related(
                     "student__user"
                 )
             elif hasattr(user, "teacher_profile"):
-                goals = StudentGoal.objects.filter(teacher=user.teacher_profile).select_related(
+                goals = legacy_goals.filter(teacher=user.teacher_profile).select_related(
                     "student__user"
                 )
 

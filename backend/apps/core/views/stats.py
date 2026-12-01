@@ -232,7 +232,7 @@ class DashboardStatsView(APIView):
 
                 # Check for practice-related goals
                 practice_goal_obj = student.goals.filter(
-                    title__icontains="Practice", status="active"
+                    title__icontains="Practice", status="active", legacy=True, is_private=False,
                 ).first()
 
                 if practice_goal_obj and practice_goal_obj.progress_percentage is not None:

@@ -124,6 +124,9 @@ class RecurringPatternAdmin(admin.ModelAdmin):
 class StudentGoalAdmin(admin.ModelAdmin):
     """Django Admin interface for StudentGoal model"""
 
+    def get_queryset(self, request):
+        return super().get_queryset(request).filter(legacy=True, is_private=False)
+
     list_display = [
         "title",
         "student",

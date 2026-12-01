@@ -421,6 +421,15 @@ class StudentGoalSerializer(serializers.ModelSerializer):
         read_only_fields = ["teacher", "created_at"]
         extra_kwargs = {"student": {"required": False}}
 
+    def validate_student(self, student):
+        from .board_access import board_students
+
+        if self.instance and student.pk != self.instance.student_id and self.instance.category_id:
+            raise serializers.ValidationError("The goal is already part of a lesson board.")
+        if not board_students(self.context["request"]).filter(pk=student.pk).exists():
+            raise serializers.ValidationError("Student is outside your lesson board.")
+        return student
+
     def create(self, validated_data):
         # Auto-assign teacher and student based on role
         request = self.context.get("request")

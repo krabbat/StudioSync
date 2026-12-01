@@ -17,6 +17,7 @@ from rest_framework.response import Response
 
 from apps.core.tenancy import studios_for_request
 from apps.core.permissions import StaffWritePermission
+from apps.lessons.board_access import board_students
 from apps.lessons.models import Lesson, LessonPlan, StudentGoal
 from apps.lessons.serializers import (
     LessonCreateSerializer,
@@ -437,18 +438,17 @@ class StudentGoalViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         user = self.request.user
+        goals = StudentGoal.objects.filter(legacy=True, is_private=False)
+        goals = goals.filter(student__studio__in=studios_for_request(self.request))
 
-        if hasattr(user, "teacher_profile") and user.teacher_profile:
+        if user.role == "teacher" and hasattr(user, "teacher_profile"):
             # Teacher: Goals for their students only
-            return StudentGoal.objects.filter(teacher=user.teacher_profile)
-        elif hasattr(user, "student_profile") and user.student_profile:
+            return goals.filter(teacher=user.teacher_profile, student__studio_id=user.teacher_profile.studio_id)
+        elif user.role == "student" and hasattr(user, "student_profile"):
             # Student: Their own goals
-            return StudentGoal.objects.filter(student=user.student_profile)
+            return goals.filter(student=user.student_profile)
         elif user.role == "admin":
-            from apps.core.models import Student
-
-            students = Student.objects.filter(studio__in=studios_for_request(self.request))
-            return StudentGoal.objects.filter(student__in=students)
+            return goals.filter(student__in=board_students(self.request))
         else:
             return StudentGoal.objects.none()
 
