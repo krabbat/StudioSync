@@ -1,341 +1,180 @@
 'use client'
 
-import { useTranslations } from 'next-intl'
-import { useGoals, useUsers } from '@/hooks/useDashboardData'
-import { Target, CheckCircle, Clock, AlertCircle, Plus, X, Loader2, Award, TrendingUp, Calendar } from 'lucide-react'
-import { useState } from 'react'
-import api from '@/services/api'
-import { toast } from 'react-hot-toast'
+import Link from 'next/link'
+import { useRouter, useSearchParams } from 'next/navigation'
+import { useFormatter, useTranslations } from 'next-intl'
+import { Suspense, useEffect, useState } from 'react'
+import { ArrowRight, Lock, Plus } from 'lucide-react'
 import { useUser } from '@/contexts/UserContext'
+import api from '@/services/api'
+import BoardEntryDetail from './BoardEntryDetail'
+import BoardEntryEditor from './BoardEntryEditor'
+import BoardProfile from './BoardProfile'
+import {
+    STATUSES, STUDENTS, boardHref, button, control, entryCategory, fetchEntries, fetchProfile, primary,
+    type Entry, type EntryPage, type Profile, type Student,
+} from './board'
 
 export default function GoalsPage() {
-    const tr = useTranslations('Goals')
-    const { goals, loading, refetch } = useGoals()
-    const { users } = useUsers()
+    return <Suspense fallback={null}><LessonBoard /></Suspense>
+}
+
+function LessonBoard() {
+    const t = useTranslations('LessonBoard')
+    const format = useFormatter()
+    const params = useSearchParams()
+    const router = useRouter()
     const { currentUser } = useUser()
-    const [isModalOpen, setIsModalOpen] = useState(false)
-    const [creating, setCreating] = useState(false)
-    const [filterStatus, setFilterStatus] = useState<string>('all')
+    const studentRole = currentUser?.role === 'student'
+    const staff = currentUser?.role === 'admin' || currentUser?.role === 'teacher'
+    const profileId = studentRole ? 'me' : staff ? params.get('student') ?? '' : ''
+    const entryId = params.get('entry')
+    const [selected, setSelected] = useState('')
+    const [status, setStatus] = useState('')
+    const [page, setPage] = useState(1)
+    const [students, setStudents] = useState<Student[]>([])
+    const [studentsFailed, setStudentsFailed] = useState(false)
+    const [profile, setProfile] = useState<{ requested: string; data?: Profile }>()
+    const [board, setBoard] = useState<{ key: string; data?: EntryPage }>()
+    const [revision, setRevision] = useState(0)
+    const [newCategory, setNewCategory] = useState<string | null>(null)
 
-    const [formData, setFormData] = useState({
-        title: '',
-        description: '',
-        student: '',
-        target_date: '',
-        status: 'active'
-    })
+    useEffect(() => {
+        if (!staff) return
+        const abort = new AbortController()
+        void api.get<Student[]>(STUDENTS, { signal: abort.signal }).then(({ data }) => setStudents(data), () => {
+            if (!abort.signal.aborted) setStudentsFailed(true)
+        })
+        return () => abort.abort()
+    }, [staff])
 
-    const isStudent = currentUser?.role === 'student'
+    useEffect(() => {
+        if (!profileId) return
+        const abort = new AbortController()
+        void fetchProfile(profileId, abort.signal).then((data) => setProfile({ requested: profileId, data }), () => {
+            if (!abort.signal.aborted) setProfile({ requested: profileId })
+        })
+        return () => abort.abort()
+    }, [profileId, revision])
 
-    const getStatusColor = (status: string) => {
-        switch (status) {
-            case 'achieved': return 'text-green-700 bg-green-50 border-green-200'
-            case 'abandoned': return 'text-red-700 bg-red-50 border-red-200'
-            default: return 'text-blue-700 bg-blue-50 border-blue-200'
+    const studentFilter = profileId || selected
+    const statusFilter = profileId ? '' : status
+    const pageNumber = profileId ? 1 : page
+    const requestKey = [profileId ? 'profile' : 'overview', studentFilter, statusFilter, pageNumber, revision].join(':')
+
+    useEffect(() => {
+        if (!staff && !studentRole) return
+        const abort = new AbortController()
+        async function load() {
+            try {
+                const first = await fetchEntries(studentFilter, statusFilter, pageNumber, abort.signal)
+                if (!profileId) {
+                    setBoard({ key: requestKey, data: first })
+                    return
+                }
+                const entries: Entry[] = [...first.results]
+                let nextPage = first.next
+                let index = 2
+                while (nextPage) {
+                    const next = await fetchEntries(studentFilter, '', index, abort.signal)
+                    entries.push(...next.results)
+                    nextPage = next.next
+                    index++
+                }
+                setBoard({ key: requestKey, data: { count: entries.length, next: null, results: entries } })
+            } catch {
+                if (!abort.signal.aborted) setBoard({ key: requestKey })
+            }
         }
-    }
+        void load()
+        return () => abort.abort()
+    }, [staff, studentRole, profileId, studentFilter, statusFilter, pageNumber, requestKey])
 
-    const getStatusIcon = (status: string) => {
-        switch (status) {
-            case 'achieved': return <CheckCircle className="w-5 h-5 sm:w-6 sm:h-6 text-green-600" />
-            case 'abandoned': return <AlertCircle className="w-5 h-5 sm:w-6 sm:h-6 text-red-600" />
-            default: return <Target className="w-5 h-5 sm:w-6 sm:h-6 text-blue-600" />
-        }
-    }
+    const refresh = () => setRevision((value) => value + 1)
+    const activeProfile = profile?.requested === profileId ? profile.data : undefined
+    const list = board?.key === requestKey ? board.data : undefined
+    const listLoading = board?.key !== requestKey
 
-    const handleSubmit = async (e: React.FormEvent) => {
-        e.preventDefault()
-        setCreating(true)
-
-        const submitData: any = { ...formData }
-        
-        // Convert empty strings to null for optional fields (specifically dates)
-        if (submitData.target_date === '') {
-            submitData.target_date = null
-        }
-        if (submitData.description === null) {
-            submitData.description = ''
-        }
-
-        if (isStudent) {
-            delete submitData.student
-        }
-
-        try {
-            await api.post('/lessons/goals/', submitData)
-            toast.success(tr('created'))
-            setIsModalOpen(false)
-            setFormData({ title: '', description: '', student: '', target_date: '', status: 'active' })
-            refetch()
-        } catch (error) {
-            console.error(error)
-            toast.error(tr('createFailed'))
-        } finally {
-            setCreating(false)
-        }
-    }
-
-    const filteredGoals = filterStatus === 'all'
-        ? goals
-        : goals.filter((goal: any) => goal.status === filterStatus)
-
-    const statusFilters = [
-        { value: 'all', label: tr('all'), icon: Target },
-        { value: 'active', label: tr('active'), icon: TrendingUp },
-        { value: 'achieved', label: tr('achieved'), icon: Award },
-        { value: 'abandoned', label: tr('abandoned'), icon: AlertCircle }
-    ]
-
-    if (loading) {
-        return (
-            <div className="flex flex-col items-center justify-center py-20">
-                <Loader2 className="w-10 h-10 text-[var(--color-primary)] animate-spin mb-4" />
-                <p className="text-gray-500 font-bold tracking-wider uppercase text-xs">{tr('loadingGoals')}</p>
-            </div>
-        )
-    }
-
-    return (
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-            {/* Header */}
-            <div>
-                <h1 className="text-2xl md:text-4xl font-bold text-gray-900">{tr('studentGoals')}</h1>
-                <p className="text-sm text-gray-600 mt-1">{tr('trackStudentProgressAndAchievements')}</p>
-            </div>
-
-            {/* Create Button */}
-            <button
-                onClick={() => setIsModalOpen(true)}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[var(--color-primary)] text-white rounded-lg hover:bg-[var(--color-primary-hover)] transition-colors font-medium shadow-sm"
-            >
-                <Plus className="w-5 h-5" />
-                {tr('createGoal')}
-            </button>
-
-            {/* Stats Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white rounded-lg border border-gray-200 p-4">
-                    <p className="text-xs font-medium text-gray-600 uppercase">{tr('totalGoals')}</p>
-                    <p className="text-2xl font-bold text-gray-900 mt-1">{goals.length}</p>
-                </div>
-                <div className="bg-white rounded-lg border border-gray-200 p-4">
-                    <p className="text-xs font-medium text-gray-600 uppercase">{tr('active')}</p>
-                    <p className="text-2xl font-bold text-blue-600 mt-1">
-                        {goals.filter((g: any) => g.status === 'active').length}
-                    </p>
-                </div>
-                <div className="bg-white rounded-lg border border-gray-200 p-4">
-                    <p className="text-xs font-medium text-gray-600 uppercase">{tr('achieved')}</p>
-                    <p className="text-2xl font-bold text-green-600 mt-1">
-                        {goals.filter((g: any) => g.status === 'achieved').length}
-                    </p>
-                </div>
-                <div className="bg-white rounded-lg border border-gray-200 p-4">
-                    <p className="text-xs font-medium text-gray-600 uppercase">{tr('avgProgress')}</p>
-                    <p className="text-2xl font-bold text-gray-900 mt-1">
-                        {goals.length > 0
-                            ? Math.round(goals.reduce((acc: number, g: any) => acc + g.progress_percentage, 0) / goals.length)
-                            : 0}%
-                    </p>
-                </div>
-            </div>
-
-            {/* Filters */}
-            <div className="flex gap-2 overflow-x-auto pb-2">
-                {statusFilters.map(filter => {
-                    const Icon = filter.icon
-                    return (
-                        <button
-                            key={filter.value}
-                            onClick={() => setFilterStatus(filter.value)}
-                            className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-colors ${
-                                filterStatus === filter.value
-                                    ? 'bg-[var(--color-primary)] text-white'
-                                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                            }`}
-                        >
-                            <Icon className="w-4 h-4" />
-                            {filter.label}
-                        </button>
-                    )
-                })}
-            </div>
-
-            {/* Goals Grid */}
-            {filteredGoals.length > 0 ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {filteredGoals.map((goal: any) => (
-                        <div key={goal.id} className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow">
-                            <div className="flex items-start justify-between mb-3">
-                                <div className="w-12 h-12 bg-gray-50 rounded-lg flex items-center justify-center border border-gray-200">
-                                    {getStatusIcon(goal.status)}
-                                </div>
-                                <div className="text-right">
-                                    <div className="text-xl font-bold text-gray-900">{goal.progress_percentage}%</div>
-                                    <div className="w-16 h-1.5 bg-gray-100 rounded-full overflow-hidden mt-1">
-                                        <div
-                                            className="h-full bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-primary-hover)] rounded-full transition-all"
-                                            style={{ width: `${goal.progress_percentage}%` }}
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-
-                            <h3 className="font-semibold text-gray-900 mb-2 line-clamp-2">{goal.title}</h3>
-                            <p className="text-sm text-gray-600 mb-3 line-clamp-2">{goal.description}</p>
-
-                            <div className="space-y-2 mb-3 pb-3 border-b border-gray-100">
-                                <div className="flex items-center gap-2 text-xs text-gray-600">
-                                    <div className="w-1.5 h-1.5 bg-blue-500 rounded-full"></div>
-                                    <span className="font-medium">{goal.student_name}</span>
-                                </div>
-                                {goal.target_date && (
-                                    <div className="flex items-center gap-2 text-xs text-gray-600">
-                                        <Calendar className="w-3.5 h-3.5" />
-                                        <span className="font-medium">
-                                            Target: {new Date(goal.target_date).toLocaleDateString()}
-                                        </span>
-                                    </div>
-                                )}
-                            </div>
-
-                            <div>
-                                <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded text-xs font-semibold uppercase border ${getStatusColor(goal.status)}`}>
-                                    {goal.status === 'achieved' && <Award className="w-3 h-3" />}
-                                    {goal.status}
-                                </span>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            ) : (
-                <div className="bg-white rounded-lg border border-gray-200 p-12 text-center">
-                    <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center mx-auto mb-4">
-                        <Target className="w-8 h-8 text-gray-400" />
-                    </div>
-                    <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                        {filterStatus === 'all' ? 'No goals yet' : `No ${filterStatus} goals`}
-                    </h3>
-                    <p className="text-sm text-gray-600 mb-4">
-                        {filterStatus === 'all'
-                            ? 'Create your first goal to start tracking student progress'
-                            : 'Try selecting a different filter or create a new goal'}
-                    </p>
-                    {filterStatus === 'all' && (
-                        <button
-                            onClick={() => setIsModalOpen(true)}
-                            className="px-6 py-2 bg-[var(--color-primary)] text-white rounded-lg hover:bg-[var(--color-primary-hover)] transition-colors font-medium"
-                        >
-                            {tr('createGoal')}
-                        </button>
-                    )}
-                </div>
-            )}
-
-            {/* Create Goal Modal */}
-            {isModalOpen && (
-                <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-                    <div className="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
-                        <div className="flex items-center justify-between p-6 border-b border-gray-200">
-                            <h2 className="text-xl font-bold text-gray-900">{tr('createNewGoal')}</h2>
-                            <button
-                                onClick={() => setIsModalOpen(false)}
-                                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-                            >
-                                <X className="w-5 h-5" />
-                            </button>
-                        </div>
-
-                        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">{tr('goalTitle')}</label>
-                                <input
-                                    type="text"
-                                    required
-                                    className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
-                                    value={formData.title}
-                                    onChange={e => setFormData({ ...formData, title: e.target.value })}
-                                    placeholder={tr('eGMasterCMajorScale')}
-                                />
-                            </div>
-
-                            {!isStudent && (
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">{tr('student')}</label>
-                                    <select
-                                        required
-                                        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
-                                        value={formData.student}
-                                        onChange={e => setFormData({ ...formData, student: e.target.value })}
-                                    >
-                                        <option value="">{tr('selectAStudent')}</option>
-                                        {users.filter((u: any) => u.role === 'student').map((student: any) => (
-                                            <option key={student.id} value={student.student_profile?.id || student.id}>
-                                                {student.first_name} {student.last_name}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                            )}
-
-                            {isStudent && (
-                                <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">{tr('student')}</label>
-                                    <div className="w-full px-3 py-2 bg-gray-50 border border-gray-200 rounded-lg text-gray-600">
-                                        {currentUser?.full_name} (You)
-                                    </div>
-                                    <p className="text-xs text-gray-500 mt-1">{tr('goalWillBeAssignedToYou')}</p>
-                                </div>
-                            )}
-
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">{tr('targetDate')}</label>
-                                <input
-                                    type="date"
-                                    className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
-                                    value={formData.target_date}
-                                    onChange={e => setFormData({ ...formData, target_date: e.target.value })}
-                                />
-                            </div>
-
-                            <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">{tr('description')}</label>
-                                <textarea
-                                    rows={3}
-                                    className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
-                                    value={formData.description}
-                                    onChange={e => setFormData({ ...formData, description: e.target.value })}
-                                    placeholder={tr('detailsAboutTheGoal')}
-                                />
-                            </div>
-
-                            <div className="flex gap-3 pt-4">
-                                <button
-                                    type="button"
-                                    onClick={() => setIsModalOpen(false)}
-                                    className="flex-1 px-4 py-2 border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium"
-                                >
-                                    {tr('cancel')}
-                                </button>
-                                <button
-                                    type="submit"
-                                    disabled={creating}
-                                    className="flex-1 px-4 py-2 bg-[var(--color-primary)] text-white rounded-lg hover:bg-[var(--color-primary-hover)] transition-colors font-medium disabled:opacity-50 flex items-center justify-center gap-2"
-                                >
-                                    {creating ? (
-                                        <>
-                                            <Loader2 className="w-4 h-4 animate-spin" />
-                                            {tr('creating')}
-                                        </>
-                                    ) : (
-                                        'Create Goal'
-                                    )}
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            )}
+    if (!currentUser) return <p className="p-3 text-sm" role="status">{t('loading')}</p>
+    if (!staff && !studentRole) return <p className="p-3 text-sm" role="alert">{t('accessDenied')}</p>
+    if (profileId && !activeProfile) {
+        const failed = profile?.requested === profileId
+        return <div className="space-y-2 p-3">
+            {staff && <Link className={button} href={boardHref()}>{t('overview')}</Link>}
+            <p role={failed ? 'alert' : 'status'}>{t(failed ? 'loadFailed' : 'loading')}</p>
         </div>
-    )
+    }
+
+    return <>
+        {activeProfile ? <BoardProfile key={activeProfile.id} profile={activeProfile} students={students}
+            entries={list?.results ?? []} staff={staff} loadingEntries={listLoading} entriesFailed={!listLoading && !list}
+            changeStudent={(id) => router.push(boardHref(id))} newEntry={(category) => setNewCategory(category ?? '')} refresh={refresh} />
+            : <section className="space-y-3 p-3">
+                <h1 className="text-xl font-semibold">{t('overview')}</h1>
+                <div className="flex flex-wrap items-center gap-2">
+                    <select className={control} aria-label={t('student')} value={selected} onChange={(event) => {
+                        setSelected(event.target.value)
+                        setPage(1)
+                    }}>
+                        <option value="">{t('allStudents')}</option>
+                        {students.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}
+                    </select>
+                    <button className={button} type="button" disabled={!selected} onClick={() => router.push(boardHref(selected))}>
+                        {t('openProfile')}
+                    </button>
+                    <button className={primary} type="button" disabled={students.length === 0} onClick={() => setNewCategory('')}>
+                        <Plus size={16} />{t('newEntry')}
+                    </button>
+                </div>
+                {studentsFailed && <p role="alert" className="text-sm text-red-700">{t('loadFailed')}</p>}
+                <div className="flex flex-wrap gap-1" aria-label={t('status')}>
+                    {['', ...STATUSES].map((item) => <button key={item} type="button" aria-pressed={status === item}
+                        className={status === item ? primary : button} onClick={() => { setStatus(item); setPage(1) }}>
+                        {item ? t(`statuses.${item}`) : t('allStatuses')}
+                    </button>)}
+                </div>
+                {listLoading ? <p role="status" className="text-sm text-gray-600">{t('loading')}</p>
+                    : !list ? <p role="alert" className="text-sm text-red-700">{t('loadFailed')}</p>
+                        : list.results.length === 0 ? <p className="rounded-lg border bg-white p-3 text-sm">{t('noEntries')}</p>
+                            : <div className="overflow-x-auto rounded-lg border bg-white">
+                                <div className="min-w-[34rem]">
+                                    <div className="grid grid-cols-[1fr_1.7fr_1.2fr_.8fr_1fr_auto] items-center gap-2 border-b bg-gray-50 px-3 py-2 text-sm font-medium text-gray-600" aria-hidden="true">
+                                        <span>{t('student')}</span><span>{t('entryTitle')}</span><span>{t('category')}</span>
+                                        <span>{t('status')}</span><span>{t('lastChanged')}</span>
+                                        <span className="w-4" />
+                                    </div>
+                                    <ul className="divide-y">
+                                        {list.results.map((entry) => <li key={entry.id}>
+                                            <Link href={boardHref(entry.student, entry.id)}
+                                                className="grid min-h-11 grid-cols-[1fr_1.7fr_1.2fr_.8fr_1fr_auto] items-center gap-2 px-3 py-2 text-sm hover:bg-gray-50">
+                                                <span className="break-words">{entry.student_name}</span>
+                                                <span className="flex items-center gap-1 font-medium">
+                                                    {entry.is_private && <Lock size={14} className="shrink-0 text-amber-800" aria-label={t('privateCategory')} />}
+                                                    <span className="min-w-0 break-words">{entry.title}</span>
+                                                </span>
+                                                <span className="break-words">{entryCategory(t, entry)}</span>
+                                                <span>{entry.status ? t(`statuses.${entry.status}`) : '–'}</span>
+                                                <time dateTime={entry.updated_at} className="text-xs text-gray-600">{format.dateTime(new Date(entry.updated_at), {
+                                                    dateStyle: 'medium', timeStyle: 'short',
+                                                })}</time>
+                                                <ArrowRight size={16} className="text-gray-500" aria-hidden />
+                                            </Link>
+                                        </li>)}
+                                    </ul>
+                                </div>
+                            </div>}
+                {(page > 1 || list?.next) && <nav aria-label={t('pages')} className="flex gap-2">
+                    <button className={button} type="button" disabled={page === 1 || listLoading} onClick={() => setPage(page - 1)}>{t('previous')}</button>
+                    <button className={button} type="button" disabled={!list?.next || listLoading} onClick={() => setPage(page + 1)}>{t('next')}</button>
+                </nav>}
+            </section>}
+        {newCategory !== null && <BoardEntryEditor profile={activeProfile} students={students} initialStudent={activeProfile?.id ?? selected}
+            initialCategory={newCategory} staff={staff} close={() => setNewCategory(null)} saved={(data) => {
+                setNewCategory(null)
+                refresh()
+                router.push(boardHref(staff ? data.student : undefined, data.id))
+            }} />}
+        {activeProfile && entryId && <BoardEntryDetail key={entryId} id={entryId} profile={activeProfile} staff={staff}
+            changed={refresh} close={() => router.replace(boardHref(staff ? activeProfile.id : undefined), { scroll: false })} />}
+    </>
 }
