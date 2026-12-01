@@ -43,7 +43,7 @@ export default function BoardProfile({ profile, students, entries, staff, loadin
     const [copyFrom, setCopyFrom] = useState('')
     const [saving, setSaving] = useState(false)
     const gridRef = useRef<HTMLDivElement>(null)
-    const [columns, setColumns] = useState(1)
+    const [columns, setColumns] = useState(2)
     const categories = draft ?? overrides ?? profile.categories
     const visible = draft ? categories : categories.filter((item) => !item.hidden)
     const canManage = staff && profile.can_manage
@@ -55,7 +55,11 @@ export default function BoardProfile({ profile, students, entries, staff, loadin
     useEffect(() => {
         const grid = gridRef.current
         if (!grid) return
-        const observer = new ResizeObserver(([entry]) => setColumns(Math.max(1, Math.floor((entry.contentRect.width + 12) / 280))))
+        // Use pairs of grid tracks so standard width-2 tiles never leave a spare track.
+        const observer = new ResizeObserver(([entry]) => {
+            const pairs = Math.max(1, Math.round((entry.contentRect.width + 12) / 560))
+            setColumns(pairs * 2)
+        })
         observer.observe(grid)
         return () => observer.disconnect()
     }, [])

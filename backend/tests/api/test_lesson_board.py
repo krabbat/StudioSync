@@ -50,6 +50,22 @@ def list_entries(client, **params):
     return response.data["results"]
 
 
+def test_category_default_size_and_custom_size(admin_user, student):
+    admin = client_for(admin_user)
+    rows = profile(admin, student.pk)["categories"]
+    assert rows and all(row["width"] == row["height"] == 2 for row in rows)
+    response = admin.post(
+        CATEGORIES, {"student": str(student.pk), "name": "Custom"}, format="json"
+    )
+    assert response.status_code == 201, response.data
+    assert response.data["width"] == response.data["height"] == 2
+    changed = admin.patch(
+        f"{CATEGORIES}{response.data['id']}/", {"width": 1, "height": 3}, format="json"
+    )
+    assert changed.status_code == 200, changed.data
+    assert changed.data["width"] == 1 and changed.data["height"] == 3
+
+
 def test_private_notes_never_escape_student_family_or_studio_scope(admin_user, student, studio):
     admin = client_for(admin_user)
     own = client_for(student.user)
