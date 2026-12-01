@@ -24,6 +24,8 @@ type Prompt = {
 const sides = ['left', 'right'] as const
 const folderApi = '/resources/folders/'
 const libraryApi = '/resources/library/'
+// Keep all nine actions compact in landscape without reducing touch height.
+const toolbarButton = 'min-h-11 min-w-11 shrink-0 gap-1 px-2 text-xs font-semibold whitespace-nowrap'
 
 export default function MaterialManager({ close, refreshLibrary, initialMove }: {
     close: () => void; refreshLibrary: () => void; initialMove?: MaterialFile | null
@@ -274,28 +276,28 @@ export default function MaterialManager({ close, refreshLibrary, initialMove }: 
             {reports.length > 0 && <div role="status" className="mx-2 mb-1 max-h-24 shrink-0 overflow-y-auto rounded border bg-white p-2 text-sm">
                 {reports.map((message, index) => <p key={index}>{message}</p>)}
             </div>}
-            <footer className="flex shrink-0 flex-wrap gap-1 border-t bg-white p-2">
+            <footer className="flex min-w-0 shrink-0 flex-nowrap gap-1 overflow-x-auto overscroll-x-contain border-t bg-white p-2">
                 <input ref={uploadInput} type="file" multiple hidden onChange={event => {
                     if (event.target.files) upload(event.target.files, panes[active].folder)
                     event.target.value = ''
                 }} />
-                <Button className={touchButton} variant="outline" disabled={!ready || !canWrite(panes[active].folder)}
+                <Button className={toolbarButton} variant="outline" disabled={!ready || !canWrite(panes[active].folder)}
                     onClick={() => uploadInput.current?.click()}><Upload className="size-4" />{t('uploadShort')}</Button>
-                <Button className={touchButton} variant="outline" disabled={!ready || !canWrite(panes[active].folder)}
+                <Button className={toolbarButton} variant="outline" disabled={!ready || !canWrite(panes[active].folder)}
                     onClick={createFolder}><FolderPlus className="size-4" />{t('newFolder')}</Button>
-                <Button className={touchButton} variant="outline" disabled={!ready || !selection.some(row => row.kind === 'resource')}
+                <Button className={toolbarButton} variant="outline" disabled={!ready || !selection.some(row => row.kind === 'resource')}
                     onClick={download}><Download className="size-4" />{t('download')}</Button>
-                <Button className={touchButton} variant="outline" disabled={!ready || single?.kind !== 'resource'}
+                <Button className={toolbarButton} variant="outline" disabled={!ready || single?.kind !== 'resource'}
                     onClick={() => { if (single?.kind === 'resource') setPreview(single.item) }}><Eye className="size-4" />{t('preview')}</Button>
-                <Button className={touchButton} variant="outline" disabled={!transferReady}
-                    onClick={() => transfer(movable, targetPane.folder, 'copy')}><Copy className="size-4" />{t('copy')} <kbd className="hidden lg:inline">F5</kbd></Button>
-                <Button className={touchButton} variant="outline" disabled={!transferReady}
-                    onClick={() => transfer(movable, targetPane.folder, 'move')}><ArrowRight className="size-4" />{t('move')} <kbd className="hidden lg:inline">F6</kbd></Button>
-                <Button className={touchButton} variant="outline" disabled={!ready || !single || !isMovable(single)}
+                <Button className={toolbarButton} variant="outline" disabled={!transferReady}
+                    onClick={() => transfer(movable, targetPane.folder, 'copy')}><Copy className="size-4" />{t('copy')} <kbd className="hidden [@media(pointer:fine)]:inline">F5</kbd></Button>
+                <Button className={toolbarButton} variant="outline" disabled={!transferReady}
+                    onClick={() => transfer(movable, targetPane.folder, 'move')}><ArrowRight className="size-4" />{t('move')} <kbd className="hidden [@media(pointer:fine)]:inline">F6</kbd></Button>
+                <Button className={toolbarButton} variant="outline" disabled={!ready || !single || !isMovable(single)}
                     onClick={rename}><Pencil className="size-4" />{t('rename')}</Button>
-                <Button className={touchButton} variant="outline" disabled={!ready || !shareable}
+                <Button className={toolbarButton} variant="outline" disabled={!ready || !shareable}
                     onClick={() => { if (single?.kind === 'folder') setSharing(single.item) }}><ShieldCheck className="size-4" />{t('sharing')}</Button>
-                <Button className={touchButton} variant="outline" disabled={!ready || !movable.length}
+                <Button className={toolbarButton} variant="outline" disabled={!ready || !movable.length}
                     onClick={remove}><Trash2 className="size-4" />{t('delete')}</Button>
             </footer>
             {drag.dragging && <div className="pointer-events-none fixed z-50 rounded-lg border border-primary bg-white px-3 py-2 text-sm shadow-lg"
