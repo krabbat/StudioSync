@@ -4,7 +4,7 @@ import PrivateImage from '@/components/PrivateImage'
 import { useTranslations } from 'next-intl'
 import { useState, useRef, useEffect, KeyboardEvent, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { User, Building2, Bell, Palette, Mail, Camera, Wand2, Check, Server, Eye, EyeOff, Save, Loader2, Music, X, Plus, ShieldAlert, Database, Globe, DollarSign, MapPin, ChevronLeft } from 'lucide-react'
+import { User, Building2, Palette, Mail, Camera, Wand2, Check, Server, Eye, EyeOff, Save, Loader2, Music, X, Plus, ShieldAlert, Database, Globe, DollarSign, MapPin, ChevronLeft } from 'lucide-react'
 import { useUser } from '@/contexts/UserContext'
 import api from '@/services/api'
 import { toast } from 'react-hot-toast'
@@ -41,9 +41,10 @@ function GeneralSettingsContents() {
 
     // Direct Administration links must switch tabs even while this page is mounted.
     useEffect(() => {
-        const tab = searchParams.get('tab')
+        const requestedTab = searchParams.get('tab')
+        const tab = requestedTab === 'notifications' ? 'communication' : requestedTab
         if (currentUser?.role === 'student') {
-            setActiveTab(tab && ['appearance', 'notifications', 'communication', 'security'].includes(tab) ? tab : 'appearance')
+            setActiveTab(tab && ['appearance', 'communication', 'security'].includes(tab) ? tab : 'appearance')
         } else {
             setActiveTab(tab || 'profile')
         }
@@ -110,23 +111,7 @@ function GeneralSettingsContents() {
         email_lessons: currentUser?.preferences?.communication?.email_lessons ?? true,
         email_messages: currentUser?.preferences?.communication?.email_messages ?? true,
         email_payments: currentUser?.preferences?.communication?.email_payments ?? true,
-        sms_reminders: currentUser?.preferences?.communication?.sms_reminders ?? true,
-        reminder_hours: currentUser?.preferences?.communication?.reminder_hours ?? 24,
         auto_confirm_lessons: currentUser?.preferences?.communication?.auto_confirm_lessons ?? false
-    })
-
-    // Notification settings
-    const [notifSettings, setNotifSettings] = useState({
-        push_enabled: currentUser?.preferences?.notifications?.push_enabled ?? true,
-        email_enabled: currentUser?.preferences?.notifications?.email_enabled ?? true,
-        sms_enabled: currentUser?.preferences?.notifications?.sms_enabled ?? false,
-        lesson_reminders: currentUser?.preferences?.notifications?.lesson_reminders ?? true,
-        payment_alerts: currentUser?.preferences?.notifications?.payment_alerts ?? true,
-        new_messages: currentUser?.preferences?.notifications?.new_messages ?? true,
-        student_updates: currentUser?.preferences?.notifications?.student_updates ?? true,
-        quiet_hours_enabled: currentUser?.preferences?.notifications?.quiet_hours_enabled ?? false,
-        quiet_start: currentUser?.preferences?.notifications?.quiet_start ?? '22:00',
-        quiet_end: currentUser?.preferences?.notifications?.quiet_end ?? '08:00'
     })
 
     // Appearance settings
@@ -274,10 +259,9 @@ function GeneralSettingsContents() {
         { id: 'studio', label: t('tabStudio'), icon: Building2, roles: ['admin'] },
         { id: 'communication', label: t('tabCommunication'), icon: Mail },
         { id: 'appearance', label: t('tabAppearance'), icon: Palette },
-        { id: 'notifications', label: t('tabNotifications'), icon: Bell },
         { id: 'technical', label: t('tabTechnical'), icon: Server, roles: ['admin'] },
         { id: 'maintenance', label: t('tabMaintenance'), icon: Database, roles: ['admin'] },
-    ].filter(tab => currentUser?.role !== 'student' || ['appearance', 'notifications', 'communication', 'security'].includes(tab.id))
+    ].filter(tab => currentUser?.role !== 'student' || ['appearance', 'communication', 'security'].includes(tab.id))
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
@@ -525,7 +509,9 @@ function GeneralSettingsContents() {
             } else {
                 const updatedPreferences = {
                     ...currentUser?.preferences,
-                    [settingsType.toLowerCase()]: settings
+                    [settingsType.toLowerCase()]: settingsType === 'Communication'
+                        ? { ...currentUser?.preferences?.communication, ...settings }
+                        : settings
                 }
 
                 const response = await api.patch('/core/users/me/', {
@@ -1006,23 +992,6 @@ function GeneralSettingsContents() {
                                 </div>
 
                                 <div>
-                                    <h3 className="text-sm font-semibold text-gray-900 mb-3">{t('smsSettings')}</h3>
-                                    <label className="flex items-center justify-between p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors mb-3">
-                                        <span className="text-sm text-gray-700">{t('sendSMSReminders')}</span>
-                                        <input type="checkbox" checked={commSettings.sms_reminders} onChange={e => setCommSettings({ ...commSettings, sms_reminders: e.target.checked })} className="w-4 h-4 text-primary rounded focus:ring-primary" />
-                                    </label>
-                                    <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">{t('reminderTiming')}</label>
-                                        <select value={commSettings.reminder_hours} onChange={e => setCommSettings({ ...commSettings, reminder_hours: Number(e.target.value) })} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
-                                            <option value={1}>{t('reminderHoursBefore', {count: 1})}</option>
-                                            <option value={3}>{t('reminderHoursBefore', {count: 3})}</option>
-                                            <option value={24}>{t('reminderHoursBefore', {count: 24})}</option>
-                                            <option value={48}>{t('reminderHoursBefore', {count: 48})}</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div>
                                     <h3 className="text-sm font-semibold text-gray-900 mb-3">{t('automation')}</h3>
                                     <label className="flex items-start justify-between p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
                                         <div className="flex-1 pr-4">
@@ -1103,76 +1072,6 @@ function GeneralSettingsContents() {
 
                                 <div className="pt-4 border-t border-gray-200">
                                     <button onClick={() => handleSaveSettings('Appearance', appearanceSettings)} disabled={loading} className="flex items-center gap-2 px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors font-medium disabled:opacity-50">
-                                        {loading ? <><Loader2 className="w-4 h-4 animate-spin" />{t('saving')}</> : <><Save className="w-4 h-4" />{t('saveChanges')}</>}
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
-                    {/* Notifications Tab */}
-                    {activeTab === 'notifications' && (
-                        <div className="max-w-2xl">
-                            <h2 className="text-lg font-semibold text-gray-900 mb-6">{t('notificationSettings')}</h2>
-                            <div className="space-y-6">
-                                <div>
-                                    <h3 className="text-sm font-semibold text-gray-900 mb-3">{t('notificationChannels')}</h3>
-                                    <div className="space-y-2">
-                                        {[
-                                            { key: 'push_enabled', label: t('notifyPush'), desc: t('notifyPushDescription') },
-                                            { key: 'email_enabled', label: t('notifyEmail'), desc: t('notifyEmailDescription') },
-                                            { key: 'sms_enabled', label: t('notifySms'), desc: t('notifySmsDescription') }
-                                        ].map(item => (
-                                            <label key={item.key} className="flex items-start justify-between p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
-                                                <div className="flex-1 pr-4">
-                                                    <span className="text-sm text-gray-700 block">{item.label}</span>
-                                                    <span className="text-xs text-gray-500">{item.desc}</span>
-                                                </div>
-                                                <input type="checkbox" checked={notifSettings[item.key as keyof typeof notifSettings] as boolean} onChange={e => setNotifSettings({ ...notifSettings, [item.key]: e.target.checked })} className="w-4 h-4 text-primary rounded focus:ring-primary mt-0.5" />
-                                            </label>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <h3 className="text-sm font-semibold text-gray-900 mb-3">{t('notificationTypes')}</h3>
-                                    <div className="space-y-2">
-                                        {[
-                                            { key: 'lesson_reminders', label: t('notifyTypeLessonReminders') },
-                                            { key: 'payment_alerts', label: t('notifyTypePaymentAlerts') },
-                                            { key: 'new_messages', label: t('notifyTypeNewMessages') },
-                                            { key: 'student_updates', label: t('notifyTypeStudentUpdates') }
-                                        ].map(item => (
-                                            <label key={item.key} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
-                                                <span className="text-sm text-gray-700">{item.label}</span>
-                                                <input type="checkbox" checked={notifSettings[item.key as keyof typeof notifSettings] as boolean} onChange={e => setNotifSettings({ ...notifSettings, [item.key]: e.target.checked })} className="w-4 h-4 text-primary rounded focus:ring-primary" />
-                                            </label>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <h3 className="text-sm font-semibold text-gray-900 mb-3">{t('quietHours')}</h3>
-                                    <label className="flex items-center justify-between p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors mb-3">
-                                        <span className="text-sm text-gray-700">{t('enableQuietHours')}</span>
-                                        <input type="checkbox" checked={notifSettings.quiet_hours_enabled} onChange={e => setNotifSettings({ ...notifSettings, quiet_hours_enabled: e.target.checked })} className="w-4 h-4 text-primary rounded focus:ring-primary" />
-                                    </label>
-                                    {notifSettings.quiet_hours_enabled && (
-                                        <div className="grid grid-cols-2 gap-4 pl-4">
-                                            <div>
-                                                <label className="block text-xs font-medium text-gray-700 mb-1">{t('startTime')}</label>
-                                                <input type="time" value={notifSettings.quiet_start} onChange={e => setNotifSettings({ ...notifSettings, quiet_start: e.target.value })} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
-                                            </div>
-                                            <div>
-                                                <label className="block text-xs font-medium text-gray-700 mb-1">{t('endTime')}</label>
-                                                <input type="time" value={notifSettings.quiet_end} onChange={e => setNotifSettings({ ...notifSettings, quiet_end: e.target.value })} className="w-full px-3 py-2 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-
-                                <div className="pt-4 border-t border-gray-200">
-                                    <button onClick={() => handleSaveSettings('Notifications', notifSettings)} disabled={loading} className="flex items-center gap-2 px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors font-medium disabled:opacity-50">
                                         {loading ? <><Loader2 className="w-4 h-4 animate-spin" />{t('saving')}</> : <><Save className="w-4 h-4" />{t('saveChanges')}</>}
                                     </button>
                                 </div>
