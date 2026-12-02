@@ -70,6 +70,10 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
     const immersive = useMaterialSurface(dialog, fullscreen, !embedded)
     const scroll = useRef<HTMLDivElement>(null)
     const anchor = useRef<Anchor>({ page: 1, fraction: 0 })
+    const fingerCount = useRef(0)
+    const lastScroll = useRef(-Infinity)
+    const scrollFrame = useRef(0)
+    const scrollBusy = () => fingerCount.current > 0 || performance.now() - lastScroll.current < 180
     const [pdf, setPdf] = useState<PDFDocumentProxy>()
     const [dimensions, setDimensions] = useState<Dimensions[]>([])
     const [error, setError] = useState(false)
@@ -97,17 +101,48 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
     useEffect(() => {
         const element = scroll.current
         if (!element) return
+        const trackTouch = (event: TouchEvent) => {
+            fingerCount.current = event.touches.length
+            // Include the start of inertial scrolling after releasing the finger.
+            lastScroll.current = performance.now()
+        }
+        const cancelTouch = () => {
+            fingerCount.current = 0
+            lastScroll.current = performance.now()
+        }
+        element.addEventListener('touchstart', trackTouch, { passive: true })
+        element.addEventListener('touchend', trackTouch, { passive: true })
+        element.addEventListener('touchcancel', cancelTouch, { passive: true })
         const observer = new ResizeObserver(([entry]) => {
             const { width, height } = entry.contentRect
             if (width > 0 && height > 0) setBounds(previous =>
                 previous.width === width && previous.height === height ? previous : { width, height })
         })
         observer.observe(element)
-        return () => observer.disconnect()
+        return () => {
+            observer.disconnect()
+            element.removeEventListener('touchstart', trackTouch)
+            element.removeEventListener('touchend', trackTouch)
+            element.removeEventListener('touchcancel', cancelTouch)
+            cancelAnimationFrame(scrollFrame.current)
+            scrollFrame.current = 0
+        }
     }, [])
 
     useEffect(() => {
         const abort = new AbortController()
+        let dimensionTimer: ReturnType<typeof setTimeout> | undefined
+        let pendingDimensions: Dimensions[] | undefined
+        const publishDimensions = () => {
+            if (abort.signal.aborted || !pendingDimensions) return
+            if (scrollBusy()) {
+                dimensionTimer = setTimeout(publishDimensions, 180)
+                return
+            }
+            setDimensions(pendingDimensions)
+            pendingDimensions = undefined
+            dimensionTimer = undefined
+        }
         void (async () => {
             const blob = await fetchMaterialBlob(file, abort.signal)
             const document = await loadMaterialPdf(blob, abort.signal)
@@ -131,10 +166,16 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
                     if (old.width !== size.width || old.height !== size.height) changed = true
                     sizes[offset + index] = size
                 })
-                if (changed) setDimensions(sizes.slice())
+                if (changed) {
+                    pendingDimensions = sizes.slice()
+                    if (dimensionTimer === undefined) publishDimensions()
+                }
             }
         })().catch(() => { if (!abort.signal.aborted) setError(true) })
-        return () => abort.abort()
+        return () => {
+            abort.abort()
+            if (dimensionTimer !== undefined) clearTimeout(dimensionTimer)
+        }
     }, [file])
 
     const pageElement = (number: number) =>
@@ -156,12 +197,31 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
         anchor.current = { page: low, fraction: Math.max(0, Math.min(1, (top - element.offsetTop) / Math.max(1, element.offsetHeight))) }
         setPage(low)
     }
-    // Preserve the reader's page and relative vertical position when resizing or zooming.
+    const onScroll = () => {
+        lastScroll.current = performance.now()
+        if (scrollFrame.current) return
+        scrollFrame.current = requestAnimationFrame(() => {
+            scrollFrame.current = 0
+            updatePage()
+        })
+    }
+    const previousLayout = useRef({ bounds, fit, zoom })
+    // Background page measurements must never interrupt native scrolling.
+    // Explicit zoom/fit changes still preserve the reading anchor; a viewport
+    // resize may restore it only when no finger or momentum scroll is active.
     useLayoutEffect(() => {
+        const previous = previousLayout.current
+        previousLayout.current = { bounds, fit, zoom }
+        const explicitChange = previous.fit !== fit || previous.zoom !== zoom
+        if (!explicitChange && scrollBusy()) return
         const root = scroll.current
         const saved = anchor.current
         const element = root?.querySelector<HTMLDivElement>(`[data-pdf-page="${saved.page}"]`)
-        if (root && root.clientHeight && element) root.scrollTop = element.offsetTop + saved.fraction * element.offsetHeight
+        if (root && root.clientHeight && element) {
+            const next = element.offsetTop + saved.fraction * element.offsetHeight
+            // Even writing the existing scrollTop can stop WebKit momentum.
+            if (Math.abs(root.scrollTop - next) > 1) root.scrollTop = next
+        }
     }, [dimensions, bounds, fit, zoom])
 
     const goToPage = (number: number) => {
@@ -177,7 +237,7 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
     const gestures = useMaterialPdfGestures(scroll, zoom, changeZoom, audioControls, marks.drawingActive)
     const content = <div ref={fullscreen} className="relative h-full w-full overflow-hidden overscroll-none bg-neutral-900">
         <div ref={scroll} tabIndex={0}
-            onScroll={updatePage}
+            onScroll={onScroll}
             onKeyDown={event => {
                 if (event.target !== event.currentTarget) return
                 if (event.key === 'ArrowLeft' || event.key === 'PageUp') { event.preventDefault(); changePage(-1) }
