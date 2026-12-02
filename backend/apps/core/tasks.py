@@ -189,7 +189,11 @@ def send_email_async(subject, to_email, template_name, context, from_email=None,
 
         # Render HTML body
         html_content = render_to_string(template_name, context)
-        text_content = strip_tags(html_content)
+        text_content = context.get("plain_text") if template_name in (
+            "emails/lesson_scheduled.html", "emails/lesson_reminder.html"
+        ) else None
+        if text_content is None:
+            text_content = strip_tags(html_content)
 
         # Configure connection if settings found in DB
         connection = None
@@ -236,6 +240,7 @@ def check_upcoming_lessons():
     from django.utils import timezone
 
     from apps.lessons.models import Lesson
+    from apps.lessons.lesson_email import lesson_email_content
     from apps.notifications.models import Notification
 
     now = timezone.now()
@@ -279,19 +284,11 @@ def check_upcoming_lessons():
 
                 # Send Email (respecting prefs)
                 if user.wants_notification("lesson_reminder", "email"):
-                    context = {
-                        "instructor_name": lesson.teacher.user.get_full_name(),
-                        "lesson_start_time": lesson.scheduled_start.strftime("%A, %B %d at %I:%M %p"),
-                        "location": lesson.location,
-                        "student_name": lesson.student.user.get_full_name(),
-                        "instrument": lesson.student.instrument,
-                        "duration_minutes": lesson.duration_minutes,
-                        "lesson_url": f"{settings.FRONTEND_BASE_URL}/dashboard/lessons/{lesson.id}",
-                    }
+                    subject, context = lesson_email_content(lesson, user, reminder=True)
 
                     async_task(
                         send_email_async,
-                        "Lesson Reminder 🎵",
+                        subject,
                         user.email,
                         "emails/lesson_reminder.html",
                         context,
