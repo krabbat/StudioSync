@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { setLocale } from '@/i18n/actions';
 import Link from 'next/link';
 import { useUser } from '@/contexts/UserContext';
+import api from '@/services/api';
 import { useFeatureFlags } from '@/hooks/useFeatureFlags';
 import {
     User,
@@ -33,6 +34,10 @@ export default function SettingsHubPage() {
         startSavingLanguage(async () => {
             try {
                 await setLocale(language);
+                if (currentUser) {
+                    const { data } = await api.patch('/core/users/me/', { preferences: { language } });
+                    if (data.id === currentUser.id) setCurrentUser(data);
+                }
             } catch {
                 setLanguageSaveFailed(true);
             }
@@ -112,7 +117,7 @@ const SECTIONS = [
     },
 ];
 
-    const { currentUser } = useUser();
+    const { currentUser, setCurrentUser } = useUser();
     const { flags } = useFeatureFlags();
 
     const visible = SECTIONS.filter(
