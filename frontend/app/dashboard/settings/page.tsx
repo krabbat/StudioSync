@@ -10,7 +10,6 @@ import {
     User,
     Building2,
     Palette,
-    Bell,
     Mail,
     Server,
     Database,
@@ -67,13 +66,6 @@ const SECTIONS = [
         description: tr('sectionAppearanceDescription'),
         icon: Palette,
         href: '/dashboard/settings/general/?tab=appearance',
-        roles: ['admin', 'teacher', 'student', 'parent'],
-    },
-    {
-        title: tr('sectionNotifications'),
-        description: tr('sectionNotificationsDescription'),
-        icon: Bell,
-        href: '/dashboard/settings/general/?tab=notifications',
         roles: ['admin', 'teacher', 'student', 'parent'],
     },
     {
