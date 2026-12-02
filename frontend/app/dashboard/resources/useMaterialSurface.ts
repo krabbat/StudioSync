@@ -2,6 +2,14 @@
 
 import { useEffect, useState, type RefObject } from 'react'
 
+// iPadOS reserves a downward swipe for exiting native fullscreen. A fixed viewport
+// (including a Home Screen web app) avoids competing with that system gesture.
+function allowsNativeFullscreen(target: HTMLElement) {
+    const appleTouch = /iPad|iPhone|iPod/i.test(navigator.userAgent) ||
+        (navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform || navigator.userAgent))
+    return !appleTouch && Boolean(document.fullscreenEnabled && target.requestFullscreen)
+}
+
 /** One immersive surface per open material session. Keep the page behind it stationary. */
 export function useMaterialSurface(dialog: RefObject<HTMLDialogElement | null>, surface: RefObject<HTMLDivElement | null>, enabled = true) {
     const [available, setAvailable] = useState(false)
@@ -17,13 +25,13 @@ export function useMaterialSurface(dialog: RefObject<HTMLDialogElement | null>, 
         roots.forEach(root => { root.style.overflow = 'hidden'; root.style.overscrollBehavior = 'none' })
         element.showModal()
         const sync = () => {
-            setAvailable(Boolean(document.fullscreenEnabled && target.requestFullscreen))
+            setAvailable(allowsNativeFullscreen(target))
             setFullscreen(document.fullscreenElement === target)
         }
         document.addEventListener('fullscreenchange', sync)
         sync()
         const frame = requestAnimationFrame(() => {
-            if (document.fullscreenEnabled && target.requestFullscreen && navigator.userActivation?.isActive) {
+            if (allowsNativeFullscreen(target) && navigator.userActivation?.isActive) {
                 void target.requestFullscreen().catch(() => undefined)
             }
         })
@@ -43,7 +51,7 @@ export function useMaterialSurface(dialog: RefObject<HTMLDialogElement | null>, 
         const target = surface.current
         if (!target) return
         if (document.fullscreenElement === target) void document.exitFullscreen().catch(() => undefined)
-        else if (document.fullscreenEnabled && target.requestFullscreen) void target.requestFullscreen().catch(() => undefined)
+        else if (allowsNativeFullscreen(target)) void target.requestFullscreen().catch(() => undefined)
     }
     return { available, fullscreen, toggleFullscreen }
 }
