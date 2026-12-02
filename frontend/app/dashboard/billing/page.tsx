@@ -621,8 +621,8 @@ export default function BillingPage() {
                     </div>
 
                     {/* Invoices List */}
-                    <details className="bg-white rounded-[2rem] border border-gray-100 shadow-2xl overflow-hidden">
-                        <summary className="cursor-pointer px-6 py-4 font-semibold">Rechnungen ({filteredInvoices.length})</summary>
+                    <section className="bg-white rounded-[2rem] border border-gray-100 shadow-2xl overflow-hidden">
+                        <h2 className="px-6 py-4 font-semibold">{tr('invoices')} ({filteredInvoices.length})</h2>
                         {/* Desktop Table View */}
                         <div className="hidden md:block overflow-x-auto custom-scrollbar">
                             <table className="w-full border-separate border-spacing-0">
@@ -857,7 +857,7 @@ export default function BillingPage() {
                                 </div>
                             </div>
                         )}
-                    </details>
+                    </section>
                 </>
             )}
 
