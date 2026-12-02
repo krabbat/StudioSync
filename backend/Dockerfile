@@ -7,6 +7,8 @@ RUN apk add --no-cache \
     musl-dev \
     postgresql-dev \
     postgresql-client \
+    poppler-utils \
+    font-dejavu \
     linux-headers \
     curl
 

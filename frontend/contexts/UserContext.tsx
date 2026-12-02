@@ -3,6 +3,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { refreshAccessToken } from '@/services/tokenRefresh.mjs'
+import { clearMaterialThumbnailCache } from '@/lib/materialThumbnailCache'
 
 export type UserRole = 'admin' | 'teacher' | 'student' | 'parent'
 
@@ -60,6 +61,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
             const refresh = localStorage.getItem('refreshToken')
             if (!token && !refresh) {
                 if (generation.current === version) {
+                    clearMaterialThumbnailCache()
                     setCurrentUser(null); setConnectionError(false); setIsLoading(false)
                 }
                 return
@@ -87,6 +89,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
                     if (localStorage.getItem('refreshToken') === refresh || !localStorage.getItem('refreshToken')) {
                         localStorage.removeItem('accessToken')
                         localStorage.removeItem('refreshToken')
+                        clearMaterialThumbnailCache()
                         setCurrentUser(null);setConnectionError(false)
                     } else {
                         setConnectionError(true)
@@ -110,6 +113,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         const storageChanged = (event:StorageEvent) => {
             if (event.key === 'refreshToken' && !localStorage.getItem('refreshToken')) {
                 generation.current++
+                clearMaterialThumbnailCache()
                 setCurrentUser(null);setConnectionError(false);setIsLoading(false)
             } else if (event.key === 'accessToken') resume()
         }
@@ -166,6 +170,7 @@ export function UserProvider({ children }: { children: React.ReactNode }) {
         const refresh = localStorage.getItem('refreshToken')
         localStorage.removeItem('accessToken')
         localStorage.removeItem('refreshToken')
+        clearMaterialThumbnailCache()
         setCurrentUser(null)
         setConnectionError(false)
         setIsLoading(false)

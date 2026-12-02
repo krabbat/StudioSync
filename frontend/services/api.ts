@@ -1,5 +1,6 @@
 import axios from 'axios'
 import { refreshAccessToken } from './tokenRefresh.mjs'
+import { clearMaterialThumbnailCache } from '@/lib/materialThumbnailCache'
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL || '/api'
 
@@ -44,6 +45,7 @@ api.interceptors.response.use(
                     localStorage.getItem('refreshToken') === attemptedRefresh) {
                     localStorage.removeItem('accessToken')
                     localStorage.removeItem('refreshToken')
+                    clearMaterialThumbnailCache()
                     window.location.href = '/login'
                 }
                 return Promise.reject(refreshError)

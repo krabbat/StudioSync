@@ -854,7 +854,7 @@ function ResourceLibrary() {
                                 {view.list ? <ResourceIcon type={type} /> :
                                     <span className={`relative flex w-full shrink-0 items-center justify-center overflow-hidden rounded-lg ${compactTiles ? 'h-16 sm:h-20' : 'aspect-[210/297]'}`}>
                                         {currentUser && resource.file_url && (type === 'pdf' || type === 'image')
-                                            ? <MaterialThumbnail key={JSON.stringify([currentUser.id, resource.updated_at, resource.file_url])}
+                                            ? <MaterialThumbnail key={JSON.stringify([currentUser.id, resource.id, resource.thumbnail_version ?? resource.file_version ?? resource.file_url])}
                                                 file={resource} kind={type} userId={currentUser.id}
                                                 fallback={<ResourceTileArt type={type} label={typeLabel(type)} />} />
                                             : <ResourceTileArt type={type} label={typeLabel(type)} compact={compactTiles}

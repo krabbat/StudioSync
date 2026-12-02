@@ -7,6 +7,7 @@ from .models import Resource, ResourceCheckout, ResourceFolder
 from .musicxml import check_musicxml
 from .uploads import validate_upload
 from .practice import material_file_version
+from .thumbnails import source_info, ThumbnailUnsupported
 
 
 def scope_studio_relations(fields, context, *names):
@@ -115,6 +116,7 @@ class ResourceSerializer(serializers.ModelSerializer):
     uploaded_by_name = serializers.SerializerMethodField()
     file_url = serializers.FileField(source="file", read_only=True)
     file_version = serializers.SerializerMethodField()
+    thumbnail_version = serializers.SerializerMethodField()
     is_musicxml = serializers.SerializerMethodField()
     folder_name = serializers.SerializerMethodField()
     can_edit = serializers.SerializerMethodField()
@@ -130,6 +132,7 @@ class ResourceSerializer(serializers.ModelSerializer):
             "file",
             "file_url",
             "file_version",
+            "thumbnail_version",
             "is_musicxml",
             "file_size",
             "can_edit",
@@ -162,6 +165,12 @@ class ResourceSerializer(serializers.ModelSerializer):
 
     def get_file_version(self, obj):
         return material_file_version(obj)
+
+    def get_thumbnail_version(self, obj):
+        try:
+            return source_info(obj)[1]
+        except ThumbnailUnsupported:
+            return None
 
     def get_fields(self):
         fields = super().get_fields()

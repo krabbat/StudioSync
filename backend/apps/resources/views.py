@@ -5,7 +5,7 @@ from pathlib import Path
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Q
-from django.http import Http404
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404
 from django.utils.functional import cached_property
 from django_filters.rest_framework import DjangoFilterBackend
@@ -27,6 +27,7 @@ from .operations import DeleteFields, TransferFields, delete_material, erase, su
 from .practice import MarkBatchFields, PlaybackFields, PracticePairFields, is_material_format, material_file_version
 from .serializers import ResourceFolderSerializer, ResourceSerializer
 from .uploads import MAX_BATCH_BYTES, MAX_BATCH_FILES, validate_upload
+from .thumbnails import ThumbnailBusy, ThumbnailUnsupported, get_thumbnail, source_info
 
 
 def detect_resource_type(file):
@@ -297,6 +298,32 @@ class ResourceViewSet(MaterialScope, viewsets.ModelViewSet):
             elif folder:
                 qs = qs.filter(folder_id=self.checked_uuid(folder))
         return qs
+
+    @action(detail=True, methods=["get"], url_path="thumbnail")
+    def thumbnail(self, request, pk=None):
+        # get_object applies the exact same studio/role/student grants as original media.
+        resource = self.get_object()
+        try:
+            _, version = source_info(resource)
+            etag = '"' + str(resource.pk) + "-" + version + '"'
+            if request.headers.get("If-None-Match") == etag:
+                response = HttpResponse(status=304)
+            else:
+                path, rendered_version = get_thumbnail(resource)
+                if version != rendered_version:
+                    raise ThumbnailBusy()
+                response = FileResponse(path.open("rb"), content_type="image/png")
+            response["ETag"] = etag
+        except ThumbnailUnsupported:
+            response = HttpResponse(status=415)
+        except (ThumbnailBusy, OSError):
+            response = HttpResponse(status=202)
+            response["Retry-After"] = "2"
+        response["Cache-Control"] = "private, no-store"
+        response["Vary"] = "Authorization"
+        response["X-Content-Type-Options"] = "nosniff"
+        response["Content-Security-Policy"] = "sandbox; default-src 'none'"
+        return response
 
     @action(detail=True, methods=["get", "put"])
     @transaction.atomic

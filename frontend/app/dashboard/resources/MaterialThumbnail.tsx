@@ -4,23 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import api from '@/services/api'
 import type { MaterialFile } from '@/lib/materialManager'
 import { fetchMaterialBlob, loadMaterialPdf } from './materialMedia'
+import { readCachedThumbnail, writeCachedThumbnail, forgetCachedThumbnail, thumbnailCacheEpoch } from '@/lib/materialThumbnailCache'
 
-const pdfThumbnails = new Map<string, Blob>()
-const MAX_THUMBNAIL_CACHE_BYTES = 32 * 1024 * 1024
-let thumbnailCacheBytes = 0
-
-function cacheThumbnail(key: string, thumbnail: Blob) {
-    if (thumbnail.size > MAX_THUMBNAIL_CACHE_BYTES) return
-    const previous = pdfThumbnails.get(key)
-    if (previous) { thumbnailCacheBytes -= previous.size; pdfThumbnails.delete(key) }
-    while (pdfThumbnails.size && (pdfThumbnails.size >= 100 || thumbnailCacheBytes + thumbnail.size > MAX_THUMBNAIL_CACHE_BYTES)) {
-        const oldest = pdfThumbnails.keys().next().value!
-        thumbnailCacheBytes -= pdfThumbnails.get(oldest)!.size
-        pdfThumbnails.delete(oldest)
-    }
-    pdfThumbnails.set(key, thumbnail)
-    thumbnailCacheBytes += thumbnail.size
-}
 const previewSlots = Array.from({ length: 4 }, () => Promise.resolve())
 let nextSlot = 0
 
@@ -62,6 +47,63 @@ async function makePdfThumbnail(blob: Blob, signal: AbortSignal, pixelWidth: num
     }
 }
 
+function waitForRetry(signal: AbortSignal, delay: number) {
+    return new Promise<void>((resolve, reject) => {
+        if (signal.aborted) { reject(signal.reason); return }
+        const onAbort = () => { window.clearTimeout(timer); reject(signal.reason) }
+        const timer = window.setTimeout(() => {
+            signal.removeEventListener('abort', onAbort)
+            resolve()
+        }, delay)
+        signal.addEventListener('abort', onAbort, { once: true })
+    })
+}
+
+async function retrieveThumbnail(file: MaterialFile, kind: 'pdf' | 'image', userId: string, signal: AbortSignal) {
+    const epoch = thumbnailCacheEpoch()
+    const cacheKey = JSON.stringify([userId, file.id])
+    let timeout: ReturnType<typeof setTimeout> | undefined
+    let cached = await Promise.race([
+        readCachedThumbnail(cacheKey, epoch),
+        new Promise<undefined>(resolve => { timeout = setTimeout(() => resolve(undefined), 1800) }),
+    ]).finally(() => { if (timeout !== undefined) clearTimeout(timeout) })
+    const current = () => !signal.aborted && epoch === thumbnailCacheEpoch()
+    for (let attempt = 0; attempt < 12 && current(); attempt++) {
+        const response = await api.get<Blob>(`/resources/library/${file.id}/thumbnail/`, {
+            responseType: 'blob', signal, timeout: 30000,
+            headers: cached ? { 'If-None-Match': cached.etag } : {},
+            validateStatus: status => [200, 202, 304, 415].includes(status),
+        })
+        if (!current()) return
+        if (response.status === 304 && cached) return cached.blob
+        if (response.status === 304) { cached = undefined; continue }
+        if (response.status === 202) {
+            await waitForRetry(signal, Math.min(3500, 1000 + attempt * 400) + Math.random() * 350)
+            continue
+        }
+        if (response.status === 200) {
+            const blob = response.data
+            if (blob?.type !== 'image/png' || !blob.size) return
+            const etag = response.headers.etag
+            if (etag && current()) void writeCachedThumbnail(cacheKey, { etag, blob }, epoch)
+            return blob
+        }
+        // Unusual/encrypted PDFs or image formats the server cannot decode
+        // retain the previous protected local-render fallback. Never fall
+        // back on 401/403/404 or on temporary capacity errors.
+        await forgetCachedThumbnail(cacheKey, epoch)
+        if (!current()) return
+        const original = await fetchMaterialBlob(file, signal)
+        if (!current()) return
+        if (kind === 'pdf') {
+            const thumbnail = await makePdfThumbnail(original, signal, 1536)
+            return current() ? thumbnail ?? undefined : undefined
+        }
+        if (/^image\\/(png|jpeg|gif|webp|avif|bmp)$/i.test(original.type)) return original
+        return
+    }
+}
+
 export function MaterialThumbnail({ file, kind, userId, fallback }: {
     file: MaterialFile
     kind: 'pdf' | 'image'
@@ -69,57 +111,41 @@ export function MaterialThumbnail({ file, kind, userId, fallback }: {
     fallback: React.ReactNode
 }) {
     const element = useRef<HTMLSpanElement>(null)
-    const [pixelWidth, setPixelWidth] = useState(0)
+    const latestFile = useRef(file)
+    latestFile.current = file
     const [preview, setPreview] = useState<{ key: string; url: string } | null>(null)
-    const key = JSON.stringify([userId, file.id, file.updated_at, file.file_url, kind, kind === 'pdf' ? pixelWidth : 0])
+    const key = JSON.stringify([userId, file.id, file.thumbnail_version ?? file.file_version ?? file.file_url, kind])
     useEffect(() => {
-        const target = element.current
-        if (!target || kind !== 'pdf') return
-        const measure = () => {
-            const width = target.getBoundingClientRect().width
-            if (width <= 0) return
-            // Use at least 2x supersampling for thin staff lines, with bucketed sizes.
-            setPixelWidth(Math.min(1536, Math.max(512, Math.ceil(width * Math.max(2, window.devicePixelRatio || 1) / 128) * 128)))
-        }
-        const resize = new ResizeObserver(measure)
-        resize.observe(target)
-        window.addEventListener('resize', measure)
-        measure()
-        return () => { resize.disconnect(); window.removeEventListener('resize', measure) }
-    }, [kind])
-    useEffect(() => {
-        if (!element.current || (kind === 'pdf' && !pixelWidth)) return
+        if (!element.current) return
         const abort = new AbortController()
         let objectUrl = ''
+        const target = element.current
+        const snapshot = latestFile.current
         const observer = new IntersectionObserver(([entry]) => {
             if (!entry.isIntersecting) return
             observer.disconnect()
             schedulePreview(async () => {
-                abort.signal.throwIfAborted()
-                let thumbnail = kind === 'pdf' ? pdfThumbnails.get(key) : undefined
-                if (thumbnail) {
-                    const { data } = await api.get<MaterialFile>(`/resources/library/${file.id}/`, { signal: abort.signal })
-                    if (data.updated_at !== file.updated_at || data.file_url !== file.file_url) return
-                } else {
-                    const blob = await fetchMaterialBlob(file, abort.signal)
-                    thumbnail = kind === 'pdf' ? await makePdfThumbnail(blob, abort.signal, pixelWidth) ?? undefined : blob
-                    if (kind === 'image' && thumbnail && !/^image\/(png|jpeg|gif|webp|avif|bmp)$/i.test(thumbnail.type)) return
-                    if (kind === 'pdf' && thumbnail && !abort.signal.aborted) {
-                        cacheThumbnail(key, thumbnail)
+                if (abort.signal.aborted) return
+                try {
+                    const thumbnail = await retrieveThumbnail(snapshot, kind, userId, abort.signal)
+                    if (!thumbnail || abort.signal.aborted) return
+                    objectUrl = URL.createObjectURL(thumbnail)
+                    setPreview({ key, url: objectUrl })
+                } catch (error) {
+                    const status = (error as { response?: { status?: number } })?.response?.status
+                    if ([401, 403, 404].includes(status ?? 0)) {
+                        void forgetCachedThumbnail(JSON.stringify([userId, snapshot.id]), thumbnailCacheEpoch())
                     }
                 }
-                if (!thumbnail || abort.signal.aborted) return
-                objectUrl = URL.createObjectURL(thumbnail)
-                setPreview({ key, url: objectUrl })
             })
-        })
-        observer.observe(element.current)
+        }, { rootMargin: '320px 0px' })
+        observer.observe(target)
         return () => {
             observer.disconnect()
             abort.abort()
             if (objectUrl) URL.revokeObjectURL(objectUrl)
         }
-    }, [file, kind, key, pixelWidth])
+    }, [key, kind, userId])
     const ready = preview?.key === key
     return <span ref={element} className="flex h-full min-w-0 w-full items-center justify-center overflow-hidden bg-white">
         {preview && ready ? <img src={preview.url} alt="" draggable={false} decoding="async" onError={() => setPreview(null)}
