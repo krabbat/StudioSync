@@ -87,7 +87,6 @@ export default function LessonsPage() {
 
     const { bands } = useBands({ page_size: 100 })
 
-    const [selectedLessons, setSelectedLessons] = useState<string[]>([])
     const [filterStatus, setFilterStatus] = useState('all')
     const [searchQuery, setSearchQuery] = useState('')
     const [dateRange, setDateRange] = useState<{ start: string; end: string }>({ start: '', end: '' })
@@ -317,12 +316,6 @@ export default function LessonsPage() {
         )
     }
 
-    const toggleLesson = (id: string) => {
-        setSelectedLessons(prev =>
-            prev.includes(id) ? prev.filter(lid => lid !== id) : [...prev, id]
-        )
-    }
-
     // Filter Logic
     const filteredLessons = typedLessons.filter(lesson => {
         if (viewMode === 'my_lessons' && lesson.teacher_name !== currentTeacherName) return false
@@ -382,7 +375,6 @@ export default function LessonsPage() {
             if (response.data?.icloud_synced === false) {
                 toast.error(actionsT('icloudNotUpdated'))
             }
-            setSelectedLessons(previous => previous.filter(id => id !== lessonId))
             setDeleteTarget(null)
             setShowLessonModal(false)
             setEditingLessonId(null)
@@ -505,20 +497,6 @@ export default function LessonsPage() {
                     <table className="w-full border-separate border-spacing-0">
                         <thead className="bg-gray-50/50">
                             <tr>
-                                <th className="px-6 py-5 text-left w-4">
-                                    <input
-                                        type="checkbox"
-                                        checked={selectedLessons.length === currentItems.length && currentItems.length > 0}
-                                        onChange={() => {
-                                            if (selectedLessons.length === currentItems.length) {
-                                                setSelectedLessons([])
-                                            } else {
-                                                setSelectedLessons(currentItems.map(l => l.id))
-                                            }
-                                        }}
-                                        className="rounded border-gray-300 text-primary focus:ring-primary w-4 h-4"
-                                    />
-                                </th>
                                 <th className="px-6 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('dateSchedule')}</th>
                                 <th className="px-6 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('studentGroup')}</th>
                                 <th className="px-6 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('instructor')}</th>
@@ -536,14 +514,6 @@ export default function LessonsPage() {
 
                                     return (
                                         <tr key={lesson.id} className="hover:bg-gray-50/30 transition-all group">
-                                            <td className="px-6 py-6">
-                                                <input
-                                                    type="checkbox"
-                                                    checked={selectedLessons.includes(lesson.id)}
-                                                    onChange={() => toggleLesson(lesson.id)}
-                                                    className="rounded border-gray-300 text-primary focus:ring-primary w-4 h-4"
-                                                />
-                                            </td>
                                             <td className="px-6 py-6">
                                                 <div className="flex flex-col gap-1">
                                                     <span className="text-sm font-black text-gray-900 tracking-tight">{new Intl.DateTimeFormat(locale, { weekday: 'short', month: 'short', day: 'numeric' }).format(start)}</span>
