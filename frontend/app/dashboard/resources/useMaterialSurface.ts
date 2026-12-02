@@ -2,12 +2,13 @@
 
 import { useEffect, useState, type RefObject } from 'react'
 
-// iPadOS reserves a downward swipe for exiting native fullscreen. A fixed viewport
-// (including a Home Screen web app) avoids competing with that system gesture.
+// Installed web apps already have a dedicated viewport. In regular browser tabs,
+// retain native fullscreen when supported, including on iPad for player use and
+// cross-browser testing. The browser's own exit gesture remains available.
 function allowsNativeFullscreen(target: HTMLElement) {
-    const appleTouch = /iPad|iPhone|iPod/i.test(navigator.userAgent) ||
-        (navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform || navigator.userAgent))
-    return !appleTouch && Boolean(document.fullscreenEnabled && target.requestFullscreen)
+    const standalone = window.matchMedia('(display-mode: standalone)').matches ||
+        (navigator as Navigator & { standalone?: boolean }).standalone === true
+    return !standalone && Boolean(document.fullscreenEnabled && target.requestFullscreen)
 }
 
 /** One immersive surface per open material session. Keep the page behind it stationary. */
