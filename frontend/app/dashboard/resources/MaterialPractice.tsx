@@ -88,15 +88,15 @@ export function MaterialPractice({ audio, initialPdf, scores, close, savedJump, 
                 {isImageScore(pdf)
                     ? <MaterialImageScore key={pdf.id} file={pdf} close={() => void closePractice()} audioControls={audioControls} />
                     : <MaterialPdfViewer key={pdf.id} file={pdf} close={close} beforeCloseRef={saveScore} audioControls={audioControls} embedded />}
-                {compact && <div className="absolute left-2 top-2 flex gap-2">
+                {compact && <div className="absolute right-2 top-2 flex gap-2">
+                    {saveButton}
+                    {fullscreenButton}
                     <Button className="h-12 w-12 bg-slate-700 text-white hover:bg-slate-600 hover:text-white" size="icon" variant="ghost"
                         aria-label={t('fullAudioPlayer')} title={t('fullAudioPlayer')} onClick={() => setCompact(false)}>
                         <Headphones className="size-6" />
                     </Button>
-                    {fullscreenButton}
-                    {saveButton}
                 </div>}
-                {compact && failed && <p role="alert" className="absolute left-2 top-16 rounded bg-slate-900 p-2 text-sm text-red-300">{t('operationFailed')}</p>}
+                {compact && failed && <p role="alert" className="absolute right-2 top-16 rounded bg-slate-900 p-2 text-sm text-red-300">{t('operationFailed')}</p>}
             </div>}
             <div className={compact
                 ? 'shrink-0 border-t border-slate-600 bg-slate-800'
