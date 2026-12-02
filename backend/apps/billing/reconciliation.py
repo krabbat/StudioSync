@@ -356,10 +356,10 @@ def run_due_reconciliation():
             continue
 
 
-def payload(config):
+def payload(config, provider="paypal"):
     # The current retrieval includes previously booked transactions, but
     # clearing the display never deletes their accounting records.
-    rows = IncomingPayment.objects.filter(studio_id=config.studio_id, provider="paypal",
+    rows = IncomingPayment.objects.filter(studio_id=config.studio_id, provider=provider,
         in_current_result=True, state__in=["pending", "partial", "booked"]).select_related("payment__invoice")
     invoices = []
     for invoice in eligible_invoices(config.studio_id).select_related("student__user", "family"):
@@ -390,6 +390,7 @@ def payload(config):
 
 class ReconciliationView(APIView):
     permission_classes = [IsAuthenticated]
+    provider = "paypal"
 
     def config(self, request):
         studio = studio_for_request(request)
@@ -398,7 +399,7 @@ class ReconciliationView(APIView):
         return PaymentReconciliationConfig.objects.get_or_create(studio=studio)[0]
 
     def get(self, request):
-        return Response(payload(self.config(request)))
+        return Response(payload(self.config(request), self.provider))
 
     def put(self, request):
         config = self.config(request)
@@ -419,12 +420,14 @@ class ReconciliationView(APIView):
             config.paypal_secret = secret
             config.last_success = None
         config.save(update_fields=["paypal_client_id", "paypal_secret", "import_from", "last_success"])
-        return Response(payload(config))
+        return Response(payload(config, self.provider))
 
     def post(self, request):
         config = self.config(request)
         action = request.data.get("action")
         if action == "sync":
+            if self.provider != "paypal":
+                raise ValidationError("Ungültige Aktion.")
             try:
                 start = date.fromisoformat(request.data["from_date"]) if request.data.get("from_date") else config.import_from
                 if not start or start > timezone.localdate(timezone=BERLIN):
@@ -435,7 +438,7 @@ class ReconciliationView(APIView):
         elif action == "clear":
             with transaction.atomic():
                 PaymentReconciliationConfig.objects.select_for_update().get(pk=config.pk)
-                rows = IncomingPayment.objects.filter(studio_id=config.studio_id, provider="paypal")
+                rows = IncomingPayment.objects.filter(studio_id=config.studio_id, provider=self.provider)
                 rows.filter(payment__isnull=True).exclude(state="booked").delete()
                 rows.update(in_current_result=False)
         elif action in ("assign", "ignore", "delete"):
@@ -443,7 +446,7 @@ class ReconciliationView(APIView):
                 row_id = int(request.data.get("id"))
             except (ValueError, TypeError):
                 raise ValidationError("Ungültige Zahlungs-ID.")
-            row = IncomingPayment.objects.filter(studio_id=config.studio_id, provider="paypal", pk=row_id, in_current_result=True).first()
+            row = IncomingPayment.objects.filter(studio_id=config.studio_id, provider=self.provider, pk=row_id, in_current_result=True).first()
             if not row:
                 raise ValidationError("Zahlung nicht verfügbar.")
             if action in ("ignore", "delete"):
@@ -489,7 +492,7 @@ class ReconciliationView(APIView):
         else:
             raise ValidationError("Ungültige Aktion.")
         config.refresh_from_db()
-        return Response(payload(config))
+        return Response(payload(config, self.provider))
 
 
 class RulesSerializer(serializers.ModelSerializer):

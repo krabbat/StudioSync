@@ -514,12 +514,20 @@ class IncomingPayment(models.Model):
 
 
 class BankReconciliationConfig(models.Model):
-    """FinTS setup only; no bank credentials or live connection are required yet."""
+    """Manual, read-only FinTS connection; independent of PayPal scheduling."""
     studio = models.OneToOneField(Studio, on_delete=models.CASCADE, related_name="bank_reconciliation")
-    product_id = models.CharField(max_length=100, blank=True)
+    product_id = EncryptedSecretField(blank=True)
+    pin = EncryptedSecretField(blank=True)
     login_name = models.CharField(max_length=100, blank=True)
     iban = models.CharField(max_length=34, blank=True)
+    tan_medium = models.CharField(max_length=100, blank=True)
     import_from = models.DateField(null=True, blank=True)
+    run_token = models.CharField(max_length=36, blank=True)
+    run_state = models.CharField(max_length=20, blank=True)
+    run_started = models.DateTimeField(null=True, blank=True)
+    last_success = models.DateTimeField(null=True, blank=True)
+    error = models.TextField(blank=True)
+    approval_requested = models.BooleanField(default=False)
 
 
 class IncomingPaymentPart(models.Model):
