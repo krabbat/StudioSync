@@ -555,6 +555,16 @@
     "city": "Ort",
     "viewProfile": "Schülerprofil ansehen"
   },
+  "DashboardLocation": {
+    "fileManager": "Dateimanager",
+    "lessonProfile": "Unterrichtsprofil",
+    "addStudent": "Schüler hinzufügen",
+    "bandProfile": "Bandprofil",
+    "communication": "Kommunikation",
+    "projects": "Projekte",
+    "kanban": "Kanban",
+    "workspace": "Arbeitsbereich"
+  },
   "DashboardHeader": {
     "parent": "Erziehungsberechtigte",
     "accountMenu": "Kontomenü",

@@ -1,0 +1,31 @@
+// Match the sidebar's actual navigation hierarchy, including direct routes.
+export function dashboardLocationKeys(pathname: string, student: boolean): [string, string?] {
+    const path = pathname.replace(/\/+$/, '')
+    const [, root, area, detail, action] = path.split('/')
+    if (root !== 'dashboard' || !area) return ['Sidebar.dashboard']
+    const sections: Record<string, string> = {
+        'my-account': 'Sidebar.myAccount', family: 'FamilyAccess.portal',
+        studios: 'Sidebar.studio', students: 'Sidebar.students',
+        goals: student ? 'Sidebar.lessonNotebook' : 'Sidebar.lessonBoard',
+        bands: 'Sidebar.bands', gigs: 'Sidebar.gigs', teachers: 'Sidebar.instructors',
+        schedule: 'Sidebar.schedule', lessons: 'Sidebar.lessons', billing: 'Sidebar.billing',
+        resources: 'Sidebar.resources', messages: 'Sidebar.messages',
+        notifications: 'Sidebar.notifications', inventory: 'Sidebar.inventory',
+        reports: 'Sidebar.reports', users: 'Sidebar.users', settings: 'Sidebar.settings',
+        features: 'Sidebar.settings', 'studio-builder': 'Sidebar.studioBuilder',
+        library: 'Sidebar.resources', projects: 'DashboardLocation.projects', kanban: 'DashboardLocation.kanban',
+    }
+    const primary = sections[area] || 'DashboardLocation.workspace'
+    if (area === 'students' && detail) return [primary, detail === 'add' ? 'DashboardLocation.addStudent' : action === 'edit' ? 'StudentProfile.updateProfile' : 'StudentProfile.profileAccess']
+    if (area === 'bands' && detail) return [primary, 'DashboardLocation.bandProfile']
+    if (area === 'resources' || area === 'library') return [primary, 'Resources.resourcesLibrary']
+    if (area === 'features') return [primary, 'SettingsHub.sectionFeatures']
+    if (area === 'settings') {
+        const subsections: Record<string,string> = {
+            'api-keys': 'SettingsHub.sectionApiKeys', features: 'SettingsHub.sectionFeatures',
+            'gig-venues': 'SettingsHub.sectionGigVenues', general: 'SettingsHub.sectionAccount',
+        }
+        return [primary, detail ? subsections[detail] : undefined]
+    }
+    return [primary]
+}

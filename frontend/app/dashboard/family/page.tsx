@@ -2,6 +2,7 @@
 
 import {useEffect,useState} from 'react'
 import {useLocale,useTranslations} from 'next-intl'
+import {useDashboardSubsection} from '@/contexts/DashboardLocationContext'
 import {Button} from '@/components/ui/button'
 import api from '@/services/api'
 
@@ -19,6 +20,7 @@ export default function FamilyPortalPage() {
     const [message,setMessage]=useState<{subject:string;body:string}|null>(null)
     const [hasMore,setHasMore]=useState(false)
     const [tab,setTab]=useState('profiles')
+    useDashboardSubsection(t(tab==='mail'?'communication':'profiles'))
     const [loading,setLoading]=useState(true)
     const [error,setError]=useState(false)
     const [actionError,setActionError]=useState(false)

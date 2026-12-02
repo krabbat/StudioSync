@@ -2,6 +2,7 @@
 
 import PrivateImage from '@/components/PrivateImage'
 import { useTranslations } from 'next-intl'
+import { useDashboardSubsection } from '@/contexts/DashboardLocationContext'
 import { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowLeft, User, Music, Info, Trash2, Plus, Camera } from 'lucide-react'
@@ -31,6 +32,9 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
     const [loading, setLoading] = useState(true)
     const [saving, setSaving] = useState(false)
     const [section, setSection] = useState<AccountSection>('personal')
+    const accountT = useTranslations('MyAccount')
+    const locationT = useTranslations('DashboardLocation')
+    useDashboardSubsection(section === 'communication' ? locationT('communication') : accountT(section))
     const [studentAccountId, setStudentAccountId] = useState('')
     const [savedStudentAddress, setSavedStudentAddress] = useState({
         address_line1: '', postal_code: '', city: '',

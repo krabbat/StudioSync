@@ -3,7 +3,9 @@
 import PrivateImage from '@/components/PrivateImage'
 import { createElement, useState, useEffect, useRef, type CSSProperties } from "react";
 import { useUser } from "@/contexts/UserContext";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
+import { useCurrentDashboardSubsection } from "@/contexts/DashboardLocationContext";
+import { dashboardLocationKeys } from "@/lib/dashboardLocation";
 import Link from "next/link";
 import {
   Settings,
@@ -42,6 +44,14 @@ export default function DashboardHeader({ compact = false }: DashboardHeaderProp
   const t = useTranslations("DashboardHeader");
   const { currentUser, logout } = useUser();
   const router = useRouter();
+  const pathname = usePathname();
+  const labels = useTranslations();
+  const subsection = useCurrentDashboardSubsection();
+  const [mainKey, subKey] = dashboardLocationKeys(pathname, currentUser?.role === 'student');
+  const mainLabel = labels(mainKey);
+  const subLabel = subsection || (subKey ? labels(subKey) : '');
+  const locationTitle = subLabel && subLabel !== mainLabel ? mainLabel + ' – ' + subLabel : mainLabel;
+  const isDashboard = pathname.replace(/\/+$/, '') === '/dashboard';
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const notificationRef = useRef<HTMLDivElement>(null);
@@ -106,13 +116,13 @@ export default function DashboardHeader({ compact = false }: DashboardHeaderProp
     >
       <div className={`flex items-center justify-between ${compact ? "px-2 sm:px-3 py-1" : "px-3 sm:px-4 py-2"}`}>
         {/* The mail workspace has its own compact toolbar. */}
-        {compact ? <div className="min-w-0 flex-1" /> : (
+        {compact ? <h1 className="min-w-0 flex-1 truncate text-sm font-bold" style={{ color: H.text }} title={locationTitle}>{locationTitle}</h1> : (
           <div className="flex-1 min-w-0">
-            <h1 className="text-lg md:text-xl font-bold truncate" style={{ color: H.text, fontFamily: "Outfit, sans-serif" }}>
-              {t("dashboard")}
+            <h1 title={locationTitle} className="text-lg md:text-xl font-bold truncate" style={{ color: H.text, fontFamily: "Outfit, sans-serif" }}>
+              {locationTitle}
             </h1>
             <p className="text-xs truncate" style={{ color: H.muted }}>
-              {t("welcome", {name: currentUser?.full_name || ""})}
+              {isDashboard ? t("welcome", {name: currentUser?.full_name || ""}) : "\u00a0"}
             </p>
           </div>
         )}

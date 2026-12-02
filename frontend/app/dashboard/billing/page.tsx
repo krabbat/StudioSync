@@ -1,6 +1,7 @@
 'use client'
 
 import { useTranslations, useLocale } from 'next-intl'
+import { useDashboardSubsection } from '@/contexts/DashboardLocationContext'
 import { useStudioFormatting } from '@/lib/useStudioFormatting'
 import { useState, useEffect } from 'react'
 import { useUser } from '@/contexts/UserContext'
@@ -122,6 +123,7 @@ export default function BillingPage() {
     }, [])
 
     const [activeTab, setActiveTab] = useState<'invoices' | 'subscriptions'>('invoices')
+    useDashboardSubsection(tr(activeTab))
 
     const [showCreateModal, setShowCreateModal] = useState(false)
     const [viewingInvoice, setViewingInvoice] = useState<Invoice | null>(null)

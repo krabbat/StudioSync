@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo } from 'react'
 import { useUser } from '@/contexts/UserContext'
+import { useDashboardSubsection } from '@/contexts/DashboardLocationContext'
 import { possessiveName } from '@/lib/materialLabels.mjs'
 import { materialDownloadName, materialError, materialPath, safeMaterialLink, materialUploadSizeAllowed, type MaterialFile, type MaterialFolder } from '@/lib/materialManager'
 import MaterialManager from './MaterialManager'
@@ -340,6 +341,8 @@ function ResourceLibrary() {
     const [deleting, setDeleting] = useState<string | null>(null)
     const [movingResource, setMovingResource] = useState<Resource | null>(null)
     const [showManager, setShowManager] = useState(false)
+    const locationT = useTranslations('DashboardLocation')
+    useDashboardSubsection(admin && showManager ? locationT('fileManager') : t('resourcesLibrary'))
     const [managerEntry, setManagerEntry] = useState<Resource | null>(null)
     const [preview, setPreview] = useState<Resource | null>(null)
     const [provisioning, setProvisioning] = useState(false)

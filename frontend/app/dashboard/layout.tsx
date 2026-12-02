@@ -11,6 +11,7 @@ import { CommandPalette } from '@/components/CommandPalette'
 import ColorSchemeProvider from '@/components/ColorSchemeProvider'
 import { NotificationsProvider } from '@/contexts/NotificationsContext'
 import UpdateBanner from '@/components/UpdateBanner'
+import { DashboardLocationProvider } from '@/contexts/DashboardLocationContext'
 
 export default function DashboardLayout({
     children,
@@ -35,6 +36,7 @@ export default function DashboardLayout({
                 <AppearanceProvider>
                     <ColorSchemeProvider>
                         <NotificationsProvider>
+                            <DashboardLocationProvider>
                             <div className="dashboard-shell flex h-[100dvh] w-full overflow-hidden">
                                 {/* The navigation is an overlay on every screen size. */}
                                 <Sidebar isOpen={isSidebarOpen} onClose={handleCloseSidebar} onOpen={handleOpenSidebar} />
@@ -51,6 +53,7 @@ export default function DashboardLayout({
 
                                 <CommandPalette />
                             </div>
+                            </DashboardLocationProvider>
                         </NotificationsProvider>
                     </ColorSchemeProvider>
                 </AppearanceProvider>

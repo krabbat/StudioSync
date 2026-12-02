@@ -555,6 +555,16 @@
     "city": "City",
     "viewProfile": "View student profile"
   },
+  "DashboardLocation": {
+    "fileManager": "File manager",
+    "lessonProfile": "Lesson profile",
+    "addStudent": "Add student",
+    "bandProfile": "Band profile",
+    "communication": "Communication",
+    "projects": "Projects",
+    "kanban": "Kanban",
+    "workspace": "Workspace"
+  },
   "DashboardHeader": {
     "parent": "Guardian",
     "accountMenu": "Account menu",

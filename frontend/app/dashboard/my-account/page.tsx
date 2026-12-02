@@ -3,6 +3,7 @@
 import PrivateImage from '@/components/PrivateImage'
 import { useEffect, useState, type FormEvent, type ChangeEvent } from 'react'
 import { useTranslations } from 'next-intl'
+import { useDashboardSubsection } from '@/contexts/DashboardLocationContext'
 import { UserRound, Camera, KeyRound } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import { useUser, type User } from '@/contexts/UserContext'
@@ -32,6 +33,8 @@ export default function MyAccountPage() {
     const t = useTranslations('MyAccount')
     const { currentUser, setCurrentUser } = useUser()
     const [section, setSection] = useState<AccountSection>('personal')
+    const locationT = useTranslations('DashboardLocation')
+    useDashboardSubsection(section === 'communication' ? locationT('communication') : t(section))
     const [personal, setPersonal] = useState<Personal>(() => userFields(currentUser))
     const [studentId, setStudentId] = useState('')
     const [ready, setReady] = useState(false)

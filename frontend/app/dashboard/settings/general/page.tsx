@@ -2,6 +2,7 @@
 
 import PrivateImage from '@/components/PrivateImage'
 import { useTranslations } from 'next-intl'
+import { useDashboardSubsection } from '@/contexts/DashboardLocationContext'
 import { useState, useRef, useEffect, KeyboardEvent, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { User, Building2, Palette, Mail, Camera, Wand2, Check, Server, Eye, EyeOff, Save, Loader2, Music, X, Plus, ShieldAlert, Database, Globe, DollarSign, MapPin, ChevronLeft } from 'lucide-react'
@@ -262,6 +263,7 @@ function GeneralSettingsContents() {
         { id: 'technical', label: t('tabTechnical'), icon: Server, roles: ['admin'] },
         { id: 'maintenance', label: t('tabMaintenance'), icon: Database, roles: ['admin'] },
     ].filter(tab => currentUser?.role !== 'student' || ['appearance', 'communication', 'security'].includes(tab.id))
+    useDashboardSubsection(tabs.find(tab => tab.id === activeTab)?.label ?? '')
 
     const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]

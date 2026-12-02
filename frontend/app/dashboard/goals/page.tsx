@@ -6,6 +6,7 @@ import { useFormatter, useTranslations } from 'next-intl'
 import { Suspense, useEffect, useState } from 'react'
 import { ArrowRight, Lock, Plus } from 'lucide-react'
 import { useUser } from '@/contexts/UserContext'
+import { useDashboardSubsection } from '@/contexts/DashboardLocationContext'
 import api from '@/services/api'
 import BoardEntryDetail from './BoardEntryDetail'
 import BoardEntryEditor from './BoardEntryEditor'
@@ -29,6 +30,8 @@ function LessonBoard() {
     const staff = currentUser?.role === 'admin' || currentUser?.role === 'teacher'
     const profileId = studentRole ? 'me' : staff ? params.get('student') ?? '' : ''
     const entryId = params.get('entry')
+    const locationT = useTranslations('DashboardLocation')
+    useDashboardSubsection(profileId ? locationT('lessonProfile') + (entryId ? ' – ' + t('entry') : '') : '')
     const [selected, setSelected] = useState('')
     const [status, setStatus] = useState('')
     const [page, setPage] = useState(1)

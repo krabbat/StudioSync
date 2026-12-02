@@ -2,6 +2,7 @@
 
 import PrivateImage from '@/components/PrivateImage'
 import { useTranslations, useLocale } from 'next-intl'
+import { useDashboardSubsection } from '@/contexts/DashboardLocationContext'
 import { useEffect, useState, use } from 'react'
 import { useRouter } from 'next/navigation'
 import { Dialog, DialogPanel, DialogTitle, DialogBackdrop } from '@headlessui/react'
@@ -39,6 +40,7 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
     const [passwordSaving, setPasswordSaving] = useState(false)
     const [editingLogin, setEditingLogin] = useState(false)
     const [profileTab, setProfileTab] = useState<'profile' | 'communication' | 'family'>('profile')
+    useDashboardSubsection(profileTab === 'communication' ? tr('communicationTab') : profileTab === 'family' ? accessT('family') : tr('profileAccess'))
 
     useEffect(() => {
         const fetchStudent = async () => {
