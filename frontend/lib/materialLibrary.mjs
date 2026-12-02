@@ -50,13 +50,40 @@ export function filterLibraryResources(resources, scope, type, query, getCategor
     })
 }
 
-export function sortLibraryResources(resources, order, locale, getCategory) {
+// Each selector contains only siblings; the next level appears once its parent is selected.
+export function libraryFolderLevels(folders, path) {
+    const children = new Map()
+    for (const folder of folders) {
+        const parent = folder.parent ?? null
+        if (!children.has(parent)) children.set(parent, [])
+        children.get(parent).push(folder)
+    }
+    const parents = [null, ...path.map(folder => folder.id)]
+    return parents.map((parent, index) => ({
+        parent,
+        selected: path[index]?.id ?? (index === 0 ? 'root' : ''),
+        folders: children.get(parent) ?? [],
+    })).filter((level, index) => index === 0 || level.folders.length > 0)
+}
+
+export function sortLibraryResources(resources, order, locale, getCategory, direction = ['upload', 'date', 'size'].includes(order) ? 'desc' : 'asc') {
     const compare = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' }).compare
-    const primary = {
-        date: (a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at),
-        size: (a, b) => (b.file_size ?? 0) - (a.file_size ?? 0),
-        type: (a, b) => compare(getCategory(a), getCategory(b)),
+    const sign = direction === 'desc' ? -1 : 1
+    const title = (a, b) => compare(a.title || filename(a), b.title || filename(b))
+    const value = {
+        upload: resource => Date.parse(resource.created_at ?? ''),
+        date: resource => Date.parse(resource.updated_at ?? ''),
+        size: resource => resource.file_size,
     }[order]
-    return [...resources].sort((a, b) => primary?.(a, b) ||
-        compare(a.title || filename(a), b.title || filename(b)) || compare(a.id, b.id))
+    return [...resources].sort((a, b) => {
+        let primary = 0
+        if (value) {
+            const left = value(a), right = value(b)
+            const leftKnown = Number.isFinite(left), rightKnown = Number.isFinite(right)
+            if (leftKnown !== rightKnown) return leftKnown ? -1 : 1
+            if (leftKnown && rightKnown) primary = (left - right) * sign
+        } else if (order === 'type') primary = compare(getCategory(a), getCategory(b)) * sign
+        else primary = title(a, b) * sign
+        return primary || title(a, b) || compare(a.id, b.id)
+    })
 }

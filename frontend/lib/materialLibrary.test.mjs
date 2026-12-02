@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { fetchAllLibraryPages, filterLibraryResources, libraryFolderIds, sortLibraryResources } from './materialLibrary.mjs'
+import { fetchAllLibraryPages, filterLibraryResources, libraryFolderIds, libraryFolderLevels, sortLibraryResources } from './materialLibrary.mjs'
 
 const files = [
     { id: '1', folder: null, title: 'Etüde', resource_type: 'pdf' },
@@ -55,4 +55,38 @@ test('sorts by natural title, newest modification, size and category', () => {
     assert.deepEqual(sort('date'), ['3', '1', '2'])
     assert.deepEqual(sort('size'), ['1', '2', '3'])
     assert.deepEqual(sort('type'), ['3', '2', '1'])
+})
+
+test('folder selectors reveal only the next level of the selected branch', () => {
+    const hierarchy = [
+        { id: 'notes', parent: null }, { id: 'audio', parent: null },
+        { id: 'piano', parent: 'notes' }, { id: 'guitar', parent: 'notes' },
+        { id: 'pieces', parent: 'piano' }, { id: 'playbacks', parent: 'audio' },
+    ]
+    const ids = path => libraryFolderLevels(hierarchy, path).map(level => [level.selected, level.folders.map(folder => folder.id)])
+    assert.deepEqual(ids([]), [['root', ['notes', 'audio']]])
+    assert.deepEqual(ids([hierarchy[0]]), [['notes', ['notes', 'audio']], ['', ['piano', 'guitar']]])
+    assert.deepEqual(ids([hierarchy[0], hierarchy[2]]), [['notes', ['notes', 'audio']], ['piano', ['piano', 'guitar']], ['', ['pieces']]])
+    assert.deepEqual(ids([hierarchy[1]]), [['audio', ['notes', 'audio']], ['', ['playbacks']]])
+    assert.deepEqual(ids([hierarchy[1], hierarchy[5]]), [['audio', ['notes', 'audio']], ['playbacks', ['playbacks']]])
+})
+
+test('sort direction is reversible for titles, upload, update, size and type; missing values stay last', () => {
+    const items = [
+        { ...files[0], title: 'Sonate 10', created_at: '2026-01-03', updated_at: '2026-01-01', file_size: 100 },
+        { ...files[1], title: 'Sonate 2', created_at: '2026-01-01', updated_at: '2026-01-02', file_size: 10 },
+        { ...files[2], title: 'Arie', created_at: '2026-01-02', updated_at: '2026-01-03', file_size: 50 },
+        { id: '4', title: 'Zugabe', resource_type: 'video', file_size: null },
+    ]
+    const sort = (order, direction) => sortLibraryResources(items, order, 'de', r => r.resource_type, direction).map(r => r.id)
+    assert.deepEqual(sort('title', 'asc'), ['3', '2', '1', '4'])
+    assert.deepEqual(sort('title', 'desc'), ['4', '1', '2', '3'])
+    assert.deepEqual(sort('upload', 'asc'), ['2', '3', '1', '4'])
+    assert.deepEqual(sort('upload', 'desc'), ['1', '3', '2', '4'])
+    assert.deepEqual(sort('date', 'asc'), ['1', '2', '3', '4'])
+    assert.deepEqual(sort('date', 'desc'), ['3', '2', '1', '4'])
+    assert.deepEqual(sort('size', 'asc'), ['2', '3', '1', '4'])
+    assert.deepEqual(sort('size', 'desc'), ['1', '3', '2', '4'])
+    assert.deepEqual(sort('type', 'asc'), ['3', '2', '1', '4'])
+    assert.deepEqual(sort('type', 'desc'), ['4', '2', '1', '3'])
 })

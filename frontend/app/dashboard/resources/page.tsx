@@ -13,7 +13,7 @@ import { MaterialOpenButton } from './MaterialOpenButton'
 import { MaterialPractice } from './MaterialPractice'
 import { MaterialPdfViewer } from './MaterialPdfViewer'
 import { useResources } from '@/hooks/useDashboardData'
-import { fetchAllLibraryPages, filterLibraryResources, libraryFolderIds, sortLibraryResources } from '@/lib/materialLibrary.mjs'
+import { fetchAllLibraryPages, filterLibraryResources, libraryFolderIds, libraryFolderLevels, sortLibraryResources } from '@/lib/materialLibrary.mjs'
 import api from '@/services/api'
 import { toast } from 'react-hot-toast'
 import {
@@ -44,6 +44,11 @@ import {
     Columns2,
     Eye,
     Pencil,
+    ArrowUp,
+    ArrowDown,
+    ChevronRight,
+    Headphones,
+    FileMusic,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { downloadAuthenticatedFile } from '@/lib/utils'
@@ -58,6 +63,10 @@ type ResourceType = 'pdf' | 'audio' | 'video' | 'image' | 'link' | 'other'
 type DisplayType = ResourceType | 'musicxml'
 const LIBRARY_QUERY = { page_size: 200 }
 const PAGE_SIZE = 60
+const SORT_KEYS = ['title', 'upload', 'date', 'size', 'type'] as const
+type SortKey = typeof SORT_KEYS[number]
+type SortDirection = 'asc' | 'desc'
+type LibraryView = { list: boolean; columns: number; sort: SortKey; direction: SortDirection }
 
 interface Resource extends MaterialFile {
     description: string
@@ -146,6 +155,27 @@ function ResourceIcon({ type, size = 'w-5 h-5' }: { type: DisplayType; size?: st
     }
 }
 
+// Larger, type-specific artwork for files that cannot display a real preview.
+function ResourceTileArt({ type, label, extension }: { type: DisplayType; label: string; extension?: string }) {
+    const styles = {
+        audio: { icon: Headphones, surface: 'from-sky-50 to-blue-100 text-blue-800', ring: 'bg-blue-100/80 border-blue-200/80' },
+        musicxml: { icon: FileMusic, surface: 'from-violet-50 to-violet-100 text-violet-800', ring: 'bg-violet-100/80 border-violet-200/80' },
+        video: { icon: Video, surface: 'from-rose-50 to-rose-100 text-rose-800', ring: 'bg-rose-100/80 border-rose-200/80' },
+        image: { icon: ImageIcon, surface: 'from-emerald-50 to-emerald-100 text-emerald-800', ring: 'bg-emerald-100/80 border-emerald-200/80' },
+        link: { icon: LinkIcon, surface: 'from-teal-50 to-teal-100 text-teal-800', ring: 'bg-teal-100/80 border-teal-200/80' },
+        pdf: { icon: FileText, surface: 'from-orange-50 to-orange-100 text-orange-800', ring: 'bg-orange-100/80 border-orange-200/80' },
+        other: { icon: File, surface: 'from-stone-50 to-stone-200 text-stone-700', ring: 'bg-stone-100/80 border-stone-300/80' },
+    }[type]
+    const Icon = styles.icon
+    return <span className={`relative flex h-full w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-lg bg-gradient-to-br px-2 text-center ${styles.surface}`}>
+        <span className={`flex aspect-square w-[46%] max-w-36 items-center justify-center rounded-full border ${styles.ring}`}>
+            <Icon aria-hidden="true" strokeWidth={1.45} className="h-[55%] w-[55%]" />
+        </span>
+        <span className="max-w-full break-words text-sm font-bold tracking-wide sm:text-base">{label}</span>
+        {extension && extension.toLowerCase() !== label.toLowerCase() && <span className="text-xs font-medium opacity-80">{extension}</span>}
+    </span>
+}
+
 // ─────────────────────────────────────────────
 // Main Page
 // ─────────────────────────────────────────────
@@ -187,13 +217,18 @@ function ResourceLibrary() {
     const [searchQuery, setSearchQuery] = useState('')
     const [filterType, setFilterType] = useState<'all' | 'pdf' | 'audio' | 'image' | 'musicxml' | 'other'>('all')
     const [includeChildren, setIncludeChildren] = useState(false)
-    const [sort, setSort] = useState('title')
     const [page, setPage] = useState(0)
     const savedView = currentUser?.preferences?.material_library
     const [jumpOverride, setJumpOverride] = useState<number | null>(null)
     const savedJump = jumpOverride ?? ([2, 5, 10, 15, 30].includes(currentUser?.preferences?.material_jump) ? currentUser!.preferences!.material_jump as number : 5)
-    const [viewOverride, setViewOverride] = useState<{ list: boolean; columns: number } | null>(null)
-    const view = viewOverride ?? { list: savedView?.list === true, columns: [3, 4, 5].includes(savedView?.columns) ? savedView.columns as number : 4 }
+    const [viewOverride, setViewOverride] = useState<LibraryView | null>(null)
+    const view: LibraryView = viewOverride ?? {
+        list: savedView?.list === true,
+        columns: [3, 4, 5].includes(savedView?.columns) ? savedView.columns as number : 4,
+        sort: SORT_KEYS.includes(savedView?.sort) ? savedView.sort as SortKey : 'title',
+        direction: savedView?.direction === 'desc' ? 'desc' : 'asc',
+    }
+    const { sort, direction } = view
     const savingView = useRef(Promise.resolve())
     const savePreference = (preferences: Record<string, unknown>) => {
         savingView.current = savingView.current.then(async () => {
@@ -547,8 +582,8 @@ function ResourceLibrary() {
                 return type === 'video' || type === 'link' ? 'other' : type
             },
         )
-        return sortLibraryResources(matching, sort, locale, getResourceCategory)
-    }, [resources, folders, activeFolderId, includeChildren, filterType, searchQuery, sort, locale, practiceScore])
+        return sortLibraryResources(matching, sort, locale, (resource: Resource) => t('type_' + getResourceCategory(resource)), direction)
+    }, [resources, folders, activeFolderId, includeChildren, filterType, searchQuery, sort, direction, locale, practiceScore, t])
     const matchingAudio = useMemo(() => {
         if (!practiceScore) return []
         const normalize = (text?: string | null) => (text ?? '').normalize('NFKC').toLowerCase()
@@ -570,6 +605,14 @@ function ResourceLibrary() {
         label: materialPath(folders, folder.id).map(folderLabel).join(' / '),
     })).sort((a, b) => a.label.localeCompare(b.label, locale, { numeric: true }))
     const pathLabels = new Map(folderPaths.map(folder => [folder.id, folder.label]))
+    const folderLevels = libraryFolderLevels(folders, activePath) as { parent: string | null; selected: string; folders: ResourceFolder[] }[]
+    const folderNameOrder = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' })
+    const selectFolder = (id: string) => {
+        setActiveFolderId(id)
+        setPage(0)
+        setOpenMenuId(null)
+        setShowNewFolderInput(false)
+    }
     const filterClass = 'min-h-10 rounded-md border border-gray-200 bg-white px-2 text-sm'
     const typeLabel = (type: DisplayType) => t('type_' + type)
     const typeFilters: DisplayType[] = ['pdf', 'audio', 'image', 'musicxml', 'other']
@@ -642,11 +685,18 @@ function ResourceLibrary() {
                 }}>{t('cancel')}</Button>
             </div>}
             <div className="flex flex-wrap items-center gap-2">
-                <select aria-label={t('libraryFolders')} className={filterClass + ' max-w-56'}
-                    value={activeFolderId} onChange={event => { setActiveFolderId(event.target.value); setPage(0) }}>
-                    <option value="root">{t('allFolders')}</option>
-                    {folderPaths.map(folder => <option key={folder.id} value={folder.id}>{folder.label}</option>)}
-                </select>
+                <div className="flex min-w-0 max-w-full flex-wrap items-center gap-1">
+                    {folderLevels.map((level, index) => <div key={level.parent ?? 'root'} className="flex min-w-0 max-w-full items-center gap-1">
+                        {index > 0 && <ChevronRight className="size-4 shrink-0 text-gray-400" aria-hidden="true" />}
+                        <select aria-label={index === 0 ? t('libraryFolders') : t('chooseSubfolder', { name: folderLabel(activePath[index - 1]) })}
+                            className={filterClass + ' min-w-0 max-w-[14rem]'}
+                            value={level.selected} onChange={event => selectFolder(event.target.value || level.parent || 'root')}>
+                            <option value={index === 0 ? 'root' : ''}>{index === 0 ? t('allFolders') : t('chooseSubfolderPlaceholder')}</option>
+                            {[...level.folders].sort((a, b) => folderNameOrder.compare(folderLabel(a), folderLabel(b)))
+                                .map(folder => <option key={folder.id} value={folder.id}>{folderLabel(folder)}</option>)}
+                        </select>
+                    </div>)}
+                </div>
                 <label className="flex min-h-10 items-center gap-1 text-sm">
                     <input type="checkbox" checked={includeChildren} disabled={activeFolderId === 'root'}
                         onChange={event => { setIncludeChildren(event.target.checked); setPage(0) }} />
@@ -660,10 +710,24 @@ function ResourceLibrary() {
                 <input type="search" aria-label={t('searchResources')} className={filterClass + ' min-w-32 flex-1'}
                     placeholder={t('searchResources')} value={searchQuery}
                     onChange={event => { setSearchQuery(event.target.value); setPage(0) }} />
-                <select aria-label={t('sortOrder')} className={filterClass} value={sort}
-                    onChange={event => { setSort(event.target.value); setPage(0) }}>
-                    {['title', 'date', 'type', 'size'].map(value => <option key={value} value={value}>{t('sort_' + value)}</option>)}
-                </select>
+                <div className="flex shrink-0 items-center gap-1">
+                    <select aria-label={t('sortOrder')} className={filterClass} value={sort}
+                        onChange={event => {
+                            const next = event.target.value as SortKey
+                            changeView({ ...view, sort: next, direction: ['upload', 'date', 'size'].includes(next) ? 'desc' : 'asc' })
+                            setPage(0)
+                            setOpenMenuId(null)
+                        }}>
+                        {SORT_KEYS.map(value => <option key={value} value={value}>{t(value === 'title' ? 'sort_alphabetical' : 'sort_' + value)}</option>)}
+                    </select>
+                    <Button type="button" variant="outline" size="icon"
+                        className="h-10 w-10 shrink-0 border-gray-200 bg-white"
+                        aria-label={t(direction === 'asc' ? 'sortAscending' : 'sortDescending')}
+                        title={t(direction === 'asc' ? 'sortAscending' : 'sortDescending')}
+                        onClick={() => { changeView({ ...view, direction: direction === 'asc' ? 'desc' : 'asc' }); setPage(0); setOpenMenuId(null) }}>
+                        {direction === 'asc' ? <ArrowUp className="size-5" /> : <ArrowDown className="size-5" />}
+                    </Button>
+                </div>
                 <select aria-label={t('viewMode')} className={filterClass} value={view.list ? 'list' : 'thumbs'}
                     onChange={event => changeView({ ...view, list: event.target.value === 'list' })}>
                     <option value="thumbs">{t('thumbnailView')}</option>
@@ -706,19 +770,24 @@ function ResourceLibrary() {
                     return <div key={resource.id} role={view.list ? 'row' : undefined}
                         className={view.list
                             ? 'grid min-w-[35rem] grid-cols-[2fr_1fr_1.5fr_5rem_7rem_3rem] items-center gap-2 border-b px-2 text-sm'
-                            : 'relative min-w-0 rounded-lg border bg-white'}>
-                        <div role={view.list ? 'cell' : undefined} className="min-w-0">
+                            : 'relative flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white shadow-sm'}>
+                        <div role={view.list ? 'cell' : undefined} className={view.list ? 'min-w-0' : 'flex min-w-0 flex-1 flex-col'}>
                             <MaterialOpenButton className={view.list
                                 ? 'flex min-h-10 w-full items-center gap-2 text-left'
-                                : 'flex min-h-28 w-full select-none flex-col items-center justify-center gap-2 p-2 text-center text-sm'}
+                                : 'flex h-full min-w-0 w-full flex-1 select-none flex-col items-center justify-start gap-2 rounded-xl p-2 text-center text-sm'}
                                 open={open} singleClick={Boolean(practiceScore)} context={() => setOpenMenuId(resource.id)} title={resource.title}>
-                                {
-                                    !view.list && currentUser && resource.file_url && (type === 'pdf' || type === 'image')
-                                        ? <MaterialThumbnail key={JSON.stringify([currentUser.id, resource.updated_at, resource.file_url])}
-                                            file={resource} kind={type} userId={currentUser.id} fallback={<ResourceIcon type={type} />} />
-                                        : <ResourceIcon type={type} />
-                                }
-                                <span className="min-w-0 break-words font-medium">{resource.title}</span>
+                                {view.list ? <ResourceIcon type={type} /> :
+                                    <span className="relative flex aspect-[210/297] w-full shrink-0 items-center justify-center overflow-hidden rounded-lg">
+                                        {currentUser && resource.file_url && (type === 'pdf' || type === 'image')
+                                            ? <MaterialThumbnail key={JSON.stringify([currentUser.id, resource.updated_at, resource.file_url])}
+                                                file={resource} kind={type} userId={currentUser.id}
+                                                fallback={<ResourceTileArt type={type} label={typeLabel(type)} />} />
+                                            : <ResourceTileArt type={type} label={typeLabel(type)}
+                                                extension={resource.file_url?.split(/[?#]/)[0].match(/\.([a-z0-9]{1,10})$/i)?.[1].toUpperCase()} />}
+                                    </span>}
+                                <span className={view.list ? 'min-w-0 break-words font-medium' : 'mt-auto flex min-h-10 w-full min-w-0 items-center justify-center break-words px-1 pb-1 font-medium [overflow-wrap:anywhere]'}>
+                                    {resource.title}
+                                </span>
                             </MaterialOpenButton>
                         </div>
                         {view.list && <>
@@ -728,7 +797,8 @@ function ResourceLibrary() {
                             <span role="cell">{new Date(resource.updated_at).toLocaleDateString(locale)}</span>
                         </>}
                         <div role={view.list ? 'cell' : undefined} className={view.list ? 'relative' : 'absolute right-0 top-0'}>
-                            <Button variant="ghost" size="icon" aria-label={t('entryActions')} aria-expanded={openMenuId === resource.id}
+                            <Button variant="ghost" size="icon" className={view.list ? undefined : 'm-1 bg-white/90 text-slate-700 shadow-sm hover:bg-white'}
+                                aria-label={t('entryActions')} aria-expanded={openMenuId === resource.id}
                                 onClick={toggleMenu}><MoreVertical className="size-4" /></Button>
                             {openMenuId === resource.id && <div className={view.list
                                 ? 'fixed right-6 top-1/3 z-30 grid min-w-40 rounded-md border bg-white p-1 shadow-lg'

@@ -121,8 +121,8 @@ export function MaterialThumbnail({ file, kind, userId, fallback }: {
         }
     }, [file, kind, key, pixelWidth])
     const ready = preview?.key === key
-    return <span ref={element} className={`flex min-w-0 w-full items-center justify-center bg-gray-50 ${kind === 'pdf' ? (ready ? '' : 'aspect-[210/297]') : 'aspect-[4/3]'}`}>
+    return <span ref={element} className="flex h-full min-w-0 w-full items-center justify-center overflow-hidden bg-white">
         {preview && ready ? <img src={preview.url} alt="" draggable={false} decoding="async" onError={() => setPreview(null)}
-            className={kind === 'pdf' ? 'block h-auto w-full max-w-full object-contain' : 'h-full w-full object-contain'} /> : fallback}
+            className="block h-full w-full object-contain" /> : fallback}
     </span>
 }
