@@ -156,7 +156,7 @@ function ResourceIcon({ type, size = 'w-5 h-5' }: { type: DisplayType; size?: st
 }
 
 // Larger, type-specific artwork for files that cannot display a real preview.
-function ResourceTileArt({ type, label, extension }: { type: DisplayType; label: string; extension?: string }) {
+function ResourceTileArt({ type, label, extension, compact = false }: { type: DisplayType; label: string; extension?: string; compact?: boolean }) {
     const styles = {
         audio: { icon: Headphones, surface: 'from-sky-50 to-blue-100 text-blue-800', ring: 'bg-blue-100/80 border-blue-200/80' },
         musicxml: { icon: FileMusic, surface: 'from-violet-50 to-violet-100 text-violet-800', ring: 'bg-violet-100/80 border-violet-200/80' },
@@ -167,6 +167,12 @@ function ResourceTileArt({ type, label, extension }: { type: DisplayType; label:
         other: { icon: File, surface: 'from-stone-50 to-stone-200 text-stone-700', ring: 'bg-stone-100/80 border-stone-300/80' },
     }[type]
     const Icon = styles.icon
+    if (compact) return <span className={`flex h-full w-full items-center justify-center rounded-lg bg-gradient-to-br ${styles.surface}`}>
+        <span className={`flex size-12 shrink-0 items-center justify-center rounded-full border sm:size-14 ${styles.ring}`}>
+            <Icon aria-hidden="true" strokeWidth={1.6} className="size-7 sm:size-8" />
+        </span>
+        <span className="sr-only">{label}</span>
+    </span>
     return <span className={`relative flex h-full w-full flex-col items-center justify-center gap-3 overflow-hidden rounded-lg bg-gradient-to-br px-2 text-center ${styles.surface}`}>
         <span className={`flex aspect-square w-[46%] max-w-36 items-center justify-center rounded-full border ${styles.ring}`}>
             <Icon aria-hidden="true" strokeWidth={1.45} className="h-[55%] w-[55%]" />
@@ -597,6 +603,11 @@ function ResourceLibrary() {
                 normalize(file.file_url.split('/').pop()) === normalize(practiceScore.file_url?.split('/').pop())
         })
     }, [resources, practiceScore])
+    // Decide from the entire filtered result, not just the current page, so pagination does not change the layout.
+    const compactTiles = filteredResources.length > 0 && filteredResources.every(resource => {
+        const type = getResourceCategory(resource)
+        return !resource.file_url || (type !== 'pdf' && type !== 'image')
+    })
     const pageCount = Math.ceil(filteredResources.length / PAGE_SIZE)
     const currentPage = Math.min(page, Math.max(0, pageCount - 1))
     const pageResources = filteredResources.slice(currentPage * PAGE_SIZE, (currentPage + 1) * PAGE_SIZE)
@@ -774,19 +785,20 @@ function ResourceLibrary() {
                         <div role={view.list ? 'cell' : undefined} className={view.list ? 'min-w-0' : 'flex min-w-0 flex-1 flex-col'}>
                             <MaterialOpenButton className={view.list
                                 ? 'flex min-h-10 w-full items-center gap-2 text-left'
-                                : 'flex h-full min-w-0 w-full flex-1 select-none flex-col items-center justify-start gap-2 rounded-xl p-2 text-center text-sm'}
+                                : `flex h-full min-w-0 w-full flex-1 select-none flex-col items-center justify-start rounded-xl p-2 text-center text-sm ${compactTiles ? 'gap-1' : 'gap-2'}`}
                                 open={open} singleClick={Boolean(practiceScore)} context={() => setOpenMenuId(resource.id)} title={resource.title}>
                                 {view.list ? <ResourceIcon type={type} /> :
-                                    <span className="relative flex aspect-[210/297] w-full shrink-0 items-center justify-center overflow-hidden rounded-lg">
+                                    <span className={`relative flex w-full shrink-0 items-center justify-center overflow-hidden rounded-lg ${compactTiles ? 'h-16 sm:h-20' : 'aspect-[210/297]'}`}>
                                         {currentUser && resource.file_url && (type === 'pdf' || type === 'image')
                                             ? <MaterialThumbnail key={JSON.stringify([currentUser.id, resource.updated_at, resource.file_url])}
                                                 file={resource} kind={type} userId={currentUser.id}
                                                 fallback={<ResourceTileArt type={type} label={typeLabel(type)} />} />
-                                            : <ResourceTileArt type={type} label={typeLabel(type)}
+                                            : <ResourceTileArt type={type} label={typeLabel(type)} compact={compactTiles}
                                                 extension={resource.file_url?.split(/[?#]/)[0].match(/\.([a-z0-9]{1,10})$/i)?.[1].toUpperCase()} />}
                                     </span>}
-                                <span className={view.list ? 'min-w-0 break-words font-medium' : 'mt-auto flex min-h-10 w-full min-w-0 items-center justify-center break-words px-1 pb-1 font-medium [overflow-wrap:anywhere]'}>
-                                    {resource.title}
+                                <span className={view.list ? 'min-w-0 break-words font-medium' : `mt-auto flex w-full min-w-0 flex-col items-center justify-center break-words px-1 pb-1 font-medium [overflow-wrap:anywhere] ${compactTiles ? 'min-h-8' : 'min-h-10'}`}>
+                                    {compactTiles && !view.list && resource.composer && !resource.title.toLocaleLowerCase(locale).includes(resource.composer.toLocaleLowerCase(locale)) && <span className="text-xs font-normal text-slate-600">{resource.composer}</span>}
+                                    <span className="min-w-0 max-w-full [overflow-wrap:anywhere]">{resource.title}</span>
                                 </span>
                             </MaterialOpenButton>
                         </div>
