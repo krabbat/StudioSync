@@ -1115,6 +1115,14 @@
     "assignStudents": "Assign students"
   },
   "Lessons": {
+    "dateRange": "Date range",
+    "chooseRangeStart": "Choose the start day",
+    "chooseRangeEnd": "Choose the end day",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "thisWeek": "This week",
+    "scopeHint": "Double tap or press and hold for My Lessons; Down Arrow on a keyboard.",
+    "rangeLoadFailed": "Could not load lessons for this date range.",
     "cancellationKindRequired": "Please select who cancelled the lesson.",
     "missingBookingDetails": "Fill in the required appointment details.",
     "appointmentUpdated": "Lesson updated.",

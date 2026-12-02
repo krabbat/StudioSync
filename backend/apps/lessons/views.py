@@ -80,10 +80,23 @@ class LessonViewSet(viewsets.ModelViewSet):
         start_date = self.request.query_params.get("start_date")
         end_date = self.request.query_params.get("end_date")
 
-        if start_date:
-            queryset = queryset.filter(scheduled_start__gte=start_date)
-        if end_date:
-            queryset = queryset.filter(scheduled_end__lte=end_date)
+        # The planning list selects the local calendar day on which a lesson starts.
+        # Keep the existing calendar end_date contract unchanged.
+        start_before = self.request.query_params.get("start_before")
+        if "start_before" in self.request.query_params:
+            if not start_date or not start_before or end_date:
+                raise serializers.ValidationError("start_before requires start_date without end_date.")
+            field = serializers.DateTimeField()
+            lower = field.run_validation(start_date)
+            upper = field.run_validation(start_before)
+            if lower >= upper:
+                raise serializers.ValidationError("start_date must precede start_before.")
+            queryset = queryset.filter(scheduled_start__gte=lower, scheduled_start__lt=upper)
+        else:
+            if start_date:
+                queryset = queryset.filter(scheduled_start__gte=start_date)
+            if end_date:
+                queryset = queryset.filter(scheduled_end__lte=end_date)
 
         # Status filtering (same for all roles)
         status = self.request.query_params.get("status")
@@ -97,7 +110,7 @@ class LessonViewSet(viewsets.ModelViewSet):
         Disable pagination when fetching a specific date range for the calendar.
         Calendar views need all events to render correctly.
         """
-        if "start_date" in self.request.query_params and "end_date" in self.request.query_params:
+        if "start_date" in self.request.query_params and ("end_date" in self.request.query_params or "start_before" in self.request.query_params):
             return None
         return super().paginate_queryset(queryset)
 

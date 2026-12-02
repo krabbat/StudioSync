@@ -1115,6 +1115,14 @@
     "assignStudents": "Schüler zuweisen"
   },
   "Lessons": {
+    "dateRange": "Zeitraum",
+    "chooseRangeStart": "Starttag auswählen",
+    "chooseRangeEnd": "Endtag auswählen",
+    "previousMonth": "Vorheriger Monat",
+    "nextMonth": "Nächster Monat",
+    "thisWeek": "Diese Woche",
+    "scopeHint": "Doppeltippen oder gedrückt halten für Mein Unterricht; Pfeil nach unten per Tastatur.",
+    "rangeLoadFailed": "Unterrichtstermine konnten nicht geladen werden.",
     "cancellationKindRequired": "Bitte auswählen, wer die Stunde abgesagt hat.",
     "missingBookingDetails": "Bitte die erforderlichen Termindaten ausfüllen.",
     "appointmentUpdated": "Unterrichtstermin aktualisiert.",

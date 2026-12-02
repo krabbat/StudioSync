@@ -2,9 +2,12 @@
 
 import { useTranslations, useLocale } from 'next-intl'
 import { useState, type FormEvent } from 'react'
-import { addMinutes, format, parseISO, isWithinInterval, startOfDay, endOfDay } from 'date-fns'
+import { addMinutes, format, parseISO } from 'date-fns'
+import { currentLessonWeek, type LessonDateRange } from '@/lib/lessonDateRange'
+import { useLessonDateRange } from '@/hooks/useLessonDateRange'
+import LessonRangePicker from '@/components/LessonRangePicker'
 import { useUser } from '@/contexts/UserContext'
-import { useLessons, useStudents, useTeachers, useStudios, useBands, useLessonPlans, useResources } from '@/hooks/useDashboardData'
+import { useStudents, useTeachers, useStudios, useBands, useLessonPlans, useResources } from '@/hooks/useDashboardData'
 import ResourceSelector from '@/components/ResourceSelector'
 import LessonDeleteDialog, { type LessonDeleteTarget, type LessonDeleteScope, type LessonCancellationKind } from '@/components/LessonDeleteDialog'
 import LessonBookingDialog, { type LessonBookingData, type LessonBookingMode } from '@/components/LessonBookingDialog'
@@ -78,7 +81,8 @@ export default function LessonsPage() {
   const common = useTranslations('Common')
   const locale = useLocale()
     const { currentUser } = useUser()
-    const { lessons, loading, refetch: refetchLessons } = useLessons()
+    const [dateRange, setDateRange] = useState<LessonDateRange>(() => currentLessonWeek())
+    const { lessons, loading, error: rangeError, refetch: refetchLessons } = useLessonDateRange(dateRange)
     const typedLessons = lessons as Lesson[]
     const { students: studentProfiles } = useStudents({ page_size: 100 })
     const { teachers } = useTeachers()
@@ -89,7 +93,6 @@ export default function LessonsPage() {
 
     const [filterStatus, setFilterStatus] = useState('all')
     const [searchQuery, setSearchQuery] = useState('')
-    const [dateRange, setDateRange] = useState<{ start: string; end: string }>({ start: '', end: '' })
     const [viewMode, setViewMode] = useState<'all' | 'my_lessons'>('all')
     const currentTeacherName = currentUser ? `${currentUser.first_name} ${currentUser.last_name}` : ''
 
@@ -328,13 +331,6 @@ export default function LessonsPage() {
             return false
         }
 
-        if (dateRange.start && dateRange.end) {
-            const lessonDate = parseISO(lesson.scheduled_start)
-            const start = startOfDay(parseISO(dateRange.start))
-            const end = endOfDay(parseISO(dateRange.end))
-            if (!isWithinInterval(lessonDate, { start, end })) return false
-        }
-
         return true
     })
 
@@ -391,15 +387,6 @@ export default function LessonsPage() {
         if (newPage >= 1 && newPage <= totalPages) {
             setCurrentPage(newPage)
         }
-    }
-
-    if (loading) {
-        return (
-            <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4 animate-in fade-in duration-500">
-                <Loader2 className="w-10 h-10 text-primary animate-spin" />
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">{tr('synchronizingLessons')}</p>
-            </div>
-        )
     }
 
     return (
@@ -480,12 +467,7 @@ export default function LessonsPage() {
                                 onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
                             />
                         </div>
-                        <input
-                            type="date"
-                            className="px-4 py-3 bg-gray-50 border-transparent focus:bg-white border-2 focus:border-primary rounded-2xl font-bold text-sm text-gray-700 outline-none transition-all"
-                            value={dateRange.start}
-                            onChange={(e) => { setDateRange(prev => ({ ...prev, start: e.target.value })); setCurrentPage(1); }}
-                        />
+                        <LessonRangePicker range={dateRange} onChange={range => { setDateRange(range); setCurrentPage(1); }} />
                     </div>
                 </div>
             </div>
@@ -661,7 +643,9 @@ export default function LessonsPage() {
                     ) : null}
                 </div>
 
-                {currentItems.length === 0 && (
+                {loading && <div role="status" className="flex items-center justify-center gap-3 p-10 text-sm text-gray-500"><Loader2 className="w-5 h-5 animate-spin text-primary" />{tr('synchronizingLessons')}</div>}
+                {rangeError && <p role="alert" className="p-6 text-center text-sm text-red-600">{rangeError}</p>}
+                {!loading && !rangeError && currentItems.length === 0 && (
                     <div className="px-6 py-20 text-center">
                         <div className="flex flex-col items-center justify-center gap-4">
                             <div className="w-20 h-20 bg-gray-50 rounded-[2.5rem] flex items-center justify-center border-2 border-dashed border-gray-100">
