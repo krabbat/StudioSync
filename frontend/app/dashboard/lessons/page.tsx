@@ -529,7 +529,7 @@ export default function LessonsPage() {
                                                         {lesson.student_name?.split(' ').map(n => n[0]).join('') || '?'}
                                                     </div>
                                                     <div>
-                                                        <div className="text-sm font-black text-gray-900 tracking-tight uppercase tracking-tighter">{lesson.student_name}</div>
+                                                        <div className="text-sm font-black text-gray-900 tracking-tight tracking-tighter">{lesson.student_name}</div>
                                                         <div className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{lesson.student_instrument}</div>
                                                         {!!lesson.group_participants?.length&&<div className="text-xs text-gray-600 mt-1">{lesson.group_participants.map(p=>p.first_name||p.name).join(", ")}</div>}
                                                         {lesson.student_address && (
@@ -598,7 +598,7 @@ export default function LessonsPage() {
                                                 {lesson.student_name?.split(' ').map(n => n[0]).join('') || '?'}
                                             </div>
                                             <div>
-                                                <div className="text-sm font-black text-gray-900 tracking-tight uppercase">{lesson.student_name}</div>
+                                                <div className="text-sm font-black text-gray-900 tracking-tight">{lesson.student_name}</div>
                                                 <div className="text-[10px] text-gray-400 font-bold uppercase tracking-widest">{lesson.student_instrument}</div>
                                                         {!!lesson.group_participants?.length&&<div className="text-xs text-gray-600 mt-1">{lesson.group_participants.map(p=>p.first_name||p.name).join(", ")}</div>}
                                                         {lesson.student_address && (
