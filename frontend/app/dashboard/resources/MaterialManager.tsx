@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button'
 import { fetchAllLibraryPages } from '@/lib/materialLibrary.mjs'
 import { downloadAuthenticatedFile } from '@/lib/utils'
 import {
-    materialDownloadName, materialError, materialName, materialPath, safeMaterialLink, transferMaterial,
+    materialDownloadName, materialError, materialName, materialPath, safeMaterialLink, transferMaterial, materialUploadSizeAllowed,
     type MaterialEntry, type MaterialFile, type MaterialFolder, type ResolveTransfer,
 } from '@/lib/materialManager'
 import { MaterialDialog, MaterialPreview, MaterialSharing } from './MaterialDialogs'
@@ -216,6 +216,10 @@ export default function MaterialManager({ close, refreshLibrary, initialMove }: 
             let count = 0
             const failures: string[] = []
             for (const file of incoming) {
+                if (!materialUploadSizeAllowed(file)) {
+                    failures.push(file.name + ' · ' + t('error_upload_size'))
+                    continue
+                }
                 const form = new FormData()
                 form.append('files', file)
                 if (folder) form.append('folder', folder)

@@ -93,6 +93,9 @@ class ProtectedMediaView(APIView):
             if full.suffix.lower() not in IMAGE_TYPES:
                 raise Http404
             response = FileResponse(full.open("rb"), content_type=IMAGE_TYPES[full.suffix.lower()])
+        elif relative.startswith("resources/") and full.suffix.lower() in {".xml", ".musicxml", ".mxl", ".notion"}:
+            # Score documents are downloads, never active same-origin XML pages.
+            response = FileResponse(full.open("rb"), as_attachment=True, content_type="application/octet-stream")
         else:
             response = FileResponse(full.open("rb"))
         response["Cache-Control"] = "private, no-store"

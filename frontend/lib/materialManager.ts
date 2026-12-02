@@ -1,6 +1,12 @@
 import api from '@/services/api'
 import { proxyFileUrl } from '@/lib/utils'
 
+export const MATERIAL_MAX_FILE_BYTES = 50 * 1024 * 1024
+
+export function materialUploadSizeAllowed(file: File) {
+    return file.size > 0 && file.size <= MATERIAL_MAX_FILE_BYTES
+}
+
 export type FolderKind = 'normal' | 'students' | 'personal'
 export type Audience = 'legacy' | 'inherit' | 'admin' | 'all' | 'selected'
 

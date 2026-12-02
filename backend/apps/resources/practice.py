@@ -17,6 +17,10 @@ def is_material_format(resource, kind):
     suffix = PurePosixPath(resource.file.name).suffix.lower()
     if kind == "pdf":
         return suffix == ".pdf" or resource.resource_type == "pdf"
+    if kind == "score":
+        return is_material_format(resource, "pdf") or suffix in {".png", ".jpg", ".jpeg", ".gif", ".webp", ".avif", ".bmp", ".heic", ".heif"}
+    if kind != "audio":
+        return False
     return suffix in {".mp3", ".wav", ".ogg", ".flac", ".aac", ".m4a", ".aiff", ".opus"} or resource.resource_type == "audio"
 
 

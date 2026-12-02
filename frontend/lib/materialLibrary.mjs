@@ -87,3 +87,40 @@ export function sortLibraryResources(resources, order, locale, getCategory, dire
         return primary || title(a, b) || compare(a.id, b.id)
     })
 }
+
+
+// Use only folders returned by the permission-scoped API. If a parent is not
+// visible (e.g. the student's protected container), its visible child is a root.
+export function libraryFolderTree(folders, expanded, getLabel, locale) {
+    const ids = new Set(folders.map(folder => folder.id))
+    const children = new Map()
+    const compare = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' }).compare
+    for (const folder of folders) {
+        const parent = ids.has(folder.parent) ? folder.parent : null
+        if (!children.has(parent)) children.set(parent, [])
+        children.get(parent).push(folder)
+    }
+    const seen = new Set()
+    const result = []
+    function visit(parent, depth) {
+        for (const folder of [...(children.get(parent) ?? [])].sort((a, b) => compare(getLabel(a), getLabel(b)) || compare(a.id, b.id))) {
+            if (seen.has(folder.id)) continue
+            seen.add(folder.id)
+            const hasChildren = Boolean(children.get(folder.id)?.length)
+            result.push({ folder, depth, hasChildren })
+            if (hasChildren && expanded.has(folder.id)) visit(folder.id, depth + 1)
+        }
+    }
+    visit(null, 0)
+    return result
+}
+
+export function libraryScoreFolderIds(folders) {
+    const result = new Set()
+    for (const folder of folders) {
+        if (folder.parent == null && folder.kind === 'normal' && normalize(folder.name).trim() === 'noten') {
+            for (const id of libraryFolderIds(folders, folder.id, true)) result.add(id)
+        }
+    }
+    return result
+}

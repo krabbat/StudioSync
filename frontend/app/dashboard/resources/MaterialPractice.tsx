@@ -2,12 +2,13 @@
 
 import { useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Headphones, Maximize, Minimize, Music2, X } from 'lucide-react'
+import { Bookmark, BookmarkCheck, Headphones, Maximize, Minimize, Music2, X } from 'lucide-react'
 import api from '@/services/api'
 import { Button } from '@/components/ui/button'
 import type { MaterialFile } from '@/lib/materialManager'
 import { MaterialAudioPlayer, type MaterialAudioControls } from './MaterialAudioPlayer'
 import { MaterialPdfViewer } from './MaterialPdfViewer'
+import { MaterialImageScore, isImageScore } from './MaterialImageScore'
 import { useMaterialSurface } from './useMaterialSurface'
 
 export function MaterialPractice({ audio, initialPdf, scores, close, savedJump, changeJump, remembered }: {
@@ -44,47 +45,77 @@ export function MaterialPractice({ audio, initialPdf, scores, close, savedJump, 
         setFailed(false)
         try {
             const path = `/resources/library/${pdf.id}/practice-pair/`
-            if (saved) await api.delete(path)
-            else await api.put(path, { audio: audio.id })
-            setSaved(!saved)
+            if (saved) {
+                // Do not remove a changed association belonging to another audio file.
+                const { data } = await api.get<{ audio: MaterialFile | null }>(path)
+                if (data.audio?.id === audio.id) await api.delete(path)
+                setSaved(false)
+            } else {
+                await api.put(path, { audio: audio.id })
+                setSaved(true)
+            }
         } catch { setFailed(true) }
         finally { setBusy(false) }
     }
-    const selectPdf = (id: string) => {
+    const selectPdf = async (id: string) => {
+        if (busy) return
         const score = scores.find(item => item.id === id)
         if (!score) return
-        setSaved(false)
+        if (score.id === pdf?.id) { setCompact(true); return }
+        if (saveScore.current && !(await saveScore.current())) return
+        setBusy(true)
         setFailed(false)
+        try {
+            const { data } = await api.get<{ audio: MaterialFile | null }>(`/resources/library/${score.id}/practice-pair/`)
+            setSaved(data.audio?.id === audio.id)
+        } catch { setSaved(false); setFailed(true) }
+        finally { setBusy(false) }
         setPdf(score)
         setCompact(true)
     }
+    const saveButton = pdf && <Button variant="ghost" size="icon" disabled={busy}
+        className="h-12 w-12 bg-slate-700 text-white hover:bg-slate-600 hover:text-white"
+        aria-label={t(saved ? 'forgetPracticePair' : 'rememberPracticePair')}
+        aria-pressed={saved} title={t(saved ? 'forgetPracticePair' : 'rememberPracticePair')}
+        onClick={() => void toggleSave()}>
+        {saved ? <BookmarkCheck className="size-6 text-emerald-300" /> : <Bookmark className="size-6" />}
+    </Button>
     return <dialog ref={dialog} aria-label={t(compact ? 'practiceMode' : 'audioPlayer')}
         className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden overscroll-none border-0 bg-slate-900 p-0 text-white backdrop:bg-slate-900"
         onCancel={event => { event.preventDefault(); void closePractice() }}>
         <div ref={surface} className="flex h-full min-h-0 w-full flex-col overflow-hidden overscroll-none bg-slate-900 text-white">
             {pdf && <div className={compact ? 'relative min-h-0 flex-1' : 'hidden'}>
-                <MaterialPdfViewer key={pdf.id} file={pdf} close={close} beforeCloseRef={saveScore} audioControls={audioControls} embedded />
+                {isImageScore(pdf)
+                    ? <MaterialImageScore key={pdf.id} file={pdf} close={() => void closePractice()} audioControls={audioControls} />
+                    : <MaterialPdfViewer key={pdf.id} file={pdf} close={close} beforeCloseRef={saveScore} audioControls={audioControls} embedded />}
                 {compact && <div className="absolute left-2 top-2 flex gap-2">
                     <Button className="h-12 w-12 bg-slate-700 text-white hover:bg-slate-600 hover:text-white" size="icon" variant="ghost"
                         aria-label={t('fullAudioPlayer')} title={t('fullAudioPlayer')} onClick={() => setCompact(false)}>
                         <Headphones className="size-6" />
                     </Button>
                     {fullscreenButton}
+                    {saveButton}
                 </div>}
+                {compact && failed && <p role="alert" className="absolute left-2 top-16 rounded bg-slate-900 p-2 text-sm text-red-300">{t('operationFailed')}</p>}
             </div>}
             <div className={compact
                 ? 'shrink-0 border-t border-slate-600 bg-slate-800'
                 : 'flex min-h-0 w-full flex-1 flex-col bg-slate-800'}>
                 {!compact && <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-600 bg-slate-900 px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 [&_button]:min-h-12 [&_button]:text-base [&_button]:text-white [&_button]:bg-slate-700 [&_button]:border-slate-500">
                     <h2 className="text-xl font-semibold">{t('audioPlayer')}</h2>
-                    {pdf ? <>
-                        <Button variant="outline" onClick={() => setCompact(true)}><Music2 className="size-4" /> {t('practiceMode')}</Button>
-                        <Button variant="outline" disabled={busy} onClick={() => void toggleSave()}>{t(saved ? 'forgetPracticePair' : 'rememberPracticePair')}</Button>
-                    </> : <select aria-label={t('chooseScore')} value="" className="min-h-12 max-w-[50vw] rounded-lg border border-slate-500 bg-slate-700 px-3 text-base text-white"
-                        onChange={event => selectPdf(event.target.value)}>
+                    <select aria-label={t('chooseScore')} value={scores.some(score => score.id === pdf?.id) ? pdf!.id : ''}
+                        disabled={busy} className="min-h-12 max-w-[35vw] rounded-lg border border-slate-500 bg-slate-700 px-3 text-base text-white"
+                        onChange={event => void selectPdf(event.target.value)}>
                         <option value="">{t('chooseScore')}</option>
                         {scores.map(score => <option key={score.id} value={score.id}>{score.title}</option>)}
-                    </select>}
+                    </select>
+                    {pdf && <>
+                        <Button variant="outline" onClick={() => setCompact(true)}><Music2 className="size-4" /> {t('practiceMode')}</Button>
+                        <Button variant="outline" disabled={busy} onClick={() => void toggleSave()}>
+                            {saved ? <BookmarkCheck className="mr-1 size-4 text-emerald-300" /> : <Bookmark className="mr-1 size-4" />}
+                            {t(saved ? 'forgetPracticePair' : 'rememberPracticePair')}
+                        </Button>
+                    </>}
                     <div className="flex items-center gap-2">
                         {fullscreenButton}
                         <Button size="icon" variant="ghost" className="h-12 w-12" aria-label={t('closeWindow')} onClick={() => void closePractice()}><X className="size-6" /></Button>

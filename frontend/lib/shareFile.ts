@@ -19,11 +19,11 @@ function downloadBlob(blob: Blob, filename: string) {
 }
 
 export async function shareFilesOrDownload(
-    files: File[], title: string, text: string,
+    files: File[], title: string, text: string, fileOnly = false,
 ): Promise<ShareOutcome> {
     if (files.length > 0 && navigator.share && navigator.canShare?.({ files })) {
         try {
-            await navigator.share({ title, text, files })
+            await navigator.share(fileOnly ? { files } : { title, text, files })
             return 'shared'
         } catch (error: any) {
             if (error?.name === 'AbortError') return 'cancelled'
@@ -47,9 +47,7 @@ export async function shareFilesOrDownload(
     return 'downloaded'
 }
 
-export async function shareProtectedResource(
-    url: string, filename: string, title: string,
-): Promise<ShareOutcome> {
+export async function prepareProtectedResource(url: string, filename: string, mime?: string): Promise<File> {
     const path = proxyFileUrl(url)
     if (!path) throw new Error('Datei nicht verfügbar')
     const headers: Record<string, string> = {}
@@ -62,7 +60,11 @@ export async function shareProtectedResource(
     const response = await fetch(resolved.href, { headers })
     if (!response.ok) throw new Error('Datei konnte nicht abgerufen werden')
     const blob = await response.blob()
-    return shareFilesOrDownload([
-        new File([blob], filename, { type: blob.type || 'application/octet-stream' }),
-    ], title, '')
+    return new File([blob], filename, { type: mime || blob.type || 'application/octet-stream' })
+}
+
+export async function shareProtectedResource(
+    url: string, filename: string, title: string,
+): Promise<ShareOutcome> {
+    return shareFilesOrDownload([await prepareProtectedResource(url, filename)], title, '')
 }

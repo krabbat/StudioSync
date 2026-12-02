@@ -119,3 +119,27 @@ def test_musicxml_requires_score_content_even_for_mxl(settings, tmp_path, admin_
         )
         result = client(admin_user).get(f"/api/resources/library/{resource.pk}/")
         assert result.status_code == 200 and result.data["is_musicxml"] is expected
+
+
+def test_reverse_pair_lookup_and_image_scores(practice_files, studio, student, admin_user):
+    own, admin = client(student.user), client(admin_user)
+    pdf, audio = practice_files["copy"], practice_files["audio"]
+    image = Resource.objects.create(
+        studio=studio, folder=student.material_folder, title="score image",
+        uploaded_by=admin_user, resource_type="image",
+        file=SimpleUploadedFile("score.png", b"sample image"),
+    )
+    reverse = entry(audio, "practice-pair")
+    assert own.get(reverse).data == {"pdf": None}
+    assert own.put(entry(pdf, "practice-pair"), {"audio": audio.pk}, format="json").status_code == 200
+    assert own.get(reverse).data["pdf"]["id"] == str(pdf.pk)
+    assert own.put(entry(image, "practice-pair"), {"audio": audio.pk}, format="json").status_code == 200
+    assert own.get(reverse).data["pdf"]["id"] == str(image.pk)
+    assert admin.get(reverse).data == {"pdf": None}
+    assert own.put(entry(pdf, "practice-pair"), {"audio": audio.pk}, format="json").status_code == 200
+    assert own.get(reverse).data["pdf"]["id"] == str(pdf.pk)
+    assert own.delete(entry(pdf, "practice-pair")).status_code == 204
+    assert own.get(reverse).data["pdf"]["id"] == str(image.pk)
+    image.folder = None
+    image.save(update_fields=["folder"])
+    assert own.get(reverse).data == {"pdf": None}

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { fetchAllLibraryPages, filterLibraryResources, libraryFolderIds, libraryFolderLevels, sortLibraryResources } from './materialLibrary.mjs'
+import { fetchAllLibraryPages, filterLibraryResources, libraryFolderIds, libraryFolderLevels, libraryFolderTree, libraryScoreFolderIds, sortLibraryResources } from './materialLibrary.mjs'
 
 const files = [
     { id: '1', folder: null, title: 'Etüde', resource_type: 'pdf' },
@@ -89,4 +89,21 @@ test('sort direction is reversible for titles, upload, update, size and type; mi
     assert.deepEqual(sort('size', 'desc'), ['1', '3', '2', '4'])
     assert.deepEqual(sort('type', 'asc'), ['3', '2', '1', '4'])
     assert.deepEqual(sort('type', 'desc'), ['4', '2', '1', '3'])
+})
+
+
+test('folder tree reveals only expanded visible branches, and keeps personal folders reachable', () => {
+    const hierarchy = [
+        { id: 'notes', name: 'Noten', parent: null, kind: 'normal' },
+        { id: 'audio', name: 'Audio', parent: null, kind: 'normal' },
+        { id: 'piano', name: 'Klavier', parent: 'notes', kind: 'normal' },
+        { id: 'pieces', name: 'Stücke', parent: 'piano', kind: 'normal' },
+        { id: 'own', name: 'Eigener Ordner', parent: 'unavailable', kind: 'personal' },
+        { id: 'unrelated', name: 'Noten', parent: 'audio', kind: 'normal' },
+    ]
+    const rows = expanded => libraryFolderTree(hierarchy, new Set(expanded), f => f.name, 'de').map(r => [r.folder.id, r.depth, r.hasChildren])
+    assert.deepEqual(rows([]), [['audio', 0, true], ['own', 0, false], ['notes', 0, true]])
+    assert.deepEqual(rows(['notes', 'piano']), [['audio', 0, true], ['own', 0, false], ['notes', 0, true], ['piano', 1, true], ['pieces', 2, false]])
+    assert.deepEqual([...libraryScoreFolderIds(hierarchy)], ['notes', 'piano', 'pieces'])
+    assert.equal(libraryScoreFolderIds(hierarchy.slice(1)).size, 0)
 })

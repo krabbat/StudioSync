@@ -322,8 +322,20 @@ class ResourceViewSet(MaterialScope, viewsets.ModelViewSet):
     def practice_pair(self, request, pk=None):
         if request.method != "GET":
             self.lock_studio()
-        pdf = self.get_object()
-        if not is_material_format(pdf, "pdf"):
+        resource = self.get_object()
+        if is_material_format(resource, "audio"):
+            if request.method != "GET":
+                raise Http404
+            # Recheck access to both endpoints, including historic associations.
+            score_ids = MaterialPracticePair.objects.filter(user=request.user, audio=resource).order_by("-pk").values_list("pdf_id", flat=True)
+            visible = self.get_queryset()
+            for score_id in score_ids:
+                score = visible.filter(pk=score_id).first()
+                if score and is_material_format(score, "score"):
+                    return Response({"pdf": self.get_serializer(score).data})
+            return Response({"pdf": None})
+        pdf = resource
+        if not is_material_format(pdf, "score"):
             raise Http404
         key = {"user": request.user, "pdf": pdf}
         if request.method == "DELETE":
@@ -335,7 +347,10 @@ class ResourceViewSet(MaterialScope, viewsets.ModelViewSet):
             audio = get_object_or_404(self.get_queryset(), pk=fields.validated_data["audio"])
             if not is_material_format(audio, "audio"):
                 raise Http404
-            MaterialPracticePair.objects.update_or_create(**key, defaults={"audio": audio})
+            # Refresh the row so the newest explicit preference is the reverse lookup.
+            # Keep other scores' forward pairings intact.
+            MaterialPracticePair.objects.filter(**key).delete()
+            MaterialPracticePair.objects.create(**key, audio=audio)
         else:
             audio_id = MaterialPracticePair.objects.filter(**key).values_list("audio_id", flat=True).first()
             audio = self.get_queryset().filter(pk=audio_id).first() if audio_id else None
@@ -487,7 +502,7 @@ class ResourceViewSet(MaterialScope, viewsets.ModelViewSet):
                     folder = get_object_or_404(ResourceFolder, pk=folder_id, studio=self.studio) if folder_id else None
                     self.check_target(folder)
                     resource = Resource(
-                        title=Path(file.name).stem.replace("_", " ").replace("-", " ")[:200].strip() or file.name[:200],
+                        title=Path(file.name).stem[:200].strip() or file.name[:200],
                         resource_type=request.data.get("resource_type") or detect_resource_type(file),
                         description=request.data.get("description", ""),
                         category=request.data.get("category", ""),

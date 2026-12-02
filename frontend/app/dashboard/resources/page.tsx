@@ -5,15 +5,18 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useState, useRef, useCallback, useEffect, useMemo } from 'react'
 import { useUser } from '@/contexts/UserContext'
 import { possessiveName } from '@/lib/materialLabels.mjs'
-import { materialDownloadName, materialError, materialPath, safeMaterialLink, type MaterialFile, type MaterialFolder } from '@/lib/materialManager'
+import { materialDownloadName, materialError, materialPath, safeMaterialLink, materialUploadSizeAllowed, type MaterialFile, type MaterialFolder } from '@/lib/materialManager'
 import MaterialManager from './MaterialManager'
-import { MaterialPreview } from './MaterialDialogs'
+import { MaterialDialog, MaterialPreview } from './MaterialDialogs'
 import { MaterialThumbnail } from './MaterialThumbnail'
 import { MaterialOpenButton } from './MaterialOpenButton'
 import { MaterialPractice } from './MaterialPractice'
+import { isImageScore } from './MaterialImageScore'
+import { MaterialFolderPicker } from './MaterialFolderPicker'
+import { MaterialPopup } from './MaterialPopup'
 import { MaterialPdfViewer } from './MaterialPdfViewer'
 import { useResources } from '@/hooks/useDashboardData'
-import { fetchAllLibraryPages, filterLibraryResources, libraryFolderIds, libraryFolderLevels, sortLibraryResources } from '@/lib/materialLibrary.mjs'
+import { fetchAllLibraryPages, filterLibraryResources, libraryFolderIds, libraryScoreFolderIds, sortLibraryResources } from '@/lib/materialLibrary.mjs'
 import api from '@/services/api'
 import { toast } from 'react-hot-toast'
 import {
@@ -46,13 +49,12 @@ import {
     Pencil,
     ArrowUp,
     ArrowDown,
-    ChevronRight,
     Headphones,
     FileMusic,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { downloadAuthenticatedFile } from '@/lib/utils'
-import { shareProtectedResource, shareFilesOrDownload } from '@/lib/shareFile'
+import { shareProtectedResource, shareFilesOrDownload, prepareProtectedResource } from '@/lib/shareFile'
 
 // ─────────────────────────────────────────────
 // Types
@@ -60,7 +62,7 @@ import { shareProtectedResource, shareFilesOrDownload } from '@/lib/shareFile'
 
 type ResourceType = 'pdf' | 'audio' | 'video' | 'image' | 'link' | 'other'
 
-type DisplayType = ResourceType | 'musicxml'
+type DisplayType = ResourceType | 'musicxml' | 'notion'
 const LIBRARY_QUERY = { page_size: 200 }
 const PAGE_SIZE = 60
 const SORT_KEYS = ['title', 'upload', 'date', 'size', 'type'] as const
@@ -117,11 +119,12 @@ function detectType(file: File): ResourceType {
 function getResourceCategory(r: Resource): DisplayType {
     if (r.resource_type === 'link' || (!r.file_url && r.external_url)) return 'link'
     const url = (r.file_url ?? '').toLowerCase().split('?')[0]
+    if (url.endsWith('.notion')) return 'notion'
     if (r.is_musicxml) return 'musicxml'
     if (url.endsWith('.pdf')) return 'pdf'
     if (/\.(mp3|wav|ogg|flac|aac|m4a|aiff|opus)$/.test(url)) return 'audio'
     if (/\.(mp4|mov|avi|mkv|webm|m4v)$/.test(url)) return 'video'
-    if (/\.(png|jpe?g|gif|webp|svg|heic)$/.test(url)) return 'image'
+    if (/\.(png|jpe?g|gif|webp|svg|heic|heif|avif|bmp)$/.test(url)) return 'image'
     // Fall back to resource_type only when it's a recognised category value
     if (['pdf', 'audio', 'video', 'image', 'other'].includes(r.resource_type)) {
         return r.resource_type as ResourceType
@@ -145,6 +148,7 @@ function localId() {
 
 function ResourceIcon({ type, size = 'w-5 h-5' }: { type: DisplayType; size?: string }) {
     switch (type) {
+        case 'notion': return <FileMusic className={`${size} text-violet-600`} />
         case 'musicxml': return <Music className={`${size} text-emerald-600`} />
         case 'audio': return <Music className={`${size} text-blue-500`} />
         case 'video': return <Video className={`${size} text-red-500`} />
@@ -160,6 +164,7 @@ function ResourceTileArt({ type, label, extension, compact = false }: { type: Di
     const styles = {
         audio: { icon: Headphones, surface: 'from-sky-50 to-blue-100 text-blue-800', ring: 'bg-blue-100/80 border-blue-200/80' },
         musicxml: { icon: FileMusic, surface: 'from-violet-50 to-violet-100 text-violet-800', ring: 'bg-violet-100/80 border-violet-200/80' },
+        notion: { icon: FileMusic, surface: 'from-indigo-50 to-indigo-100 text-indigo-800', ring: 'bg-indigo-100/80 border-indigo-200/80' },
         video: { icon: Video, surface: 'from-rose-50 to-rose-100 text-rose-800', ring: 'bg-rose-100/80 border-rose-200/80' },
         image: { icon: ImageIcon, surface: 'from-emerald-50 to-emerald-100 text-emerald-800', ring: 'bg-emerald-100/80 border-emerald-200/80' },
         link: { icon: LinkIcon, surface: 'from-teal-50 to-teal-100 text-teal-800', ring: 'bg-teal-100/80 border-teal-200/80' },
@@ -221,7 +226,7 @@ function ResourceLibrary() {
 
     // Resource management
     const [searchQuery, setSearchQuery] = useState('')
-    const [filterType, setFilterType] = useState<'all' | 'pdf' | 'audio' | 'image' | 'musicxml' | 'other'>('all')
+    const [filterType, setFilterType] = useState<'all' | 'pdf' | 'audio' | 'image' | 'musicxml' | 'notion' | 'other'>('all')
     const [includeChildren, setIncludeChildren] = useState(false)
     const [page, setPage] = useState(0)
     const savedView = currentUser?.preferences?.material_library
@@ -252,32 +257,73 @@ function ResourceLibrary() {
     const [practice, setPractice] = useState<{ audio: MaterialFile; pdf: MaterialFile | null; remembered: boolean } | null>(null)
     const practiceRequest = useRef<AbortController | null>(null)
     useEffect(() => () => practiceRequest.current?.abort(), [])
-    const openMaterial = (resource: Resource) => {
-        const type = getResourceCategory(resource)
-        if (type === 'musicxml') { void handleShare(resource); return }
-        if (type === 'audio' && resource.file_url) {
-            setPractice({ audio: resource, pdf: practiceScore, remembered: false })
-            setPracticeScore(null)
-            return
-        }
+    const isScore = (resource: MaterialFile) => Boolean(resource.file_url &&
+        (resource.file_url.toLowerCase().split(/[?#]/)[0].endsWith('.pdf') || resource.resource_type === 'pdf' || isImageScore(resource)))
+    const openPreview = (resource: Resource) => {
+        practiceRequest.current?.abort()
         if (resource.file_url || safeMaterialLink(resource.external_url)) setPreview(resource)
         else void handleDownload(resource)
+    }
+    const resolvePractice = async (resource: Resource, selected: Resource | null, signal: AbortSignal) => {
+        const type = getResourceCategory(resource)
+        let score: MaterialFile | null = selected
+        let remembered = false
+        let audio: MaterialFile | null = type === 'audio' ? resource : null
+        try {
+            if (type === 'audio') {
+                if (selected) {
+                    const { data } = await api.get<{ audio: MaterialFile | null }>(`/resources/library/${selected.id}/practice-pair/`, { signal })
+                    remembered = data.audio?.id === resource.id
+                } else {
+                    const { data } = await api.get<{ pdf: MaterialFile | null }>(`/resources/library/${resource.id}/practice-pair/`, { signal })
+                    score = data.pdf
+                    remembered = Boolean(score)
+                }
+            } else if (isScore(resource)) {
+                const { data } = await api.get<{ audio: MaterialFile | null }>(`/resources/library/${resource.id}/practice-pair/`, { signal })
+                audio = data.audio
+                score = resource
+                remembered = Boolean(audio)
+            }
+        } catch { /* An unavailable pairing must not prevent opening a file. */ }
+        if (signal.aborted) return
+        if (audio) {
+            setPractice({ audio, pdf: score, remembered })
+            setPracticeScore(null)
+        } else setPreview(resource)
+    }
+    const openMaterial = (resource: Resource) => {
+        const type = getResourceCategory(resource)
+        if (type === 'musicxml' || type === 'notion') { practiceRequest.current?.abort(); void handleNotationOpen(resource); return }
+        if (resource.file_url && (type === 'audio' || isScore(resource))) {
+            practiceRequest.current?.abort()
+            const abort = new AbortController()
+            practiceRequest.current = abort
+            void resolvePractice(resource, practiceScore, abort.signal)
+            return
+        }
+        openPreview(resource)
     }
     const selectPracticeScore = async (pdf: Resource, useSaved = true) => {
         practiceRequest.current?.abort()
         const abort = new AbortController()
         practiceRequest.current = abort
         setOpenMenuId(null)
+        if (useSaved) {
+            try {
+                const { data } = await api.get<{ audio: MaterialFile | null }>(`/resources/library/${pdf.id}/practice-pair/`, { signal: abort.signal })
+                if (!abort.signal.aborted && data.audio) {
+                    setPractice({ audio: data.audio, pdf, remembered: true })
+                    setPracticeScore(null)
+                    return
+                }
+            } catch { /* The authorized library remains available for manual selection. */ }
+        }
+        if (abort.signal.aborted) return
+        setActiveFolderId('root')
+        setSearchQuery('')
         setPracticeScore(pdf)
         setPage(0)
-        if (!useSaved) return
-        try {
-            const { data } = await api.get<{ audio: MaterialFile | null }>(`/resources/library/${pdf.id}/practice-pair/`, { signal: abort.signal })
-            if (!abort.signal.aborted && data.audio) {
-                setPractice({ audio: data.audio, pdf, remembered: true })
-                setPracticeScore(null)
-            }
-        } catch { /* The authorized library remains available for manual selection. */ }
     }
     const [deleting, setDeleting] = useState<string | null>(null)
     const [movingResource, setMovingResource] = useState<Resource | null>(null)
@@ -286,6 +332,7 @@ function ResourceLibrary() {
     const [preview, setPreview] = useState<Resource | null>(null)
     const [provisioning, setProvisioning] = useState(false)
     const [openMenuId, setOpenMenuId] = useState<string | null>(null)
+    const [preparedScore, setPreparedScore] = useState<File | null>(null)
 
     const fileInputRef = useRef<HTMLInputElement>(null)
     const newFolderInputRef = useRef<HTMLInputElement>(null)
@@ -330,8 +377,7 @@ function ResourceLibrary() {
         const abort = new AbortController()
         void api.get<Resource>(`/resources/library/${linkedResource}/`, { signal: abort.signal }).then(
             ({ data }) => {
-                if (getResourceCategory(data) === 'audio' && data.file_url) setPractice({ audio: data, pdf: null, remembered: false })
-                else setPreview(data)
+                if (!abort.signal.aborted) void resolvePractice(data, null, abort.signal)
             },
             () => { if (!abort.signal.aborted) toast.error(board('targetNotAvailable')) },
         )
@@ -413,9 +459,10 @@ function ResourceLibrary() {
         const items: QueueItem[] = arr.map(f => ({
             id: localId(),
             file: f,
-            title: f.name.replace(/\.[^/.]+$/, '').replace(/[_-]/g, ' '),
+            title: f.name.replace(/\.[^/.]+$/, ''),
             detectedType: detectType(f),
-            status: 'idle',
+            status: materialUploadSizeAllowed(f) ? 'idle' : 'error',
+            error: materialUploadSizeAllowed(f) ? undefined : t('error_upload_size'),
             progress: 0,
         }))
         setQueue(prev => [...prev, ...items])
@@ -525,6 +572,26 @@ function ResourceLibrary() {
         }
     }
 
+    const sendNotationFile = async (file: File) => {
+        const result = await shareFilesOrDownload([file], '', '', true)
+        if (result === 'downloaded') toast(t('shareFileFallback'))
+        return result
+    }
+    const handleNotationOpen = async (resource: Resource) => {
+        if (!resource.file_url) { toast.error(t('msgFileURLUnavailable')); return }
+        try {
+            const filename = materialDownloadName(resource) || resource.title
+            const extension = filename.split('.').pop()?.toLowerCase()
+            const mime = extension === 'mxl' ? 'application/vnd.recordare.musicxml'
+                : extension === 'xml' || extension === 'musicxml' ? 'application/vnd.recordare.musicxml+xml' : undefined
+            const file = await prepareProtectedResource(resource.file_url, filename, mime)
+            // A slow authenticated fetch can exhaust the browser's transient activation.
+            if (navigator.share && navigator.canShare?.({ files: [file] }) && navigator.userActivation?.isActive === false) {
+                setPreparedScore(file)
+            } else await sendNotationFile(file)
+        } catch { toast.error(t('shareFailed')) }
+    }
+
     const handleShare = async (resource: Resource) => {
         try {
             if (resource.resource_type === 'link') {
@@ -535,6 +602,10 @@ function ResourceLibrary() {
             }
             if (!resource.file_url) {
                 toast.error(t('msgFileURLUnavailable'))
+                return
+            }
+            if (getResourceCategory(resource) === 'notion' || getResourceCategory(resource) === 'musicxml') {
+                await handleNotationOpen(resource)
                 return
             }
             const filename = resource.file?.split('/').pop() ||
@@ -616,8 +687,10 @@ function ResourceLibrary() {
         label: materialPath(folders, folder.id).map(folderLabel).join(' / '),
     })).sort((a, b) => a.label.localeCompare(b.label, locale, { numeric: true }))
     const pathLabels = new Map(folderPaths.map(folder => [folder.id, folder.label]))
-    const folderLevels = libraryFolderLevels(folders, activePath) as { parent: string | null; selected: string; folders: ResourceFolder[] }[]
-    const folderNameOrder = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' })
+    const scoreFolders = libraryScoreFolderIds(folders)
+    const practiceScores = sortLibraryResources((resources as Resource[]).filter(resource =>
+        scoreFolders.has(resource.folder) && isScore(resource)
+    ), 'title', locale, getResourceCategory, 'asc') as Resource[]
     const selectFolder = (id: string) => {
         setActiveFolderId(id)
         setPage(0)
@@ -626,7 +699,8 @@ function ResourceLibrary() {
     }
     const filterClass = 'min-h-10 rounded-md border border-gray-200 bg-white px-2 text-sm'
     const typeLabel = (type: DisplayType) => t('type_' + type)
-    const typeFilters: DisplayType[] = ['pdf', 'audio', 'image', 'musicxml', 'other']
+    const typeFilters: DisplayType[] = ['pdf', 'audio', 'image', 'musicxml', 'notion', 'other']
+    const menuButton = 'flex min-h-11 w-full items-center justify-start gap-2 rounded px-3 py-2 text-left text-sm font-medium text-slate-100 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-slate-300'
 
     // ── Loading ───────────────────────────────
 
@@ -693,21 +767,11 @@ function ResourceLibrary() {
                 <Button className="ml-auto" variant="ghost" onClick={() => {
                     practiceRequest.current?.abort()
                     setPracticeScore(null)
+                    setPage(0)
                 }}>{t('cancel')}</Button>
             </div>}
             <div className="flex flex-wrap items-center gap-2">
-                <div className="flex min-w-0 max-w-full flex-wrap items-center gap-1">
-                    {folderLevels.map((level, index) => <div key={level.parent ?? 'root'} className="flex min-w-0 max-w-full items-center gap-1">
-                        {index > 0 && <ChevronRight className="size-4 shrink-0 text-gray-400" aria-hidden="true" />}
-                        <select aria-label={index === 0 ? t('libraryFolders') : t('chooseSubfolder', { name: folderLabel(activePath[index - 1]) })}
-                            className={filterClass + ' min-w-0 max-w-[14rem]'}
-                            value={level.selected} onChange={event => selectFolder(event.target.value || level.parent || 'root')}>
-                            <option value={index === 0 ? 'root' : ''}>{index === 0 ? t('allFolders') : t('chooseSubfolderPlaceholder')}</option>
-                            {[...level.folders].sort((a, b) => folderNameOrder.compare(folderLabel(a), folderLabel(b)))
-                                .map(folder => <option key={folder.id} value={folder.id}>{folderLabel(folder)}</option>)}
-                        </select>
-                    </div>)}
-                </div>
+                <MaterialFolderPicker folders={folders} value={activeFolderId} label={folderLabel} change={selectFolder} />
                 <label className="flex min-h-10 items-center gap-1 text-sm">
                     <input type="checkbox" checked={includeChildren} disabled={activeFolderId === 'root'}
                         onChange={event => { setIncludeChildren(event.target.checked); setPage(0) }} />
@@ -809,32 +873,34 @@ function ResourceLibrary() {
                             <span role="cell">{new Date(resource.updated_at).toLocaleDateString(locale)}</span>
                         </>}
                         <div role={view.list ? 'cell' : undefined} className={view.list ? 'relative' : 'absolute right-0 top-0'}>
-                            <Button variant="ghost" size="icon" className={view.list ? undefined : 'm-1 bg-white/90 text-slate-700 shadow-sm hover:bg-white'}
+                            <Button id={'material-menu-' + resource.id} variant="ghost" size="icon" className={view.list ? undefined : 'm-1 bg-white/90 text-slate-700 shadow-sm hover:bg-white'}
                                 aria-label={t('entryActions')} aria-expanded={openMenuId === resource.id}
                                 onClick={toggleMenu}><MoreVertical className="size-4" /></Button>
-                            {openMenuId === resource.id && <div className={view.list
-                                ? 'fixed right-6 top-1/3 z-30 grid min-w-40 rounded-md border bg-white p-1 shadow-lg'
-                                : 'absolute right-0 top-full z-30 grid min-w-40 rounded-md border bg-white p-1 shadow-lg'}>
-                                {type === 'pdf' && resource.file_url && <>
-                                    <Button variant="ghost" onClick={() => void selectPracticeScore(resource)}><Music className="size-4" /> {t('practiceAction')}</Button>
-                                    <Button variant="ghost" onClick={() => void selectPracticeScore(resource, false)}>{t('chooseOtherAudio')}</Button>
-                                </>}
-                                <Button variant="ghost" onClick={() => { open(); setOpenMenuId(null) }}><Eye className="size-4" /> {t('preview')}</Button>
-                                <Button variant="ghost" onClick={() => { void handleDownload(resource); setOpenMenuId(null) }}>
-                                    {type === 'link' ? <ExternalLink className="size-4" /> : <Download className="size-4" />}
-                                    {t(type === 'link' ? 'open' : 'download')}
-                                </Button>
-                                {admin && <Button variant="ghost" onClick={() => router.push('/dashboard/messages?compose=1&resource=' + encodeURIComponent(resource.id))}><Mail className="size-4" /> {t('mailAction')}</Button>}
-                                {staff && <Button variant="ghost" onClick={() => { void handleShare(resource); setOpenMenuId(null) }}><Share2 className="size-4" /> {t('shareAction')}</Button>}
-                                {staff && resource.can_edit && <Button variant="ghost" onClick={() => {
-                                    if (admin) { setManagerEntry(resource); setShowManager(true) }
-                                    else setMovingResource(resource)
-                                    setOpenMenuId(null)
-                                }}><MoveRight className="size-4" /> {t('moveToFolder')}</Button>}
-                                {resource.can_edit && <Button variant="ghost" onClick={() => { void renameResource(resource); setOpenMenuId(null) }}><Pencil className="size-4" /> {t('rename')}</Button>}
-                                {resource.can_delete && <Button variant="ghost" disabled={deleting === resource.id}
-                                    onClick={() => { void handleDelete(resource.id); setOpenMenuId(null) }}><Trash className="size-4" /> {t('delete')}</Button>}
-                            </div>}
+                            {openMenuId === resource.id && <MaterialPopup anchorId={'material-menu-' + resource.id}
+                                label={t('entryActions')} close={() => setOpenMenuId(null)}>
+                                <div className="divide-y divide-white/10">
+                                    {isScore(resource) && <>
+                                        <button type="button" className={menuButton} onClick={() => void selectPracticeScore(resource)}><Music />{t('practiceAction')}</button>
+                                        <button type="button" className={menuButton} onClick={() => void selectPracticeScore(resource, false)}><Headphones />{t('menuChooseAudio')}</button>
+                                    </>}
+                                    {type === 'musicxml' || type === 'notion'
+                                        ? <button type="button" className={menuButton} onClick={() => { setOpenMenuId(null); void handleNotationOpen(resource) }}><FileMusic />{t('openNotation')}</button>
+                                        : <button type="button" className={menuButton} onClick={() => { setOpenMenuId(null); type === 'audio' ? open() : openPreview(resource) }}><Eye />{t('preview')}</button>}
+                                    <button type="button" className={menuButton} onClick={() => { void handleDownload(resource); setOpenMenuId(null) }}>
+                                        {type === 'link' ? <ExternalLink /> : <Download />}{t(type === 'link' ? 'open' : 'download')}
+                                    </button>
+                                    {admin && <button type="button" className={menuButton} onClick={() => { setOpenMenuId(null); router.push('/dashboard/messages?compose=1&resource=' + encodeURIComponent(resource.id)) }}><Mail />{t('menuMail')}</button>}
+                                    {staff && <button type="button" className={menuButton} onClick={() => { void handleShare(resource); setOpenMenuId(null) }}><Share2 />{t('menuShare')}</button>}
+                                    {staff && resource.can_edit && <button type="button" className={menuButton} onClick={() => {
+                                        if (admin) { setManagerEntry(resource); setShowManager(true) }
+                                        else setMovingResource(resource)
+                                        setOpenMenuId(null)
+                                    }}><MoveRight />{t('menuMove')}</button>}
+                                    {resource.can_edit && <button type="button" className={menuButton} onClick={() => { void renameResource(resource); setOpenMenuId(null) }}><Pencil />{t('rename')}</button>}
+                                    {resource.can_delete && <button type="button" className={menuButton} disabled={deleting === resource.id}
+                                        onClick={() => { void handleDelete(resource.id); setOpenMenuId(null) }}><Trash />{t('delete')}</button>}
+                                </div>
+                            </MaterialPopup>}
                         </div>
                     </div>
                 })}
@@ -1013,7 +1079,19 @@ function ResourceLibrary() {
             {practice && <MaterialPractice key={practice.audio.id} audio={practice.audio} initialPdf={practice.pdf}
                 remembered={practice.remembered} close={() => setPractice(null)} savedJump={savedJump}
                 changeJump={value => { setJumpOverride(value); savePreference({ material_jump: value }) }}
-                scores={(resources as Resource[]).filter(resource => getResourceCategory(resource) === 'pdf' && resource.file_url)} />}
+                scores={practiceScores} />}
+            {preparedScore && <MaterialDialog label={t('openNotation')} close={() => setPreparedScore(null)}>
+                <h2 className="mb-2 font-semibold">{preparedScore.name}</h2>
+                <p className="mb-3 text-sm text-gray-600">{t('notationReady')}</p>
+                <div className="flex flex-wrap gap-2">
+                    <Button onClick={() => {
+                        const file = preparedScore
+                        void sendNotationFile(file).then(result => { if (result !== 'cancelled') setPreparedScore(null) })
+                            .catch(() => toast.error(t('shareFailed')))
+                    }}><FileMusic className="mr-2 size-4" />{t('openNotation')}</Button>
+                    <Button variant="outline" onClick={() => setPreparedScore(null)}>{t('cancel')}</Button>
+                </div>
+            </MaterialDialog>}
             {preview && (getResourceCategory(preview) === 'pdf' && preview.file_url
                 ? <MaterialPdfViewer key={preview.id} file={preview} close={() => setPreview(null)} />
                 : <MaterialPreview file={preview} close={() => setPreview(null)} />)}

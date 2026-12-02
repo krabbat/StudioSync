@@ -108,7 +108,7 @@ class Resource(models.Model):
         upload_to="resources/%Y/%m/",
         null=True,
         blank=True,
-        help_text="Upload files (PDFs up to 10MB, media files up to 50MB)",
+        help_text="Upload files (up to 50 MB per file)",
     )
     file_size = models.BigIntegerField(
         null=True, blank=True
