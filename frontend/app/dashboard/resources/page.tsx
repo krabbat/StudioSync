@@ -826,6 +826,10 @@ function ResourceLibrary() {
             </div>}
             <div className="flex flex-wrap items-center gap-2">
                 <MaterialFolderPicker folders={folders} value={activeFolderId} label={folderLabel} change={selectFolder} />
+                {canWriteHere && <Button variant="ghost" size="icon" title={t('newFolder')} aria-label={t('newFolder')}
+                    onClick={() => { setShowNewFolderInput(value => !value); setTimeout(() => newFolderInputRef.current?.focus(), 0) }}>
+                    <FolderPlus className="size-4" />
+                </Button>}
                 <label className="flex min-h-10 items-center gap-1 text-sm">
                     <input type="checkbox" checked={includeChildren} disabled={activeFolderId === 'root'}
                         onChange={event => { setIncludeChildren(event.target.checked); setPage(0) }} />
@@ -866,10 +870,6 @@ function ResourceLibrary() {
                     onChange={event => changeView({ ...view, columns: Number(event.target.value) })}>
                     {[3, 4, 5].map(columns => <option key={columns} value={columns}>{t('tilesPerRow', { count: columns })}</option>)}
                 </select>}
-                {canWriteHere && <Button variant="ghost" size="icon" title={t('newFolder')} aria-label={t('newFolder')}
-                    onClick={() => { setShowNewFolderInput(value => !value); setTimeout(() => newFolderInputRef.current?.focus(), 0) }}>
-                    <FolderPlus className="size-4" />
-                </Button>}
                 {role === 'student' && selectedFolder?.can_edit && <>
                     <Button variant="ghost" size="icon" aria-label={t('rename')} onClick={() => void changeFolder(selectedFolder, 'rename')}><Pencil className="size-4" /></Button>
                     {selectedFolder.can_delete && <Button variant="ghost" size="icon" aria-label={t('delete')} onClick={() => void changeFolder(selectedFolder, 'delete')}><Trash className="size-4" /></Button>}
