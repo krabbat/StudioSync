@@ -111,6 +111,7 @@ export default function Sidebar({ isOpen, onClose, onOpen }: SidebarProps) {
             title: t('management'),
             items: [
                 { name: t('students'), href: '/dashboard/students', icon: Users, roles: ['admin', 'teacher'] },
+                { name: t(currentUser?.role === 'student' ? 'lessonNotebook' : 'lessonBoard'), href: '/dashboard/goals', icon: Target, roles: ['admin', 'teacher', 'student'], featureFlag: 'goals_enabled' },
                 { name: t('bands'), href: '/dashboard/bands', icon: Music, roles: ['admin', 'teacher', 'student'], featureFlag: 'bands_enabled' },
                 { name: t('gigs'), href: '/dashboard/gigs', icon: MapPin, roles: ['admin', 'teacher', 'student'], featureFlag: 'gigs_enabled' },
                 { name: t('instructors'), href: '/dashboard/teachers', icon: UserCheck, roles: ['admin'], featureFlag: 'teachers_enabled' },
@@ -125,7 +126,6 @@ export default function Sidebar({ isOpen, onClose, onOpen }: SidebarProps) {
                 { name: t('resources'), href: '/dashboard/resources', icon: Library, roles: ['admin', 'teacher', 'student'], featureFlag: 'resources_enabled' },
                 { name: t('messages'), href: '/dashboard/messages', icon: MessageSquare, roles: ['admin', 'teacher', 'student'], featureFlag: 'messaging_enabled' },
                 { name: t('notifications'), href: '/dashboard/notifications', icon: Bell, badge: unreadCount > 0 ? unreadCount : undefined, roles: ['admin', 'teacher', 'student'] },
-                { name: t(currentUser?.role === 'student' ? 'lessonNotebook' : 'lessonBoard'), href: '/dashboard/goals', icon: Target, roles: ['admin', 'teacher', 'student'], featureFlag: 'goals_enabled' },
                 { name: t('inventory'), href: '/dashboard/inventory', icon: Package, roles: ['admin', 'teacher'], featureFlag: 'inventory_enabled' },
                 { name: t('reports'), href: '/dashboard/reports', icon: BarChart3, roles: ['admin'], featureFlag: 'analytics_enabled' },
             ],
