@@ -239,7 +239,7 @@ function ResourceLibrary() {
     // Resource management
     const [searchQuery, setSearchQuery] = useState(previousVisit.current?.query ?? '')
     const [filterType, setFilterType] = useState<LibraryFilter>(previousVisit.current?.filter ?? 'all')
-    const [includeChildren, setIncludeChildren] = useState(previousVisit.current?.includeChildren ?? false)
+    const includeChildren = true
     const [page, setPage] = useState(previousVisit.current?.page ?? 0)
     const savedView = currentUser?.preferences?.material_library
     const [jumpOverride, setJumpOverride] = useState<number | null>(null)
@@ -376,7 +376,6 @@ function ResourceLibrary() {
             setPage(0)
             setSearchQuery('')
             setFilterType('all')
-            setIncludeChildren(false)
         }
         setFolderRestored(true)
     }, [folderRestored, foldersLoading, folders, currentUser, linkedFolder, linkedResource])
@@ -830,11 +829,6 @@ function ResourceLibrary() {
                     onClick={() => { setShowNewFolderInput(value => !value); setTimeout(() => newFolderInputRef.current?.focus(), 0) }}>
                     <FolderPlus className="size-4" />
                 </Button>}
-                <label className="flex min-h-10 items-center gap-1 text-sm">
-                    <input type="checkbox" checked={includeChildren} disabled={activeFolderId === 'root'}
-                        onChange={event => { setIncludeChildren(event.target.checked); setPage(0) }} />
-                    {t('includeSubfolders')}
-                </label>
                 <select aria-label={t('fileType')} className={filterClass}
                     disabled={Boolean(practiceScore)} value={practiceScore ? 'audio' : filterType} onChange={event => { setFilterType(event.target.value as typeof filterType); setPage(0) }}>
                     <option value="all">{t('allFileTypes')}</option>
