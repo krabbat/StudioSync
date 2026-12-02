@@ -77,7 +77,7 @@ const getNextLessonDate = (student: StudentData): Date | null => {
 
 const formatDate = (date: Date | null, locale: string, fallback: string): string => {
     if (!date) return fallback
-    return date.toLocaleDateString(locale, { month: 'short', day: 'numeric', year: '2-digit' })
+    return date.toLocaleDateString(locale, locale.startsWith('de') ? { day: '2-digit', month: '2-digit', year: 'numeric' } : { month: 'short', day: 'numeric', year: '2-digit' })
 }
 
 export default function StudentsPage() {
