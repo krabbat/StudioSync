@@ -6,7 +6,7 @@ import { Headphones, Maximize, Minimize, Music2, X } from 'lucide-react'
 import api from '@/services/api'
 import { Button } from '@/components/ui/button'
 import type { MaterialFile } from '@/lib/materialManager'
-import { MaterialAudioPlayer } from './MaterialAudioPlayer'
+import { MaterialAudioPlayer, type MaterialAudioControls } from './MaterialAudioPlayer'
 import { MaterialPdfViewer } from './MaterialPdfViewer'
 import { useMaterialSurface } from './useMaterialSurface'
 
@@ -20,6 +20,7 @@ export function MaterialPractice({ audio, initialPdf, scores, close, savedJump, 
     remembered: boolean
 }) {
     const t = useTranslations('Resources')
+    const audioControls = useRef<MaterialAudioControls>(null)
     const saveScore = useRef<(() => Promise<boolean>) | null>(null)
     const closePractice = async () => { if (!saveScore.current || await saveScore.current()) close() }
     const dialog = useRef<HTMLDialogElement>(null)
@@ -62,7 +63,7 @@ export function MaterialPractice({ audio, initialPdf, scores, close, savedJump, 
         onCancel={event => { event.preventDefault(); void closePractice() }}>
         <div ref={surface} className="flex h-full min-h-0 w-full flex-col overflow-hidden overscroll-none bg-slate-900 text-white">
             {pdf && <div className={compact ? 'relative min-h-0 flex-1' : 'hidden'}>
-                <MaterialPdfViewer key={pdf.id} file={pdf} close={close} beforeCloseRef={saveScore} embedded />
+                <MaterialPdfViewer key={pdf.id} file={pdf} close={close} beforeCloseRef={saveScore} audioControls={audioControls} embedded />
                 {compact && <div className="absolute left-2 top-2 flex gap-2">
                     <Button className="h-12 w-12 bg-slate-700 text-white hover:bg-slate-600 hover:text-white" size="icon" variant="ghost"
                         aria-label={t('fullAudioPlayer')} title={t('fullAudioPlayer')} onClick={() => setCompact(false)}>
@@ -90,7 +91,7 @@ export function MaterialPractice({ audio, initialPdf, scores, close, savedJump, 
                     </div>
                     {failed && <p role="alert" className="w-full text-sm text-red-300">{t('operationFailed')}</p>}
                 </header>}
-                <MaterialAudioPlayer file={audio} compact={compact} savedJump={savedJump} changeJump={changeJump} />
+                <MaterialAudioPlayer controlsRef={audioControls} file={audio} compact={compact} savedJump={savedJump} changeJump={changeJump} />
             </div>
         </div>
     </dialog>

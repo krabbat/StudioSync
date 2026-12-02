@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useTranslations } from 'next-intl'
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist'
 import { ChevronLeft, ChevronRight, Minus, Plus, LogOut, Maximize, Minimize, SlidersHorizontal, X } from 'lucide-react'
@@ -9,28 +9,76 @@ import { fetchMaterialBlob, loadMaterialPdf } from './materialMedia'
 import { useMaterialPdfMarks } from './MaterialPdfMarks'
 import { Button } from '@/components/ui/button'
 import { useMaterialSurface } from './useMaterialSurface'
+import { useMaterialPdfGestures } from './useMaterialPdfGestures'
+import type { MaterialAudioControls } from './MaterialAudioPlayer'
 
-export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRef }: {
+type Dimensions = { width: number; height: number }
+type Anchor = { page: number; fraction: number }
+
+function PdfSheet({ pdf, page, size, scroll, overlay }: {
+    pdf: PDFDocumentProxy; page: number; size: Dimensions
+    scroll: RefObject<HTMLDivElement | null>; overlay: ReactNode
+}) {
+    const t = useTranslations('Resources')
+    const host = useRef<HTMLDivElement>(null)
+    const canvas = useRef<HTMLCanvasElement>(null)
+    const [near, setNear] = useState(page === 1)
+    const [error, setError] = useState(false)
+    useEffect(() => {
+        const element = host.current
+        if (!element || !scroll.current) return
+        const observer = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), {
+            root: scroll.current, rootMargin: '600px 0px', threshold: 0,
+        })
+        observer.observe(element)
+        return () => observer.disconnect()
+    }, [scroll])
+    useEffect(() => {
+        if (!near || !size.width || !size.height) return
+        let active = true
+        let task: RenderTask | undefined
+        void (async () => {
+            const sheet = await pdf.getPage(page)
+            if (!active || !canvas.current) return
+            const element = canvas.current
+            const viewport = sheet.getViewport({ scale: size.width / sheet.getViewport({ scale: 1 }).width })
+            const ratio = Math.min(window.devicePixelRatio || 1, 4096 / Math.max(viewport.width, viewport.height))
+            element.width = Math.max(1, Math.floor(viewport.width * ratio))
+            element.height = Math.max(1, Math.floor(viewport.height * ratio))
+            task = sheet.render({ canvas: element, viewport, transform: [ratio, 0, 0, ratio, 0, 0] })
+            await task.promise
+            if (active) setError(false)
+        })().catch(() => { if (active) setError(true) })
+        return () => { active = false; task?.cancel() }
+    }, [pdf, page, near, size.width, size.height])
+
+    return <div ref={host} data-pdf-page={page} className="relative mx-auto shrink-0 bg-white" style={size}>
+        {near && <canvas ref={canvas} className="block h-full w-full max-w-none bg-white" aria-label={t('pdfPage', { page })} />}
+        {error && <p role="alert" className="absolute left-2 top-2 bg-white p-2 text-red-700">{t('pdfOpenError')}</p>}
+        {overlay}
+    </div>
+}
+
+export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRef, audioControls }: {
     file: MaterialFile; close: () => void; embedded?: boolean
-    beforeCloseRef?: React.RefObject<(() => Promise<boolean>) | null>
+    beforeCloseRef?: RefObject<(() => Promise<boolean>) | null>
+    audioControls?: RefObject<MaterialAudioControls | null>
 }) {
     const t = useTranslations('Resources')
     const dialog = useRef<HTMLDialogElement>(null)
     const fullscreen = useRef<HTMLDivElement>(null)
     const immersive = useMaterialSurface(dialog, fullscreen, !embedded)
     const scroll = useRef<HTMLDivElement>(null)
-    const canvas = useRef<HTMLCanvasElement>(null)
-    const render = useRef<RenderTask | null>(null)
-    const touch = useRef<{ x: number; y: number; distance: number; zoom: number } | null>(null)
+    const anchor = useRef<Anchor>({ page: 1, fraction: 0 })
     const [pdf, setPdf] = useState<PDFDocumentProxy>()
+    const [dimensions, setDimensions] = useState<Dimensions[]>([])
     const [error, setError] = useState(false)
-    const [rendering, setRendering] = useState(true)
     const [page, setPage] = useState(1)
     const [fit, setFit] = useState<'width' | 'height'>('width')
     const [zoom, setZoom] = useState(1)
     const [tools, setTools] = useState(false)
-    const [pageSize, setPageSize] = useState({ width: 0, height: 0 })
-    const marks = useMaterialPdfMarks(file, page)
+    const [bounds, setBounds] = useState<Dimensions>({ width: 0, height: 0 })
+    const marks = useMaterialPdfMarks(file)
     const { save } = marks
     const closeViewer = async () => {
         if (await save() || window.confirm(t('pdfCloseUnsaved'))) close()
@@ -45,96 +93,113 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
         }
         return () => { beforeCloseRef.current = null }
     }, [beforeCloseRef, save, t])
-    const [bounds, setBounds] = useState({ width: 0, height: 0 })
 
     useEffect(() => {
-         const observer = new ResizeObserver(([entry]) => {
+        const element = scroll.current
+        if (!element) return
+        const observer = new ResizeObserver(([entry]) => {
             const { width, height } = entry.contentRect
-            setBounds({ width, height })
+            if (width > 0 && height > 0) setBounds(previous =>
+                previous.width === width && previous.height === height ? previous : { width, height })
         })
-        observer.observe(scroll.current!)
-        return () => {
-            observer.disconnect()
-        }
-    }, [embedded])
+        observer.observe(element)
+        return () => observer.disconnect()
+    }, [])
 
     useEffect(() => {
         const abort = new AbortController()
-        void fetchMaterialBlob(file, abort.signal)
-            .then(blob => loadMaterialPdf(blob, abort.signal))
-            .then(document => { if (!abort.signal.aborted) setPdf(document) })
-            .catch(() => { if (!abort.signal.aborted) setError(true) })
+        void (async () => {
+            const blob = await fetchMaterialBlob(file, abort.signal)
+            const document = await loadMaterialPdf(blob, abort.signal)
+            const first = (await document.getPage(1)).getViewport({ scale: 1 })
+            if (abort.signal.aborted) return
+            const sizes = Array.from({ length: document.numPages }, () => ({ width: first.width, height: first.height }))
+            setDimensions(sizes.slice())
+            setPdf(document)
+            // Measure actual sizes in bounded batches; every page has a stable placeholder from the start.
+            for (let offset = 1; offset < sizes.length; offset += 12) {
+                const batch = await Promise.all(sizes.slice(offset, offset + 12).map(async (fallback, index) => {
+                    try {
+                        const viewport = (await document.getPage(offset + index + 1)).getViewport({ scale: 1 })
+                        return { width: viewport.width, height: viewport.height }
+                    } catch { return fallback }
+                }))
+                if (abort.signal.aborted) return
+                let changed = false
+                batch.forEach((size, index) => {
+                    const old = sizes[offset + index]
+                    if (old.width !== size.width || old.height !== size.height) changed = true
+                    sizes[offset + index] = size
+                })
+                if (changed) setDimensions(sizes.slice())
+            }
+        })().catch(() => { if (!abort.signal.aborted) setError(true) })
         return () => abort.abort()
     }, [file])
 
-    useEffect(() => {
-        if (!pdf || !bounds.width || !bounds.height) return
-        let active = true
-        void (async () => {
-            const sheet = await pdf.getPage(page)
-            if (!active || !canvas.current) return
-            const element = canvas.current
-            const base = sheet.getViewport({ scale: 1 })
-            const viewport = sheet.getViewport({
-                scale: zoom * (fit === 'width' ? bounds.width / base.width
-                    : Math.min(bounds.height / base.height, bounds.width / base.width)),
-            })
-            const ratio = Math.min(window.devicePixelRatio || 1, 4096 / Math.max(viewport.width, viewport.height))
-            setPageSize({ width: viewport.width, height: viewport.height })
-            element.width = Math.max(1, Math.floor(viewport.width * ratio))
-            element.height = Math.max(1, Math.floor(viewport.height * ratio))
-            const task = sheet.render({ canvas: element, viewport, transform: [ratio, 0, 0, ratio, 0, 0] })
-            render.current = task
-            await task.promise
-            if (active) setRendering(false)
-        })().catch(() => { if (active) setError(true) })
-        return () => { active = false; render.current?.cancel(); render.current = null }
-    }, [bounds, fit, page, pdf, zoom])
+    const pageElement = (number: number) =>
+        scroll.current?.querySelector<HTMLDivElement>(`[data-pdf-page="${number}"]`)
+    const updatePage = () => {
+        const root = scroll.current
+        if (!root || !root.clientHeight || !dimensions.length) return
+        let low = 1, high = dimensions.length
+        const top = root.scrollTop
+        if (top > 0 && top + root.clientHeight >= root.scrollHeight - 2) low = high
+        while (low < high) {
+            const mid = Math.floor((low + high) / 2)
+            const element = pageElement(mid)
+            if (element && element.offsetTop + element.offsetHeight <= top + 2) low = mid + 1
+            else high = mid
+        }
+        const element = pageElement(low)
+        if (!element) return
+        anchor.current = { page: low, fraction: Math.max(0, Math.min(1, (top - element.offsetTop) / Math.max(1, element.offsetHeight))) }
+        setPage(low)
+    }
+    // Preserve the reader's page and relative vertical position when resizing or zooming.
+    useLayoutEffect(() => {
+        const root = scroll.current
+        const saved = anchor.current
+        const element = root?.querySelector<HTMLDivElement>(`[data-pdf-page="${saved.page}"]`)
+        if (root && root.clientHeight && element) root.scrollTop = element.offsetTop + saved.fraction * element.offsetHeight
+    }, [dimensions, bounds, fit, zoom])
 
-    const changePage = (delta: number) => {
-        const next = Math.min(pdf?.numPages ?? 1, Math.max(1, page + delta))
-        if (next === page) return
-        scroll.current?.scrollTo(0, 0)
+    const goToPage = (number: number) => {
+        const next = Math.min(pdf?.numPages ?? 1, Math.max(1, number))
+        const element = pageElement(next)
+        if (!scroll.current || !element) return
+        anchor.current = { page: next, fraction: 0 }
+        scroll.current.scrollTo({ top: element.offsetTop, behavior: 'instant' })
         setPage(next)
     }
+    const changePage = (delta: number) => goToPage(page + delta)
     const changeZoom = (value: number) => setZoom(Math.max(0.5, Math.min(4, value)))
+    const gestures = useMaterialPdfGestures(scroll, zoom, changeZoom, audioControls, marks.drawingActive)
     const content = <div ref={fullscreen} className="relative h-full w-full overflow-hidden overscroll-none bg-neutral-900">
         <div ref={scroll} tabIndex={0}
+            onScroll={updatePage}
             onKeyDown={event => {
+                if (event.target !== event.currentTarget) return
                 if (event.key === 'ArrowLeft' || event.key === 'PageUp') { event.preventDefault(); changePage(-1) }
                 if (event.key === 'ArrowRight' || event.key === 'PageDown') { event.preventDefault(); changePage(1) }
             }}
-            className="h-full w-full touch-pan-x touch-pan-y overflow-auto overscroll-contain outline-none"
-            onClick={() => { if (tools && !marks.drawingActive) setTools(false) }}
-            onTouchStart={event => {
-                const [first, second] = Array.from(event.touches)
-                touch.current = {
-                    x: first.clientX, y: first.clientY, zoom,
-                    distance: second ? Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY) : 0,
-                }
-            }}
-            onTouchMove={event => {
-                const start = touch.current
-                const [first, second] = Array.from(event.touches)
-                if (start?.distance && second) {
-                    changeZoom(start.zoom * Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY) / start.distance)
-                }
-            }}
-            onTouchCancel={() => { touch.current = null }}
-            onTouchEnd={event => {
-                const start = touch.current
-                touch.current = null
-                if (!start || start.distance || zoom > 1 || event.touches.length) return
-                const end = event.changedTouches[0]
-                const dx = end.clientX - start.x
-                if (Math.abs(dx) > 65 && Math.abs(dx) > 2 * Math.abs(end.clientY - start.y)) changePage(dx > 0 ? -1 : 1)
+            className="relative h-full w-full touch-pan-x touch-pan-y overflow-auto overscroll-none outline-none [overflow-anchor:none]"
+            onDoubleClick={gestures.doubleClick}
+            onClick={event => {
+                if (tools && !marks.drawingActive && !(event.target instanceof Element && event.target.closest('form,input,button,select'))) setTools(false)
             }}>
-            {error ? <p role="alert" className="p-5">{t('pdfOpenError')}</p>
-                : <div className="relative mx-auto" style={pageSize}>
-                    <canvas ref={canvas} className="block h-full w-full max-w-none bg-white" aria-label={t('pdfPage', { page })} />
-                    {marks.overlay}
-                </div>}
-            {rendering && !error && <span role="status" className="absolute left-4 top-4">{t('loadingLibrary')}</span>}
+            {error ? <p role="alert" className="p-5 text-white">{t('pdfOpenError')}</p>
+                : pdf && bounds.width > 0 && bounds.height > 0
+                    ? <div className="flex w-max min-w-full flex-col gap-2">
+                        {dimensions.map((base, index) => {
+                            const scale = zoom * (fit === 'width' ? bounds.width / base.width
+                                : Math.min(bounds.height / base.height, bounds.width / base.width))
+                            return <PdfSheet key={index + 1} pdf={pdf} page={index + 1} scroll={scroll}
+                                size={{ width: base.width * scale, height: base.height * scale }}
+                                overlay={marks.overlay(index + 1)} />
+                        })}
+                    </div>
+                    : <span role="status" className="absolute left-4 top-4 text-white">{t('loadingLibrary')}</span>}
         </div>
         <div className="absolute right-2 top-2 flex items-center gap-1 rounded-lg bg-slate-800 p-1 text-white [&_button]:h-12 [&_button]:w-12 [&_button]:text-white [&_button]:hover:bg-slate-600 [&_button]:hover:text-white">
             <Button variant="ghost" size="icon" aria-label={t('pdfTools')} aria-expanded={tools} onClick={() => { if (tools) marks.hideTools(); setTools(!tools) }}>
@@ -149,7 +214,9 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
         </div>
         {tools && <div className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 flex w-max max-w-[98%] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-xl border border-slate-500 bg-slate-800 p-2 text-white shadow-xl [&_button]:min-h-12 [&_button]:text-base [&_button]:text-white [&_button]:hover:bg-slate-600 [&_button]:hover:text-white [&_button]:bg-slate-700 [&_select]:min-h-10">
             <Button variant="ghost" size="icon" aria-label={t('previousPage')} disabled={page === 1} onClick={() => changePage(-1)}><ChevronLeft className="size-5" /></Button>
-            <span className="px-2 text-base tabular-nums">{page} / {pdf?.numPages ?? '–'}</span>
+            <select aria-label={t('pdfPage', { page })} className="rounded border border-slate-500 bg-slate-700 p-2 text-white" value={page} onChange={event => goToPage(Number(event.target.value))}>
+                {Array.from({ length: pdf?.numPages ?? 1 }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1} / {pdf?.numPages ?? 1}</option>)}
+            </select>
             <Button variant="ghost" size="icon" aria-label={t('nextPage')} disabled={page >= (pdf?.numPages ?? 1)} onClick={() => changePage(1)}><ChevronRight className="size-5" /></Button>
             <Button variant="ghost" onClick={() => { setFit('width'); setZoom(1) }}>{t('fitWidth')}</Button>
             <Button variant="ghost" onClick={() => { setFit('height'); setZoom(1) }}>{t('fitPage')}</Button>
@@ -157,7 +224,7 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
             <Button variant="ghost" size="icon" aria-label={t('zoomIn')} onClick={() => changeZoom(zoom * 1.25)}><Plus className="size-5" /></Button>
             {marks.controls}
         </div>}
-        </div>
+    </div>
     if (embedded) return content
     return <dialog ref={dialog} aria-label={file.title}
         className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden overscroll-none border-0 bg-neutral-900 p-0 text-white backdrop:bg-neutral-900"

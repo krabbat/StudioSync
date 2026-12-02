@@ -13,7 +13,7 @@ type Mark = { id: string; page: number; kind: Kind; width: number; color: string
 type Edit = { previous: Mark | null; next: Mark | null }
 const COLORS = ['#1d4ed8', '#be123c', '#047857', '#18181b', '#eab308']
 
-export function useMaterialPdfMarks(file: MaterialFile, page: number) {
+export function useMaterialPdfMarks(file: MaterialFile) {
     const t = useTranslations('Resources')
     const [marks, setMarks] = useState<Mark[]>([])
     const [version, setVersion] = useState('')
@@ -22,7 +22,7 @@ export function useMaterialPdfMarks(file: MaterialFile, page: number) {
     const [width, setWidth] = useState(3)
     const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle')
     const [draft, setDraft] = useState<Mark | null>(null)
-    const [textPoint, setTextPoint] = useState<Point | null>(null)
+    const [textPoint, setTextPoint] = useState<{ page: number; point: Point } | null>(null)
     const [text, setText] = useState('')
     const [editingText, setEditingText] = useState<Mark | null>(null)
     const [historyCount, setHistoryCount] = useState(0)
@@ -113,7 +113,7 @@ export function useMaterialPdfMarks(file: MaterialFile, page: number) {
         const normalized = (value: number, length: number) => Math.round(Math.max(0, Math.min(1, value / length)) * 1000)
         return [normalized(event.clientX - bounds.left, bounds.width), normalized(event.clientY - bounds.top, bounds.height)]
     }
-    const start = (event: PointerEvent<SVGSVGElement>) => {
+    const start = (event: PointerEvent<SVGSVGElement>, page: number) => {
         if (event.pointerType === 'touch' || event.button !== 0 || !event.isPrimary || pointer.current !== null || tool === 'none') return
         if (tool === 'eraser' || tool === 'text') {
             const id = (event.target as Element).closest('[data-mark]')?.getAttribute('data-mark')
@@ -124,7 +124,7 @@ export function useMaterialPdfMarks(file: MaterialFile, page: number) {
             }
             const existing = mark?.kind === 'text' ? mark : null
             setEditingText(existing)
-            setTextPoint(existing?.points[0] ?? point(event))
+            setTextPoint({ page, point: existing?.points[0] ?? point(event) })
             setText(existing?.text ?? '')
             return
         }
@@ -157,7 +157,7 @@ export function useMaterialPdfMarks(file: MaterialFile, page: number) {
     }
     const insertText = () => {
         if (text.trim() && textPoint) change({ previous: editingText, next: {
-            id: editingText?.id ?? crypto.randomUUID(), page, kind: 'text', width, color, points: [textPoint], text: text.trim(), can_edit: true,
+            id: editingText?.id ?? crypto.randomUUID(), page: textPoint.page, kind: 'text', width, color, points: [textPoint.point], text: text.trim(), can_edit: true,
         } })
         setTextPoint(null)
     }
@@ -177,14 +177,14 @@ export function useMaterialPdfMarks(file: MaterialFile, page: number) {
                         strokeWidth={mark.width} opacity={mark.kind === 'marker' ? 0.34 : 1} strokeLinecap="round" strokeLinejoin="round" />}
         </g>
     }
-    const overlay = version && <>
+    const overlay = (page: number) => version && <>
         <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"
             className={`absolute inset-0 h-full w-full select-none ${active ? 'cursor-crosshair' : 'pointer-events-none'}`}
-            onPointerDown={start} onPointerMove={move} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop}>
+            onPointerDown={event => start(event, page)} onPointerMove={move} onPointerUp={stop} onPointerCancel={stop} onLostPointerCapture={stop}>
             {marks.filter(mark => mark.page === page).map(draw)}
             {draft && draft.page === page && draw(draft)}
         </svg>
-        {textPoint && <form className="absolute left-2 top-14 flex max-w-[95%] gap-1 rounded bg-white p-2 text-gray-900"
+        {textPoint?.page === page && <form className="absolute left-2 top-14 flex max-w-[95%] gap-1 rounded bg-white p-2 text-gray-900"
             onSubmit={event => { event.preventDefault(); insertText() }}>
             <input autoFocus value={text} maxLength={200} aria-label={t('pdfText')}
                 onChange={event => setText(event.target.value)} className="min-w-0 rounded border p-1" />

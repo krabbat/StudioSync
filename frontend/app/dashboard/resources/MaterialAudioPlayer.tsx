@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type TouchEvent } from 'react'
+import { useEffect, useImperativeHandle, useRef, useState, type Ref, type TouchEvent } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { Bookmark, Headphones, Pause, Play, Repeat2, SkipBack, SkipForward, Trash, Volume2 } from 'lucide-react'
 import api from '@/services/api'
@@ -18,11 +18,14 @@ function timeLabel(seconds: number) {
     return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0')
 }
 
-export function MaterialAudioPlayer({ file, compact, savedJump, changeJump }: {
+export type MaterialAudioControls = { jump: (direction: number) => void; toggle: () => void }
+
+export function MaterialAudioPlayer({ file, compact, savedJump, changeJump, controlsRef }: {
     file: MaterialFile
     compact: boolean
     savedJump: number
     changeJump: (value: number) => void
+    controlsRef?: Ref<MaterialAudioControls>
 }) {
     const t = useTranslations('Resources')
     const locale = useLocale()
@@ -138,6 +141,7 @@ export function MaterialAudioPlayer({ file, compact, savedJump, changeJump }: {
         if (loop && a !== null && b !== null && (element.currentTime < a || element.currentTime >= b)) element.currentTime = a
         void element.play().catch(() => setError(true))
     }
+    useImperativeHandle(controlsRef, () => ({ jump, toggle }))
     const center = (list: TouchEvent['touches']) => {
         const first = list[0]
         const second = list[1]
@@ -153,7 +157,7 @@ export function MaterialAudioPlayer({ file, compact, savedJump, changeJump }: {
         if (Math.hypot(point.x - start.x, dy) > 10) start.moved = true
         if (start.count === 2 && start.moved) setVolume(Math.max(0, Math.min(1, start.volume + dy / 125)))
     }
-    const touchEnd = (event: TouchEvent<HTMLDivElement>) => {
+    const touchEnd = (event: TouchEvent<HTMLElement>) => {
         if (event.touches.length) return
         lastTouch.current = performance.now()
         const start = gesture.current
@@ -167,7 +171,17 @@ export function MaterialAudioPlayer({ file, compact, savedJump, changeJump }: {
         else tap.current = { side, time: now }
     }
 
-    return <section aria-label={t('audioPlayer')} className={`flex min-h-0 flex-col overflow-y-auto overscroll-contain bg-slate-800 text-slate-100 [color-scheme:dark] [&_button]:bg-slate-700 [&_button]:border-slate-500 [&_button]:text-white [&_button]:hover:bg-slate-600 [&_button]:hover:text-white [&_input[type=range]]:accent-slate-300 ${compact ? 'gap-1 px-3 pt-2 pb-[max(1.75rem,env(safe-area-inset-bottom))] sm:px-6' : 'flex-1 gap-4 px-4 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-10 sm:pt-8'}`}>
+    return <section aria-label={t('audioPlayer')} className={`flex min-h-0 flex-col overflow-y-auto overscroll-contain bg-slate-800 text-slate-100 [color-scheme:dark] [&_button]:bg-slate-700 [&_button]:border-slate-500 [&_button]:text-white [&_button]:hover:bg-slate-600 [&_button]:hover:text-white [&_input[type=range]]:accent-slate-300 ${compact ? 'gap-1 px-3 pt-2 pb-[max(1.75rem,env(safe-area-inset-bottom))] sm:px-6' : 'flex-1 gap-4 px-4 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-10 sm:pt-8'}`}
+            onDoubleClick={event => {
+                if (performance.now() - lastTouch.current < 500 || (event.target instanceof Element && event.target.closest('button,input,select,textarea,a,label'))) return
+                const rect = event.currentTarget.getBoundingClientRect()
+                jump(event.clientX < rect.left + rect.width / 2 ? -1 : 1)
+            }}
+            onTouchStart={event => {
+                if (event.touches.length > 2 || (event.target instanceof Element && event.target.closest('button,input,select,textarea,a,label'))) { gesture.current = null; tap.current = null; return }
+                gesture.current = { ...center(event.touches), count: event.touches.length, moved: false, volume }
+            }}
+            onTouchMove={move} onTouchCancel={() => { gesture.current = null }} onTouchEnd={touchEnd}>
         <audio ref={audio} src={url || undefined} preload="metadata"
             onError={() => { if (url) setError(true) }}
             onLoadedMetadata={() => {
@@ -189,16 +203,7 @@ export function MaterialAudioPlayer({ file, compact, savedJump, changeJump }: {
                 } else setPlaying(false)
             }} />
         <div className={`flex shrink-0 touch-none select-none items-center justify-center gap-2 rounded-xl bg-slate-700/70 px-3 text-center ${compact ? 'min-h-10 text-base' : 'min-h-32 flex-1 text-2xl sm:text-3xl'}`}
-            onDoubleClick={event => {
-                if (performance.now() - lastTouch.current < 500) return
-                const rect = event.currentTarget.getBoundingClientRect()
-                jump(event.clientX < rect.left + rect.width / 2 ? -1 : 1)
-            }}
-            onTouchStart={event => {
-                if (event.touches.length > 2) { gesture.current = null; return }
-                gesture.current = { ...center(event.touches), count: event.touches.length, moved: false, volume }
-            }}
-            onTouchMove={move} onTouchCancel={() => { gesture.current = null }} onTouchEnd={touchEnd}>
+>
             <Headphones className={compact ? 'size-5 shrink-0' : 'size-9 shrink-0'} />
             <strong className="min-w-0 break-words">{file.title}</strong>
         </div>
