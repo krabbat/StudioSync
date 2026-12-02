@@ -979,7 +979,7 @@ export default function SchedulePage() {
           onTouchEnd={handleCalendarTouchEnd}
           onTouchCancel={() => { swipeStart.current = null; }}
           style={{ touchAction: "pan-y pinch-zoom", scrollBehavior: "auto" }}
-          className={`overflow-x-hidden ${viewMode === "week" ? "overflow-y-auto" : "overflow-y-hidden"} overscroll-x-none schedule-scroll-area flex-1 min-h-0 min-w-0 relative`}>
+          className={`overflow-x-hidden ${viewMode === "week" ? "overflow-y-auto" : "overflow-y-hidden"} overscroll-x-none schedule-scroll-area flex-1 min-h-0 min-w-0 relative isolate`}>
           {viewMode === "week" ? (
             <table className="w-full table-fixed border-separate border-spacing-0">
                <colgroup>
