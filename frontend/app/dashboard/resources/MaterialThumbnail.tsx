@@ -99,7 +99,7 @@ async function retrieveThumbnail(file: MaterialFile, kind: 'pdf' | 'image', user
             const thumbnail = await makePdfThumbnail(original, signal, 1536)
             return current() ? thumbnail ?? undefined : undefined
         }
-        if (/^image\\/(png|jpeg|gif|webp|avif|bmp)$/i.test(original.type)) return original
+        if (/^image\/(png|jpeg|gif|webp|avif|bmp)$/i.test(original.type)) return original
         return
     }
 }
