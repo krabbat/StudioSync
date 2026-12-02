@@ -175,6 +175,9 @@ def run_bank_import(config_id, token, start_iso):
         LOG.warning("FinTS import failed for configuration %s (%s)", config_id, type(exc).__name__)
         if isinstance(exc, BankImportError):
             message = str(exc)
+            # BankImportError contains only fixed messages, validated numeric
+            # response codes and class names; no bank text or request payload.
+            LOG.warning("FinTS diagnostic: %s", message)
         elif type(exc).__name__ in ("FinTSClientPINError", "FinTSClientError", "FinTSDialogInitError", "FinTSClientTemporaryAuthError"):
             message = "Bank hat den Verbindungsaufbau abgelehnt. Registrierung, Zugang und PIN prüfen; keine wiederholten PIN-Versuche."
         elif type(exc).__name__ in ("FinTSConnectionError", "Timeout", "ConnectTimeout", "ReadTimeout"):

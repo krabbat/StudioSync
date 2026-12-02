@@ -19,6 +19,46 @@ class BankImportError(Exception):
     """Only raise with a safe, fixed error message, never raw bank data."""
 
 
+def bank_response_codes(message):
+    """Read only four ASCII digits per response, never text or parameters."""
+    result = []
+    for kind in ("HIRMG", "HIRMS"):
+        for segment in message.find_segments(kind):
+            for response in segment.responses:
+                code = str(response.code)
+                if len(code) == 4 and code.isascii() and code.isdigit() and code not in result:
+                    result.append(code)
+    return result
+
+
+def import_error_details(exc, phase, codes):
+    """Keep the original safe cause through FinTSDialogInitError wrapping."""
+    chain = []
+    seen = set()
+    current = exc
+    safe = None
+    while current is not None and id(current) not in seen and len(chain) < 8:
+        seen.add(id(current))
+        chain.append(type(current).__name__)
+        if isinstance(current, BankImportError):
+            safe = str(current)
+            break
+        current = current.__cause__
+    if "9078" in codes:
+        message = "FinTS-Produktregistrierung von der Bank noch nicht anerkannt (9078). Keine weiteren PIN-Versuche."
+    elif safe:
+        message = safe
+    elif any(c.startswith("9") for c in codes):
+        message = "Bank hat den Abruf abgelehnt. Keine wiederholten PIN-Versuche."
+    elif any(name in chain for name in ("FinTSConnectionError", "Timeout", "ConnectTimeout", "ReadTimeout")):
+        message = "FinTS-Server nicht erreichbar oder Zeitlimit überschritten."
+    else:
+        message = "Bankabruf fehlgeschlagen. Keine wiederholten PIN-Versuche."
+    suffix = " [Phase: " + phase + "; Codes: " + (", ".join(codes) or "keine") + "; " + " / ".join(chain) + "]"
+    # Preserve the diagnostic suffix even when the friendly message is long.
+    return message[:max(0, 255-len(suffix))] + suffix
+
+
 def clean(value):
     return " ".join(unicodedata.normalize("NFC", str(value or "")).split())
 
@@ -153,7 +193,17 @@ def read_bank(config, start, end, zone, update, active, approved, deadline):
     for name in ("fints", "fints.client", "fints.connection", "fints.dialog", "fints.security"):
         logging.getLogger(name).setLevel(logging.CRITICAL + 1)
 
+    phase = "Initialisierung"
+    response_codes = []
+
     class ReadOnlyBankClient(FinTS3PinTanClient):
+        def process_response_message(self, dialog, message, internal_send=True):
+            # Capture global AND segment-specific codes before the library
+            # or our fail-closed handler raises on a summary error (9050).
+            # Otherwise a later, more specific 9078/9942 may never be seen.
+            response_codes[:] = bank_response_codes(message)
+            return super().process_response_message(dialog, message, internal_send=internal_send)
+
         def _process_response(self, dialog, segment, response):
             # Some library readers return an empty list after a rejected
             # business segment. Fail closed on all bank error codes before
@@ -216,6 +266,7 @@ def read_bank(config, start, end, zone, update, active, approved, deadline):
 
     try:
         guard()
+        phase = "TAN-Verfahren/System-ID"
         client.fetch_tan_mechanisms()
         mechanisms = client.get_tan_mechanisms()
         # Select the actual push/decoupled method offered to this login.
@@ -235,6 +286,7 @@ def read_bank(config, start, end, zone, update, active, approved, deadline):
         # For a single active medium ask the bank; Sparkasse may accept empty.
         if not config.tan_medium and client.is_tan_media_required():
             guard()
+            phase = "TAN-Medium"
             media = client.get_tan_media()
             if media is None:
                 raise BankImportError("TAN-Medium konnte nicht ermittelt werden. Bitte Gerätenamen eintragen.")
@@ -245,15 +297,19 @@ def read_bank(config, start, end, zone, update, active, approved, deadline):
             else:
                 client.selected_tan_medium = ""
         guard()
+        phase = "Dialogaufbau"
         with client:
             # PSD2 may require approval already when establishing a dialog.
+            phase = "Anmeldefreigabe"
             client.init_tan_response = complete(client.init_tan_response)
             guard()
+            phase = "Kontoliste"
             accounts = complete(client.get_sepa_accounts())
             account = next((a for a in accounts if clean(a.iban).replace(" ", "").upper() == config.iban), None)
             if account is None:
                 raise BankImportError("Die eingetragene IBAN ist für diesen Bankzugang nicht verfügbar.")
             guard()
+            phase = "Umsatzabruf"
             # Sparkasse primarily offers CAMT. Use MT940 only if CAMT is
             # explicitly unsupported, not after authentication/network errors.
             try:
@@ -265,5 +321,9 @@ def read_bank(config, start, end, zone, update, active, approved, deadline):
             snapshot = payment_snapshot(entries, config.iban, start, end, zone)
             guard()
         return snapshot
+    except Exception as exc:
+        # Never pass the original exception text or raw bank response to logs.
+        # The safe message survives the library's dialog-init wrapper.
+        raise BankImportError(import_error_details(exc, phase, response_codes)) from None
     finally:
         session.close()

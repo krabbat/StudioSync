@@ -108,3 +108,28 @@ def test_adapter_uses_only_read_operations_and_real_decoupled_loop(monkeypatch):
     assert calls == ["init","mechanisms","approve","accounts","read","close"]
     assert states == ["approval","running"]
     assert len(result) == 2
+
+
+def test_safe_bank_codes_survive_dialog_wrapper_without_secrets():
+    from apps.billing.fints_import import bank_response_codes, import_error_details
+    from fints.exceptions import FinTSDialogInitError
+    secret = "SYNTHETIC-PRIVATE-BANK-TEXT"
+    response = lambda code: SimpleNamespace(code=code, text=secret, parameters=[secret])
+    message = SimpleNamespace(find_segments=lambda kind: [
+        SimpleNamespace(responses=[response("9050"), response("9800")])
+    ] if kind == "HIRMG" else [
+        SimpleNamespace(responses=[response("9078"), response(secret), response("9050")])
+    ])
+    codes = bank_response_codes(message)
+    assert codes == ["9050", "9800", "9078"]
+    try:
+        try:
+            raise BankImportError("Bank hat den Abruf abgelehnt (FinTS 9050).")
+        except BankImportError as cause:
+            raise FinTSDialogInitError(secret) from cause
+    except FinTSDialogInitError as exc:
+        detail = import_error_details(exc, "Dialogaufbau", codes)
+    assert "9078" in detail and "Produktregistrierung" in detail
+    assert "Dialogaufbau" in detail and "FinTSDialogInitError" in detail
+    assert secret not in detail
+    assert len(detail) <= 255
