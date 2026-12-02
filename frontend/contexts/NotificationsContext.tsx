@@ -22,6 +22,7 @@ export interface Notification {
     read_at: string | null
     created_at: string
     time_ago: string
+    localized?: Record<'de' | 'en', { title: string; message: string; time_ago: string }>
     related_lesson_id: number | null
     related_student_id: number | null
     related_message_id: number | null

@@ -7,6 +7,7 @@ from rest_framework.response import Response
 
 from .models import Notification
 from .serializers import NotificationSerializer
+from .presentation import recipient_language
 
 
 class NotificationViewSet(viewsets.ModelViewSet):
@@ -19,7 +20,7 @@ class NotificationViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         """Return notifications for current user only"""
-        return Notification.objects.filter(user=self.request.user)
+        return Notification.objects.filter(user=self.request.user).select_related("user")
 
     @action(detail=False, methods=["get"])
     def unread_count(self, request):
@@ -31,7 +32,8 @@ class NotificationViewSet(viewsets.ModelViewSet):
     def mark_all_read(self, request):
         """Mark all notifications as read"""
         updated = self.get_queryset().filter(read=False).update(read=True, read_at=timezone.now())
-        return Response({"message": f"{updated} notifications marked as read", "count": updated})
+        message = f"{updated} Benachrichtigungen als gelesen markiert" if recipient_language(request.user) == "de" else f"{updated} notifications marked as read"
+        return Response({"message": message, "count": updated})
 
     @action(detail=True, methods=["post"])
     def mark_read(self, request, pk=None):
@@ -40,7 +42,7 @@ class NotificationViewSet(viewsets.ModelViewSet):
         notification.mark_as_read()
         return Response(
             {
-                "message": "Notification marked as read",
+                "message": "Benachrichtigung als gelesen markiert" if recipient_language(request.user) == "de" else "Notification marked as read",
                 "notification": NotificationSerializer(notification).data,
             }
         )
@@ -50,7 +52,7 @@ class NotificationViewSet(viewsets.ModelViewSet):
         """Delete all read notifications"""
         deleted_count, _ = self.get_queryset().filter(read=True).delete()
         return Response(
-            {"message": f"{deleted_count} notifications cleared", "count": deleted_count}
+            {"message": f"{deleted_count} Benachrichtigungen gelöscht" if recipient_language(request.user) == "de" else f"{deleted_count} notifications cleared", "count": deleted_count}
         )
 
     @action(detail=False, methods=["get"])

@@ -834,6 +834,7 @@
     "typeSystem": "System",
     "typeInventory": "Inventory",
     "typeRoomReserved": "Room Reserved",
+    "typeInstructorRequest": "Instructor role request",
     "typeAll": "All",
     "typeUnread": "Unread",
     "typeLessons": "Lessons",

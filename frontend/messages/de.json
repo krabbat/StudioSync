@@ -834,6 +834,7 @@
     "typeSystem": "System",
     "typeInventory": "Inventar",
     "typeRoomReserved": "Raum reserviert",
+    "typeInstructorRequest": "Anfrage zur Lehrerrolle",
     "typeAll": "Alle",
     "typeUnread": "Ungelesen",
     "typeLessons": "Unterricht",

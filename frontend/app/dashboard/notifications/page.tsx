@@ -31,6 +31,8 @@ const TYPE_LABELS: Record<string, string> = {
     system_update: tr('typeSystem'),
     inventory_request: tr('typeInventory'),
     practice_room_reserved: tr('typeRoomReserved'),
+    room_reserved: tr('typeRoomReserved'),
+    instructor_request: tr('typeInstructorRequest'),
 }
 
 const FILTER_GROUPS: { label: string; value: FilterType }[] = [
@@ -76,7 +78,7 @@ const FILTER_GROUPS: { label: string; value: FilterType }[] = [
 
     const formatDate = (iso: string) => {
         const d = new Date(iso)
-        return d.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+        return d.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Berlin' })
     }
 
     // Group notifications by date (Today, Yesterday, Older)

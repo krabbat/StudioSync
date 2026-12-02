@@ -278,7 +278,7 @@ def check_upcoming_lessons():
                         user=user,
                         notification_type="lesson_reminder",
                         title="Upcoming Lesson Reminder",
-                        message=f'Your {lesson.student.instrument} lesson is tomorrow at {lesson.scheduled_start.strftime("%I:%M %p")}',
+                        message=f'Your {lesson.student.instrument} lesson is coming up on {lesson.scheduled_start.isoformat()}',
                         link=f"/dashboard/lessons/{lesson.id}",
                     )
 

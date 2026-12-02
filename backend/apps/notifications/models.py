@@ -89,7 +89,7 @@ class Notification(models.Model):
                     user=user,
                     notification_type="lesson_scheduled",
                     title="New Lesson Scheduled",
-                    message=f'Your {lesson.student.instrument} lesson is scheduled for {lesson.scheduled_start.strftime("%B %d at %I:%M %p")}',
+                    message=f'Your {lesson.student.instrument} lesson is scheduled for {lesson.scheduled_start.isoformat()}',
                     link=f"/dashboard/lessons/{lesson.id}",
                     related_lesson_id=lesson.id,
                 )
@@ -104,7 +104,7 @@ class Notification(models.Model):
                     title="New Lesson Scheduled",
                     message=(
                 f'Lesson with {lesson.student.user.get_full_name() if lesson.student_id else (lesson.band.name if lesson.band_id else "a group")} '
-                f'scheduled for {lesson.scheduled_start.strftime("%B %d at %I:%M %p")}'
+                f'scheduled for {lesson.scheduled_start.isoformat()}'
             ),
                     link=f"/dashboard/lessons/{lesson.id}",
                     related_lesson_id=lesson.id,
@@ -134,7 +134,7 @@ class Notification(models.Model):
                     user=user,
                     notification_type="lesson_reminder",
                     title="Upcoming Lesson Reminder",
-                    message=f'Your {lesson.student.instrument} lesson is tomorrow at {lesson.scheduled_start.strftime("%I:%M %p")}',
+                    message=f'Your {lesson.student.instrument} lesson is coming up on {lesson.scheduled_start.isoformat()}',
                     link=f"/dashboard/lessons/{lesson.id}",
                     related_lesson_id=lesson.id,
                 )
@@ -147,7 +147,7 @@ class Notification(models.Model):
                     user=user,
                     notification_type="lesson_reminder",
                     title="Upcoming Lesson Reminder",
-                    message=f'Lesson with {lesson.student.user.get_full_name()} tomorrow at {lesson.scheduled_start.strftime("%I:%M %p")}',
+                    message=f'Lesson with {lesson.student.user.get_full_name()} coming up on {lesson.scheduled_start.isoformat()}',
                     link=f"/dashboard/lessons/{lesson.id}",
                     related_lesson_id=lesson.id,
                 )
