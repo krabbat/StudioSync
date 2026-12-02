@@ -111,7 +111,6 @@ export function useMaterialPdfGestures(
             }
             if (state.count === 2) {
                 tap.current = null
-                if (event.cancelable) event.preventDefault()
                 controls.toggle()
                 return
             }
@@ -121,16 +120,17 @@ export function useMaterialPdfGestures(
             const side = first.x < rect.left + rect.width / 2 ? -1 : 1
             if (tap.current?.side === side && now - tap.current.time < 380 && distance(first, tap.current.point) < 70) {
                 tap.current = null
-                if (event.cancelable) event.preventDefault()
                 controls.jump(side)
             } else tap.current = { time: now, side, point: first }
         }
         const cancel = () => { detachPinchMove(); session = null; tap.current = null; lastTouch.current = performance.now() }
-        const nativePinch = (event: Event) => { if (!isControl(event.target) && event.cancelable) event.preventDefault() }
+        const nativePinch = (event: Event) => {
+            if (session?.count === 2 && !session.cancelled && !isControl(event.target) && event.cancelable) event.preventDefault()
+        }
         element.addEventListener('pointerdown', pointerDown, true)
         element.addEventListener('touchstart', start, { passive: true })
         element.addEventListener('touchmove', trackMove, { passive: true })
-        element.addEventListener('touchend', end, { passive: false })
+        element.addEventListener('touchend', end, { passive: true })
         element.addEventListener('touchcancel', cancel)
         element.addEventListener('gesturestart', nativePinch, { passive: false })
         element.addEventListener('gesturechange', nativePinch, { passive: false })

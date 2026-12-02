@@ -1,10 +1,12 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import api from '@/services/api'
 import type { MaterialFile } from '@/lib/materialManager'
 import { fetchMaterialBlob, loadMaterialPdf } from './materialMedia'
-import { readCachedThumbnail, writeCachedThumbnail, forgetCachedThumbnail, thumbnailCacheEpoch } from '@/lib/materialThumbnailCache'
+import { readCachedThumbnail, writeCachedThumbnail, forgetCachedThumbnail, thumbnailCacheEpoch, materialPreviewSession } from '@/lib/materialThumbnailCache'
+
+import { authorizedThumbnailEtag } from '@/lib/materialPreviewSession.mjs'
 
 const previewSlots = Array.from({ length: 4 }, () => Promise.resolve())
 let nextSlot = 0
@@ -68,6 +70,10 @@ async function retrieveThumbnail(file: MaterialFile, kind: 'pdf' | 'image', user
         new Promise<undefined>(resolve => { timeout = setTimeout(() => resolve(undefined), 1800) }),
     ]).finally(() => { if (timeout !== undefined) clearTimeout(timeout) })
     const current = () => !signal.aborted && epoch === thumbnailCacheEpoch()
+    // The parent renders only entries from its current authenticated list.
+    // Reuse the matching version locally, without another request per tile.
+    const expected = authorizedThumbnailEtag(file)
+    if (expected && cached?.etag === expected && current()) return cached.blob
     for (let attempt = 0; attempt < 12 && current(); attempt++) {
         const response = await api.get<Blob>(`/resources/library/${file.id}/thumbnail/`, {
             responseType: 'blob', signal, timeout: 30000,
@@ -75,7 +81,7 @@ async function retrieveThumbnail(file: MaterialFile, kind: 'pdf' | 'image', user
             validateStatus: status => [200, 202, 304, 415].includes(status),
         })
         if (!current()) return
-        if (response.status === 304 && cached) return cached.blob
+        if (response.status === 304 && cached) return !expected || cached.etag === expected ? cached.blob : undefined
         if (response.status === 304) { cached = undefined; continue }
         if (response.status === 202) {
             await waitForRetry(signal, Math.min(3500, 1000 + attempt * 400) + Math.random() * 350)
@@ -85,6 +91,7 @@ async function retrieveThumbnail(file: MaterialFile, kind: 'pdf' | 'image', user
             const blob = response.data
             if (blob?.type !== 'image/png' || !blob.size) return
             const etag = response.headers.etag
+            if (expected && etag !== expected) return // list is stale; never display under a different version
             if (etag && current()) void writeCachedThumbnail(cacheKey, { etag, blob }, epoch)
             return blob
         }
@@ -115,34 +122,51 @@ export function MaterialThumbnail({ file, kind, userId, fallback }: {
     latestFile.current = file
     const [preview, setPreview] = useState<{ key: string; url: string } | null>(null)
     const key = JSON.stringify([userId, file.id, file.thumbnail_version ?? file.file_version ?? file.file_url, kind])
-    useEffect(() => {
+    useLayoutEffect(() => {
         if (!element.current) return
         const abort = new AbortController()
+        const epoch = thumbnailCacheEpoch()
+        const snapshot = latestFile.current
+        // A session hit needs neither IntersectionObserver nor a fetch nor a
+        // new object URL. Layout effect restores the image before first paint.
+        let lease = snapshot.thumbnail_version ? materialPreviewSession.acquire(key) : undefined
+        if (lease) {
+            setPreview({ key, url: lease.url })
+            return () => lease?.release()
+        }
         let objectUrl = ''
         const target = element.current
-        const snapshot = latestFile.current
+        const show = (blob: Blob) => {
+            if (abort.signal.aborted || epoch !== thumbnailCacheEpoch()) return
+            if (snapshot.thumbnail_version) {
+                lease = materialPreviewSession.store(key, blob)
+                setPreview({ key, url: lease.url })
+            } else {
+                objectUrl = URL.createObjectURL(blob)
+                setPreview({ key, url: objectUrl })
+            }
+        }
         const observer = new IntersectionObserver(([entry]) => {
             if (!entry.isIntersecting) return
             observer.disconnect()
             schedulePreview(async () => {
-                if (abort.signal.aborted) return
+                if (abort.signal.aborted || epoch !== thumbnailCacheEpoch()) return
                 try {
                     const thumbnail = await retrieveThumbnail(snapshot, kind, userId, abort.signal)
-                    if (!thumbnail || abort.signal.aborted) return
-                    objectUrl = URL.createObjectURL(thumbnail)
-                    setPreview({ key, url: objectUrl })
+                    if (thumbnail) show(thumbnail)
                 } catch (error) {
                     const status = (error as { response?: { status?: number } })?.response?.status
                     if ([401, 403, 404].includes(status ?? 0)) {
-                        void forgetCachedThumbnail(JSON.stringify([userId, snapshot.id]), thumbnailCacheEpoch())
+                        void forgetCachedThumbnail(JSON.stringify([userId, snapshot.id]), epoch)
                     }
                 }
             })
-        }, { rootMargin: '320px 0px' })
+        }, { root: target.closest('.dashboard-main'), rootMargin: '2000px 0px' })
         observer.observe(target)
         return () => {
             observer.disconnect()
             abort.abort()
+            lease?.release()
             if (objectUrl) URL.revokeObjectURL(objectUrl)
         }
     }, [key, kind, userId])

@@ -11,49 +11,86 @@ import { Button } from '@/components/ui/button'
 import { useMaterialSurface } from './useMaterialSurface'
 import { useMaterialPdfGestures } from './useMaterialPdfGestures'
 import type { MaterialAudioControls } from './MaterialAudioPlayer'
+import { createPdfPageCache, createPdfRenderQueue } from '@/lib/materialPdfPageCache.mjs'
 
 type Dimensions = { width: number; height: number }
 type Anchor = { page: number; fraction: number }
 
-function PdfSheet({ pdf, page, size, scroll, overlay }: {
+type PageCache = ReturnType<typeof createPdfPageCache>
+type RenderQueue = ReturnType<typeof createPdfRenderQueue>
+
+function PdfSheet({ pdf, page, size, scroll, overlay, cache, schedule }: {
     pdf: PDFDocumentProxy; page: number; size: Dimensions
     scroll: RefObject<HTMLDivElement | null>; overlay: ReactNode
+    cache: PageCache; schedule: RenderQueue
 }) {
     const t = useTranslations('Resources')
     const host = useRef<HTMLDivElement>(null)
-    const canvas = useRef<HTMLCanvasElement>(null)
     const [near, setNear] = useState(page === 1)
+    const [preview, setPreview] = useState<{ key: string; url: string } | null>(null)
     const [error, setError] = useState(false)
+    // Keep an expanded window around the reader. Off-screen pages release
+    // leases, but their rendered images remain in the document cache.
     useEffect(() => {
         const element = host.current
         if (!element || !scroll.current) return
         const observer = new IntersectionObserver(([entry]) => setNear(entry.isIntersecting), {
-            root: scroll.current, rootMargin: '600px 0px', threshold: 0,
+            root: scroll.current, rootMargin: '2200px 0px', threshold: 0,
         })
         observer.observe(element)
         return () => observer.disconnect()
     }, [scroll])
-    useEffect(() => {
+    const ratio = Math.min(typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1,
+        4096 / Math.max(1, size.width, size.height))
+    const width = Math.max(1, Math.floor(size.width * ratio))
+    const height = Math.max(1, Math.floor(size.height * ratio))
+    const key = page + ':' + width + ':' + height
+    useLayoutEffect(() => {
         if (!near || !size.width || !size.height) return
         let active = true
         let task: RenderTask | undefined
-        void (async () => {
-            const sheet = await pdf.getPage(page)
-            if (!active || !canvas.current) return
-            const element = canvas.current
-            const viewport = sheet.getViewport({ scale: size.width / sheet.getViewport({ scale: 1 }).width })
-            const ratio = Math.min(window.devicePixelRatio || 1, 4096 / Math.max(viewport.width, viewport.height))
-            element.width = Math.max(1, Math.floor(viewport.width * ratio))
-            element.height = Math.max(1, Math.floor(viewport.height * ratio))
-            task = sheet.render({ canvas: element, viewport, transform: [ratio, 0, 0, ratio, 0, 0] })
-            await task.promise
-            if (active) setError(false)
-        })().catch(() => { if (active) setError(true) })
-        return () => { active = false; task?.cancel() }
-    }, [pdf, page, near, size.width, size.height])
+        let lease = cache.get(key)
+        if (lease) {
+            setPreview({ key, url: lease.url })
+            setError(false)
+        } else {
+            setPreview(null)
+            setError(false)
+            void schedule(async () => {
+                if (!active) return
+                const sheet = await pdf.getPage(page)
+                if (!active) return
+                // The canvas is temporary and never part of the scroll tree.
+                // WebKit can scroll the completed page as a normal image.
+                const canvas = document.createElement('canvas')
+                try {
+                    const viewport = sheet.getViewport({ scale: size.width / sheet.getViewport({ scale: 1 }).width })
+                    canvas.width = width
+                    canvas.height = height
+                    task = sheet.render({ canvas, viewport, transform: [ratio, 0, 0, ratio, 0, 0] })
+                    await task.promise
+                    if (!active) return
+                    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'))
+                    if (!active) return
+                    if (!blob) throw Error('PDF image')
+                    lease = cache.put(key, blob)
+                    setPreview({ key, url: lease.url })
+                    setError(false)
+                } finally {
+                    canvas.width = canvas.height = 0
+                }
+            }, () => !active).catch(() => { if (active) setError(true) })
+        }
+        return () => {
+            active = false
+            task?.cancel()
+            lease?.release()
+        }
+    }, [pdf, page, near, key, size.width, size.height, width, height, ratio, cache, schedule])
 
     return <div ref={host} data-pdf-page={page} className="relative mx-auto shrink-0 bg-white" style={size}>
-        {near && <canvas ref={canvas} className="block h-full w-full max-w-none bg-white" aria-label={t('pdfPage', { page })} />}
+        {near && preview?.key === key && <img src={preview.url} alt={t('pdfPage', { page })} draggable={false}
+            className="pointer-events-none block h-full w-full max-w-none select-none bg-white" />}
         {error && <p role="alert" className="absolute left-2 top-2 bg-white p-2 text-red-700">{t('pdfOpenError')}</p>}
         {overlay}
     </div>
@@ -72,8 +109,14 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
     const anchor = useRef<Anchor>({ page: 1, fraction: 0 })
     const fingerCount = useRef(0)
     const lastScroll = useRef(-Infinity)
-    const scrollFrame = useRef(0)
-    const scrollBusy = () => fingerCount.current > 0 || performance.now() - lastScroll.current < 180
+    const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+    const [pageCache] = useState(() => createPdfPageCache({
+        createUrl: (blob: Blob) => URL.createObjectURL(blob),
+        revokeUrl: (url: string) => URL.revokeObjectURL(url),
+    }))
+    const [renderQueue] = useState(() => createPdfRenderQueue())
+    useEffect(() => () => pageCache.clear(), [pageCache])
+    const scrollBusy = () => fingerCount.current > 0 || performance.now() - lastScroll.current < 250
     const [pdf, setPdf] = useState<PDFDocumentProxy>()
     const [dimensions, setDimensions] = useState<Dimensions[]>([])
     const [error, setError] = useState(false)
@@ -124,8 +167,8 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
             element.removeEventListener('touchstart', trackTouch)
             element.removeEventListener('touchend', trackTouch)
             element.removeEventListener('touchcancel', cancelTouch)
-            cancelAnimationFrame(scrollFrame.current)
-            scrollFrame.current = 0
+            if (scrollTimer.current !== null) clearTimeout(scrollTimer.current)
+            scrollTimer.current = null
         }
     }, [])
 
@@ -136,7 +179,7 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
         const publishDimensions = () => {
             if (abort.signal.aborted || !pendingDimensions) return
             if (scrollBusy()) {
-                dimensionTimer = setTimeout(publishDimensions, 180)
+                dimensionTimer = setTimeout(publishDimensions, 250)
                 return
             }
             setDimensions(pendingDimensions)
@@ -168,9 +211,11 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
                 })
                 if (changed) {
                     pendingDimensions = sizes.slice()
-                    if (dimensionTimer === undefined) publishDimensions()
                 }
             }
+            // Publish the measured sizes once, rather than repeatedly changing
+            // scroll geometry while reading a multi-page score.
+            if (pendingDimensions) publishDimensions()
         })().catch(() => { if (!abort.signal.aborted) setError(true) })
         return () => {
             abort.abort()
@@ -199,11 +244,13 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
     }
     const onScroll = () => {
         lastScroll.current = performance.now()
-        if (scrollFrame.current) return
-        scrollFrame.current = requestAnimationFrame(() => {
-            scrollFrame.current = 0
+        // No layout reads, React state updates or scrollTop writes per frame.
+        // The native scroller owns the entire swipe and its momentum.
+        if (scrollTimer.current !== null) clearTimeout(scrollTimer.current)
+        scrollTimer.current = setTimeout(() => {
+            scrollTimer.current = null
             updatePage()
-        })
+        }, 200)
     }
     const previousLayout = useRef({ bounds, fit, zoom })
     // Background page measurements must never interrupt native scrolling.
@@ -232,8 +279,19 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
         scroll.current.scrollTo({ top: element.offsetTop, behavior: 'instant' })
         setPage(next)
     }
-    const changePage = (delta: number) => goToPage(page + delta)
-    const changeZoom = (value: number) => setZoom(Math.max(0.5, Math.min(4, value)))
+    const changePage = (delta: number) => {
+        updatePage()
+        goToPage(anchor.current.page + delta)
+    }
+    const changeZoom = (value: number) => {
+        updatePage()
+        setZoom(Math.max(0.5, Math.min(4, value)))
+    }
+    const changeFit = (value: 'width' | 'height') => {
+        updatePage()
+        setFit(value)
+        setZoom(1)
+    }
     const gestures = useMaterialPdfGestures(scroll, zoom, changeZoom, audioControls, marks.drawingActive)
     const content = <div ref={fullscreen} className="relative h-full w-full overflow-hidden overscroll-none bg-neutral-900">
         <div ref={scroll} tabIndex={0}
@@ -243,7 +301,8 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
                 if (event.key === 'ArrowLeft' || event.key === 'PageUp') { event.preventDefault(); changePage(-1) }
                 if (event.key === 'ArrowRight' || event.key === 'PageDown') { event.preventDefault(); changePage(1) }
             }}
-            className="relative h-full w-full touch-pan-x touch-pan-y overflow-auto overscroll-none outline-none [overflow-anchor:none]"
+            className="relative h-full min-h-0 w-full overflow-auto overscroll-contain outline-none [overflow-anchor:none]"
+            style={{ touchAction: 'pan-x pan-y', WebkitOverflowScrolling: 'touch' }}
             onDoubleClick={gestures.doubleClick}
             onClick={event => {
                 if (tools && !marks.drawingActive && !(event.target instanceof Element && event.target.closest('form,input,button,select'))) setTools(false)
@@ -256,7 +315,7 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
                                 : Math.min(bounds.height / base.height, bounds.width / base.width))
                             return <PdfSheet key={index + 1} pdf={pdf} page={index + 1} scroll={scroll}
                                 size={{ width: base.width * scale, height: base.height * scale }}
-                                overlay={marks.overlay(index + 1)} />
+                                cache={pageCache} schedule={renderQueue} overlay={marks.overlay(index + 1)} />
                         })}
                     </div>
                     : <span role="status" className="absolute left-4 top-4 text-white">{t('loadingLibrary')}</span>}
@@ -278,8 +337,8 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
                 {Array.from({ length: pdf?.numPages ?? 1 }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1} / {pdf?.numPages ?? 1}</option>)}
             </select>
             <Button variant="ghost" size="icon" aria-label={t('nextPage')} disabled={page >= (pdf?.numPages ?? 1)} onClick={() => changePage(1)}><ChevronRight className="size-5" /></Button>
-            <Button variant="ghost" onClick={() => { setFit('width'); setZoom(1) }}>{t('fitWidth')}</Button>
-            <Button variant="ghost" onClick={() => { setFit('height'); setZoom(1) }}>{t('fitPage')}</Button>
+            <Button variant="ghost" onClick={() => changeFit('width')}>{t('fitWidth')}</Button>
+            <Button variant="ghost" onClick={() => changeFit('height')}>{t('fitPage')}</Button>
             <Button variant="ghost" size="icon" aria-label={t('zoomOut')} onClick={() => changeZoom(zoom / 1.25)}><Minus className="size-5" /></Button>
             <Button variant="ghost" size="icon" aria-label={t('zoomIn')} onClick={() => changeZoom(zoom * 1.25)}><Plus className="size-5" /></Button>
             {marks.controls}

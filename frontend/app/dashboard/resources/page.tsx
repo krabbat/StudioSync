@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from 'next-intl'
 import { useRouter, useSearchParams } from 'next/navigation'
-import { Suspense, useState, useRef, useCallback, useEffect, useMemo } from 'react'
+import { Suspense, useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo } from 'react'
 import { useUser } from '@/contexts/UserContext'
 import { possessiveName } from '@/lib/materialLabels.mjs'
 import { materialDownloadName, materialError, materialPath, safeMaterialLink, materialUploadSizeAllowed, type MaterialFile, type MaterialFolder } from '@/lib/materialManager'
@@ -69,6 +69,12 @@ const SORT_KEYS = ['title', 'upload', 'date', 'size', 'type'] as const
 type SortKey = typeof SORT_KEYS[number]
 type SortDirection = 'asc' | 'desc'
 type LibraryView = { list: boolean; columns: number; sort: SortKey; direction: SortDirection }
+type LibraryFilter = 'all' | 'pdf' | 'audio' | 'image' | 'musicxml' | 'notion' | 'other'
+type LibraryVisit = {
+    folder: string; page: number; scrollTop: number; query: string; filter: LibraryFilter; includeChildren: boolean
+}
+// Navigation state only: never cache permission grants or resource records here.
+const libraryVisits = new Map<string, LibraryVisit>()
 
 interface Resource extends MaterialFile {
     description: string
@@ -192,7 +198,9 @@ function ResourceTileArt({ type, label, extension, compact = false }: { type: Di
 // ─────────────────────────────────────────────
 
 export default function ResourcesPage() {
-    return <Suspense fallback={null}><ResourceLibrary /></Suspense>
+    const { currentUser } = useUser()
+    // A changed identity always fetches a fresh, permission-scoped list.
+    return <Suspense fallback={null}>{currentUser && <ResourceLibrary key={currentUser.id} />}</Suspense>
 }
 
 function ResourceLibrary() {
@@ -208,6 +216,10 @@ function ResourceLibrary() {
     const staff = admin || role === 'teacher'
     const router = useRouter()
     const { resources, loading, refetch } = useResources(LIBRARY_QUERY, true)
+    const previousVisit = useRef(!linkedFolder && !linkedResource && currentUser ? libraryVisits.get(currentUser.id) : undefined)
+    const libraryRoot = useRef<HTMLDivElement>(null)
+    const scrollRestored = useRef(false)
+    const [folderRestored, setFolderRestored] = useState(false)
 
     // Folder state
     const [folders, setFolders] = useState<ResourceFolder[]>([])
@@ -225,10 +237,10 @@ function ResourceLibrary() {
     const [panelDragging, setPanelDragging] = useState(false)
 
     // Resource management
-    const [searchQuery, setSearchQuery] = useState('')
-    const [filterType, setFilterType] = useState<'all' | 'pdf' | 'audio' | 'image' | 'musicxml' | 'notion' | 'other'>('all')
-    const [includeChildren, setIncludeChildren] = useState(false)
-    const [page, setPage] = useState(0)
+    const [searchQuery, setSearchQuery] = useState(previousVisit.current?.query ?? '')
+    const [filterType, setFilterType] = useState<LibraryFilter>(previousVisit.current?.filter ?? 'all')
+    const [includeChildren, setIncludeChildren] = useState(previousVisit.current?.includeChildren ?? false)
+    const [page, setPage] = useState(previousVisit.current?.page ?? 0)
     const savedView = currentUser?.preferences?.material_library
     const [jumpOverride, setJumpOverride] = useState<number | null>(null)
     const savedJump = jumpOverride ?? ([2, 5, 10, 15, 30].includes(currentUser?.preferences?.material_jump) ? currentUser!.preferences!.material_jump as number : 5)
@@ -355,7 +367,21 @@ function ResourceLibrary() {
 
     useEffect(() => { fetchFolders() }, [fetchFolders])
 
-    useEffect(() => {
+    useLayoutEffect(() => {
+        if (folderRestored || foldersLoading || !currentUser) return
+        const preferred = linkedFolder ?? previousVisit.current?.folder ?? currentUser.preferences?.material_last_folder ?? 'root'
+        const selected = preferred === 'root' || folders.some(folder => folder.id === preferred) ? preferred : 'root'
+        setActiveFolderId(selected)
+        if (selected !== preferred || linkedFolder || linkedResource) {
+            setPage(0)
+            setSearchQuery('')
+            setFilterType('all')
+            setIncludeChildren(false)
+        }
+        setFolderRestored(true)
+    }, [folderRestored, foldersLoading, folders, currentUser, linkedFolder, linkedResource])
+
+    useLayoutEffect(() => {
         if (!linkedFolder) {
             openedFolder.current = null
             return
@@ -409,6 +435,7 @@ function ResourceLibrary() {
             try {
                 await api.delete('/resources/folders/' + folder.id + '/')
                 setActiveFolderId(folder.parent ?? 'root')
+                savePreference({ material_last_folder: folder.parent ?? 'root' })
                 await fetchFolders()
                 refetch()
             } catch { toast.error(t('folderDeleteFailed')) }
@@ -693,6 +720,7 @@ function ResourceLibrary() {
     ), 'title', locale, getResourceCategory, 'asc') as Resource[]
     const selectFolder = (id: string) => {
         setActiveFolderId(id)
+        if (!practiceScore) savePreference({ material_last_folder: id })
         setPage(0)
         setOpenMenuId(null)
         setShowNewFolderInput(false)
@@ -702,6 +730,32 @@ function ResourceLibrary() {
     const typeFilters: DisplayType[] = ['pdf', 'audio', 'image', 'musicxml', 'notion', 'other']
     const menuButton = 'flex min-h-11 w-full items-center justify-start gap-2 rounded px-3 py-2 text-left text-sm font-medium text-slate-100 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-slate-300'
 
+    // The grid has stable tile geometry. Restore the last reading position
+    // once the fresh list and permitted folders have been loaded.
+    useLayoutEffect(() => {
+        if (loading || !folderRestored || showManager || !currentUser || !libraryRoot.current) return
+        const scroller = libraryRoot.current.closest<HTMLElement>('.dashboard-main')
+        if (!scroller) return
+        const userId = currentUser.id
+        const prior = previousVisit.current
+        if (!scrollRestored.current) {
+            scrollRestored.current = true
+            const same = prior && prior.folder === activeFolderId && prior.page === currentPage &&
+                prior.query === searchQuery && prior.filter === filterType && prior.includeChildren === includeChildren
+            scroller.scrollTop = same ? prior.scrollTop : 0
+        }
+        const remember = () => {
+            if (practiceScore) return
+            libraryVisits.set(userId, {
+                folder: activeFolderId, page: currentPage, scrollTop: scroller.scrollTop,
+                query: searchQuery, filter: filterType, includeChildren,
+            })
+        }
+        remember()
+        scroller.addEventListener('scroll', remember, { passive: true })
+        return () => scroller.removeEventListener('scroll', remember)
+    }, [loading, folderRestored, showManager, currentUser?.id, activeFolderId, currentPage, searchQuery, filterType, includeChildren, practiceScore])
+
     // ── Loading ───────────────────────────────
 
     // Keep the manager inside the dashboard workspace and mounted during refreshes.
@@ -710,7 +764,7 @@ function ResourceLibrary() {
             close={() => setShowManager(false)} refreshLibrary={refreshLibrary} />
     }
 
-    if (loading) {
+    if (loading || !folderRestored) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
                 <Loader2 className="w-10 h-10 text-primary animate-spin" />
@@ -724,7 +778,7 @@ function ResourceLibrary() {
     // ─────────────────────────────────────────
 
     return (
-        <div
+        <div ref={libraryRoot}
             className="min-w-0 px-3 sm:px-4 pb-5 space-y-3"
             onDragOver={handlePageDragOver}
             onDragLeave={handlePageDragLeave}

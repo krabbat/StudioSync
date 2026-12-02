@@ -1,5 +1,11 @@
-// Private previews must be authorized online before every reuse. IndexedDB
-// keeps only raster previews, never original PDF/image documents or tokens.
+// Use the latest authorized resource list and exact file version to validate
+// cached previews. IndexedDB stores raster previews, never originals or tokens.
+import { createPreviewSession } from './materialPreviewSession.mjs'
+
+export const materialPreviewSession = createPreviewSession({
+    createUrl: (blob: Blob) => URL.createObjectURL(blob),
+    revokeUrl: (url: string) => URL.revokeObjectURL(url),
+})
 type Thumbnail = { etag: string; blob: Blob }
 type CacheEntry = Thumbnail & { key: string }
 type CacheMeta = { key: string; bytes: number; used: number }
@@ -138,6 +144,7 @@ export function clearMaterialThumbnailCache() {
     // Invalidate in-flight reads/writes before clearing; prevent repopulation
     // by requests started in the previous signed-in session.
     cacheEpoch++
+    materialPreviewSession.clear()
     memory.clear()
     memoryBytes = 0
     if (typeof indexedDB === 'undefined') return
