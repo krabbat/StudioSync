@@ -218,3 +218,41 @@ def test_no_credit_before_or_after_scheduled_time():
     rows = [(start-30*MIN,start+10*MIN,"test"),
             (start+45*MIN,start+75*MIN,"test")]
     assert seconds(allocate(rows,[lesson],zones)[1]) == 600
+
+
+@pytest.mark.django_db
+def test_live_status_clears_after_confirmed_departure_and_resumes(studio, teacher, student):
+    start = timezone.now()
+    lesson = make_lesson(studio, teacher, student, start)
+    activation = start - 60 * MIN
+    name = norm(student.user.get_full_name())
+    changes = [(start-30*MIN, start+6*MIN, name),
+               (start+6*MIN, start+14*MIN, "not_home"),
+               (start+14*MIN, start+35*MIN, name)]
+    with patch("apps.lessons.ha_attendance.HA") as client:
+        ha = client.return_value
+        zone = mock_ha(ha, lesson, changes)
+        live_studio(studio, activation, start+5*MIN)
+        lesson.refresh_from_db()
+        assert lesson.status == "in_progress"
+        ha.states.return_value = ({name: [zone]}, "not_home")
+        live_studio(studio, activation, start+8*MIN)
+        lesson.refresh_from_db()
+        assert lesson.status == "in_progress"
+        ha.states.return_value = ({name: [zone]}, "unavailable")
+        live_studio(studio, activation, start+10*MIN)
+        lesson.refresh_from_db()
+        assert lesson.status == "in_progress"
+        ha.states.return_value = ({name: [zone]}, "not_home")
+        live_studio(studio, activation, start+12*MIN)
+        lesson.refresh_from_db()
+        assert lesson.status == "scheduled"
+        assert lesson.ha_finalized_at is None
+        ha.states.return_value = ({name: [zone]}, name)
+        live_studio(studio, activation, start+16*MIN)
+        lesson.refresh_from_db()
+        assert lesson.status == "in_progress"
+        live_studio(studio, activation, start+30*MIN)
+        lesson.refresh_from_db()
+        assert lesson.status == "completed"
+        assert lesson.ha_attendance["attendance_seconds"] == 22 * 60
