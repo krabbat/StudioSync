@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html{% if lesson_language %} lang="{{ lesson_language }}"{% endif %}>
 
 <head>
     <meta charset="UTF-8">
@@ -110,7 +110,7 @@
         </div>
 
         <div class="footer">
-            <p>&copy; {% now "Y" %} {{ site_name|default:"StudioSync" }}. All rights reserved.</p>
+            <p>&copy; {% now "Y" %} {{ site_name|default:"StudioSync" }}. {% if lesson_language == "de" %}Alle Rechte vorbehalten.{% else %}All rights reserved.{% endif %}</p>
             {% block footer_extra %}
             {% endblock %}
         </div>
