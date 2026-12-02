@@ -201,7 +201,7 @@
       "completed": "Teilgenommen",
       "student_cancelled": "Schülerabsage",
       "teacher_cancelled": "Lehrerausfall",
-      "no_show": "Nicht erschienen"
+      "no_show": "Abwesend"
     }
   },
   "FamilyAccess": {
@@ -258,7 +258,7 @@
       "in_progress": "Läuft",
       "completed": "Erteilt",
       "cancelled": "Abgesagt",
-      "no_show": "Nicht erschienen"
+      "no_show": "Abwesend"
     },
     "error": {
       "generic": "Änderung konnte nicht gespeichert werden.",
@@ -1158,7 +1158,7 @@
     "statusInProgress": "Läuft",
     "statusCompleted": "Abgeschlossen",
     "statusCancelled": "Abgesagt",
-    "statusNoShow": "Nicht erschienen",
+    "statusNoShow": "Abwesend",
     "typePrivate": "Einzelunterricht",
     "typeGroup": "Gruppenunterricht",
     "typeWorkshop": "Workshop",
@@ -1391,7 +1391,7 @@
     "inProgress": "Läuft",
     "completed": "Abgeschlossen",
     "cancelled": "Abgesagt",
-    "noShow": "Nicht erschienen",
+    "noShow": "Abwesend",
     "cancellationReason": "Grund der Absage",
     "cancel": "Abbrechen",
     "useThisLinkToSubscribeInYourCalendarAppGoogleCalendarICalEtc": "Mit diesem Link kannst du den Kalender in deiner Kalender-App abonnieren (Google Kalender, iCal usw.).",
@@ -2863,7 +2863,7 @@
   "Charts": {
     "attended": "Teilgenommen",
     "canceled": "Abgesagt",
-    "noShow": "Nicht erschienen",
+    "noShow": "Abwesend",
     "scheduled": "Geplant",
     "studentCount": "{count, plural, one {# Schüler} other {# Schüler}}",
     "lessonCount": "{count, plural, one {# Unterrichtsstunde} other {# Unterrichtsstunden}}"
@@ -3026,7 +3026,7 @@
     "noEntries": "Noch keine abgeschlossenen oder ausgefallenen Unterrichtseinheiten erfasst.",
     "completed": "Erteilter Unterricht",
     "cancelled": "Ausgefallener Unterricht",
-    "no_show": "Nicht erschienen",
+    "no_show": "Abwesend",
     "makeupLesson": "Nachholstunde",
     "creditedEntry": "{count} UE angerechnet",
     "adjustment": "Manuelle Korrektur",
