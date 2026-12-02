@@ -305,7 +305,7 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                                         <div className="w-8 h-8 rounded-full bg-gray-50 flex items-center justify-center group-hover:bg-blue-50 transition-colors">
                                             <Calendar className="w-4 h-4 text-gray-300 group-hover:text-blue-400" />
                                         </div>
-                                        {student.birth_date ? new Date(`${student.birth_date}T00:00:00`).toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' }) : tr('notProvided')}
+                                        {student.birth_date ? new Date(`${student.birth_date}T00:00:00`).toLocaleDateString(locale, locale.startsWith('de') ? { day: '2-digit', month: '2-digit', year: 'numeric' } : { year: 'numeric', month: 'long', day: 'numeric' }) : tr('notProvided')}
                                     </div>
                                 </div>
                                 <div className="space-y-2 group">
@@ -410,7 +410,7 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                                 <div className="space-y-2">
                                     <span className="text-gray-500 text-[10px] font-black uppercase tracking-widest">{tr('partOfTheFamilySince')}</span>
                                     <p className="text-xl font-black">{student.contract_start_date
-                                        ? new Date(`${student.contract_start_date}T00:00:00`).toLocaleDateString(locale, { year: 'numeric', month: 'long', day: 'numeric' })
+                                        ? new Date(`${student.contract_start_date}T00:00:00`).toLocaleDateString(locale, locale.startsWith('de') ? { day: '2-digit', month: '2-digit', year: 'numeric' } : { year: 'numeric', month: 'long', day: 'numeric' })
                                         : tr('notProvided')}</p>
                                 </div>
                                 <div className="space-y-2">
