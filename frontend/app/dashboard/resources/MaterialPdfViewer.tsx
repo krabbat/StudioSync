@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist'
-import { ChevronLeft, ChevronRight, Minus, Plus, LogOut, SlidersHorizontal, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Minus, Plus, LogOut, Maximize, Minimize, SlidersHorizontal, X } from 'lucide-react'
 import type { MaterialFile } from '@/lib/materialManager'
 import { fetchMaterialBlob, loadMaterialPdf } from './materialMedia'
 import { useMaterialPdfMarks } from './MaterialPdfMarks'
 import { Button } from '@/components/ui/button'
+import { useMaterialSurface } from './useMaterialSurface'
 
 export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRef }: {
     file: MaterialFile; close: () => void; embedded?: boolean
@@ -16,6 +17,7 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
     const t = useTranslations('Resources')
     const dialog = useRef<HTMLDialogElement>(null)
     const fullscreen = useRef<HTMLDivElement>(null)
+    const immersive = useMaterialSurface(dialog, fullscreen, !embedded)
     const scroll = useRef<HTMLDivElement>(null)
     const canvas = useRef<HTMLCanvasElement>(null)
     const render = useRef<RenderTask | null>(null)
@@ -46,24 +48,13 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
     const [bounds, setBounds] = useState({ width: 0, height: 0 })
 
     useEffect(() => {
-        const element = dialog.current
-        element?.showModal()
-        const surface = fullscreen.current!
-        const frame = requestAnimationFrame(() => {
-            if (!embedded && surface.requestFullscreen && navigator.userActivation?.isActive) {
-                void surface.requestFullscreen().catch(() => undefined)
-            }
-        })
-        const observer = new ResizeObserver(([entry]) => {
+         const observer = new ResizeObserver(([entry]) => {
             const { width, height } = entry.contentRect
             setBounds({ width, height })
         })
         observer.observe(scroll.current!)
         return () => {
-            cancelAnimationFrame(frame)
             observer.disconnect()
-            if (document.fullscreenElement === surface) void document.exitFullscreen().catch(() => undefined)
-            element?.close()
         }
     }, [embedded])
 
@@ -107,13 +98,14 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
         setPage(next)
     }
     const changeZoom = (value: number) => setZoom(Math.max(0.5, Math.min(4, value)))
-    const content = <div ref={fullscreen} className="relative h-full w-full bg-neutral-900">
+    const content = <div ref={fullscreen} className="relative h-full w-full overflow-hidden overscroll-none bg-neutral-900">
         <div ref={scroll} tabIndex={0}
             onKeyDown={event => {
                 if (event.key === 'ArrowLeft' || event.key === 'PageUp') { event.preventDefault(); changePage(-1) }
                 if (event.key === 'ArrowRight' || event.key === 'PageDown') { event.preventDefault(); changePage(1) }
             }}
-            className="h-full w-full touch-pan-x touch-pan-y overflow-auto outline-none"
+            className="h-full w-full touch-pan-x touch-pan-y overflow-auto overscroll-contain outline-none"
+            onClick={() => { if (tools && !marks.drawingActive) setTools(false) }}
             onTouchStart={event => {
                 const [first, second] = Array.from(event.touches)
                 touch.current = {
@@ -144,15 +136,20 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
                 </div>}
             {rendering && !error && <span role="status" className="absolute left-4 top-4">{t('loadingLibrary')}</span>}
         </div>
-        <div className="absolute right-2 top-2 flex items-center gap-1 rounded bg-neutral-900/80 p-1 text-white">
+        <div className="absolute right-2 top-2 flex items-center gap-1 rounded-lg bg-slate-800 p-1 text-white [&_button]:h-12 [&_button]:w-12 [&_button]:text-white [&_button]:hover:bg-slate-600 [&_button]:hover:text-white">
             <Button variant="ghost" size="icon" aria-label={t('pdfTools')} aria-expanded={tools} onClick={() => { if (tools) marks.hideTools(); setTools(!tools) }}>
                 {tools ? <X className="size-5" /> : <SlidersHorizontal className="size-5" />}
             </Button>
+            {!embedded && immersive.available && <Button variant="ghost" size="icon"
+                aria-label={t(immersive.fullscreen ? 'exitFullscreen' : 'enterFullscreen')}
+                title={t(immersive.fullscreen ? 'exitFullscreen' : 'enterFullscreen')} onClick={immersive.toggleFullscreen}>
+                {immersive.fullscreen ? <Minimize className="size-6" /> : <Maximize className="size-6" />}
+            </Button>}
             <Button variant="ghost" size="icon" aria-label={t('closeWindow')} onClick={() => void closeViewer()}><LogOut className="size-5" /></Button>
         </div>
-        {tools && <div className="absolute bottom-2 left-1/2 flex max-w-[98%] -translate-x-1/2 flex-wrap items-center justify-center gap-1 rounded bg-neutral-900/90 p-1">
+        {tools && <div className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 flex w-max max-w-[98%] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-xl border border-slate-500 bg-slate-800 p-2 text-white shadow-xl [&_button]:min-h-12 [&_button]:text-base [&_button]:text-white [&_button]:hover:bg-slate-600 [&_button]:hover:text-white [&_button]:bg-slate-700 [&_select]:min-h-10">
             <Button variant="ghost" size="icon" aria-label={t('previousPage')} disabled={page === 1} onClick={() => changePage(-1)}><ChevronLeft className="size-5" /></Button>
-            <span className="px-1 text-sm tabular-nums">{page} / {pdf?.numPages ?? '–'}</span>
+            <span className="px-2 text-base tabular-nums">{page} / {pdf?.numPages ?? '–'}</span>
             <Button variant="ghost" size="icon" aria-label={t('nextPage')} disabled={page >= (pdf?.numPages ?? 1)} onClick={() => changePage(1)}><ChevronRight className="size-5" /></Button>
             <Button variant="ghost" onClick={() => { setFit('width'); setZoom(1) }}>{t('fitWidth')}</Button>
             <Button variant="ghost" onClick={() => { setFit('height'); setZoom(1) }}>{t('fitPage')}</Button>
@@ -163,7 +160,7 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
         </div>
     if (embedded) return content
     return <dialog ref={dialog} aria-label={file.title}
-        className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-neutral-900 p-0 text-white"
+        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden overscroll-none border-0 bg-neutral-900 p-0 text-white backdrop:bg-neutral-900"
         onCancel={event => { event.preventDefault(); void closeViewer() }}
         onKeyDown={event => {
             if (event.key === 'Escape') { event.preventDefault(); void closeViewer() }

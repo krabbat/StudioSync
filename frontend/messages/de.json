@@ -1548,6 +1548,8 @@
     "choosePracticeAudio": "Audiodatei für „{title}“ auswählen",
     "chooseScore": "Notenblatt öffnen",
     "fullAudioPlayer": "Vollständiger Audioplayer",
+        "enterFullscreen": "Vollbild",
+        "exitFullscreen": "Vollbild verlassen",
     "rememberPracticePair": "Zuordnung merken",
     "forgetPracticePair": "Zuordnung entfernen",
     "audioPlayer": "Audioplayer",

@@ -1548,6 +1548,8 @@
     "choosePracticeAudio": "Choose audio for “{title}”",
     "chooseScore": "Open score",
     "fullAudioPlayer": "Full audio player",
+        "enterFullscreen": "Enter fullscreen",
+        "exitFullscreen": "Exit fullscreen",
     "rememberPracticePair": "Remember pairing",
     "forgetPracticePair": "Remove pairing",
     "audioPlayer": "Audio player",

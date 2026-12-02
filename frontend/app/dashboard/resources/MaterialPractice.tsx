@@ -1,13 +1,14 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
-import { Headphones, Music2, X } from 'lucide-react'
+import { Headphones, Maximize, Minimize, Music2, X } from 'lucide-react'
 import api from '@/services/api'
 import { Button } from '@/components/ui/button'
 import type { MaterialFile } from '@/lib/materialManager'
 import { MaterialAudioPlayer } from './MaterialAudioPlayer'
 import { MaterialPdfViewer } from './MaterialPdfViewer'
+import { useMaterialSurface } from './useMaterialSurface'
 
 export function MaterialPractice({ audio, initialPdf, scores, close, savedJump, changeJump, remembered }: {
     audio: MaterialFile
@@ -22,16 +23,19 @@ export function MaterialPractice({ audio, initialPdf, scores, close, savedJump, 
     const saveScore = useRef<(() => Promise<boolean>) | null>(null)
     const closePractice = async () => { if (!saveScore.current || await saveScore.current()) close() }
     const dialog = useRef<HTMLDialogElement>(null)
+    const surface = useRef<HTMLDivElement>(null)
+    const immersive = useMaterialSurface(dialog, surface)
     const [pdf, setPdf] = useState(initialPdf)
     const [compact, setCompact] = useState(Boolean(initialPdf))
     const [saved, setSaved] = useState(remembered)
     const [busy, setBusy] = useState(false)
     const [failed, setFailed] = useState(false)
-    useEffect(() => {
-        const element = dialog.current!
-        element.showModal()
-        return () => { element.close() }
-    }, [])
+    const fullscreenButton = immersive.available && <Button variant="ghost" size="icon"
+        className="h-12 w-12 bg-slate-700 text-white hover:bg-slate-600 hover:text-white"
+        aria-label={t(immersive.fullscreen ? 'exitFullscreen' : 'enterFullscreen')}
+        title={t(immersive.fullscreen ? 'exitFullscreen' : 'enterFullscreen')} onClick={immersive.toggleFullscreen}>
+        {immersive.fullscreen ? <Minimize className="size-6" /> : <Maximize className="size-6" />}
+    </Button>
 
     const toggleSave = async () => {
         if (!pdf) return
@@ -54,31 +58,37 @@ export function MaterialPractice({ audio, initialPdf, scores, close, savedJump, 
         setCompact(true)
     }
     return <dialog ref={dialog} aria-label={t(compact ? 'practiceMode' : 'audioPlayer')}
-        className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-neutral-900 p-0"
+        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden overscroll-none border-0 bg-slate-900 p-0 text-white backdrop:bg-slate-900"
         onCancel={event => { event.preventDefault(); void closePractice() }}>
-        <div className="flex h-full flex-col">
+        <div ref={surface} className="flex h-full min-h-0 w-full flex-col overflow-hidden overscroll-none bg-slate-900 text-white">
             {pdf && <div className={compact ? 'relative min-h-0 flex-1' : 'hidden'}>
                 <MaterialPdfViewer key={pdf.id} file={pdf} close={close} beforeCloseRef={saveScore} embedded />
-                {compact && <Button className="absolute left-2 top-2 bg-white" size="icon" variant="outline"
-                    aria-label={t('fullAudioPlayer')} title={t('fullAudioPlayer')} onClick={() => setCompact(false)}>
-                    <Headphones className="size-4" />
-                </Button>}
+                {compact && <div className="absolute left-2 top-2 flex gap-2">
+                    <Button className="h-12 w-12 bg-slate-700 text-white hover:bg-slate-600 hover:text-white" size="icon" variant="ghost"
+                        aria-label={t('fullAudioPlayer')} title={t('fullAudioPlayer')} onClick={() => setCompact(false)}>
+                        <Headphones className="size-6" />
+                    </Button>
+                    {fullscreenButton}
+                </div>}
             </div>}
             <div className={compact
-                ? 'h-[23dvh] min-h-28 shrink-0 border-t [@media(orientation:landscape)]:h-[18dvh]'
-                : 'm-auto flex w-full max-w-3xl flex-col gap-3 bg-white p-3'}>
-                {!compact && <header className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="font-semibold">{t('audioPlayer')}</h2>
+                ? 'shrink-0 border-t border-slate-600 bg-slate-800'
+                : 'flex min-h-0 w-full flex-1 flex-col bg-slate-800'}>
+                {!compact && <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-600 bg-slate-900 px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 [&_button]:min-h-12 [&_button]:text-base [&_button]:text-white [&_button]:bg-slate-700 [&_button]:border-slate-500">
+                    <h2 className="text-xl font-semibold">{t('audioPlayer')}</h2>
                     {pdf ? <>
                         <Button variant="outline" onClick={() => setCompact(true)}><Music2 className="size-4" /> {t('practiceMode')}</Button>
                         <Button variant="outline" disabled={busy} onClick={() => void toggleSave()}>{t(saved ? 'forgetPracticePair' : 'rememberPracticePair')}</Button>
-                    </> : <select aria-label={t('chooseScore')} value="" className="max-w-[50vw] rounded border p-2"
+                    </> : <select aria-label={t('chooseScore')} value="" className="min-h-12 max-w-[50vw] rounded-lg border border-slate-500 bg-slate-700 px-3 text-base text-white"
                         onChange={event => selectPdf(event.target.value)}>
                         <option value="">{t('chooseScore')}</option>
                         {scores.map(score => <option key={score.id} value={score.id}>{score.title}</option>)}
                     </select>}
-                    <Button size="icon" variant="ghost" aria-label={t('closeWindow')} onClick={() => void closePractice()}><X className="size-5" /></Button>
-                    {failed && <p role="alert" className="w-full text-sm text-red-600">{t('operationFailed')}</p>}
+                    <div className="flex items-center gap-2">
+                        {fullscreenButton}
+                        <Button size="icon" variant="ghost" className="h-12 w-12" aria-label={t('closeWindow')} onClick={() => void closePractice()}><X className="size-6" /></Button>
+                    </div>
+                    {failed && <p role="alert" className="w-full text-sm text-red-300">{t('operationFailed')}</p>}
                 </header>}
                 <MaterialAudioPlayer file={audio} compact={compact} savedJump={savedJump} changeJump={changeJump} />
             </div>

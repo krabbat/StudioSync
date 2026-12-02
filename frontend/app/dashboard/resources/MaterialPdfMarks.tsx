@@ -211,7 +211,7 @@ export function useMaterialPdfMarks(file: MaterialFile, page: number) {
         {(status === 'failed' || status === 'saved') && <span role={status === 'failed' ? 'alert' : 'status'} className="text-sm">{t(status === 'failed' ? 'pdfSaveError' : 'pdfSaved')}</span>}
     </>
     return {
-        overlay, controls, save,
+        overlay, controls, save, drawingActive: Boolean(active),
         hideTools: () => { setTool('none'); setTextPoint(null) },
     }
 }

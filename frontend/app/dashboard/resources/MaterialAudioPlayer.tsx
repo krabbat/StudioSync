@@ -167,7 +167,7 @@ export function MaterialAudioPlayer({ file, compact, savedJump, changeJump }: {
         else tap.current = { side, time: now }
     }
 
-    return <section aria-label={t('audioPlayer')} className="flex h-full min-h-0 flex-col gap-1 overflow-y-auto bg-white px-2 py-1 text-gray-900 sm:px-4">
+    return <section aria-label={t('audioPlayer')} className={`flex min-h-0 flex-col overflow-y-auto overscroll-contain bg-slate-800 text-slate-100 [color-scheme:dark] [&_button]:bg-slate-700 [&_button]:border-slate-500 [&_button]:text-white [&_button]:hover:bg-slate-600 [&_button]:hover:text-white [&_input[type=range]]:accent-slate-300 ${compact ? 'gap-1 px-3 pt-2 pb-[max(1.75rem,env(safe-area-inset-bottom))] sm:px-6' : 'flex-1 gap-4 px-4 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-10 sm:pt-8'}`}>
         <audio ref={audio} src={url || undefined} preload="metadata"
             onError={() => { if (url) setError(true) }}
             onLoadedMetadata={() => {
@@ -188,7 +188,7 @@ export function MaterialAudioPlayer({ file, compact, savedJump, changeJump }: {
                     void audio.current?.play().catch(() => setError(true))
                 } else setPlaying(false)
             }} />
-        <div className={`flex shrink-0 touch-none select-none items-center justify-center gap-2 rounded-md bg-gray-100 text-center ${compact ? 'min-h-8 flex-1' : 'min-h-24'}`}
+        <div className={`flex shrink-0 touch-none select-none items-center justify-center gap-2 rounded-xl bg-slate-700/70 px-3 text-center ${compact ? 'min-h-10 text-base' : 'min-h-32 flex-1 text-2xl sm:text-3xl'}`}
             onDoubleClick={event => {
                 if (performance.now() - lastTouch.current < 500) return
                 const rect = event.currentTarget.getBoundingClientRect()
@@ -199,38 +199,38 @@ export function MaterialAudioPlayer({ file, compact, savedJump, changeJump }: {
                 gesture.current = { ...center(event.touches), count: event.touches.length, moved: false, volume }
             }}
             onTouchMove={move} onTouchCancel={() => { gesture.current = null }} onTouchEnd={touchEnd}>
-            <Headphones className="size-4 shrink-0" />
-            <strong className="truncate">{file.title}</strong>
+            <Headphones className={compact ? 'size-5 shrink-0' : 'size-9 shrink-0'} />
+            <strong className="min-w-0 break-words">{file.title}</strong>
         </div>
-        {error && <p role="alert" className="text-sm text-red-600">{t('audioOpenError')}</p>}
-        <div className="flex items-center gap-2 tabular-nums">
-            <span className="shrink-0 text-xs">{timeLabel(position)}</span>
-            <input aria-label={t('playbackPosition')} className="min-w-0 flex-1" type="range" min={0} max={duration || 0}
+        {error && <p role="alert" className="text-sm text-red-300">{t('audioOpenError')}</p>}
+        <div className={`mx-auto flex w-full items-center gap-3 tabular-nums ${compact ? '' : 'max-w-5xl'}`}>
+            <span className={compact ? 'shrink-0 text-sm' : 'shrink-0 text-lg'}>{timeLabel(position)}</span>
+            <input aria-label={t('playbackPosition')} className="h-8 min-w-0 flex-1" type="range" min={0} max={duration || 0}
                 step={0.05} value={position} disabled={!duration} onChange={event => seek(Number(event.target.value))} />
-            <span className="shrink-0 text-xs">{timeLabel(duration)}</span>
+            <span className={compact ? 'shrink-0 text-sm' : 'shrink-0 text-lg'}>{timeLabel(duration)}</span>
         </div>
-        <div className="flex flex-wrap items-center justify-center gap-1">
-            <Button size="icon" variant="ghost" aria-label={t('seekBackward', { count: savedJump })} disabled={!duration} onClick={() => jump(-1)}><SkipBack className="size-4" /></Button>
-            <Button size="icon" aria-label={t(playing ? 'pauseAudio' : 'playAudio')} disabled={!duration || error} onClick={toggle}>
-                {playing ? <Pause className="size-4" /> : <Play className="size-4" />}
+        <div className={`flex flex-wrap items-center justify-center ${compact ? 'gap-2 [&_button]:min-h-12 [&_button]:min-w-12 [&_button]:text-base' : 'gap-4 [&_button]:min-h-16 [&_button]:min-w-16 [&_button]:text-xl'}`}>
+            <Button size="icon" variant="ghost" aria-label={t('seekBackward', { count: savedJump })} disabled={!duration} onClick={() => jump(-1)}><SkipBack className={compact ? 'size-6' : 'size-9'} /></Button>
+            <Button size="icon" className={compact ? '!bg-slate-500 h-12 w-14' : '!bg-slate-500 h-20 w-24'} aria-label={t(playing ? 'pauseAudio' : 'playAudio')} disabled={!duration || error} onClick={toggle}>
+                {playing ? <Pause className={compact ? 'size-7' : 'size-10'} /> : <Play className={compact ? 'size-7' : 'size-10'} />}
             </Button>
-            <Button size="icon" variant="ghost" aria-label={t('seekForward', { count: savedJump })} disabled={!duration} onClick={() => jump(1)}><SkipForward className="size-4" /></Button>
-            <Button size="sm" variant={loop ? 'default' : 'outline'} aria-pressed={loop} disabled={!validLoop}
+            <Button size="icon" variant="ghost" aria-label={t('seekForward', { count: savedJump })} disabled={!duration} onClick={() => jump(1)}><SkipForward className={compact ? 'size-6' : 'size-9'} /></Button>
+            <Button size="sm" className={loop ? '!bg-slate-500 ring-2 ring-slate-200' : ''} variant={loop ? 'default' : 'outline'} aria-pressed={loop} disabled={!validLoop}
                 onClick={() => { if (!loop && a !== null && b !== null && (position < a || position >= b)) seek(a); setLoop(!loop) }}>
-                <Repeat2 className="size-4" /> <span>A–B</span>
+                <Repeat2 className={compact ? 'size-5' : 'size-7'} /> <span>A–B</span>
             </Button>
             <label className="flex items-center gap-1 px-2">
-                <Volume2 className="size-4" /><input className="w-16 sm:w-24" aria-label={t('playerVolume')}
+                <Volume2 className={compact ? 'size-5' : 'size-7'} /><input className={compact ? 'h-10 w-24 sm:w-32' : 'h-12 w-32 sm:w-48'} aria-label={t('playerVolume')}
                     type="range" min={0} max={1} step={0.01} value={volume} onChange={event => setVolume(Number(event.target.value))} />
             </label>
         </div>
-        {!compact && <div className="flex flex-wrap items-center justify-center gap-2">
-            <label className="flex items-center gap-1 text-sm">{t('skipLength')}
+        {!compact && <div className="flex flex-wrap items-center justify-center gap-3 pb-2 [&_button]:min-h-12 [&_button]:text-base [&_select]:min-h-12 [&_select]:rounded-lg [&_select]:border-slate-500 [&_select]:bg-slate-700 [&_select]:px-3 [&_select]:text-lg [&_select]:text-white">
+            <label className="flex items-center gap-2 text-base">{t('skipLength')}
                 <select className="rounded border p-1" value={savedJump} onChange={event => changeJump(Number(event.target.value))}>
                     {JUMPS.map(value => <option key={value} value={value}>{value} s</option>)}
                 </select>
             </label>
-            <label className="flex items-center gap-1 text-sm">{t('playbackSpeed')}
+            <label className="flex items-center gap-2 text-base">{t('playbackSpeed')}
                 <select className="rounded border p-1" value={speed} onChange={event => setSpeed(Number(event.target.value))}>
                     {SPEEDS.map(value => <option key={value} value={value}>{value.toLocaleString(locale, { minimumFractionDigits: 1 })}×</option>)}
                 </select>
