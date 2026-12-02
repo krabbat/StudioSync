@@ -24,6 +24,7 @@ from apps.lessons.ha_diagnostics import event
 LOG = logging.getLogger(__name__)
 LOCAL = ZoneInfo("Europe/Berlin")
 TOLERANCE = timedelta(minutes=30)
+DEPARTURE_CONFIRMATION = timedelta(minutes=4)
 MIN_SECONDS = 1200  # Legacy constant retained for existing imports
 INVALID = {"unknown", "unavailable", ""}
 DEFAULT_BASE = "https://musart.myds.me:8123"
@@ -190,6 +191,21 @@ def required_seconds(lesson):
     return max(1, math.ceil(duration * 2 / 3))
 
 
+def confirmed_departure(rows, now, zone, current):
+    """Require a continuous, known absence and an agreeing current tracker state."""
+    if current is None or current in INVALID or matching(current, zone) or not rows:
+        return False
+    cutoff = now - DEPARTURE_CONFIRMATION
+    cursor = now
+    for start, end, state in reversed(rows):
+        if end < cursor or state in INVALID or matching(state, zone):
+            return False
+        cursor = min(cursor, start)
+        if cursor <= cutoff:
+            return True
+    return False
+
+
 def attendance_decision(lesson, now, valid, amount, present):
     if now >= lesson.scheduled_end:
         if not valid:
@@ -270,6 +286,13 @@ def update_live(lesson, zone, tracker, current, rows, assigned, now):
             obj.ha_watch_active = False
         if not obj.ha_manual_override and not obj.ha_finalized_at and obj.status in {"scheduled", "in_progress"}:
             decision = attendance_decision(obj, now, valid, amount, present)
+            # A departure only ends the provisional live display. The scheduled
+            # deadline still determines credit; a return can resume live status.
+            if (decision is None and obj.status == "in_progress"
+                    and obj.scheduled_start <= now < obj.scheduled_end and valid
+                    and now - obj.scheduled_start >= DEPARTURE_CONFIRMATION
+                    and confirmed_departure(rows, now, zone, current)):
+                decision = "scheduled"
             if decision == "no_show" and (obj.teaching_family_id or obj.teaching_group_id):
                 # A short teacher visit does not prove absence of every pupil.
                 info["review_required"] = True
@@ -303,7 +326,8 @@ def update_live(lesson, zone, tracker, current, rows, assigned, now):
             if previous_status != obj.status:
                 event("status_changed", **details,
                       reason={"in_progress": "zone_present", "completed": "threshold_reached",
-                              "no_show": "threshold_not_reached_at_deadline"}.get(obj.status, "status_update"))
+                              "no_show": "threshold_not_reached_at_deadline",
+                               "scheduled": "zone_departure_confirmed"}.get(obj.status, "status_update"))
             if previous_watch != obj.ha_watch_active:
                 event("zone_watch_started" if obj.ha_watch_active else "zone_watch_stopped", **details)
             if now >= high and not valid and not obj.ha_finalized_at:
