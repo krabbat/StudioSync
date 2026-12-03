@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from apps.core.design_preferences import validate_design_preferences
 from apps.core.international_email import InternationalEmailField
 
 from apps.core.security import merge_preferences, redact_preferences
@@ -247,6 +248,21 @@ class UserSerializer(serializers.ModelSerializer):
 
         return internal_value
 
+    def validate_preferences(self, value):
+        if not isinstance(value, dict) or "studiosync_design" not in value:
+            return value
+        request = self.context.get("request")
+        actor = getattr(request, "user", None)
+        if self.instance is None or actor is None or actor.pk != self.instance.pk:
+            return {key: field for key, field in value.items() if key != "studiosync_design"}
+        existing = self.instance.preferences
+        existing = existing.get("studiosync_design") if isinstance(existing, dict) else None
+        try:
+            design = validate_design_preferences(value["studiosync_design"], existing)
+        except ValueError as exc:
+            raise serializers.ValidationError({"studiosync_design": str(exc)}) from exc
+        return {**value, "studiosync_design": design}
+
     def to_representation(self, instance):
         data = super().to_representation(instance)
         request = self.context.get("request")
@@ -260,6 +276,8 @@ class UserSerializer(serializers.ModelSerializer):
         data["preferences"] = redact_preferences(
             data.get("preferences"), include_technical=include_technical
         )
+        if (actor is None or actor.pk != instance.pk) and isinstance(data["preferences"], dict):
+            data["preferences"].pop("studiosync_design", None)
         return data
 
     def update(self, instance, validated_data):  # noqa: C901

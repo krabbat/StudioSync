@@ -1,5 +1,6 @@
 'use client'
 
+import DesignEditor from '@/components/design/DesignEditor'
 import PrivateImage from '@/components/PrivateImage'
 import { useTranslations } from 'next-intl'
 import { useDashboardSubsection } from '@/contexts/DashboardLocationContext'
@@ -113,14 +114,6 @@ function GeneralSettingsContents() {
         email_messages: currentUser?.preferences?.communication?.email_messages ?? true,
         email_payments: currentUser?.preferences?.communication?.email_payments ?? true,
         auto_confirm_lessons: currentUser?.preferences?.communication?.auto_confirm_lessons ?? false
-    })
-
-    // Appearance settings
-    const [appearanceSettings, setAppearanceSettings] = useState({
-        theme: currentUser?.preferences?.appearance?.theme ?? 'light',
-        compact_mode: currentUser?.preferences?.appearance?.compact_mode ?? false,
-        font_size: currentUser?.preferences?.appearance?.font_size ?? 'medium',
-        color_scheme: currentUser?.preferences?.appearance?.color_scheme ?? 'default'
     })
 
     // Studio settings
@@ -510,7 +503,6 @@ function GeneralSettingsContents() {
 
             } else {
                 const updatedPreferences = {
-                    ...currentUser?.preferences,
                     [settingsType.toLowerCase()]: settingsType === 'Communication'
                         ? { ...currentUser?.preferences?.communication, ...settings }
                         : settings
@@ -1013,73 +1005,7 @@ function GeneralSettingsContents() {
                         </div>
                     )}
 
-                    {/* Appearance Tab */}
-                    {activeTab === 'appearance' && (
-                        <div className="max-w-2xl">
-                            <h2 className="text-lg font-semibold text-foreground mb-6">{t('appearanceSettings')}</h2>
-                            <div className="space-y-6">
-                                <div>
-                                    <label className="block text-sm font-medium text-secondary-foreground mb-3">{t('theme')}</label>
-                                    <div className="grid grid-cols-3 gap-3">
-                                        {['light', 'dark', 'auto'].map(theme => (
-                                            <button key={theme} onClick={() => setAppearanceSettings({ ...appearanceSettings, theme })} className={`p-4 border-2 rounded-design-control capitalize transition-all text-sm font-medium ${appearanceSettings.theme === theme ? 'border-primary bg-orange-50 text-primary-text' : 'border-border hover:border-input text-secondary-foreground'}`}>
-                                                {theme === 'light' ? t('themeLight') : theme === 'dark' ? t('themeDark') : t('themeAuto')}
-                                                {appearanceSettings.theme === theme && <Check className="w-4 h-4 mx-auto mt-2" />}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('fontSize')}</label>
-                                    <select value={appearanceSettings.font_size} onChange={e => setAppearanceSettings({ ...appearanceSettings, font_size: e.target.value })} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
-                                        <option value="small">{t('small')}</option>
-                                        <option value="medium">{t('medium')}</option>
-                                        <option value="large">{t('large')}</option>
-                                    </select>
-                                </div>
-
-                                <div>
-                                    <label className="block text-sm font-medium text-secondary-foreground mb-3">{t('primaryColor')}</label>
-                                    <p className="text-xs text-muted-foreground mb-4">{t('chooseYourPreferredAccentColorForButtonsLinksAndHighlights')}</p>
-                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                                        {[
-                                            { value: 'orange', color: '#F39C12', name: t('colorOrange') },
-                                            { value: 'blue', color: '#3498DB', name: t('colorBlue') },
-                                            { value: 'green', color: '#2ECC71', name: t('colorGreen') },
-                                            { value: 'purple', color: '#9B59B6', name: t('colorPurple') },
-                                            { value: 'red', color: '#E74C3C', name: t('colorRed') },
-                                            { value: 'teal', color: '#1ABC9C', name: t('colorTeal') },
-                                            { value: 'indigo', color: '#34495E', name: t('colorIndigo') },
-                                            { value: 'pink', color: '#EC7063', name: t('colorPink') }
-                                        ].map(scheme => (
-                                            <button key={scheme.value} type="button" onClick={() => { const s = { ...appearanceSettings, color_scheme: scheme.value }; setAppearanceSettings(s); handleSaveSettings('Appearance', s); }} className={`p-3 border-2 rounded-design-control transition-all hover:scale-105 ${appearanceSettings.color_scheme === scheme.value ? 'border-gray-900 shadow-design' : 'border-border hover:border-gray-400'}`}>
-                                                <div className="w-12 h-12 rounded-full mx-auto mb-2 shadow-inner border-2 border-white" style={{ backgroundColor: scheme.color }}></div>
-                                                <p className="text-xs font-semibold text-foreground">{scheme.name}</p>
-                                                {appearanceSettings.color_scheme === scheme.value && <div className="mt-1"><Check className="w-4 h-4 mx-auto text-foreground" /></div>}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-
-                                <div>
-                                    <label className="flex items-start justify-between p-3 bg-muted rounded-design-control cursor-pointer hover:bg-accent transition-colors">
-                                        <div className="flex-1 pr-4">
-                                            <span className="text-sm text-secondary-foreground block">{t('compactMode')}</span>
-                                            <span className="text-xs text-muted-foreground">{t('reduceSpacingForMoreContent')}</span>
-                                        </div>
-                                        <input type="checkbox" checked={appearanceSettings.compact_mode} onChange={e => setAppearanceSettings({ ...appearanceSettings, compact_mode: e.target.checked })} className="w-4 h-4 text-primary-text rounded focus:ring-primary mt-0.5" />
-                                    </label>
-                                </div>
-
-                                <div className="pt-4 border-t border-border">
-                                    <button onClick={() => handleSaveSettings('Appearance', appearanceSettings)} disabled={loading} className="flex items-center gap-2 px-6 py-2 bg-primary text-primary-foreground rounded-design-control hover:bg-primary-hover transition-colors font-medium disabled:opacity-50">
-                                        {loading ? <><Loader2 className="w-4 h-4 animate-spin" />{t('saving')}</> : <><Save className="w-4 h-4" />{t('saveChanges')}</>}
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    )}
+                    {activeTab === 'appearance' && currentUser && <DesignEditor key={currentUser.id} />}
 
                     {/* Technical Tab (Admin only) */}
                     {activeTab === 'technical' && currentUser?.role === 'admin' && (

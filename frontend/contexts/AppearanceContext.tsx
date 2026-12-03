@@ -1,8 +1,9 @@
 'use client'
 
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useUser } from './UserContext'
-import { getStoredColorScheme, resolveColorScheme, type ColorScheme } from '@/lib/colors'
+import { resolveColorScheme, type ColorScheme } from '@/lib/colors'
+import { readDesignPreferences } from '@/lib/designPreferences'
 import { designLayoutVariables, designVariables, standardLayout, standardPalette, type DesignLayout, type DesignMode } from '@/lib/designTemplates'
 
 interface AppearanceContextType {
@@ -24,13 +25,18 @@ const AppearanceContext = createContext<AppearanceContextType>({
 export function AppearanceProvider({ children }: { children: ReactNode }) {
     const { currentUser } = useUser()
     const saved = currentUser?.preferences?.appearance
+    const savedDesign = currentUser?.preferences?.studiosync_design
+    const designs = useMemo(() => readDesignPreferences(savedDesign), [savedDesign])
+    const activeDesign = designs.templates.find(design => design.id === designs.active_id)
+    const activeColors = activeDesign?.colors
+    const activeLayout = activeDesign?.layout
     const [systemDark, setSystemDark] = useState(false)
     const theme = saved?.theme === 'dark' || saved?.theme === 'auto' ? saved.theme : 'light'
     const hasSavedScheme = typeof saved?.color_scheme === 'string' && saved.color_scheme !== 'default'
     const appearance: AppearanceContextType = {
-        mode: theme === 'auto' ? (systemDark ? 'dark' : 'light') : theme,
+        mode: activeDesign?.base ?? (theme === 'auto' ? (systemDark ? 'dark' : 'light') : theme),
         theme,
-        colorScheme: resolveColorScheme(saved?.color_scheme, getStoredColorScheme()),
+        colorScheme: resolveColorScheme(saved?.color_scheme),
         fontSize: saved?.font_size === 'small' || saved?.font_size === 'large' ? saved.font_size : 'medium',
         compactMode: saved?.compact_mode === true,
     }
@@ -49,18 +55,18 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
         const root = document.documentElement
         const scheme = mode === 'light' || hasSavedScheme ? colorScheme : undefined
         const properties = {
-            ...designVariables(standardPalette(mode, scheme), mode),
-            ...designLayoutVariables({ ...standardLayout, fontSize, spacing: compactMode ? 'compact' : 'normal' }, mode),
+            ...designVariables(activeColors ?? standardPalette(mode, scheme), mode),
+            ...designLayoutVariables(activeLayout ?? { ...standardLayout, fontSize, spacing: compactMode ? 'compact' : 'normal' }, mode),
         }
         root.classList.add('design-template')
         root.classList.toggle('dark', mode === 'dark')
-        root.classList.toggle('compact-mode', compactMode)
+        root.classList.toggle('compact-mode', activeLayout ? activeLayout.spacing === 'compact' : compactMode)
         for (const [key, value] of Object.entries(properties)) root.style.setProperty(key, value)
         return () => {
             root.classList.remove('design-template', 'dark', 'compact-mode')
             for (const key of Object.keys(properties)) root.style.removeProperty(key)
         }
-    }, [mode, compactMode, colorScheme, fontSize, hasSavedScheme])
+    }, [mode, compactMode, colorScheme, fontSize, hasSavedScheme, activeColors, activeLayout])
 
     return <AppearanceContext.Provider value={appearance}>{children}</AppearanceContext.Provider>
 }

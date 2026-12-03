@@ -73,8 +73,3 @@ export function resolveColorScheme(value: unknown, fallback: ColorScheme = 'blue
   if (typeof value !== 'string' || value === '') return fallback
   return Object.prototype.hasOwnProperty.call(colorSchemes, value) ? value as ColorScheme : 'blue'
 }
-
-export function getStoredColorScheme(): ColorScheme {
-  if (typeof window === 'undefined') return 'blue'
-  return resolveColorScheme(localStorage.getItem('colorScheme'))
-}

@@ -278,7 +278,6 @@ function StudioDashboardPage() {
     try {
       await updateProfile({
         preferences: {
-          ...currentUser?.preferences,
           dashboard_layout: widgets,
         },
       } as any);

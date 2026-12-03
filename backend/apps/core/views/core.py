@@ -1,6 +1,6 @@
 import csv
 
-from django.db import models
+from django.db import models, transaction
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404
 
@@ -205,11 +205,12 @@ class UserViewSet(viewsets.ModelViewSet):
             serializer = self.get_serializer(user)
             return Response(serializer.data)
 
-        serializer = self.get_serializer(user, data=request.data, partial=True)
-        if serializer.is_valid():
+        with transaction.atomic():
+            user = User.objects.select_for_update().get(pk=user.pk)
+            serializer = self.get_serializer(user, data=request.data, partial=True)
+            serializer.is_valid(raise_exception=True)
             serializer.save()
             return Response(serializer.data)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
     @action(detail=False, methods=["post"])
     def remove_avatar(self, request):

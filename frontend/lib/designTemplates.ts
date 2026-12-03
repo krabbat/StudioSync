@@ -12,6 +12,7 @@ const light = {
     raisedText: '#302519',
     border: '#e2e8f0',
     primary: '#3498db',
+    primaryText: '#000000',
     accent: '#c17c2e',
     selection: '#f0e8d8',
     selectionText: '#4d2d0b',
@@ -41,6 +42,7 @@ const dark: DesignPalette = {
     raisedText: '#edf2fa',
     border: '#435069',
     primary: '#79b9e8',
+    primaryText: '#000000',
     accent: '#e0aa69',
     selection: '#3e332a',
     selectionText: '#ffe0b6',
@@ -120,12 +122,13 @@ function hslChannels(hex: string) {
 export function standardPalette(mode: DesignMode, scheme?: ColorScheme): DesignPalette {
     return {
         ...standardPalettes[mode],
-        ...(scheme ? { primary: colorSchemes[scheme].primary } : {}),
+        ...(scheme ? { primary: colorSchemes[scheme].primary, primaryText: contrastingText(colorSchemes[scheme].primary) } : {}),
     }
 }
 
-export function designVariables(palette: DesignPalette, mode: DesignMode, primaryText = contrastingText(palette.primary)) {
-    const hover = mix(palette.primary, primaryText === '#000000' ? '#ffffff' : '#000000', 0.12)
+export function designVariables(palette: DesignPalette, mode: DesignMode) {
+    const { primaryText } = palette
+    const hover = mix(palette.primary, luminance(primaryText) < luminance(palette.primary) ? '#ffffff' : '#000000', 0.12)
     const accentText = readableColor(palette.primary, palette.surface, 4.5)
     const focus = readableColor(palette.primary, palette.surface, 3)
     const controlBorder = readableColor(palette.border, palette.surface, 3)
@@ -243,4 +246,34 @@ export function designLayoutVariables(layout: DesignLayout, mode: DesignMode) {
         '--design-shadow': `0 1px 3px rgb(0 0 0 / ${opacity})`,
         '--design-shadow-raised': `0 8px 20px rgb(0 0 0 / ${opacity})`,
     }
+}
+
+export function designContrastIssues(palette: DesignPalette, mode: DesignMode) {
+    const pairs: Array<{ foreground: DesignColor; background: DesignColor; minimum: number }> = [
+        { foreground: 'text', background: 'page', minimum: 4.5 },
+        { foreground: 'text', background: 'page', minimum: 3 },
+        { foreground: 'secondaryText', background: 'page', minimum: 4.5 },
+        { foreground: 'secondaryText', background: 'raised', minimum: 4.5 },
+        { foreground: 'surfaceText', background: 'surface', minimum: 4.5 },
+        { foreground: 'raisedText', background: 'raised', minimum: 4.5 },
+        { foreground: 'primaryText', background: 'primary', minimum: 4.5 },
+        { foreground: 'selectionText', background: 'selection', minimum: 4.5 },
+        { foreground: 'headerText', background: 'header', minimum: 4.5 },
+        { foreground: 'headerIcon', background: 'header', minimum: 3 },
+        { foreground: 'navigationText', background: 'navigation', minimum: 4.5 },
+        { foreground: 'navigationActive', background: 'navigationHighlight', minimum: 4.5 },
+        { foreground: 'border', background: 'surface', minimum: 3 },
+        ...(['success', 'warning', 'error', 'information'] as const).map(foreground => ({
+            foreground, background: 'surface' as const, minimum: 4.5,
+        })),
+    ]
+    return pairs.flatMap(({ foreground, background, minimum }) => {
+        const color = palette[foreground]
+        const base = palette[background]
+        const isStatus = ['success', 'warning', 'error', 'information'].includes(foreground)
+        const surface = isStatus ? mix(base, color, mode === 'dark' ? 0.13 : 0.09) : base
+        const ratio = contrastRatio(color, surface)
+        if (ratio >= minimum) return []
+        return [{ foreground, background, ratio, minimum, suggested: readableColor(color, surface, minimum) }]
+    })
 }
