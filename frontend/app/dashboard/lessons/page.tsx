@@ -6,6 +6,7 @@ import { addMinutes, format, parseISO } from 'date-fns'
 import { currentLessonWeek, type LessonDateRange } from '@/lib/lessonDateRange'
 import { useLessonDateRange } from '@/hooks/useLessonDateRange'
 import LessonRangePicker from '@/components/LessonRangePicker'
+import LessonScopeControl, { type LessonScope } from '@/components/LessonScopeControl'
 import { useUser } from '@/contexts/UserContext'
 import { useStudents, useTeachers, useStudios, useBands, useLessonPlans, useResources } from '@/hooks/useDashboardData'
 import ResourceSelector from '@/components/ResourceSelector'
@@ -93,7 +94,9 @@ export default function LessonsPage() {
 
     const [filterStatus, setFilterStatus] = useState('all')
     const [searchQuery, setSearchQuery] = useState('')
-    const [viewMode, setViewMode] = useState<'all' | 'my_lessons'>('all')
+    const [viewMode, setViewMode] = useState<LessonScope>('all')
+    const week = currentLessonWeek()
+    const isCurrentWeek = dateRange.start === week.start && dateRange.end === week.end
     const currentTeacherName = currentUser ? `${currentUser.first_name} ${currentUser.last_name}` : ''
 
     // Pagination
@@ -420,25 +423,18 @@ export default function LessonsPage() {
 
             {/* Controls */}
             <div className="bg-white p-2 sm:p-4 rounded-3xl border border-gray-100 shadow-xl space-y-4">
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                    <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
-                        <div className="flex bg-gray-50 rounded-2xl p-1 border border-gray-100 w-full sm:w-auto overflow-hidden">
-                            <Button
-                                variant={viewMode === 'all' ? 'secondary' : 'ghost'}
-                                size="sm"
-                                onClick={() => { setViewMode('all'); setCurrentPage(1); }}
-                                className={`flex-1 sm:px-4 rounded-xl text-[10px] font-black uppercase tracking-widest ${viewMode === 'all' ? 'bg-white shadow-sm' : 'text-gray-400'}`}
-                            >
-                                {tr('all')}
-                            </Button>
-                            <Button
-                                variant={viewMode === 'my_lessons' ? 'secondary' : 'ghost'}
-                                size="sm"
-                                onClick={() => { setViewMode('my_lessons'); setCurrentPage(1); }}
-                                className={`flex-1 sm:px-4 rounded-xl text-[10px] font-black uppercase tracking-widest ${viewMode === 'my_lessons' ? 'bg-white shadow-sm' : 'text-gray-400'}`}
-                            >
-                                {tr('myLessons')}
-                            </Button>
+                <div className="flex flex-col xl:flex-row xl:items-start justify-between gap-4">
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 items-start">
+                        <div className="flex items-start gap-2 w-full sm:w-auto">
+                            <LessonScopeControl value={viewMode} onChange={scope => { setViewMode(scope); setCurrentPage(1); }} />
+                            <div className="flex bg-gray-50 rounded-2xl p-1 border border-gray-100 shrink-0">
+                                <Button type="button" size="sm" variant={isCurrentWeek ? 'secondary' : 'ghost'}
+                                    aria-pressed={isCurrentWeek}
+                                    onClick={() => { setDateRange(currentLessonWeek()); setCurrentPage(1); }}
+                                    className={`sm:px-4 rounded-xl text-[10px] font-black uppercase tracking-widest ${isCurrentWeek ? 'bg-white text-primary shadow-sm' : 'text-gray-400'}`}>
+                                    {tr('thisWeek')}
+                                </Button>
+                            </div>
                         </div>
                         <div className="flex p-1 bg-gray-50 rounded-2xl border border-gray-100 overflow-x-auto no-scrollbar w-full sm:w-auto">
                             {['all', 'scheduled', 'completed', 'cancelled'].map(status => (
@@ -456,8 +452,8 @@ export default function LessonsPage() {
                         </div>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row gap-3">
-                        <div className="relative flex-1">
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 min-w-0">
+                        <div className="relative flex-1 min-w-[8rem]">
                             <Search className="w-4 h-4 absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
                             <input
                                 type="text"
