@@ -1,5 +1,6 @@
 'use client'
 
+import { FilterGroup, StatTile, WorkspaceInput, WorkspaceTable } from '@/components/ui/workspace'
 import { useTranslations, useLocale } from 'next-intl'
 import { useDashboardSubsection } from '@/contexts/DashboardLocationContext'
 import { useStudioFormatting } from '@/lib/useStudioFormatting'
@@ -415,13 +416,13 @@ export default function BillingPage() {
 
     const getStatusColor = (status: string) => {
         const styles: Record<string, string> = {
-            paid: 'bg-green-50 text-green-600 border-green-100',
-            pending: 'bg-yellow-50 text-yellow-600 border-yellow-100',
-            overdue: 'bg-red-50 text-red-600 border-red-100',
-            draft: 'bg-gray-50 text-gray-500 border-gray-100',
-            sent: 'bg-blue-50 text-blue-600 border-blue-100',
+            paid: 'bg-success-soft text-success border-success/30',
+            pending: 'bg-warning-soft text-warning border-warning/30',
+            overdue: 'bg-error-soft text-error border-error/30',
+            draft: 'bg-muted text-muted-foreground border-border',
+            sent: 'bg-information-soft text-information border-information/30',
         }
-        return styles[status] || 'bg-gray-50 text-gray-500 border-gray-100'
+        return styles[status] || 'bg-muted text-muted-foreground border-border'
     }
 
     const getStatusIcon = (status: string) => {
@@ -471,8 +472,8 @@ export default function BillingPage() {
     if (loadingInvoices) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4 animate-in fade-in duration-500">
-                <Loader2 className="w-10 h-10 text-primary animate-spin" />
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">{tr('loadingBilling')}</p>
+                <Loader2 className="w-10 h-10 text-primary-text animate-spin" />
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{tr('loadingBilling')}</p>
             </div>
         )
     }
@@ -483,8 +484,8 @@ export default function BillingPage() {
             <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-4">
                 <div className="space-y-4">
                     <div className="space-y-2 text-center md:text-left">
-                        <h1 className="text-3xl md:text-4xl font-black text-gray-900 tracking-tight">{tr('billingInvoices')}</h1>
-                        <p className="text-gray-500 font-medium max-w-lg mx-auto md:mx-0">
+                        <h1 className="workspace-title">{tr('billingInvoices')}</h1>
+                        <p className="text-muted-foreground font-medium max-w-lg mx-auto md:mx-0">
                             {tr(isAdmin ? 'billingSubtitleAdmin' : isTeacher ? 'billingSubtitleTeacher' : 'billingSubtitleStudent')}
                         </p>
                     </div>
@@ -493,7 +494,7 @@ export default function BillingPage() {
                 {isAdmin && (
                     <Button
                         onClick={() => {setInvoiceKind('single');setTargetId('');setSkippedInfo('');setShowCreateModal(true)}}
-                        className="gap-2 hover:scale-105 shadow-xl shadow-primary/10 py-6 px-8 rounded-2xl font-black uppercase tracking-widest text-[10px]"
+                        className="gap-2 hover:scale-105 shadow-design-raised shadow-primary/10 py-6 px-8 rounded-design-group font-black uppercase tracking-widest text-[10px]"
                     >
                         <Plus className="w-4 h-4" />
                         {tr('createInvoice')}
@@ -502,85 +503,78 @@ export default function BillingPage() {
             </header>
 
             <>
-                    {typedInvoices.some(i => i.monthly_test) && <p className="text-sm text-amber-700">{tr('testTotalsNotice')}</p>}
+                    {typedInvoices.some(i => i.monthly_test) && <p className="text-sm text-warning">{tr('testTotalsNotice')}</p>}
                     {/* Stats Overview */}
                     <div className="grid grid-cols-4 gap-2">
                         {[
-                            {label: tr('paid'), value: money(paidAmount), icon: CheckCircle2, color: 'text-green-600'},
-                            {label: tr('pending'), value: money(pendingAmount), icon: Clock, color: 'text-amber-600'},
-                            {label: tr('overdue'), value: money(overdueAmount), icon: AlertCircle, color: 'text-red-600'},
+                            {label: tr('paid'), value: money(paidAmount), icon: CheckCircle2, color: 'text-success'},
+                            {label: tr('pending'), value: money(pendingAmount), icon: Clock, color: 'text-warning'},
+                            {label: tr('overdue'), value: money(overdueAmount), icon: AlertCircle, color: 'text-error'},
                             {label: tr('totalInvoices'), value: typedInvoices.length, icon: Receipt, color: 'text-muted-foreground'},
-                        ].map(stat => <div key={stat.label} className="min-w-0 bg-card text-card-foreground px-3 py-2 rounded-2xl border border-border shadow-sm">
-                            <div className="flex items-center gap-1.5">
-                                <stat.icon className={'w-4 h-4 shrink-0 '+stat.color} aria-hidden="true" />
-                                <span className="text-lg font-black tabular-nums tracking-tight">{stat.value}</span>
-                            </div>
-                            <p className="text-[10px] leading-tight font-bold text-muted-foreground mt-1">{stat.label}</p>
-                        </div>)}
+                        ].map(stat => <StatTile key={stat.label} label={stat.label} value={stat.value} icon={<stat.icon className={'h-4 w-4 '+stat.color} aria-hidden="true" />} />)}
                      </div>
 
                     {/* Controls */}
-                    <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-white p-4 rounded-3xl border border-gray-100 shadow-xl">
+                    <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-card p-4 rounded-design-panel border border-border shadow-design-raised">
                         <div className="relative w-full md:w-96">
-                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                            <input
+                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                            <WorkspaceInput
                                 type="text"
                                 placeholder={tr('searchClientOrInvoice')}
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full pl-12 pr-4 py-3.5 bg-gray-50 border-transparent focus:bg-white border-2 focus:border-primary rounded-2xl font-bold text-sm text-gray-700 outline-none transition-all"
+                                className="w-full pl-12 pr-4 py-2 bg-muted focus:bg-card font-bold"
                             />
                         </div>
-                        <div className="flex p-1 bg-gray-50 rounded-2xl border border-gray-100 overflow-x-auto w-full md:w-auto no-scrollbar">
+                        <FilterGroup className="flex-wrap justify-center w-full md:w-auto">
                             {statusFilters.map(filter => (
                                 <button
                                     key={filter.value}
                                     onClick={() => setFilterStatus(filter.value)}
-                                    className={`flex-1 sm:flex-none px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${filterStatus === filter.value
-                                        ? 'bg-white text-primary shadow-sm'
-                                        : 'text-gray-400 hover:text-gray-600'
-                                        }`}
+                                    type="button"
+                                    aria-pressed={filterStatus === filter.value}
+                                    className="workspace-filter px-4 text-[10px] font-black uppercase tracking-widest"
                                 >
                                     {filter.label}
                                 </button>
                             ))}
-                        </div>
+                        </FilterGroup>
                     </div>
 
                     {/* Invoices List */}
-                    <section className="bg-white rounded-[2rem] border border-gray-100 shadow-2xl overflow-hidden">
+                    <section className="bg-card rounded-design-panel border border-border shadow-design-raised overflow-hidden">
                         <h2 className="px-6 py-4 font-semibold">{tr('invoices')} ({filteredInvoices.length})</h2>
                         {/* Desktop Table View */}
                         <div className="hidden lg:block">
-                             <table className="w-full table-fixed border-separate border-spacing-0">
+                             <WorkspaceTable className="w-full table-fixed border-separate border-spacing-0">
                                  <colgroup><col className="w-[18%]"/><col className="w-[14%]"/><col className="w-[11%]"/><col/><col className="w-[7rem]"/><col className="w-[13.75rem]"/></colgroup>
                                 <thead>
-                                    <tr className="bg-gray-50/50">
-                                        <th className="px-2 py-3 text-left text-[10px] font-black text-gray-400 uppercase tracking-wide">{tr('invoice')}</th>
-                                        <th className="px-2 py-3 text-left text-[10px] font-black text-gray-400 uppercase tracking-wide">{tr('client')}</th>
-                                        <th className="px-2 py-3 text-left text-[10px] font-black text-gray-400 uppercase tracking-wide">{tr('amount')}</th>
-                                        <th className="px-2 py-3 text-left text-[10px] font-black text-gray-400 uppercase tracking-wide">{tr('status')}</th>
-                                        <th className="px-2 py-3 text-left text-[10px] font-black text-gray-400 uppercase tracking-normal whitespace-nowrap">{tr('dueDateColumn')}</th>
-                                        <th className="px-2 py-3 text-right text-[10px] font-black text-gray-400 uppercase tracking-wide">{tr('actions')}</th>
+                                    <tr className="bg-muted/50">
+                                        <th className="px-2 py-3 text-left text-[10px] font-black text-muted-foreground uppercase tracking-wide">{tr('invoice')}</th>
+                                        <th className="px-2 py-3 text-left text-[10px] font-black text-muted-foreground uppercase tracking-wide">{tr('client')}</th>
+                                        <th className="px-2 py-3 text-left text-[10px] font-black text-muted-foreground uppercase tracking-wide">{tr('amount')}</th>
+                                        <th className="px-2 py-3 text-left text-[10px] font-black text-muted-foreground uppercase tracking-wide">{tr('status')}</th>
+                                        <th className="px-2 py-3 text-left text-[10px] font-black text-muted-foreground uppercase tracking-normal whitespace-nowrap">{tr('dueDateColumn')}</th>
+                                        <th className="px-2 py-3 text-right text-[10px] font-black text-muted-foreground uppercase tracking-wide">{tr('actions')}</th>
                                     </tr>
                                 </thead>
-                                <tbody className="divide-y divide-gray-50">
+                                <tbody className="divide-y divide-border">
                                     {filteredInvoices.length > 0 ? filteredInvoices.map((invoice) => (
-                                        <tr key={invoice.id} className="group hover:bg-gray-50/50 transition-colors">
+                                        <tr key={invoice.id} className="group hover:bg-accent/50 transition-colors">
                                             <td className="px-2 py-3">
                                                 <div className="flex items-center gap-3">
-                                                    <span className="font-bold text-gray-900 text-xs tracking-tight [overflow-wrap:anywhere]">{invoice.invoice_number}</span>
+                                                    <span className="font-bold text-foreground text-xs tracking-tight [overflow-wrap:anywhere]">{invoice.invoice_number}</span>
                                                 </div>
                                             </td>
-                                            <td className="px-2 py-3 font-bold text-gray-600 text-sm break-words">
+                                            <td className="px-2 py-3 font-bold text-secondary-foreground text-sm break-words">
                                                 {invoice.student_name || invoice.band_name || tr('genericClient')}
                                             </td>
-                                            <td className="px-2 py-3 font-black text-gray-900 text-sm">
-                                                <span className={invoice.payment_status === 'paid' ? 'text-green-700' : invoice.payment_status === 'overdue' ? 'text-red-600' : 'text-amber-700'}>
+                                            <td className="px-2 py-3 font-black text-foreground text-sm">
+                                                <span className={invoice.payment_status === 'paid' ? 'text-success' : invoice.payment_status === 'overdue' ? 'text-error' : 'text-warning'}>
                                                     {money(invoice.total_amount)}
                                                 </span>
                                                 {Number(invoice.payment_remaining) > 0 && Number(invoice.payment_remaining) !== Number(invoice.total_amount) && (
-                                                    <div className="text-xs text-gray-400 mt-1">
+                                                    <div className="text-xs text-muted-foreground mt-1">
                                                         {tr('balanceRemaining', { amount: money(invoice.payment_remaining) })}
                                                     </div>
                                                 )}
@@ -592,7 +586,7 @@ export default function BillingPage() {
                                                 </span>
                                                 <InvoicePaymentDates payments={invoice.payment_entries}/>
                                             </td>
-                                            <td className="px-2 py-3 font-bold text-gray-500 text-xs">
+                                            <td className="px-2 py-3 font-bold text-muted-foreground text-xs">
                                                 {new Date(invoice.effective_due_date || invoice.due_date).toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' })}
                                             </td>
                                             <td className="px-2 py-3">
@@ -603,7 +597,7 @@ export default function BillingPage() {
                                                         onClick={() => setViewingInvoice(invoice)}
                                                         className="!w-8 !h-9 shrink-0 hover:scale-110 active:scale-95"
                                                     >
-                                                        <Eye className="w-4 h-4 text-gray-400" />
+                                                        <Eye className="w-4 h-4 text-muted-foreground" />
                                                     </Button>
                                                     {isAdmin && invoice.payment_status !== 'paid' && invoice.payment_status !== 'cancelled' && (
                                                         <Button
@@ -613,7 +607,7 @@ export default function BillingPage() {
                                                             onClick={() => handleMarkPaid(invoice)}
                                                             className="!w-8 !h-9 shrink-0 hover:scale-110 active:scale-95"
                                                         >
-                                                            <CheckCircle2 className="w-4 h-4 text-green-600" />
+                                                            <CheckCircle2 className="w-4 h-4 text-success" />
                                                         </Button>
                                                     )}
                                                     {isAdmin && invoice.payment_status === 'paid' && (
@@ -624,7 +618,7 @@ export default function BillingPage() {
                                                             onClick={() => handleMarkPending(invoice)}
                                                             className="!w-8 !h-9 shrink-0 hover:scale-110 active:scale-95"
                                                         >
-                                                            <Clock className="w-4 h-4 text-amber-600" />
+                                                            <Clock className="w-4 h-4 text-warning" />
                                                         </Button>
                                                     )}
                                                     {isAdmin && invoice.status !== 'cancelled' && (
@@ -635,7 +629,7 @@ export default function BillingPage() {
                                                             title={invoice.email_sent ? tr('resendByEmail') : tr('sendByEmail')}
                                                             className="!w-8 !h-9 shrink-0 hover:scale-110 active:scale-95"
                                                         >
-                                                            <Mail className="w-4 h-4 text-gray-400" />
+                                                            <Mail className="w-4 h-4 text-muted-foreground" />
                                                         </Button>
                                                     )}
                                                     {isAdmin && (
@@ -643,7 +637,7 @@ export default function BillingPage() {
                                                             variant="ghost"
                                                             size="icon"
                                                             onClick={() => handleDeleteInvoice(invoice.id)}
-                                                            className="!w-8 !h-9 shrink-0 hover:scale-110 active:scale-95 text-red-400 hover:text-red-500 hover:bg-red-50"
+                                                            className="!w-8 !h-9 shrink-0 hover:scale-110 active:scale-95 text-error hover:text-error hover:bg-error-soft"
                                                         >
                                                             <Trash2 className="w-4 h-4" />
                                                         </Button>
@@ -663,25 +657,25 @@ export default function BillingPage() {
                                                         title={tr('downloadPDF')}
                                                         className="!w-8 !h-9 shrink-0 hover:scale-110 active:scale-95"
                                                     >
-                                                        <Download className="w-4 h-4 text-gray-400" />
+                                                        <Download className="w-4 h-4 text-muted-foreground" />
                                                     </Button>
                                                 </div>
                                             </td>
                                         </tr>
                                     )) : null}
                                 </tbody>
-                            </table>
+                            </WorkspaceTable>
                         </div>
 
                         {/* Mobile Card View */}
-                        <div className="lg:hidden divide-y divide-gray-50">
+                        <div className="lg:hidden divide-y divide-border">
                             {filteredInvoices.length > 0 ? filteredInvoices.map((invoice) => (
-                                <div key={invoice.id} className="p-4 space-y-4 hover:bg-gray-50/50 transition-colors">
+                                <div key={invoice.id} className="p-4 space-y-4 hover:bg-accent/50 transition-colors">
                                     <div className="flex items-start justify-between">
                                         <div className="flex items-center gap-3">
                                             <div>
-                                                <div className="font-black text-gray-900 text-sm tracking-tight">{invoice.invoice_number}</div>
-                                                <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-none mt-1">
+                                                <div className="font-black text-foreground text-sm tracking-tight">{invoice.invoice_number}</div>
+                                                <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest leading-none mt-1">
                                                     {new Date(invoice.effective_due_date || invoice.due_date).toLocaleDateString(locale)}
                                                 </div>
                                             </div>
@@ -693,10 +687,10 @@ export default function BillingPage() {
                                     </div>
 
                                     <div className="flex items-center justify-between">
-                                        <div className="text-sm font-bold text-gray-600">
+                                        <div className="text-sm font-bold text-secondary-foreground">
                                             {invoice.student_name || invoice.band_name || tr('genericClient')}
                                         </div>
-                                        <div className={`text-lg font-black ${invoice.payment_status === 'paid' ? 'text-green-700' : invoice.payment_status === 'overdue' ? 'text-red-600' : 'text-amber-700'}`}>
+                                        <div className={`text-lg font-black ${invoice.payment_status === 'paid' ? 'text-success' : invoice.payment_status === 'overdue' ? 'text-error' : 'text-warning'}`}>
                                             {money(invoice.total_amount)}
                                         </div>
                                     </div>
@@ -706,7 +700,7 @@ export default function BillingPage() {
                                         <Button
                                             variant="outline"
                                             onClick={() => handleDownloadInvoice(invoice)}
-                                            className="flex-1 gap-2 py-5 rounded-2xl active:scale-95 font-black uppercase tracking-widest text-[10px]"
+                                            className="flex-1 gap-2 py-5 rounded-design-group active:scale-95 font-black uppercase tracking-widest text-[10px]"
                                         >
                                             <Download className="w-4 h-4" />
                                             PDF-Rechnung
@@ -716,7 +710,7 @@ export default function BillingPage() {
                                                 variant="ghost"
                                                 size="icon"
                                                 onClick={() => setViewingInvoice(invoice)}
-                                                className="w-11 h-11 rounded-2xl bg-gray-50 text-gray-400 active:scale-90"
+                                                className="w-11 h-11 rounded-design-group bg-muted text-muted-foreground active:scale-90"
                                             >
                                                 <Eye className="w-4 h-4" />
                                             </Button>
@@ -726,7 +720,7 @@ export default function BillingPage() {
                                                     size="icon"
                                                     title={tr('markPaid')}
                                                     onClick={() => handleMarkPaid(invoice)}
-                                                    className="w-11 h-11 rounded-2xl bg-green-50 text-green-600 active:scale-90"
+                                                    className="w-11 h-11 rounded-design-group bg-success-soft text-success active:scale-90"
                                                 >
                                                     <CheckCircle2 className="w-4 h-4" />
                                                 </Button>
@@ -737,7 +731,7 @@ export default function BillingPage() {
                                                     size="icon"
                                                     title={tr('reverseManualPayment')}
                                                     onClick={() => handleMarkPending(invoice)}
-                                                    className="w-11 h-11 rounded-2xl bg-amber-50 text-amber-600 active:scale-90"
+                                                    className="w-11 h-11 rounded-design-group bg-warning-soft text-warning active:scale-90"
                                                 >
                                                     <Clock className="w-4 h-4" />
                                                 </Button>
@@ -748,7 +742,7 @@ export default function BillingPage() {
                                                     size="icon"
                                                     onClick={() => handleSendInvoice(invoice.id)}
                                                     title={invoice.email_sent ? tr('resendByEmail') : tr('sendByEmail')}
-                                                    className="w-11 h-11 rounded-2xl bg-blue-50 text-blue-500 active:scale-90"
+                                                    className="w-11 h-11 rounded-design-group bg-information-soft text-information active:scale-90"
                                                 >
                                                     <Mail className="w-4 h-4" />
                                                 </Button>
@@ -758,7 +752,7 @@ export default function BillingPage() {
                                                     variant="ghost"
                                                     size="icon"
                                                     onClick={() => handleDeleteInvoice(invoice.id)}
-                                                    className="w-11 h-11 rounded-2xl bg-red-50 text-red-400 active:scale-90"
+                                                    className="w-11 h-11 rounded-design-group bg-error-soft text-error active:scale-90"
                                                 >
                                                     <Trash2 className="w-4 h-4" />
                                                 </Button>
@@ -772,10 +766,10 @@ export default function BillingPage() {
                         {filteredInvoices.length === 0 && (
                             <div className="px-6 py-20 text-center">
                                 <div className="flex flex-col items-center">
-                                    <div className="w-20 h-20 bg-gray-50 rounded-[2.5rem] flex items-center justify-center mb-6">
+                                    <div className="w-20 h-20 bg-muted rounded-[2.5rem] flex items-center justify-center mb-6">
                                         <Receipt className="w-10 h-10 text-gray-200" />
                                     </div>
-                                    <p className="text-sm font-black text-gray-400 uppercase tracking-widest">{tr('noInvoicesFound')}</p>
+                                    <p className="text-sm font-black text-muted-foreground uppercase tracking-widest">{tr('noInvoicesFound')}</p>
                                 </div>
                             </div>
                         )}
@@ -792,18 +786,18 @@ export default function BillingPage() {
                 <DialogContent>
                     <form id="create-invoice-form" onSubmit={handleCreateInvoice} className="space-y-6">
                         <label className="block text-sm font-semibold">{tr('invoiceKind')}
-                            <select className="block w-full rounded-xl border p-3 mt-1" value={invoiceKind} onChange={e=>{setInvoiceKind(e.target.value as 'single'|'family'|'group');setTargetId('');setSkippedInfo('')}}>
+                            <select className="block w-full rounded-design-control border p-3 mt-1" value={invoiceKind} onChange={e=>{setInvoiceKind(e.target.value as 'single'|'family'|'group');setTargetId('');setSkippedInfo('')}}>
                                 <option value="single">{tr('singleInvoice')}</option><option value="family">{tr('familyInvoice')}</option><option value="group">{tr('groupBilling')}</option>
                             </select>
                         </label>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             {invoiceKind === 'single' ? <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('studentClient')}</label>
+                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('studentClient')}</label>
                                 <select
                                     required
                                     value={newInvoice.student}
                                     onChange={(e) => handleInvoiceStudentChange(e.target.value)}
-                                    className="w-full px-4 py-3 bg-gray-50 border-transparent focus:bg-white border-2 focus:border-primary rounded-2xl font-bold text-sm text-gray-700 outline-none transition-all appearance-none"
+                                    className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all appearance-none"
                                 >
                                     <option value="">{tr('selectStudent')}</option>
                                     {students.map(student => (
@@ -814,35 +808,35 @@ export default function BillingPage() {
                                 </select>
                             </div> : <div className="space-y-2">
                                 <label className="text-sm font-semibold">{invoiceKind==='family'?tr('familyTarget'):tr('groupTarget')}</label>
-                                <select required className="w-full rounded-xl border p-3" value={targetId} onChange={e=>{setTargetId(e.target.value);setSkippedInfo('')}}>
+                                <select required className="w-full rounded-design-control border p-3" value={targetId} onChange={e=>{setTargetId(e.target.value);setSkippedInfo('')}}>
                                     <option value="">{tr('chooseTarget')}</option>
                                     {(invoiceKind==='family'?targets?.families:targets?.groups)?.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}
                                 </select>
-                                {targetError&&<p className="text-sm text-red-600">{tr('targetsLoadFailed')}</p>}
+                                {targetError&&<p className="text-sm text-error">{tr('targetsLoadFailed')}</p>}
                             </div>}
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('dueDate')}</label>
+                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('dueDate')}</label>
                                 <input
                                     type="date"
                                     required
                                     value={newInvoice.dueDate}
                                     onChange={(e) => setNewInvoice({ ...newInvoice, dueDate: e.target.value })}
-                                    className="w-full px-4 py-3 bg-gray-50 border-transparent focus:bg-white border-2 focus:border-primary rounded-2xl font-bold text-sm text-gray-700 outline-none transition-all"
+                                    className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all"
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label htmlFor="invoice-service-from" className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('serviceFrom')}</label>
+                                <label htmlFor="invoice-service-from" className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('serviceFrom')}</label>
                                 <input
                                     id="invoice-service-from"
                                     required={invoiceKind!=='single'}
                                     type="month"
                                     value={newInvoice.serviceMonth}
                                     onChange={(e) => handleInvoicePeriodChange('serviceMonth', e.target.value)}
-                                    className="w-full px-4 py-3 bg-gray-50 border-transparent focus:bg-white border-2 focus:border-primary rounded-2xl font-bold text-sm text-gray-700 outline-none transition-all"
+                                    className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all"
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label htmlFor="invoice-service-to" className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('serviceTo')}</label>
+                                <label htmlFor="invoice-service-to" className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('serviceTo')}</label>
                                 <input
                                     id="invoice-service-to"
                                     type="month"
@@ -850,11 +844,11 @@ export default function BillingPage() {
                                     value={newInvoice.serviceMonthTo}
                                     disabled={!newInvoice.serviceMonth}
                                     onChange={(e) => handleInvoicePeriodChange('serviceMonthTo', e.target.value)}
-                                    className="w-full px-4 py-3 bg-gray-50 border-transparent focus:bg-white border-2 focus:border-primary rounded-2xl font-bold text-sm text-gray-700 outline-none transition-all disabled:opacity-50"
+                                    className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all disabled:opacity-50"
                                 />
                             </div>
                             {newInvoice.serviceMonth && (
-                                <p className="md:col-span-2 text-xs text-gray-500">
+                                <p className="md:col-span-2 text-xs text-muted-foreground">
                                     {newInvoice.serviceMonthTo
                                         ? tr('monthsInPeriod', { count: monthsInPeriod(newInvoice.serviceMonth, newInvoice.serviceMonthTo) })
                                         : tr('oneMonthPeriod')}
@@ -864,18 +858,18 @@ export default function BillingPage() {
                         </div>
 
                         {invoiceKind!=='single' && <div className="space-y-3">
-                            <p className="text-sm text-gray-600">{invoiceKind==='group'?tr('groupBillingHint'):tr('familyBillingHint')}</p>
+                            <p className="text-sm text-secondary-foreground">{invoiceKind==='group'?tr('groupBillingHint'):tr('familyBillingHint')}</p>
                             {target?.members.map(m=><div key={m.id} className="flex justify-between text-sm border-b py-2"><span>{m.name}{m.family?' · '+m.family:''}</span><span>{tr('memberMonthlyAmount', { amount: money(Number(m.monthly_amount)) })}</span></div>)}
-                            <p className="text-xs text-gray-500">{tr('skippedMonthHint')}</p>
-                            {skippedInfo&&<p role="status" className="text-sm text-amber-700">{skippedInfo}</p>}
+                            <p className="text-xs text-muted-foreground">{tr('skippedMonthHint')}</p>
+                            {skippedInfo&&<p role="status" className="text-sm text-warning">{skippedInfo}</p>}
                         </div>}
                         {invoiceKind==='single' && <><div className="space-y-4">
                             <div className="flex items-center justify-between">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('lineItems')}</label>
+                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('lineItems')}</label>
                                 <button
                                     type="button"
                                     onClick={addLineItem}
-                                    className="text-[10px] font-black text-primary uppercase tracking-widest bg-primary/5 px-3 py-1 rounded-full hover:bg-primary/10 transition-colors"
+                                    className="text-[10px] font-black text-primary-text uppercase tracking-widest bg-primary/5 px-3 py-1 rounded-full hover:bg-primary/10 transition-colors"
                                 >
                                     {tr('addItem')}
                                 </button>
@@ -883,14 +877,14 @@ export default function BillingPage() {
 
                             <div className="space-y-3">
                                 {newInvoice.line_items.map((item, index) => (
-                                    <div key={index} className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end bg-gray-50/50 p-4 rounded-2xl border border-gray-100">
+                                    <div key={index} className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end bg-muted/50 p-4 rounded-design-group border border-border">
                                         <div className="md:col-span-6 space-y-1">
                                             <input
                                                 type="text"
                                                 required
                                                 value={item.description}
                                                 onChange={(e) => updateLineItem(index, 'description', e.target.value)}
-                                                className="w-full px-4 py-3 bg-white border border-gray-200 focus:border-primary rounded-xl font-bold text-sm text-gray-700 outline-none transition-all"
+                                                className="w-full px-4 py-3 bg-card border border-border focus:border-primary rounded-design-control font-bold text-sm text-secondary-foreground outline-none transition-all"
                                                 placeholder={tr('itemDescription')}
                                             />
                                         </div>
@@ -901,7 +895,7 @@ export default function BillingPage() {
                                                 min="1"
                                                 value={item.quantity}
                                                 onChange={(e) => updateLineItem(index, 'quantity', e.target.value)}
-                                                className="w-full px-4 py-3 bg-white border border-gray-200 focus:border-primary rounded-xl font-bold text-sm text-gray-700 outline-none transition-all"
+                                                className="w-full px-4 py-3 bg-card border border-border focus:border-primary rounded-design-control font-bold text-sm text-secondary-foreground outline-none transition-all"
                                                 placeholder={tr('qty')}
                                             />
                                         </div>
@@ -912,7 +906,7 @@ export default function BillingPage() {
                                                 step="0.01"
                                                 value={item.unit_price}
                                                 onChange={(e) => updateLineItem(index, 'unit_price', e.target.value)}
-                                                className="w-full px-4 py-3 bg-white border border-gray-200 focus:border-primary rounded-xl font-bold text-sm text-gray-700 outline-none transition-all"
+                                                className="w-full px-4 py-3 bg-card border border-border focus:border-primary rounded-design-control font-bold text-sm text-secondary-foreground outline-none transition-all"
                                                 placeholder={tr('price')}
                                             />
                                         </div>
@@ -923,7 +917,7 @@ export default function BillingPage() {
                                                 size="icon"
                                                 disabled={newInvoice.line_items.length <= 1}
                                                 onClick={() => removeLineItem(index)}
-                                                className="text-red-500 hover:text-red-600"
+                                                className="text-error hover:text-error"
                                             >
                                                 <Trash2 className="w-4 h-4" />
                                             </Button>
@@ -933,9 +927,9 @@ export default function BillingPage() {
                             </div>
                         </div>
 
-                        <div className="pt-6 border-t border-gray-100 flex justify-between items-center">
-                            <span className="text-xs font-black text-gray-400 uppercase tracking-widest">{tr('estimatedTotal')}</span>
-                            <span className="text-3xl font-black text-gray-900 tracking-tight">{money(modalTotal)}</span>
+                        <div className="pt-6 border-t border-border flex justify-between items-center">
+                            <span className="text-xs font-black text-muted-foreground uppercase tracking-widest">{tr('estimatedTotal')}</span>
+                            <span className="text-3xl font-black text-foreground tracking-tight">{money(modalTotal)}</span>
                         </div></>}
                     </form>
                 </DialogContent>
@@ -971,8 +965,8 @@ export default function BillingPage() {
                         <DialogContent>
                             <div className="space-y-8 print:p-0">
                                 {/* Invoice Header with Studio Branding */}
-                                <div className="flex items-start gap-4 pb-6 border-b border-gray-100">
-                                    <div className="w-14 h-14 rounded-2xl overflow-hidden bg-gray-50 border border-gray-100 flex items-center justify-center shrink-0">
+                                <div className="flex items-start gap-4 pb-6 border-b border-border">
+                                    <div className="w-14 h-14 rounded-design-group overflow-hidden bg-muted border border-border flex items-center justify-center shrink-0">
                                         {studio?.logo ? (
                                             <img src={studio.logo} alt={tr('studioLogo')} className="w-full h-full object-cover" />
                                         ) : (
@@ -980,68 +974,68 @@ export default function BillingPage() {
                                         )}
                                     </div>
                                     <div className="flex-1">
-                                        <p className="font-black text-gray-900 text-lg leading-tight">{studio?.name || tr('studioInvoice')}</p>
+                                        <p className="font-black text-foreground text-lg leading-tight">{studio?.name || tr('studioInvoice')}</p>
                                         {(studio?.address_line1 || studio?.city) && (
-                                            <p className="text-xs font-medium text-gray-400 mt-0.5">
+                                            <p className="text-xs font-medium text-muted-foreground mt-0.5">
                                                 {[studio.address_line1, studio.city, studio.state].filter(Boolean).join(', ')}
                                             </p>
                                         )}
                                         {studio?.email && (
-                                            <p className="text-xs font-medium text-gray-400">{studio.email}</p>
+                                            <p className="text-xs font-medium text-muted-foreground">{studio.email}</p>
                                         )}
                                     </div>
                                     <div className="text-right shrink-0">
-                                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('invoice')}</p>
-                                        <p className="font-black text-gray-900 text-sm tracking-tight">#{viewingInvoice.invoice_number}</p>
+                                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('invoice')}</p>
+                                        <p className="font-black text-foreground text-sm tracking-tight">#{viewingInvoice.invoice_number}</p>
                                     </div>
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-8">
                                     <div className="space-y-1">
-                                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('billedTo')}</p>
-                                        <p className="text-lg font-black text-gray-900 leading-tight">
+                                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('billedTo')}</p>
+                                        <p className="text-lg font-black text-foreground leading-tight">
                                             {viewingInvoice.recipient?.name || viewingInvoice.student_name || viewingInvoice.band_name || tr('genericClient')}
                                         </p>
                                         {viewingInvoice.recipient?.street && (
-                                            <p className="text-xs text-gray-500">{viewingInvoice.recipient.street}</p>
+                                            <p className="text-xs text-muted-foreground">{viewingInvoice.recipient.street}</p>
                                         )}
                                         {(viewingInvoice.recipient?.postal_code || viewingInvoice.recipient?.city) && (
-                                            <p className="text-xs text-gray-500">
+                                            <p className="text-xs text-muted-foreground">
                                                 {[viewingInvoice.recipient?.postal_code, viewingInvoice.recipient?.city].filter(Boolean).join(' ')}
                                             </p>
                                         )}
                                     </div>
                                     <div className="text-right space-y-1">
-                                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('dated')}</p>
-                                        <p className="text-sm font-bold text-gray-900">
+                                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('dated')}</p>
+                                        <p className="text-sm font-bold text-foreground">
                                             {new Date(viewingInvoice.issue_date).toLocaleDateString(locale, { month: 'long', day: 'numeric', year: 'numeric' })}
                                         </p>
                                     </div>
                                 </div>
 
                                 {viewingInvoice.student_name && (
-                                    <p className="text-sm font-bold text-gray-800">
+                                    <p className="text-sm font-bold text-foreground">
                                         {tr('subjectForStudent', { subject: viewingInvoice.lesson_subject || tr('musicLessons'), name: viewingInvoice.student_name })}
                                     </p>
                                 )}
-                                <div className="border border-gray-100 rounded-[2rem] overflow-hidden shadow-sm">
+                                <div className="border border-border rounded-design-panel overflow-hidden shadow-design">
                                     {/* Desktop Table */}
                                     <table className="hidden sm:table w-full text-left border-separate border-spacing-0">
-                                        <thead className="bg-gray-50/50">
+                                        <thead className="bg-muted/50">
                                             <tr>
-                                                <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('description')}</th>
-                                                <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest text-center">{tr('qty')}</th>
-                                                <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest text-right">{tr('price')}</th>
-                                                <th className="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest text-right">{tr('total')}</th>
+                                                <th className="px-6 py-4 text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('description')}</th>
+                                                <th className="px-6 py-4 text-[10px] font-black text-muted-foreground uppercase tracking-widest text-center">{tr('qty')}</th>
+                                                <th className="px-6 py-4 text-[10px] font-black text-muted-foreground uppercase tracking-widest text-right">{tr('price')}</th>
+                                                <th className="px-6 py-4 text-[10px] font-black text-muted-foreground uppercase tracking-widest text-right">{tr('total')}</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-gray-50">
+                                        <tbody className="divide-y divide-border">
                                             {viewingInvoice.line_items?.map((item, idx) => (
                                                 <tr key={idx}>
-                                                    <td className="px-6 py-4 text-sm font-bold text-gray-700">{item.description}</td>
-                                                    <td className="px-6 py-4 text-sm font-bold text-gray-500 text-center">{item.quantity}</td>
-                                                    <td className="px-6 py-4 text-sm font-bold text-gray-500 text-right">{money(item.unit_price)}</td>
-                                                    <td className="px-6 py-4 text-sm font-black text-gray-900 text-right">
+                                                    <td className="px-6 py-4 text-sm font-bold text-secondary-foreground">{item.description}</td>
+                                                    <td className="px-6 py-4 text-sm font-bold text-muted-foreground text-center">{item.quantity}</td>
+                                                    <td className="px-6 py-4 text-sm font-bold text-muted-foreground text-right">{money(item.unit_price)}</td>
+                                                    <td className="px-6 py-4 text-sm font-black text-foreground text-right">
                                                         {money(item.total_price || (item.quantity * Number(item.unit_price)))}
                                                     </td>
                                                 </tr>
@@ -1050,13 +1044,13 @@ export default function BillingPage() {
                                     </table>
 
                                     {/* Mobile List view */}
-                                    <div className="sm:hidden divide-y divide-gray-50">
+                                    <div className="sm:hidden divide-y divide-border">
                                         {viewingInvoice.line_items?.map((item, idx) => (
                                             <div key={idx} className="p-4 space-y-2">
-                                                <div className="font-bold text-gray-900 text-sm leading-tight">{item.description}</div>
-                                                <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-gray-400">
+                                                <div className="font-bold text-foreground text-sm leading-tight">{item.description}</div>
+                                                <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-muted-foreground">
                                                     <span>{item.quantity} × {money(item.unit_price)}</span>
-                                                    <span className="text-gray-900">{money(item.total_price || (item.quantity * Number(item.unit_price)))}</span>
+                                                    <span className="text-foreground">{money(item.total_price || (item.quantity * Number(item.unit_price)))}</span>
                                                 </div>
                                             </div>
                                         ))}
@@ -1064,11 +1058,11 @@ export default function BillingPage() {
                                 </div>
 
                                 <InvoicePaymentDates payments={viewingInvoice.payment_entries}/>
-                                <div className="flex justify-between items-center py-6 px-4 bg-gray-900 rounded-3xl text-white shadow-xl shadow-gray-200">
+                                <div className="flex justify-between items-center py-6 px-4 bg-gray-900 rounded-design-panel text-white shadow-design-raised shadow-gray-200">
                                     <div className="space-y-1">
                                         <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">{tr('totalBalanceDue')}</p>
-                                        <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-white/10 border border-white/20`}>
-                                            <span className={viewingInvoice.payment_status === 'paid' ? 'text-green-400' : viewingInvoice.payment_status === 'overdue' ? 'text-red-400' : 'text-yellow-400'}>
+                                        <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-card/10 border border-white/20`}>
+                                            <span className={viewingInvoice.payment_status === 'paid' ? 'text-success' : viewingInvoice.payment_status === 'overdue' ? 'text-error' : 'text-warning'}>
                                                 {paymentStatusLabels[viewingInvoice.payment_status] || paymentStatusLabels.cancelled}
                                             </span>
                                         </div>

@@ -128,13 +128,13 @@ const SECTIONS = [
     return (
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
             <header className="pt-8 pb-8">
-                <h1 className="text-3xl font-black text-gray-900 tracking-tight">{tr('settings')}</h1>
-                <p className="text-gray-500 mt-1 font-medium">{currentUser?.role === 'student' ? tr('systemSettingsDescription') : tr('manageYourAccountStudioAndIntegrations')}</p>
+                <h1 className="workspace-title">{tr('settings')}</h1>
+                <p className="text-muted-foreground mt-1 font-medium">{currentUser?.role === 'student' ? tr('systemSettingsDescription') : tr('manageYourAccountStudioAndIntegrations')}</p>
                 <div className="mt-4">
-                    <label className="flex flex-wrap items-center gap-2 text-sm font-medium text-gray-700">
+                    <label className="flex flex-wrap items-center gap-2 text-sm font-medium text-secondary-foreground">
                         {tr('language')}
                         <select
-                            className="min-h-11 rounded-lg border border-gray-200 bg-white px-3 text-gray-900"
+                            className="min-h-11 rounded-design-control border border-border bg-card px-3 text-foreground"
                             value={locale}
                             disabled={isSavingLanguage}
                             onChange={event => changeLanguage(event.target.value)}
@@ -144,7 +144,7 @@ const SECTIONS = [
                         </select>
                     </label>
                     {languageSaveFailed && (
-                        <p role="alert" className="mt-1 text-sm text-red-600">{tr('languageSaveFailed')}</p>
+                        <p role="alert" className="mt-1 text-sm text-error">{tr('languageSaveFailed')}</p>
                     )}
                 </div>
             </header>
@@ -156,16 +156,16 @@ const SECTIONS = [
                         <Link
                             key={section.href}
                             href={section.href}
-                            className="group flex items-start gap-4 p-5 bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-md hover:border-primary/20 transition-all duration-150"
+                            className="group flex items-start gap-4 p-5 bg-card border border-border rounded-design-group shadow-design hover:shadow-design hover:border-primary/20 transition-all duration-150"
                         >
-                            <div className="p-2.5 bg-primary/10 rounded-xl shrink-0 group-hover:bg-primary/15 transition-colors">
-                                <Icon className="w-5 h-5 text-primary" />
+                            <div className="p-2.5 bg-primary/10 rounded-design-control shrink-0 group-hover:bg-primary/15 transition-colors">
+                                <Icon className="w-5 h-5 text-primary-text" />
                             </div>
                             <div className="flex-1 min-w-0">
-                                <p className="font-bold text-gray-900 text-sm">{section.title}</p>
-                                <p className="text-xs text-gray-500 mt-0.5 leading-snug">{section.description}</p>
+                                <p className="font-bold text-foreground text-sm">{section.title}</p>
+                                <p className="text-xs text-muted-foreground mt-0.5 leading-snug">{section.description}</p>
                             </div>
-                            <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-primary transition-colors mt-0.5 shrink-0" />
+                            <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-primary-text transition-colors mt-0.5 shrink-0" />
                         </Link>
                     );
                 })}

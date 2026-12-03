@@ -13,7 +13,6 @@ import {
     useChatContext
 } from 'stream-chat-react';
 import { useUser } from '@/contexts/UserContext';
-import { useAppearance } from '@/contexts/AppearanceContext';
 import { useUsers } from '@/hooks/useDashboardData';
 import { Edit, X } from 'lucide-react';
 import { toast } from 'react-hot-toast';
@@ -21,12 +20,9 @@ import { toast } from 'react-hot-toast';
 export const MessagingCenter = () => {
     const t = useTranslations('MessagingCenter');
     const { currentUser } = useUser();
-    const { mode } = useAppearance();
     const { users: allUsers } = useUsers();
     const { client } = useChatContext();
     const [isComposeOpen, setIsComposeOpen] = useState(false);
-
-    const isDark = mode === 'dark';
 
     const filters = useMemo(() => ({
         type: 'messaging',
@@ -61,13 +57,13 @@ export const MessagingCenter = () => {
     };
 
     return (
-        <div className={`h-[calc(100vh-8rem)] flex rounded-xl border shadow-sm overflow-hidden str-chat ${isDark ? 'bg-[#1c1e22] border-white/10' : 'bg-white border-gray-200'}`}>
-            <div className={`w-full md:w-80 lg:w-96 flex flex-col border-r h-full ${isDark ? 'bg-[#17191c] border-white/10' : 'bg-gray-50/50 border-gray-200'}`}>
-                <div className={`p-4 border-b flex justify-between items-center shrink-0 ${isDark ? 'bg-[#17191c] border-white/10' : 'bg-white border-gray-200'}`}>
-                    <h2 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{t('title')}</h2>
+        <div className={`h-[calc(100vh-8rem)] flex rounded-design-control border shadow-design overflow-hidden str-chat bg-card border-border`}>
+            <div className={`w-full md:w-80 lg:w-96 flex flex-col border-r h-full bg-muted/50 border-border`}>
+                <div className={`p-4 border-b flex justify-between items-center shrink-0 bg-card border-border`}>
+                    <h2 className={`text-xl font-bold text-foreground`}>{t('title')}</h2>
                     <button
                         onClick={() => setIsComposeOpen(true)}
-                        className="p-2 bg-primary text-white rounded-full hover:bg-primary/90 transition-all shadow-sm hover:scale-110 active:scale-95"
+                        className="p-2 bg-primary text-primary-foreground rounded-full hover:bg-primary/90 transition-all shadow-design hover:scale-110 active:scale-95"
                         title={t('compose')} aria-label={t('compose')}
                     >
                         <Edit className="w-5 h-5" />
@@ -82,7 +78,7 @@ export const MessagingCenter = () => {
                 </div>
             </div>
 
-            <div className={`flex-1 flex flex-col h-full relative ${isDark ? 'bg-[#1c1e22]' : 'bg-white'}`}>
+            <div className={`flex-1 flex flex-col h-full relative bg-card`}>
                 <Channel>
                     <Window>
                         <ChannelHeader />
@@ -98,7 +94,6 @@ export const MessagingCenter = () => {
                     onClose={() => setIsComposeOpen(false)}
                     users={allUsers || []}
                     onSend={handleCreateChannel}
-                    isDark={isDark}
                 />
             )}
         </div>
@@ -106,7 +101,7 @@ export const MessagingCenter = () => {
 };
 
 // Simplified modal for creating new Stream channels
-function ComposeModal({ onClose, users, onSend, isDark }: { onClose: () => void, users: any[], onSend: (recipientId: string, body: string) => Promise<void>, isDark: boolean }) {
+function ComposeModal({ onClose, users, onSend }: { onClose: () => void, users: any[], onSend: (recipientId: string, body: string) => Promise<void> }) {
     const t = useTranslations('MessagingCenter')
     const common = useTranslations('Common')
     const roles: Record<string, string> = {
@@ -129,21 +124,21 @@ function ComposeModal({ onClose, users, onSend, isDark }: { onClose: () => void,
     }
 
     return (
-        <div className={`fixed inset-0 backdrop-blur-sm z-[9999] flex items-center justify-center p-4 ${isDark ? 'bg-black/70' : 'bg-gray-900/60'}`}>
-            <div className={`rounded-2xl shadow-xl w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200 border ${isDark ? 'bg-[#1c1e22] border-white/10' : 'bg-white border-gray-200'}`}>
-                <div className={`p-4 border-b flex justify-between items-center px-6 ${isDark ? 'border-white/10' : 'border-gray-200'}`}>
-                    <h3 className={`text-xl font-bold ${isDark ? 'text-white' : 'text-gray-900'}`}>{t('compose')}</h3>
-                    <button onClick={onClose} aria-label={common('close')} className={`p-2 rounded-lg transition-colors ${isDark ? 'hover:bg-white/10' : 'hover:bg-gray-100'}`}>
-                        <X className={`w-5 h-5 ${isDark ? 'text-gray-400' : 'text-gray-500'}`} />
+        <div className={`fixed inset-0 backdrop-blur-sm z-[9999] flex items-center justify-center p-4 bg-black/60`}>
+            <div className={`rounded-design-group shadow-design-raised w-full max-w-md overflow-hidden animate-in fade-in zoom-in duration-200 border bg-card border-border`}>
+                <div className={`p-4 border-b flex justify-between items-center px-6 border-border`}>
+                    <h3 className={`text-xl font-bold text-foreground`}>{t('compose')}</h3>
+                    <button onClick={onClose} aria-label={common('close')} className={`p-2 rounded-design-control transition-colors hover:bg-accent`}>
+                        <X className={`w-5 h-5 text-muted-foreground`} />
                     </button>
                 </div>
                 <form onSubmit={handleSubmit} className="p-6 space-y-4">
                     <div>
-                        <label className={`block text-sm font-semibold mb-1 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>{t('recipient')}</label>
+                        <label className={`block text-sm font-semibold mb-1 text-secondary-foreground`}>{t('recipient')}</label>
                         <select
                             value={recipientId}
                             onChange={(e) => setRecipientId(e.target.value)}
-                            className={`w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary/40 focus:border-primary outline-none transition-all ${isDark ? 'bg-[#17191c] border-white/10 text-gray-200' : 'bg-gray-50 border-gray-200 text-gray-900'}`}
+                            className={`w-full px-4 py-2 border rounded-design-control focus:ring-2 focus:ring-primary/40 focus:border-primary outline-none transition-all bg-muted border-input text-foreground`}
                             required
                         >
                             <option value="">{t('chooseRecipient')}</option>
@@ -156,12 +151,12 @@ function ComposeModal({ onClose, users, onSend, isDark }: { onClose: () => void,
                     </div>
 
                     <div>
-                        <label className={`block text-sm font-medium mb-1 ${isDark ? 'text-gray-300' : 'text-gray-700'}`}>{t('message')}</label>
+                        <label className={`block text-sm font-medium mb-1 text-secondary-foreground`}>{t('message')}</label>
                         <textarea
                             value={body}
                             onChange={(e) => setBody(e.target.value)}
                             rows={5}
-                            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-primary/40 focus:border-primary outline-none transition-all ${isDark ? 'bg-[#17191c] border-white/10 text-gray-200 placeholder-gray-500' : 'bg-white border-gray-200 text-gray-900 placeholder-gray-400'}`}
+                            className={`w-full px-3 py-2 border rounded-design-control focus:ring-2 focus:ring-primary/40 focus:border-primary outline-none transition-all bg-card border-input text-foreground placeholder:text-muted-foreground`}
                             required
                             placeholder={t('placeholder')}
                         />
@@ -170,14 +165,14 @@ function ComposeModal({ onClose, users, onSend, isDark }: { onClose: () => void,
                         <button
                             type="button"
                             onClick={onClose}
-                            className={`px-4 py-2 rounded-lg mr-2 transition-colors ${isDark ? 'text-gray-300 bg-white/10 hover:bg-white/15' : 'text-gray-700 bg-gray-100 hover:bg-gray-200'}`}
+                            className={`px-4 py-2 rounded-design-control mr-2 transition-colors text-secondary-foreground bg-muted hover:bg-accent`}
                         >
                             {common('cancel')}
                         </button>
                         <button
                             type="submit"
                             disabled={sending}
-                            className="px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary/90 disabled:opacity-50 transition-colors"
+                            className="px-6 py-2 bg-primary text-primary-foreground rounded-design-control hover:bg-primary/90 disabled:opacity-50 transition-colors"
                         >
                             {sending ? t('sending') : t('startChat')}
                         </button>

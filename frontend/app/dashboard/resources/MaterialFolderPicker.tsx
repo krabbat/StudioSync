@@ -24,10 +24,10 @@ export function MaterialFolderPicker({ folders, value, label, change }: {
         setExpanded(previous => new Set([...previous, ...path.slice(0, -1).map(folder => folder.id)]))
         setOpened(true)
     }
-    const rowClass = 'flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded px-2 text-left text-sm text-slate-100 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white'
+    const rowClass = 'flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded px-2 text-left text-sm text-media-text hover:bg-accent/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white'
     return <>
         <button id={id} type="button" aria-label={t('libraryFolders') + ': ' + selected} title={selected} aria-expanded={opened}
-            className="flex h-9 max-w-36 min-w-0 items-center gap-1.5 rounded-xl border-0 bg-card px-2 text-left text-xs font-semibold text-card-foreground shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+            className="flex h-9 max-w-36 min-w-0 items-center gap-1.5 rounded-design-control border-0 bg-card px-2 text-left text-xs font-semibold text-card-foreground shadow-design focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
             onClick={() => opened ? setOpened(false) : open()}>
             <Folder className="size-4 shrink-0" />
             <span className="truncate">{selected}</span>
@@ -35,7 +35,7 @@ export function MaterialFolderPicker({ folders, value, label, change }: {
         </button>
         {opened && <MaterialPopup anchorId={id} align="left" label={t('libraryFolders')} close={() => setOpened(false)} tree>
             <button type="button" className={rowClass + ' w-full border-b border-white/10'} onClick={() => choose('root')}>
-                <Folders className="size-4 shrink-0 text-slate-300" /> <span className="flex-1">{t('allFolders')}</span>
+                <Folders className="size-4 shrink-0 text-media-text/80" /> <span className="flex-1">{t('allFolders')}</span>
                 {value === 'root' && <Check className="size-4 shrink-0" />}
             </button>
             {rows.map(({ folder, depth, hasChildren }) => {
@@ -43,14 +43,14 @@ export function MaterialFolderPicker({ folders, value, label, change }: {
                 const Icon = isOpen && hasChildren ? FolderOpen : Folder
                 return <div key={folder.id} className="flex items-center" style={{ paddingLeft: Math.min(depth, 12) * 12 }}>
                     {hasChildren ? <button type="button" aria-label={t(isOpen ? 'collapseFolder' : 'expandFolder', { name: label(folder) })}
-                        aria-expanded={isOpen} className="flex size-11 shrink-0 items-center justify-center rounded hover:bg-white/10"
+                        aria-expanded={isOpen} className="flex size-11 shrink-0 items-center justify-center rounded hover:bg-accent/10"
                         onClick={() => setExpanded(previous => {
                             const next = new Set(previous)
                             if (next.has(folder.id)) next.delete(folder.id); else next.add(folder.id)
                             return next
                         })}>{isOpen ? <ChevronDown className="size-4" /> : <ChevronRight className="size-4" />}</button>
                         : <span className="w-11 shrink-0" />}
-                    <button type="button" className={rowClass + (value === folder.id ? ' bg-white/15' : '')} onClick={() => choose(folder.id)}>
+                    <button type="button" className={rowClass + (value === folder.id ? ' bg-card/15' : '')} onClick={() => choose(folder.id)}>
                         <Icon className="size-4 shrink-0 text-amber-200/90" />
                         <span className="flex-1 break-words [overflow-wrap:anywhere]">{label(folder)}</span>
                         {value === folder.id && <Check className="size-4 shrink-0" />}

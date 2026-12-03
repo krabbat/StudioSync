@@ -12,8 +12,8 @@ type Setup = ReconciliationResults & {
     run_state:string; error:string; approval_requested:boolean
 }
 const endpoint = '/billing/reconciliation/bank/'
-const field = 'block w-full rounded-lg border border-gray-300 px-3 py-2 bg-white disabled:bg-gray-100 disabled:text-gray-500'
-const button = 'border rounded-lg px-3 py-2 font-semibold text-sm disabled:opacity-50'
+const field = 'block w-full rounded-design-control border border-input px-3 py-2 bg-card disabled:bg-muted disabled:text-muted-foreground'
+const button = 'border rounded-design-control px-3 py-2 font-semibold text-sm disabled:opacity-50'
 const activeStates = ['queued','running','approval','approval_manual']
 
 export default function BankReconciliationSettings(){
@@ -85,8 +85,8 @@ export default function BankReconciliationSettings(){
     const status=activeStates.includes(state)||['success','error','idle'].includes(state)?state:'idle'
     return <section className="border-t pt-6 space-y-4">
         <h3 className="text-lg font-bold">{t('title')}</h3>
-        <p className="text-sm text-gray-600">{t('intro')}</p>
-        {error&&<p role="alert" className="text-sm text-red-600">{error}</p>}
+        <p className="text-sm text-secondary-foreground">{t('intro')}</p>
+        {error&&<p role="alert" className="text-sm text-error">{error}</p>}
         {!setup?<button type="button" className={button} onClick={load}>{t('load')}</button>:<form onSubmit={save} className="space-y-4">
             <fieldset disabled={busy||running} className="grid gap-3 sm:grid-cols-2 disabled:opacity-75">
                 <label className="text-sm">{t('bank')}<input className={field} readOnly value={setup.bank_name}/></label>
@@ -106,10 +106,10 @@ export default function BankReconciliationSettings(){
                 <button type="button" disabled={busy||running||dirty||!setup.connection_available||!setup.import_from} onClick={()=>void action({action:'sync',from_date:setup.import_from})} className={button}>{t('sync')}</button>
                 {state==='approval_manual'&&<button type="button" disabled={busy||setup.approval_requested} onClick={()=>void action({action:'confirm_approval'})} className={button}>{t('confirmed')}</button>}
             </div>
-            {dirty&&<p className="text-sm text-gray-600">{t('saveFirst')}</p>}
-            {saved&&<p role="status" className="text-sm text-emerald-700">{t('saved')}</p>}
-            <p role="status" className={'text-sm '+(running?'text-amber-700':state==='success'?'text-emerald-700':'text-gray-500')}>{t('state_'+status)}</p>
-            {setup.error&&<p role="alert" className="text-sm text-red-600">{setup.error}</p>}
+            {dirty&&<p className="text-sm text-secondary-foreground">{t('saveFirst')}</p>}
+            {saved&&<p role="status" className="text-sm text-success">{t('saved')}</p>}
+            <p role="status" className={'text-sm '+(running?'text-warning':state==='success'?'text-success':'text-muted-foreground')}>{t('state_'+status)}</p>
+            {setup.error&&<p role="alert" className="text-sm text-error">{setup.error}</p>}
         </form>}
         {setup?.last_success&&<p className="text-sm">{t('lastSuccess',{date:new Date(setup.last_success).toLocaleString(locale)})}</p>}
         <PaymentReconciliationResults key={resultVersion} data={setup} busy={busy||running} available={!!setup} action={action}/>

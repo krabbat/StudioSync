@@ -129,6 +129,12 @@ export function designVariables(palette: DesignPalette, mode: DesignMode, primar
     const accentText = readableColor(palette.primary, palette.surface, 4.5)
     const focus = readableColor(palette.primary, palette.surface, 3)
     const controlBorder = readableColor(palette.border, palette.surface, 3)
+    const lightMedia = mode === 'light'
+    const mediaStage = lightMedia && palette.page === light.page ? '#171717' : palette.page
+    const mediaPanel = lightMedia && palette.surface === light.surface ? '#1e293b' : palette.surface
+    const mediaControl = lightMedia && palette.raised === light.raised ? '#334155' : palette.raised
+    const mediaText = readableColor(palette.surfaceText, mediaPanel, 4.5)
+    const mediaControlText = readableColor(mediaText, mediaControl, 4.5)
     const colorValues = {
         background: palette.page,
         foreground: palette.text,
@@ -189,6 +195,16 @@ export function designVariables(palette: DesignPalette, mode: DesignMode, primar
         '--dashboard-sidebar-muted': mix(palette.navigationText, palette.navigation, 0.23),
         '--dashboard-sidebar-hover': mix(palette.navigation, palette.navigationText, 0.11),
         '--dashboard-sidebar-badge': mix(palette.navigation, palette.navigationActive, 0.2),
+        '--design-media-stage': mediaStage,
+        '--design-media-stage-text': contrastingText(mediaStage),
+        '--design-media-panel': mediaPanel,
+        '--design-media-text': mediaText,
+        '--design-media-control': mediaControl,
+        '--design-media-control-text': mediaControlText,
+        '--design-media-hover': mix(mediaControl, mediaControlText, 0.1),
+        '--design-media-border': readableColor(palette.border, mediaControl, 3),
+        '--design-media-error': readableColor(palette.error, mediaPanel, 4.5),
+        '--design-media-success': readableColor(palette.success, mediaControl, 4.5),
         '--design-calendar-chrome': mode === 'light' && palette.raised === light.raised ? '#e2e8f0' : palette.raised,
         '--dashboard-shell-background': palette.page,
     }

@@ -8,8 +8,8 @@ import PaymentReconciliationResults, {type ReconciliationResults} from '@/compon
 
 type Data = ReconciliationResults & {client_id:string;secret_saved:boolean;import_from:string|null;automatic:boolean;last_success:string|null;error:string;aliases:Record<string,string>;alias_names:Record<string,string>}
 const endpoint = '/billing/reconciliation/'
-const field = 'w-full rounded-lg border border-gray-300 px-3 py-2 bg-white'
-const button = 'border rounded-lg px-3 py-2 font-semibold text-sm disabled:opacity-50'
+const field = 'w-full rounded-design-control border border-input px-3 py-2 bg-card'
+const button = 'border rounded-design-control px-3 py-2 font-semibold text-sm disabled:opacity-50'
 
 export default function PaymentReconciliationSettings(){
     const [data,setData]=useState<Data|null>(null)
@@ -49,8 +49,8 @@ export default function PaymentReconciliationSettings(){
         {tab==='rules'&&<ReconciliationRulesSettings/>}
         <div role="tabpanel" hidden={tab!=='accounts'} className="space-y-5">
         <h3 className="text-lg font-bold">PayPal – Zahlungsabgleich</h3>
-        <p className="text-sm text-gray-600">Nur lesender Abruf. Jeder erfolgreiche Abruf ersetzt die bisherige Liste. Manuelle Buchungen sind jederzeit möglich. Abgleich nach Namen, nicht nach Verwendungszweck.</p>
-        {error&&<p role="alert" className="text-red-600 text-sm">{error}</p>}
+        <p className="text-sm text-secondary-foreground">Nur lesender Abruf. Jeder erfolgreiche Abruf ersetzt die bisherige Liste. Manuelle Buchungen sind jederzeit möglich. Abgleich nach Namen, nicht nach Verwendungszweck.</p>
+        {error&&<p role="alert" className="text-error text-sm">{error}</p>}
         <div className="grid gap-3 sm:grid-cols-2">
             <label className="text-sm">Client ID<input className={field} value={client} onChange={e=>setClient(e.target.value)} autoComplete="off"/></label>
             <label className="text-sm">Client Secret<input className={field} type="password" value={secret} onChange={e=>setSecret(e.target.value)} placeholder={data?.secret_saved?'Gespeichert – leer lassen':'Secret eingeben'} autoComplete="new-password"/></label>
@@ -59,7 +59,7 @@ export default function PaymentReconciliationSettings(){
         <div className="flex flex-wrap gap-2"><button className={button} disabled={busy||!data} onClick={()=>void save()}>Speichern</button>
             <button className={button} disabled={busy||!data?.secret_saved||!start} onClick={()=>void action({action:'sync',from_date:start})}>Jetzt abrufen</button></div>
         {data?.last_success&&<p className="text-sm">Letzter erfolgreicher Abruf: {new Date(data.last_success).toLocaleString('de-DE')}</p>}
-        {data?.error&&<p className="text-red-600 text-sm">{data.error}</p>}
+        {data?.error&&<p className="text-error text-sm">{data.error}</p>}
         <PaymentReconciliationResults key={resultVersion} data={data} busy={busy} action={action}/>
         <h4 className="font-bold">Gespeicherte Namenszuordnungen</h4>
         {Object.entries(data?.aliases||{}).map(([name,target])=><div key={name} className="flex items-center justify-between text-sm gap-2"><span>{name} → {data?.alias_names?.[target]||target}</span><button className={button} disabled={busy} onClick={()=>void action({action:'remove_alias',name})}>Entfernen</button></div>)}

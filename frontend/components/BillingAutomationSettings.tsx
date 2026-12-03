@@ -74,16 +74,16 @@ export default function BillingAutomationSettings() {
       toast.error(details || t('saveFailed'))
     } finally { setBusy(false) }
   }
-  const field = 'block w-full rounded-lg border border-input bg-background text-foreground px-3 py-2'
+  const field = 'block w-full rounded-design-control border border-input bg-background text-foreground px-3 py-2'
   const stateLabel = (value: string) => {
     const states = ['preparing', 'ready', 'finished', 'review', 'error', 'pending', 'attempted', 'sent', 'draft']
     return states.includes(value) ? t('state_' + value) : value
   }
   return <div className="space-y-6">
     <div><h3 className="text-lg font-semibold">{t('heading')}</h3><p className="text-sm text-muted-foreground">{t('hint')}</p></div>
-    {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+    {error && <p role="alert" className="text-sm text-error">{error}</p>}
     {loading ? <p>{t('loading')}</p> : <form className="space-y-5" onSubmit={save}>
-      <section className="rounded-xl border border-border p-4 space-y-3">
+      <section className="rounded-design-control border border-border p-4 space-y-3">
         <h4 className="font-bold">{t('monthly')}</h4>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.monthly_enabled} onChange={e => setForm(p => ({ ...p, monthly_enabled: e.target.checked }))}/>{t('monthlyEnabled')}</label>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -92,9 +92,9 @@ export default function BillingAutomationSettings() {
           <label className="text-sm space-y-1">{t('time')}<input type="time" required className={field} value={form.monthly_time.slice(0, 5)} onChange={e => setForm(p => ({ ...p, monthly_time: e.target.value }))}/></label>
         </div>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.monthly_send} onChange={e => setForm(p => ({ ...p, monthly_send: e.target.checked }))}/>{t('autoSend')}</label>
-        {form.monthly_enabled && <p className="text-sm text-amber-700">{t('liveWarning')}</p>}
+        {form.monthly_enabled && <p className="text-sm text-warning">{t('liveWarning')}</p>}
       </section>
-      <section className="rounded-xl border border-border p-4 space-y-3">
+      <section className="rounded-design-control border border-border p-4 space-y-3">
         <h4 className="font-bold">{t('test')}</h4>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.test_enabled} onChange={e => setForm(p => ({ ...p, test_enabled: e.target.checked }))}/>{t('testEnabled')}</label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -105,18 +105,18 @@ export default function BillingAutomationSettings() {
         <p className="text-sm text-muted-foreground">{t('testHint')}</p>
       </section>
       <p className="text-sm text-muted-foreground">{t('blockHint')}</p>
-      <button type="submit" disabled={busy || !!error} className="rounded-lg bg-primary px-4 py-2 text-primary-foreground font-semibold disabled:opacity-50">{t('save')}</button>
+      <button type="submit" disabled={busy || !!error} className="rounded-design-control bg-primary px-4 py-2 text-primary-foreground font-semibold disabled:opacity-50">{t('save')}</button>
     </form>}
     <section className="space-y-3">
-      <div className="flex justify-between items-center"><h4 className="font-bold">{t('history')}</h4><button type="button" className="text-sm border rounded-lg px-3 py-1" onClick={() => void refresh(true)}>{t('refresh')}</button></div>
+      <div className="flex justify-between items-center"><h4 className="font-bold">{t('history')}</h4><button type="button" className="text-sm border rounded-design-control px-3 py-1" onClick={() => void refresh(true)}>{t('refresh')}</button></div>
       {!runs.length && <p className="text-sm text-muted-foreground">{t('noRuns')}</p>}
-      {runs.map(run => <div key={run.id} className="rounded-xl border border-border p-3 space-y-2">
+      {runs.map(run => <div key={run.id} className="rounded-design-control border border-border p-3 space-y-2">
         <div className="font-semibold text-sm">{run.kind === 'test' ? t('test') : t('monthly')} · {displayDate(run.scheduled_for)} · {run.service_month.slice(0,7)} · {stateLabel(run.status)}</div>
-        {run.error && <p className="text-sm text-red-600">{run.error}</p>}
+        {run.error && <p className="text-sm text-error">{run.error}</p>}
         {run.skipped.length > 0 && <div className="text-sm text-muted-foreground">{t('skipped', { count: run.skipped.length })}: {run.skipped.map(s => (s.name || s.student) + ' (' + (s.code === 'already_billed' ? t('alreadyBilled') : s.code === 'partial_start' ? t('partialStart') : s.code) + ')').join(', ')}</div>}
         {run.items.map(item => <div key={item.number} className="border-t border-border pt-2 text-sm">
           <div className="flex flex-wrap justify-between gap-1"><span>{item.number} · {item.recipient || '–'}</span><span>{euro(item.amount)} · {stateLabel(item.state)}</span></div>
-          {item.error && <p className="text-red-600">{item.error}</p>}
+          {item.error && <p className="text-error">{item.error}</p>}
         </div>)}
       </div>)}
     </section>

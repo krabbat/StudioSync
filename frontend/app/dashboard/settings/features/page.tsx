@@ -93,7 +93,7 @@ export default function FeaturesPage() {
 
     if (userLoading || isLoading || !draft) {
         return (
-            <div className="flex min-h-[40vh] items-center justify-center gap-3 text-gray-500">
+            <div className="flex min-h-[40vh] items-center justify-center gap-3 text-muted-foreground">
                 <Loader2 className="h-5 w-5 animate-spin" />
                 {t('loading')}
             </div>
@@ -102,7 +102,7 @@ export default function FeaturesPage() {
 
     if (currentUser?.role !== 'admin') {
         return (
-            <div className="mx-auto max-w-3xl px-6 py-12 text-gray-600">
+            <div className="mx-auto max-w-3xl px-6 py-12 text-secondary-foreground">
                 {t('adminOnly')}
             </div>
         )
@@ -111,8 +111,8 @@ export default function FeaturesPage() {
     return (
         <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
             <header className="mb-7">
-                <h1 className="text-3xl font-bold text-gray-900">{t('title')}</h1>
-                <p className="mt-2 text-sm leading-relaxed text-gray-600">
+                <h1 className="workspace-title">{t('title')}</h1>
+                <p className="mt-2 text-sm leading-relaxed text-secondary-foreground">
                     {t('introduction')}
                 </p>
             </header>
@@ -124,14 +124,14 @@ export default function FeaturesPage() {
                     return (
                         <div
                             key={key}
-                            className="flex items-center gap-4 rounded-xl border border-gray-200 bg-white p-4 sm:p-5"
+                            className="flex items-center gap-4 rounded-design-control border border-border bg-card p-4 sm:p-5"
                         >
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
+                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-design-control bg-information-soft text-information">
                                 <Icon className="h-5 w-5" aria-hidden="true" />
                             </div>
                             <div className="min-w-0 flex-1">
-                                <h2 className="font-semibold text-gray-900">{name}</h2>
-                                <p className="mt-0.5 text-sm leading-relaxed text-gray-500">{description}</p>
+                                <h2 className="font-semibold text-foreground">{name}</h2>
+                                <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{description}</p>
                             </div>
                             <div className="flex shrink-0 flex-col items-center gap-1.5">
                                 <button
@@ -143,11 +143,11 @@ export default function FeaturesPage() {
                                     onClick={() => setDraft(previous => previous
                                         ? { ...previous, [key]: !previous[key] }
                                         : previous)}
-                                    className={`relative h-7 w-12 rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50 ${active ? 'bg-blue-600' : 'bg-gray-300'}`}
+                                    className={`relative h-7 w-12 rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50 ${active ? 'bg-blue-600' : 'bg-accent'}`}
                                 >
-                                    <span className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-white shadow-sm transition-transform ${active ? 'translate-x-5' : ''}`} />
+                                    <span className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-card shadow-design transition-transform ${active ? 'translate-x-5' : ''}`} />
                                 </button>
-                                <span className="text-xs font-medium text-gray-500">
+                                <span className="text-xs font-medium text-muted-foreground">
                                     {active ? t('active') : t('inactive')}
                                 </span>
                             </div>
@@ -156,8 +156,8 @@ export default function FeaturesPage() {
                 })}
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-gray-200 bg-gray-50 p-4">
-                <p className="max-w-xl text-sm text-gray-600">
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-design-control border border-border bg-muted p-4">
+                <p className="max-w-xl text-sm text-secondary-foreground">
                     {t('noteAboutVisibility')}
                 </p>
                 <div className="flex gap-2">
@@ -165,7 +165,7 @@ export default function FeaturesPage() {
                         type="button"
                         disabled={!changed || saving}
                         onClick={() => setDraft({ ...flags })}
-                        className="rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-semibold text-gray-700 disabled:opacity-40"
+                        className="rounded-design-control border border-input bg-card px-4 py-2 text-sm font-semibold text-secondary-foreground disabled:opacity-40"
                     >
                         {t('discard')}
                     </button>
@@ -173,7 +173,7 @@ export default function FeaturesPage() {
                         type="button"
                         disabled={!changed || saving}
                         onClick={() => void save()}
-                        className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40"
+                        className="inline-flex items-center gap-2 rounded-design-control bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40"
                     >
                         {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
                         {t('save')}

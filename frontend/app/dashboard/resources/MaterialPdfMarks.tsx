@@ -184,7 +184,7 @@ export function useMaterialPdfMarks(file: MaterialFile) {
             {marks.filter(mark => mark.page === page).map(draw)}
             {draft && draft.page === page && draw(draft)}
         </svg>
-        {textPoint?.page === page && <form className="absolute left-2 top-14 flex max-w-[95%] gap-1 rounded bg-white p-2 text-gray-900"
+        {textPoint?.page === page && <form className="absolute left-2 top-14 flex max-w-[95%] gap-1 rounded bg-card p-2 text-foreground"
             onSubmit={event => { event.preventDefault(); insertText() }}>
             <input autoFocus value={text} maxLength={200} aria-label={t('pdfText')}
                 onChange={event => setText(event.target.value)} className="min-w-0 rounded border p-1" />
@@ -193,16 +193,16 @@ export function useMaterialPdfMarks(file: MaterialFile) {
         </form>}
     </>
     const controls = version && <>
-        <select aria-label={t('pdfDrawTool')} className="rounded border bg-white p-1 text-black" value={tool}
+        <select aria-label={t('pdfDrawTool')} className="rounded border bg-card p-1 text-foreground" value={tool}
             onChange={event => { setTextPoint(null); setTool(event.target.value as Tool) }}>
             {(['none', 'pen', 'marker', 'text', 'eraser'] as const).map(item =>
                 <option key={item} value={item}>{t('pdfTool_' + item)}</option>)}
         </select>
-        <select aria-label={t('pdfColor')} className="rounded border bg-white p-1 text-black" value={color}
+        <select aria-label={t('pdfColor')} className="rounded border bg-card p-1 text-foreground" value={color}
             onChange={event => setColor(event.target.value)}>
             {COLORS.map((value, index) => <option key={value} value={value}>{t('pdfColor_' + index)}</option>)}
         </select>
-        <select aria-label={t('pdfStrokeWidth')} className="rounded border bg-white p-1 text-black" value={width}
+        <select aria-label={t('pdfStrokeWidth')} className="rounded border bg-card p-1 text-foreground" value={width}
             onChange={event => setWidth(Number(event.target.value))}>
             {[1, 3, 5, 8, 12].map(value => <option key={value} value={value}>{value}</option>)}
         </select>

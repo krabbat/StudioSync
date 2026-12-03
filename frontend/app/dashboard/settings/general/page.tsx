@@ -543,7 +543,7 @@ function GeneralSettingsContents() {
             <div className="pt-4">
                 <Link
                     href="/dashboard/settings/"
-                    className="inline-flex items-center gap-1.5 text-sm text-gray-500 hover:text-gray-900 transition-colors"
+                    className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
                 >
                     <ChevronLeft className="w-4 h-4" />
                     {t('settings')}
@@ -552,13 +552,13 @@ function GeneralSettingsContents() {
 
             {/* Header */}
             <header className="space-y-2">
-                <h1 className="text-2xl md:text-4xl font-black text-gray-900 tracking-tight">
+                <h1 className="text-2xl md:text-4xl font-black text-foreground tracking-tight">
                     {tabs.find(tab => tab.id === activeTab)?.label ?? t('settings')}
                 </h1>
             </header>
 
             {/* Mobile Tab Selector */}
-            <div className="lg:hidden bg-white rounded-2xl border border-gray-100 p-2 shadow-sm">
+            <div className="lg:hidden bg-card rounded-design-group border border-border p-2 shadow-design">
                 <div className="grid grid-cols-2 gap-2">
                     {tabs.map((tab) => {
                         if (tab.roles && !tab.roles.includes(currentUser?.role as any)) return null
@@ -567,9 +567,9 @@ function GeneralSettingsContents() {
                             <button
                                 key={tab.id}
                                 onClick={() => setActiveTab(tab.id)}
-                                className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl text-sm font-bold transition-all active:scale-95 ${activeTab === tab.id
-                                    ? 'bg-primary text-white shadow-md'
-                                    : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                                className={`flex items-center justify-center gap-2 px-3 py-2.5 rounded-design-control text-sm font-bold transition-all active:scale-95 ${activeTab === tab.id
+                                    ? 'bg-primary text-primary-foreground shadow-design'
+                                    : 'bg-muted text-secondary-foreground hover:bg-accent'
                                     }`}
                             >
                                 <Icon className="w-4 h-4" />
@@ -583,7 +583,7 @@ function GeneralSettingsContents() {
             <div className="flex flex-col lg:flex-row gap-6">
                 {/* Desktop Sidebar */}
                 <div className="hidden lg:block lg:w-64 shrink-0">
-                    <div className="bg-white rounded-2xl border border-gray-100 p-4 sticky top-6 shadow-sm">
+                    <div className="bg-card rounded-design-group border border-border p-4 sticky top-6 shadow-design">
                         <nav className="space-y-1">
                             {tabs.map((tab) => {
                                 if (tab.roles && !tab.roles.includes(currentUser?.role as any)) return null
@@ -592,9 +592,9 @@ function GeneralSettingsContents() {
                                     <button
                                         key={tab.id}
                                         onClick={() => setActiveTab(tab.id)}
-                                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-bold transition-all active:scale-95 ${activeTab === tab.id
-                                            ? 'bg-primary text-white shadow-md'
-                                            : 'text-gray-700 hover:bg-gray-50'
+                                        className={`w-full flex items-center gap-3 px-4 py-3 rounded-design-control text-sm font-bold transition-all active:scale-95 ${activeTab === tab.id
+                                            ? 'bg-primary text-primary-foreground shadow-design'
+                                            : 'text-secondary-foreground hover:bg-accent'
                                             }`}
                                     >
                                         <Icon className="w-5 h-5" />
@@ -616,29 +616,29 @@ function GeneralSettingsContents() {
                 )}
 
                 {/* Main Content */}
-                <div className="flex-1 bg-white rounded-2xl border border-gray-100 p-6 sm:p-8 shadow-sm">
+                <div className="flex-1 bg-card rounded-design-group border border-border p-6 sm:p-8 shadow-design">
                     {/* Profile Tab */}
                     {activeTab === 'profile' && currentUser?.role !== 'student' && (
                         <div className="max-w-2xl">
-                            <h2 className="text-2xl font-black text-gray-900 mb-6">{t('profileSettings')}</h2>
+                            <h2 className="text-2xl font-black text-foreground mb-6">{t('profileSettings')}</h2>
 
                             {/* Avatar Section */}
-                            <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-6 pb-6 border-b border-gray-200">
+                            <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-6 pb-6 border-b border-border">
                                 <div className="relative group">
-                                    <div className="w-20 h-20 rounded-full overflow-hidden bg-gray-100 border-2 border-gray-200">
+                                    <div className="w-20 h-20 rounded-full overflow-hidden bg-muted border-2 border-border">
                                         {currentUser?.avatar ? (
                                             <PrivateImage src={currentUser.avatar} alt={t('avatarAlt')} className="w-full h-full object-cover" />
                                         ) : (
-                                            <div className="w-full h-full flex items-center justify-center text-gray-400 text-xl font-bold">
+                                            <div className="w-full h-full flex items-center justify-center text-muted-foreground text-xl font-bold">
                                                 {currentUser?.first_name?.[0]}{currentUser?.last_name?.[0]}
                                             </div>
                                         )}
                                     </div>
                                     <button
                                         onClick={() => fileInputRef.current?.click()}
-                                        className="absolute bottom-0 right-0 p-1.5 bg-white border border-gray-200 rounded-full shadow-sm hover:bg-gray-50"
+                                        className="absolute bottom-0 right-0 p-1.5 bg-card border border-border rounded-full shadow-design hover:bg-accent"
                                     >
-                                        <Camera className="w-3.5 h-3.5 text-gray-600" />
+                                        <Camera className="w-3.5 h-3.5 text-secondary-foreground" />
                                     </button>
                                     <input
                                         type="file"
@@ -649,19 +649,19 @@ function GeneralSettingsContents() {
                                     />
                                 </div>
                                 <div className="flex-1">
-                                    <h3 className="font-medium text-gray-900 text-sm">{t('profilePicture')}</h3>
-                                    <p className="text-xs text-gray-500 mb-2">{t('pngJPGUpTo5MB')}</p>
+                                    <h3 className="font-medium text-foreground text-sm">{t('profilePicture')}</h3>
+                                    <p className="text-xs text-muted-foreground mb-2">{t('pngJPGUpTo5MB')}</p>
                                     <div className="flex flex-wrap gap-2 text-xs">
                                         <button
                                             onClick={() => fileInputRef.current?.click()}
-                                            className="text-primary hover:text-primary-hover font-medium"
+                                            className="text-primary-text hover:text-primary-hover font-medium"
                                         >
                                             {t('upload')}
                                         </button>
                                         <span className="text-gray-300">|</span>
                                         <button
                                             onClick={handleAutoSelectAvatar}
-                                            className="text-gray-600 hover:text-gray-900 flex items-center gap-1"
+                                            className="text-secondary-foreground hover:text-foreground flex items-center gap-1"
                                         >
                                             <Wand2 className="w-3 h-3" /> {t('auto')}
                                         </button>
@@ -670,7 +670,7 @@ function GeneralSettingsContents() {
                                                 <span className="text-gray-300">|</span>
                                                 <button
                                                     onClick={handleRemoveAvatar}
-                                                    className="text-red-600 hover:text-red-700"
+                                                    className="text-error hover:text-error"
                                                 >
                                                     {t('remove')}
                                                 </button>
@@ -684,77 +684,77 @@ function GeneralSettingsContents() {
                             <form onSubmit={handleSubmit} className="space-y-4">
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">{t('firstName')}</label>
+                                        <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('firstName')}</label>
                                         <input
                                             type="text"
                                             value={formData.first_name}
                                             onChange={e => setFormData({ ...formData, first_name: e.target.value })}
-                                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                                            className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">{t('lastName')}</label>
+                                        <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('lastName')}</label>
                                         <input
                                             type="text"
                                             value={formData.last_name}
                                             onChange={e => setFormData({ ...formData, last_name: e.target.value })}
-                                            className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                                            className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                                         />
                                     </div>
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">{t('email')}</label>
+                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('email')}</label>
                                     <input
                                         type="text" inputMode="email"
                                         value={formData.email}
                                         disabled
-                                        className="w-full px-3 py-2 border border-gray-200 rounded-lg bg-gray-50 text-gray-500"
+                                        className="w-full px-3 py-2 border border-border rounded-design-control bg-muted text-muted-foreground"
                                     />
-                                    <p className="text-xs text-gray-500 mt-1">{t('emailCannotBeChanged')}</p>
+                                    <p className="text-xs text-muted-foreground mt-1">{t('emailCannotBeChanged')}</p>
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">{t('phone')}</label>
+                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('phone')}</label>
                                     <input
                                         type="tel"
                                         value={formData.phone}
                                         onChange={e => setFormData({ ...formData, phone: formatPhoneNumber(e.target.value) })}
-                                        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                                        className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                                         placeholder={t('examplePhone')}
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">{t('bio')}</label>
+                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('bio')}</label>
                                     <textarea
                                         rows={3}
                                         value={formData.bio}
                                         onChange={e => setFormData({ ...formData, bio: e.target.value })}
-                                        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                                        className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                                         placeholder={t('detailTellUsAboutYourself')}
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">{t('primaryInstrument')}</label>
+                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('primaryInstrument')}</label>
                                     <input
                                         type="text"
                                         value={formData.instrument}
                                         onChange={e => setFormData({ ...formData, instrument: e.target.value })}
                                         placeholder={t('detailEGPianoViolinVoice')}
-                                        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                                        className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
                                     />
-                                    <p className="text-xs text-gray-500 mt-1">{t('usedForPersonalization')}</p>
+                                    <p className="text-xs text-muted-foreground mt-1">{t('usedForPersonalization')}</p>
                                 </div>
 
-                                <div className="pt-4 border-t border-gray-200 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                                <div className="pt-4 border-t border-border flex flex-col sm:flex-row items-start sm:items-center gap-3">
                                     <button
                                         type="submit"
                                         disabled={loading || !hasChanges()}
-                                        className={`flex items-center justify-center gap-2 px-6 py-2 rounded-lg font-medium transition-colors ${!hasChanges()
-                                            ? 'bg-gray-200 text-gray-500 cursor-not-allowed'
-                                            : 'bg-primary text-white hover:bg-primary-hover'
+                                        className={`flex items-center justify-center gap-2 px-6 py-2 rounded-design-control font-medium transition-colors ${!hasChanges()
+                                            ? 'bg-accent text-muted-foreground cursor-not-allowed'
+                                            : 'bg-primary text-primary-foreground hover:bg-primary-hover'
                                             } disabled:opacity-50`}
                                     >
                                         {loading ? (
@@ -766,7 +766,7 @@ function GeneralSettingsContents() {
                                         )}
                                     </button>
                                     {!hasChanges() && !justSaved && (
-                                        <span className="text-xs text-gray-500">{t('noChangesToSave')}</span>
+                                        <span className="text-xs text-muted-foreground">{t('noChangesToSave')}</span>
                                     )}
                                 </div>
                             </form>
@@ -776,7 +776,7 @@ function GeneralSettingsContents() {
                     {/* Security Tab */}
                     {activeTab === 'security' && (
                         <div className="max-w-2xl">
-                            <h2 className="text-2xl font-black text-gray-900 mb-6">{t('securitySettings')}</h2>
+                            <h2 className="text-2xl font-black text-foreground mb-6">{t('securitySettings')}</h2>
                             <TwoFactorSettings/>
                             <form onSubmit={async (e) => {
                                 e.preventDefault()
@@ -805,23 +805,23 @@ function GeneralSettingsContents() {
                                 }
                             }} className="space-y-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">{t('currentPassword')}</label>
-                                    <input type="password" name="current_password" required className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('currentPassword')}</label>
+                                    <input type="password" name="current_password" required className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">{t('newPassword')}</label>
-                                    <input type="password" name="new_password" required minLength={8} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('newPassword')}</label>
+                                    <input type="password" name="new_password" required minLength={8} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">{t('confirmNewPassword')}</label>
-                                    <input type="password" name="confirm_password" required minLength={8} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('confirmNewPassword')}</label>
+                                    <input type="password" name="confirm_password" required minLength={8} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                                 </div>
-                                <label className="block text-sm">Sicherheitscode (bei aktivierter 2FA)<input name="otp" autoComplete="one-time-code" className="w-full px-3 py-2 border rounded-lg"/></label>
-                                <div className="pt-4 border-t border-gray-200">
+                                <label className="block text-sm">Sicherheitscode (bei aktivierter 2FA)<input name="otp" autoComplete="one-time-code" className="w-full px-3 py-2 border rounded-design-control"/></label>
+                                <div className="pt-4 border-t border-border">
                                     <button
                                         type="submit"
                                         disabled={loading}
-                                        className="flex items-center justify-center gap-2 px-6 py-2 bg-primary text-white rounded-lg font-medium hover:bg-primary-hover transition-colors disabled:opacity-50"
+                                        className="flex items-center justify-center gap-2 px-6 py-2 bg-primary text-primary-foreground rounded-design-control font-medium hover:bg-primary-hover transition-colors disabled:opacity-50"
                                     >
                                         {loading ? (
                                             <><Loader2 className="w-4 h-4 animate-spin" />{t('updating')}</>
@@ -837,54 +837,54 @@ function GeneralSettingsContents() {
                     {/* Studio Tab */}
                     {activeTab === 'studio' && (
                         <div className="max-w-2xl">
-                            <h2 className="text-lg font-semibold text-gray-900 mb-6">{t('studioSettings')}</h2>
+                            <h2 className="text-lg font-semibold text-foreground mb-6">{t('studioSettings')}</h2>
                             <div className="space-y-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">{t('studioName')}</label>
-                                    <input type="text" value={studioSettings.studio_name} onChange={e => setStudioSettings({ ...studioSettings, studio_name: e.target.value })} placeholder={t('detailMyMusicStudio')} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('studioName')}</label>
+                                    <input type="text" value={studioSettings.studio_name} onChange={e => setStudioSettings({ ...studioSettings, studio_name: e.target.value })} placeholder={t('detailMyMusicStudio')} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                                 </div>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">{t('studioEmail')}</label>
-                                        <input type="text" inputMode="email" value={studioSettings.studio_email} onChange={e => setStudioSettings({ ...studioSettings, studio_email: e.target.value })} placeholder="contact@studio.com" className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                        <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('studioEmail')}</label>
+                                        <input type="text" inputMode="email" value={studioSettings.studio_email} onChange={e => setStudioSettings({ ...studioSettings, studio_email: e.target.value })} placeholder="contact@studio.com" className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">{t('studioPhone')}</label>
-                                        <input type="tel" value={studioSettings.studio_phone} onChange={e => setStudioSettings({ ...studioSettings, studio_phone: formatPhoneNumber(e.target.value) })} placeholder={t('exampleStudioPhone')} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                        <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('studioPhone')}</label>
+                                        <input type="tel" value={studioSettings.studio_phone} onChange={e => setStudioSettings({ ...studioSettings, studio_phone: formatPhoneNumber(e.target.value) })} placeholder={t('exampleStudioPhone')} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                                     </div>
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">{t('website')}</label>
-                                    <input type="url" value={studioSettings.studio_website} onChange={e => setStudioSettings({ ...studioSettings, studio_website: e.target.value })} placeholder="https://mystudio.com" className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('website')}</label>
+                                    <input type="url" value={studioSettings.studio_website} onChange={e => setStudioSettings({ ...studioSettings, studio_website: e.target.value })} placeholder="https://mystudio.com" className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                                 </div>
 
                                 <div className="space-y-3">
-                                    <label className="block text-sm font-medium text-gray-700">{t('address')}</label>
-                                    <input type="text" value={studioSettings.address_line1} onChange={e => setStudioSettings({ ...studioSettings, address_line1: e.target.value })} placeholder={t('detailAddressLine1')} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
-                                    <input type="text" value={studioSettings.address_line2} onChange={e => setStudioSettings({ ...studioSettings, address_line2: e.target.value })} placeholder={t('detailAddressLine2Optional')} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                    <label className="block text-sm font-medium text-secondary-foreground">{t('address')}</label>
+                                    <input type="text" value={studioSettings.address_line1} onChange={e => setStudioSettings({ ...studioSettings, address_line1: e.target.value })} placeholder={t('detailAddressLine1')} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                    <input type="text" value={studioSettings.address_line2} onChange={e => setStudioSettings({ ...studioSettings, address_line2: e.target.value })} placeholder={t('detailAddressLine2Optional')} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                                     <div className="grid grid-cols-2 gap-4">
-                                        <input type="text" value={studioSettings.city} onChange={e => setStudioSettings({ ...studioSettings, city: e.target.value })} placeholder={t('detailCity')} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
-                                        <input type="text" value={studioSettings.state} onChange={e => setStudioSettings({ ...studioSettings, state: e.target.value })} placeholder={t('detailState')} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                        <input type="text" value={studioSettings.city} onChange={e => setStudioSettings({ ...studioSettings, city: e.target.value })} placeholder={t('detailCity')} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                        <input type="text" value={studioSettings.state} onChange={e => setStudioSettings({ ...studioSettings, state: e.target.value })} placeholder={t('detailState')} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                                     </div>
                                     <div className="grid grid-cols-2 gap-4">
-                                        <input type="text" value={studioSettings.postal_code} onChange={e => setStudioSettings({ ...studioSettings, postal_code: e.target.value })} placeholder={t('detailPostalCode')} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
-                                        <input type="text" value={studioSettings.country} onChange={e => setStudioSettings({ ...studioSettings, country: e.target.value })} placeholder={t('detailCountryISO')} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                        <input type="text" value={studioSettings.postal_code} onChange={e => setStudioSettings({ ...studioSettings, postal_code: e.target.value })} placeholder={t('detailPostalCode')} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                        <input type="text" value={studioSettings.country} onChange={e => setStudioSettings({ ...studioSettings, country: e.target.value })} placeholder={t('detailCountryISO')} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                                     </div>
                                 </div>
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
                                         <div className="flex items-center justify-between mb-1">
-                                            <label className="block text-sm font-medium text-gray-700 flex items-center gap-2">
+                                            <label className="block text-sm font-medium text-secondary-foreground flex items-center gap-2">
                                                 <Globe className="w-3.5 h-3.5" /> {t('timezone')}
                                             </label>
-                                            <button type="button" onClick={handleDetectTimezone} disabled={geoDetecting} className="flex items-center gap-1 text-xs text-primary hover:text-primary/80 disabled:opacity-50 transition-colors">
+                                            <button type="button" onClick={handleDetectTimezone} disabled={geoDetecting} className="flex items-center gap-1 text-xs text-primary-text hover:text-primary-text/80 disabled:opacity-50 transition-colors">
                                                 {geoDetecting ? <><Loader2 className="w-3 h-3 animate-spin" /> {t('detecting')}</> : <><MapPin className="w-3 h-3" /> {t('detect')}</>}
                                             </button>
                                         </div>
-                                        <select value={studioSettings.timezone} onChange={e => setStudioSettings({ ...studioSettings, timezone: e.target.value })} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                        <select value={studioSettings.timezone} onChange={e => setStudioSettings({ ...studioSettings, timezone: e.target.value })} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
                                             {!TIMEZONES.some(t => t.value === studioSettings.timezone) && (
                                                 <option value={studioSettings.timezone}>{studioSettings.timezone}</option>
                                             )}
@@ -894,10 +894,10 @@ function GeneralSettingsContents() {
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1 flex items-center gap-2">
+                                        <label className="block text-sm font-medium text-secondary-foreground mb-1 flex items-center gap-2">
                                             <DollarSign className="w-3.5 h-3.5" /> {t('currency')}
                                         </label>
-                                        <select value={studioSettings.currency} onChange={e => setStudioSettings({ ...studioSettings, currency: e.target.value })} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                        <select value={studioSettings.currency} onChange={e => setStudioSettings({ ...studioSettings, currency: e.target.value })} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
                                             {CURRENCIES.map(c => (
                                                 <option key={c.value} value={c.value}>{c.label}</option>
                                             ))}
@@ -907,8 +907,8 @@ function GeneralSettingsContents() {
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">{t('defaultLessonDuration')}</label>
-                                        <select value={studioSettings.default_lesson_duration} onChange={e => setStudioSettings({ ...studioSettings, default_lesson_duration: e.target.value })} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                        <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('defaultLessonDuration')}</label>
+                                        <select value={studioSettings.default_lesson_duration} onChange={e => setStudioSettings({ ...studioSettings, default_lesson_duration: e.target.value })} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
                                             <option value="30">{t('durationMinutes', {count: 30})}</option>
                                             <option value="45">{t('durationMinutes', {count: 45})}</option>
                                             <option value="60">{t('durationMinutes', {count: 60})}</option>
@@ -916,8 +916,8 @@ function GeneralSettingsContents() {
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">{t('cancellationNotice')}</label>
-                                        <select value={studioSettings.cancellation_notice} onChange={e => setStudioSettings({ ...studioSettings, cancellation_notice: e.target.value })} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                        <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('cancellationNotice')}</label>
+                                        <select value={studioSettings.cancellation_notice} onChange={e => setStudioSettings({ ...studioSettings, cancellation_notice: e.target.value })} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
                                             <option value="12">{t('durationHours', {count: 12})}</option>
                                             <option value="24">{t('durationHours', {count: 24})}</option>
                                             <option value="48">{t('durationHours', {count: 48})}</option>
@@ -927,44 +927,44 @@ function GeneralSettingsContents() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">{t('studioDescription')}</label>
-                                    <textarea rows={4} value={studioSettings.studio_description} onChange={e => setStudioSettings({ ...studioSettings, studio_description: e.target.value })} placeholder={t('detailTellStudentsAboutYourStudio')} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('studioDescription')}</label>
+                                    <textarea rows={4} value={studioSettings.studio_description} onChange={e => setStudioSettings({ ...studioSettings, studio_description: e.target.value })} placeholder={t('detailTellStudentsAboutYourStudio')} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                                 </div>
 
                                 {/* Instrument List */}
-                                <div className="pt-6 border-t border-gray-100">
+                                <div className="pt-6 border-t border-border">
                                     <div className="flex items-center gap-2 mb-1">
-                                        <Music className="w-4 h-4 text-[var(--color-primary)]" />
-                                        <h3 className="text-sm font-semibold text-gray-900">{t('instrumentCourseList')}</h3>
+                                        <Music className="w-4 h-4 text-primary-text" />
+                                        <h3 className="text-sm font-semibold text-foreground">{t('instrumentCourseList')}</h3>
                                     </div>
-                                    <p className="text-xs text-gray-500 mb-4">{t('theseInstrumentsAppearInStudentDropdownsAcrossTheApp')}</p>
+                                    <p className="text-xs text-muted-foreground mb-4">{t('theseInstrumentsAppearInStudentDropdownsAcrossTheApp')}</p>
                                     <div className="flex flex-wrap gap-2 mb-3 min-h-[36px]">
-                                        {instrumentList.length === 0 && <span className="text-xs text-gray-400 italic">{t('noInstrumentsAddedYet')}</span>}
+                                        {instrumentList.length === 0 && <span className="text-xs text-muted-foreground italic">{t('noInstrumentsAddedYet')}</span>}
                                         {instrumentList.map(name => (
-                                            <span key={name} className="inline-flex items-center gap-1.5 px-3 py-1 bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold rounded-full">
+                                            <span key={name} className="inline-flex items-center gap-1.5 px-3 py-1 bg-information-soft border border-information/30 text-information text-xs font-semibold rounded-full">
                                                 {name}
-                                                <button type="button" onClick={() => handleRemoveInstrument(name)} className="hover:text-red-500 transition-colors" aria-label={t('removeInstrument', {name})}>
+                                                <button type="button" onClick={() => handleRemoveInstrument(name)} className="hover:text-error transition-colors" aria-label={t('removeInstrument', {name})}>
                                                     <X className="w-3 h-3" />
                                                 </button>
                                             </span>
                                         ))}
                                     </div>
                                     <div className="flex gap-2">
-                                        <input type="text" value={newInstrument} onChange={e => setNewInstrument(e.target.value)} onKeyDown={handleInstrumentKeyDown} placeholder={t('detailEGDrumsCelloVoice')} className="flex-1 px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm" />
-                                        <button type="button" onClick={handleAddInstrument} className="flex items-center gap-1.5 px-4 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-sm rounded-lg border border-indigo-200 transition-colors">
+                                        <input type="text" value={newInstrument} onChange={e => setNewInstrument(e.target.value)} onKeyDown={handleInstrumentKeyDown} placeholder={t('detailEGDrumsCelloVoice')} className="flex-1 px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm" />
+                                        <button type="button" onClick={handleAddInstrument} className="flex items-center gap-1.5 px-4 py-2 bg-information-soft hover:bg-information-soft text-information font-semibold text-sm rounded-design-control border border-information/30 transition-colors">
                                             <Plus className="w-4 h-4" /> {t('add')}
                                         </button>
                                     </div>
                                     <div className="mt-3">
-                                        <button type="button" onClick={handleSaveInstruments} disabled={instrumentLoading} className="flex items-center gap-2 px-5 py-2 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors font-medium text-sm disabled:opacity-50">
+                                        <button type="button" onClick={handleSaveInstruments} disabled={instrumentLoading} className="flex items-center gap-2 px-5 py-2 bg-primary text-primary-foreground rounded-design-control hover:bg-primary-hover transition-colors font-medium text-sm disabled:opacity-50">
                                             {instrumentLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                                             {instrumentLoading ? t('instrumentSaving') : t('instrumentSave')}
                                         </button>
                                     </div>
                                 </div>
 
-                                <div className="pt-4 border-t border-gray-200">
-                                    <button onClick={() => handleSaveSettings('Studio', studioSettings)} disabled={loading} className="flex items-center gap-2 px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors font-medium disabled:opacity-50">
+                                <div className="pt-4 border-t border-border">
+                                    <button onClick={() => handleSaveSettings('Studio', studioSettings)} disabled={loading} className="flex items-center gap-2 px-6 py-2 bg-primary text-primary-foreground rounded-design-control hover:bg-primary-hover transition-colors font-medium disabled:opacity-50">
                                         {loading ? <><Loader2 className="w-4 h-4 animate-spin" />{t('saving')}</> : <><Save className="w-4 h-4" />{t('saveChanges')}</>}
                                     </button>
                                 </div>
@@ -975,37 +975,37 @@ function GeneralSettingsContents() {
                     {/* Communication Tab */}
                     {activeTab === 'communication' && (
                         <div className="max-w-2xl">
-                            <h2 className="text-lg font-semibold text-gray-900 mb-6">{t('communicationSettings')}</h2>
+                            <h2 className="text-lg font-semibold text-foreground mb-6">{t('communicationSettings')}</h2>
                             <div className="space-y-6">
                                 <div>
-                                    <h3 className="text-sm font-semibold text-gray-900 mb-3">{t('emailNotifications')}</h3>
+                                    <h3 className="text-sm font-semibold text-foreground mb-3">{t('emailNotifications')}</h3>
                                     <div className="space-y-2">
                                         {[
                                             { key: 'email_lessons', label: t('commLessonChanges') },
                                             { key: 'email_messages', label: t('commNewMessages') },
                                             { key: 'email_payments', label: t('commPaymentMessages') }
                                         ].map(item => (
-                                            <label key={item.key} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
-                                                <span className="text-sm text-gray-700">{item.label}</span>
-                                                <input type="checkbox" checked={commSettings[item.key as keyof typeof commSettings] as boolean} onChange={e => setCommSettings({ ...commSettings, [item.key]: e.target.checked })} className="w-4 h-4 text-primary rounded focus:ring-primary" />
+                                            <label key={item.key} className="flex items-center justify-between p-3 bg-muted rounded-design-control cursor-pointer hover:bg-accent transition-colors">
+                                                <span className="text-sm text-secondary-foreground">{item.label}</span>
+                                                <input type="checkbox" checked={commSettings[item.key as keyof typeof commSettings] as boolean} onChange={e => setCommSettings({ ...commSettings, [item.key]: e.target.checked })} className="w-4 h-4 text-primary-text rounded focus:ring-primary" />
                                             </label>
                                         ))}
                                     </div>
                                 </div>
 
                                 <div>
-                                    <h3 className="text-sm font-semibold text-gray-900 mb-3">{t('automation')}</h3>
-                                    <label className="flex items-start justify-between p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
+                                    <h3 className="text-sm font-semibold text-foreground mb-3">{t('automation')}</h3>
+                                    <label className="flex items-start justify-between p-3 bg-muted rounded-design-control cursor-pointer hover:bg-accent transition-colors">
                                         <div className="flex-1 pr-4">
-                                            <span className="text-sm text-gray-700 block">{t('autoConfirmLessonRequests')}</span>
-                                            <span className="text-xs text-gray-500">{t('automaticallyAcceptLessonRequestsFromExistingStudents')}</span>
+                                            <span className="text-sm text-secondary-foreground block">{t('autoConfirmLessonRequests')}</span>
+                                            <span className="text-xs text-muted-foreground">{t('automaticallyAcceptLessonRequestsFromExistingStudents')}</span>
                                         </div>
-                                        <input type="checkbox" checked={commSettings.auto_confirm_lessons} onChange={e => setCommSettings({ ...commSettings, auto_confirm_lessons: e.target.checked })} className="w-4 h-4 text-primary rounded focus:ring-primary mt-0.5" />
+                                        <input type="checkbox" checked={commSettings.auto_confirm_lessons} onChange={e => setCommSettings({ ...commSettings, auto_confirm_lessons: e.target.checked })} className="w-4 h-4 text-primary-text rounded focus:ring-primary mt-0.5" />
                                     </label>
                                 </div>
 
-                                <div className="pt-4 border-t border-gray-200">
-                                    <button onClick={() => handleSaveSettings('Communication', commSettings)} disabled={loading} className="flex items-center gap-2 px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors font-medium disabled:opacity-50">
+                                <div className="pt-4 border-t border-border">
+                                    <button onClick={() => handleSaveSettings('Communication', commSettings)} disabled={loading} className="flex items-center gap-2 px-6 py-2 bg-primary text-primary-foreground rounded-design-control hover:bg-primary-hover transition-colors font-medium disabled:opacity-50">
                                         {loading ? <><Loader2 className="w-4 h-4 animate-spin" />{t('saving')}</> : <><Save className="w-4 h-4" />{t('saveChanges')}</>}
                                     </button>
                                 </div>
@@ -1016,13 +1016,13 @@ function GeneralSettingsContents() {
                     {/* Appearance Tab */}
                     {activeTab === 'appearance' && (
                         <div className="max-w-2xl">
-                            <h2 className="text-lg font-semibold text-gray-900 mb-6">{t('appearanceSettings')}</h2>
+                            <h2 className="text-lg font-semibold text-foreground mb-6">{t('appearanceSettings')}</h2>
                             <div className="space-y-6">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-3">{t('theme')}</label>
+                                    <label className="block text-sm font-medium text-secondary-foreground mb-3">{t('theme')}</label>
                                     <div className="grid grid-cols-3 gap-3">
                                         {['light', 'dark', 'auto'].map(theme => (
-                                            <button key={theme} onClick={() => setAppearanceSettings({ ...appearanceSettings, theme })} className={`p-4 border-2 rounded-lg capitalize transition-all text-sm font-medium ${appearanceSettings.theme === theme ? 'border-primary bg-orange-50 text-primary' : 'border-gray-200 hover:border-gray-300 text-gray-700'}`}>
+                                            <button key={theme} onClick={() => setAppearanceSettings({ ...appearanceSettings, theme })} className={`p-4 border-2 rounded-design-control capitalize transition-all text-sm font-medium ${appearanceSettings.theme === theme ? 'border-primary bg-orange-50 text-primary-text' : 'border-border hover:border-input text-secondary-foreground'}`}>
                                                 {theme === 'light' ? t('themeLight') : theme === 'dark' ? t('themeDark') : t('themeAuto')}
                                                 {appearanceSettings.theme === theme && <Check className="w-4 h-4 mx-auto mt-2" />}
                                             </button>
@@ -1031,8 +1031,8 @@ function GeneralSettingsContents() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">{t('fontSize')}</label>
-                                    <select value={appearanceSettings.font_size} onChange={e => setAppearanceSettings({ ...appearanceSettings, font_size: e.target.value })} className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('fontSize')}</label>
+                                    <select value={appearanceSettings.font_size} onChange={e => setAppearanceSettings({ ...appearanceSettings, font_size: e.target.value })} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
                                         <option value="small">{t('small')}</option>
                                         <option value="medium">{t('medium')}</option>
                                         <option value="large">{t('large')}</option>
@@ -1040,8 +1040,8 @@ function GeneralSettingsContents() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-3">{t('primaryColor')}</label>
-                                    <p className="text-xs text-gray-500 mb-4">{t('chooseYourPreferredAccentColorForButtonsLinksAndHighlights')}</p>
+                                    <label className="block text-sm font-medium text-secondary-foreground mb-3">{t('primaryColor')}</label>
+                                    <p className="text-xs text-muted-foreground mb-4">{t('chooseYourPreferredAccentColorForButtonsLinksAndHighlights')}</p>
                                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                         {[
                                             { value: 'orange', color: '#F39C12', name: t('colorOrange') },
@@ -1053,27 +1053,27 @@ function GeneralSettingsContents() {
                                             { value: 'indigo', color: '#34495E', name: t('colorIndigo') },
                                             { value: 'pink', color: '#EC7063', name: t('colorPink') }
                                         ].map(scheme => (
-                                            <button key={scheme.value} type="button" onClick={() => { const s = { ...appearanceSettings, color_scheme: scheme.value }; setAppearanceSettings(s); handleSaveSettings('Appearance', s); }} className={`p-3 border-2 rounded-lg transition-all hover:scale-105 ${appearanceSettings.color_scheme === scheme.value ? 'border-gray-900 shadow-md' : 'border-gray-200 hover:border-gray-400'}`}>
+                                            <button key={scheme.value} type="button" onClick={() => { const s = { ...appearanceSettings, color_scheme: scheme.value }; setAppearanceSettings(s); handleSaveSettings('Appearance', s); }} className={`p-3 border-2 rounded-design-control transition-all hover:scale-105 ${appearanceSettings.color_scheme === scheme.value ? 'border-gray-900 shadow-design' : 'border-border hover:border-gray-400'}`}>
                                                 <div className="w-12 h-12 rounded-full mx-auto mb-2 shadow-inner border-2 border-white" style={{ backgroundColor: scheme.color }}></div>
-                                                <p className="text-xs font-semibold text-gray-900">{scheme.name}</p>
-                                                {appearanceSettings.color_scheme === scheme.value && <div className="mt-1"><Check className="w-4 h-4 mx-auto text-gray-900" /></div>}
+                                                <p className="text-xs font-semibold text-foreground">{scheme.name}</p>
+                                                {appearanceSettings.color_scheme === scheme.value && <div className="mt-1"><Check className="w-4 h-4 mx-auto text-foreground" /></div>}
                                             </button>
                                         ))}
                                     </div>
                                 </div>
 
                                 <div>
-                                    <label className="flex items-start justify-between p-3 bg-gray-50 rounded-lg cursor-pointer hover:bg-gray-100 transition-colors">
+                                    <label className="flex items-start justify-between p-3 bg-muted rounded-design-control cursor-pointer hover:bg-accent transition-colors">
                                         <div className="flex-1 pr-4">
-                                            <span className="text-sm text-gray-700 block">{t('compactMode')}</span>
-                                            <span className="text-xs text-gray-500">{t('reduceSpacingForMoreContent')}</span>
+                                            <span className="text-sm text-secondary-foreground block">{t('compactMode')}</span>
+                                            <span className="text-xs text-muted-foreground">{t('reduceSpacingForMoreContent')}</span>
                                         </div>
-                                        <input type="checkbox" checked={appearanceSettings.compact_mode} onChange={e => setAppearanceSettings({ ...appearanceSettings, compact_mode: e.target.checked })} className="w-4 h-4 text-primary rounded focus:ring-primary mt-0.5" />
+                                        <input type="checkbox" checked={appearanceSettings.compact_mode} onChange={e => setAppearanceSettings({ ...appearanceSettings, compact_mode: e.target.checked })} className="w-4 h-4 text-primary-text rounded focus:ring-primary mt-0.5" />
                                     </label>
                                 </div>
 
-                                <div className="pt-4 border-t border-gray-200">
-                                    <button onClick={() => handleSaveSettings('Appearance', appearanceSettings)} disabled={loading} className="flex items-center gap-2 px-6 py-2 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors font-medium disabled:opacity-50">
+                                <div className="pt-4 border-t border-border">
+                                    <button onClick={() => handleSaveSettings('Appearance', appearanceSettings)} disabled={loading} className="flex items-center gap-2 px-6 py-2 bg-primary text-primary-foreground rounded-design-control hover:bg-primary-hover transition-colors font-medium disabled:opacity-50">
                                         {loading ? <><Loader2 className="w-4 h-4 animate-spin" />{t('saving')}</> : <><Save className="w-4 h-4" />{t('saveChanges')}</>}
                                     </button>
                                 </div>
@@ -1084,13 +1084,13 @@ function GeneralSettingsContents() {
                     {/* Technical Tab (Admin only) */}
                     {activeTab === 'technical' && currentUser?.role === 'admin' && (
                         <div className="max-w-3xl">
-                            <h2 className="text-lg font-semibold text-gray-900 mb-6">{t('serverTechnicalSettings')}</h2>
-                            <div className="flex flex-wrap gap-1 border-b border-gray-200 mb-6" role="tablist" aria-label="Technik">
+                            <h2 className="text-lg font-semibold text-foreground mb-6">{t('serverTechnicalSettings')}</h2>
+                            <div className="flex flex-wrap gap-1 border-b border-border mb-6" role="tablist" aria-label="Technik">
                                 {([{ id: 'mail', label: 'Mail-Server' }, { id: 'caldav', label: 'CalDAV Kalender' }, { id: 'ha', label: 'Home Assistant API' }, { id: 'billing', label: billingT('tab') }, { id: 'payments', label: 'Zahlungsabgleich' }] as const).map(tab => (
                                     <button key={tab.id} type="button" role="tab" id={`technical-tab-${tab.id}`}
                                         aria-selected={technicalTab === tab.id} aria-controls={`technical-panel-${tab.id}`}
                                         onClick={() => setTechnicalTab(tab.id)}
-                                        className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors ${technicalTab === tab.id ? 'border-primary text-primary' : 'border-transparent text-gray-500 hover:text-gray-900'}`}>
+                                        className={`px-4 py-3 text-sm font-semibold border-b-2 transition-colors ${technicalTab === tab.id ? 'border-primary text-primary-text' : 'border-transparent text-muted-foreground hover:text-foreground'}`}>
                                         {tab.label}
                                     </button>
                                 ))}
@@ -1098,24 +1098,24 @@ function GeneralSettingsContents() {
                             <div role="tabpanel" id="technical-panel-mail" aria-labelledby="technical-tab-mail" className={technicalTab === 'mail' ? 'space-y-8' : 'hidden'}>
                                 <div>
                                     <div className="flex items-center gap-2 mb-4">
-                                        <Mail className="w-5 h-5 text-gray-600" />
-                                        <h3 className="font-semibold text-gray-900">{t('smtpConfiguration')}</h3>
+                                        <Mail className="w-5 h-5 text-secondary-foreground" />
+                                        <h3 className="font-semibold text-foreground">{t('smtpConfiguration')}</h3>
                                     </div>
-                                    <div className="space-y-4 bg-gray-50 p-4 rounded-lg">
+                                    <div className="space-y-4 bg-muted p-4 rounded-design-control">
                                         {smtpCanBeRestored && (
-                                            <p className="text-xs text-amber-800 bg-amber-50 rounded-lg p-3">
+                                            <p className="text-xs text-warning bg-warning-soft rounded-design-control p-3">
                                                 Die fehlenden SMTP-Angaben wurden aus dem vorhandenen Manitu-Postfach ergänzt.
                                                 Bitte mit „SMTP-Einstellungen speichern“ dauerhaft übernehmen.
                                             </p>
                                         )}
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                             <div>
-                                                <label className="block text-xs font-medium text-gray-700 mb-1">{t('smtpHost')}</label>
-                                                <input type="text" value={technicalSettings.smtp_host} onChange={e => setTechnicalSettings({ ...technicalSettings, smtp_host: e.target.value })} placeholder="mail.manitu.de" className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                                <label className="block text-xs font-medium text-secondary-foreground mb-1">{t('smtpHost')}</label>
+                                                <input type="text" value={technicalSettings.smtp_host} onChange={e => setTechnicalSettings({ ...technicalSettings, smtp_host: e.target.value })} placeholder="mail.manitu.de" className="w-full px-3 py-2 text-sm border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                                             </div>
                                             <div>
-                                                <label className="block text-xs font-medium text-gray-700 mb-1">{t('port')}</label>
-                                                <select value={technicalSettings.smtp_port} onChange={e => setTechnicalSettings({ ...technicalSettings, smtp_port: e.target.value, smtp_use_tls: e.target.value === '465' ? false : e.target.value === '587' ? true : technicalSettings.smtp_use_tls })} className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                                <label className="block text-xs font-medium text-secondary-foreground mb-1">{t('port')}</label>
+                                                <select value={technicalSettings.smtp_port} onChange={e => setTechnicalSettings({ ...technicalSettings, smtp_port: e.target.value, smtp_use_tls: e.target.value === '465' ? false : e.target.value === '587' ? true : technicalSettings.smtp_use_tls })} className="w-full px-3 py-2 text-sm border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
                                                     <option value="25">25 (Standard)</option>
                                                     <option value="465">465 (SSL)</option>
                                                     <option value="587">587 (TLS)</option>
@@ -1124,85 +1124,85 @@ function GeneralSettingsContents() {
                                             </div>
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-medium text-gray-700 mb-1">{t('usernameEmail')}</label>
-                                            <input type="text" value={technicalSettings.smtp_username} onChange={e => setTechnicalSettings({ ...technicalSettings, smtp_username: e.target.value })} placeholder="musikunterricht@musart.de" className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                            <label className="block text-xs font-medium text-secondary-foreground mb-1">{t('usernameEmail')}</label>
+                                            <input type="text" value={technicalSettings.smtp_username} onChange={e => setTechnicalSettings({ ...technicalSettings, smtp_username: e.target.value })} placeholder="musikunterricht@musart.de" className="w-full px-3 py-2 text-sm border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                                         </div>
                                         <div>
-                                            <label className="block text-xs font-medium text-gray-700 mb-1">{t('password')}</label>
+                                            <label className="block text-xs font-medium text-secondary-foreground mb-1">{t('password')}</label>
                                             <div className="relative">
-                                                <input type={showSmtpPassword ? 'text' : 'password'} value={smtpPasswordEditing || technicalSettings.smtp_password ? technicalSettings.smtp_password : currentUser?.preferences?.technical?.smtp_password_set ? '••••••••' : ''} onFocus={() => setSmtpPasswordEditing(true)} onBlur={() => { if (!technicalSettings.smtp_password) setSmtpPasswordEditing(false) }} onChange={e => setTechnicalSettings({ ...technicalSettings, smtp_password: e.target.value })} autoComplete="new-password" placeholder={currentUser?.preferences?.technical?.smtp_password_set ? '' : t('password')} className="w-full px-3 py-2 pr-10 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
-                                                <p className="text-xs text-gray-500 mt-1">{t('leaveBlankToKeepTheSavedPasswordItIsNotSentBackByTheAPI')}</p>
-                                                <button type="button" onClick={() => setShowSmtpPassword(!showSmtpPassword)} disabled={!technicalSettings.smtp_password} title={technicalSettings.smtp_password ? undefined : 'Gespeicherte Passwörter werden nicht ausgelesen'} className="absolute right-3 top-2.5 text-gray-500 disabled:opacity-40">
+                                                <input type={showSmtpPassword ? 'text' : 'password'} value={smtpPasswordEditing || technicalSettings.smtp_password ? technicalSettings.smtp_password : currentUser?.preferences?.technical?.smtp_password_set ? '••••••••' : ''} onFocus={() => setSmtpPasswordEditing(true)} onBlur={() => { if (!technicalSettings.smtp_password) setSmtpPasswordEditing(false) }} onChange={e => setTechnicalSettings({ ...technicalSettings, smtp_password: e.target.value })} autoComplete="new-password" placeholder={currentUser?.preferences?.technical?.smtp_password_set ? '' : t('password')} className="w-full px-3 py-2 pr-10 text-sm border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                                <p className="text-xs text-muted-foreground mt-1">{t('leaveBlankToKeepTheSavedPasswordItIsNotSentBackByTheAPI')}</p>
+                                                <button type="button" onClick={() => setShowSmtpPassword(!showSmtpPassword)} disabled={!technicalSettings.smtp_password} title={technicalSettings.smtp_password ? undefined : 'Gespeicherte Passwörter werden nicht ausgelesen'} className="absolute right-3 top-2.5 text-muted-foreground disabled:opacity-40">
                                                     {showSmtpPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                                 </button>
                                             </div>
                                         </div>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                             <div>
-                                                <label className="block text-xs font-medium text-gray-700 mb-1">{t('detailFromEmail')}</label>
-                                                <input type="text" inputMode="email" value={technicalSettings.smtp_from_email} onChange={e => setTechnicalSettings({ ...technicalSettings, smtp_from_email: e.target.value })} placeholder="musikunterricht@musart.de" className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                                <label className="block text-xs font-medium text-secondary-foreground mb-1">{t('detailFromEmail')}</label>
+                                                <input type="text" inputMode="email" value={technicalSettings.smtp_from_email} onChange={e => setTechnicalSettings({ ...technicalSettings, smtp_from_email: e.target.value })} placeholder="musikunterricht@musart.de" className="w-full px-3 py-2 text-sm border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
                                             </div>
                                             <div>
-                                                <label className="block text-xs font-medium text-gray-700 mb-1">{t('detailFromName')}</label>
-                                                <input type="text" value={currentUser?.studio?.name ?? ''} readOnly title="Wird unter Einstellungen → Studio festgelegt" className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg bg-gray-100 text-gray-700" />
+                                                <label className="block text-xs font-medium text-secondary-foreground mb-1">{t('detailFromName')}</label>
+                                                <input type="text" value={currentUser?.studio?.name ?? ''} readOnly title="Wird unter Einstellungen → Studio festgelegt" className="w-full px-3 py-2 text-sm border border-border rounded-design-control bg-muted text-secondary-foreground" />
                                             </div>
                                         </div>
-                                        <label className="flex items-center justify-between p-3 bg-white rounded-lg">
-                                            <span className="text-sm text-gray-700">{technicalSettings.smtp_port === '465' ? 'SSL/TLS auf Port 465 automatisch aktiv' : t('detailUseTLSSTARTTLS')}</span>
-                                            <input type="checkbox" checked={technicalSettings.smtp_port === '465' || technicalSettings.smtp_use_tls} disabled={technicalSettings.smtp_port === '465'} onChange={e => setTechnicalSettings({ ...technicalSettings, smtp_use_tls: e.target.checked })} className="w-4 h-4 text-primary rounded focus:ring-primary" />
+                                        <label className="flex items-center justify-between p-3 bg-card rounded-design-control">
+                                            <span className="text-sm text-secondary-foreground">{technicalSettings.smtp_port === '465' ? 'SSL/TLS auf Port 465 automatisch aktiv' : t('detailUseTLSSTARTTLS')}</span>
+                                            <input type="checkbox" checked={technicalSettings.smtp_port === '465' || technicalSettings.smtp_use_tls} disabled={technicalSettings.smtp_port === '465'} onChange={e => setTechnicalSettings({ ...technicalSettings, smtp_use_tls: e.target.checked })} className="w-4 h-4 text-primary-text rounded focus:ring-primary" />
                                         </label>
                                         <div className="pt-2 flex flex-col sm:flex-row gap-2">
                                             <button type="button" onClick={() => handleSaveMailSettings('smtp')} disabled={loading || testingEmail}
-                                                className="flex-1 flex justify-center items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-hover transition-colors font-semibold disabled:opacity-50">
+                                                className="flex-1 flex justify-center items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-design-control hover:bg-primary-hover transition-colors font-semibold disabled:opacity-50">
                                                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                                                 SMTP-Einstellungen speichern
                                             </button>
-                                            <button type="button" onClick={handleTestEmail} disabled={testingEmail} className="flex-1 flex justify-center items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-600 rounded-lg hover:bg-indigo-100 transition-colors font-semibold disabled:opacity-50">
+                                            <button type="button" onClick={handleTestEmail} disabled={testingEmail} className="flex-1 flex justify-center items-center gap-2 px-4 py-2 bg-information-soft text-information rounded-design-control hover:bg-information-soft transition-colors font-semibold disabled:opacity-50">
                                                 {testingEmail ? <><Loader2 className="w-4 h-4 animate-spin" />{t('detailSendingTestEmail')}</> : <><Mail className="w-4 h-4" />{t('detailTestConnection')}</>}
                                             </button>
                                         </div>
                                     </div>
                                 </div>
 
-                                <div className="pt-6 border-t border-gray-200">
+                                <div className="pt-6 border-t border-border">
                                     <div className="flex items-center gap-2 mb-4">
-                                        <Mail className="w-5 h-5 text-gray-600" />
-                                        <h3 className="font-semibold text-gray-900">IMAP – E-Mail-Empfang</h3>
+                                        <Mail className="w-5 h-5 text-secondary-foreground" />
+                                        <h3 className="font-semibold text-foreground">IMAP – E-Mail-Empfang</h3>
                                     </div>
-                                    <div className="space-y-4 bg-gray-50 p-4 rounded-lg">
-                                        <p className="text-xs text-gray-500">
+                                    <div className="space-y-4 bg-muted p-4 rounded-design-control">
+                                        <p className="text-xs text-muted-foreground">
                                             Postfach für den späteren Nachrichten-Client. Der Verbindungstest meldet sich nur an; keine E-Mail wird geöffnet oder verändert.
                                         </p>
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                             <div>
-                                                <label htmlFor="imap-host" className="block text-xs font-medium text-gray-700 mb-1">IMAP-Server</label>
+                                                <label htmlFor="imap-host" className="block text-xs font-medium text-secondary-foreground mb-1">IMAP-Server</label>
                                                 <input id="imap-host" type="text" autoComplete="off" value={technicalSettings.imap_host}
                                                     onChange={e => setTechnicalSettings({ ...technicalSettings, imap_host: e.target.value })}
                                                     placeholder="mail.manitu.de"
-                                                    className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:border-primary" />
+                                                    className="w-full px-3 py-2 text-sm border border-border rounded-design-control focus:outline-none focus:ring-2 focus:border-primary" />
                                             </div>
                                             <div>
-                                                <label htmlFor="imap-port" className="block text-xs font-medium text-gray-700 mb-1">Port</label>
+                                                <label htmlFor="imap-port" className="block text-xs font-medium text-secondary-foreground mb-1">Port</label>
                                                 <select id="imap-port" value={String(technicalSettings.imap_port)}
                                                     onChange={e => setTechnicalSettings({
                                                         ...technicalSettings, imap_port: e.target.value,
                                                         imap_security: e.target.value === '143' ? 'starttls' : 'ssl',
                                                     })}
-                                                    className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:border-primary">
+                                                    className="w-full px-3 py-2 text-sm border border-border rounded-design-control focus:outline-none focus:ring-2 focus:border-primary">
                                                     <option value="993">993 – SSL/TLS</option>
                                                     <option value="143">143 – STARTTLS</option>
                                                 </select>
                                             </div>
                                         </div>
                                         <div>
-                                            <label htmlFor="imap-username" className="block text-xs font-medium text-gray-700 mb-1">Benutzername (E-Mail-Adresse)</label>
+                                            <label htmlFor="imap-username" className="block text-xs font-medium text-secondary-foreground mb-1">Benutzername (E-Mail-Adresse)</label>
                                             <input id="imap-username" type="text" inputMode="email" autoComplete="username" value={technicalSettings.imap_username}
                                                 onChange={e => setTechnicalSettings({ ...technicalSettings, imap_username: e.target.value })}
                                                 placeholder="musikunterricht@musart.de"
-                                                className="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:border-primary" />
+                                                className="w-full px-3 py-2 text-sm border border-border rounded-design-control focus:outline-none focus:ring-2 focus:border-primary" />
                                         </div>
                                         <div>
-                                            <label htmlFor="imap-password" className="block text-xs font-medium text-gray-700 mb-1">Postfach-Passwort</label>
+                                            <label htmlFor="imap-password" className="block text-xs font-medium text-secondary-foreground mb-1">Postfach-Passwort</label>
                                             <div className="relative">
                                                 <input id="imap-password" type={showImapPassword ? 'text' : 'password'} autoComplete="new-password"
                                                     value={imapPasswordEditing || technicalSettings.imap_password ? technicalSettings.imap_password : currentUser?.preferences?.technical?.imap_password_set ? '••••••••' : ''}
@@ -1210,27 +1210,27 @@ function GeneralSettingsContents() {
                                                     onBlur={() => { if (!technicalSettings.imap_password) setImapPasswordEditing(false) }}
                                                     onChange={e => setTechnicalSettings({ ...technicalSettings, imap_password: e.target.value })}
                                                     placeholder={currentUser?.preferences?.technical?.imap_password_set ? '' : 'Postfach-Passwort eingeben'}
-                                                    className="w-full px-3 py-2 pr-10 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:border-primary" />
+                                                    className="w-full px-3 py-2 pr-10 text-sm border border-border rounded-design-control focus:outline-none focus:ring-2 focus:border-primary" />
                                                 <button type="button" onClick={() => setShowImapPassword(!showImapPassword)}
                                                     disabled={!technicalSettings.imap_password}
                                                     title={technicalSettings.imap_password ? undefined : 'Gespeicherte Passwörter werden nicht ausgelesen'}
                                                     aria-label={showImapPassword ? 'Passwort verbergen' : 'Passwort anzeigen'}
-                                                    className="absolute right-3 top-2.5 text-gray-500">
+                                                    className="absolute right-3 top-2.5 text-muted-foreground">
                                                     {showImapPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                                                 </button>
                                             </div>
-                                            <p className="text-xs text-gray-500 mt-1">Leer lassen, um das bereits gespeicherte Passwort beizubehalten. Es wird nicht an den Browser zurückgegeben.</p>
+                                            <p className="text-xs text-muted-foreground mt-1">Leer lassen, um das bereits gespeicherte Passwort beizubehalten. Es wird nicht an den Browser zurückgegeben.</p>
                                         </div>
                                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-                                            <span className="text-xs text-gray-500">Verschlüsselung: {technicalSettings.imap_security === 'starttls' ? 'STARTTLS' : 'SSL/TLS'} (verpflichtend)</span>
+                                            <span className="text-xs text-muted-foreground">Verschlüsselung: {technicalSettings.imap_security === 'starttls' ? 'STARTTLS' : 'SSL/TLS'} (verpflichtend)</span>
                                             <div className="flex flex-wrap gap-2">
                                                 <button type="button" onClick={() => handleSaveMailSettings('imap')} disabled={loading || testingImap}
-                                                    className="flex justify-center items-center gap-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-primary-hover font-semibold text-sm disabled:opacity-50">
+                                                    className="flex justify-center items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-design-control hover:bg-primary-hover font-semibold text-sm disabled:opacity-50">
                                                     {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                                                     IMAP-Einstellungen speichern
                                                 </button>
                                                 <button type="button" onClick={handleTestImap} disabled={testingImap || loading}
-                                                    className="flex justify-center items-center gap-2 px-4 py-2 bg-indigo-50 text-indigo-600 rounded-lg hover:bg-indigo-100 font-semibold text-sm disabled:opacity-50">
+                                                    className="flex justify-center items-center gap-2 px-4 py-2 bg-information-soft text-information rounded-design-control hover:bg-information-soft font-semibold text-sm disabled:opacity-50">
                                                     {testingImap ? <Loader2 className="w-4 h-4 animate-spin" /> : <Server className="w-4 h-4" />}
                                                     {testingImap ? 'IMAP-Verbindung wird geprüft …' : 'IMAP-Verbindung testen'}
                                                 </button>
@@ -1257,14 +1257,14 @@ function GeneralSettingsContents() {
                     {/* Maintenance Tab (Admin only) */}
                     {activeTab === 'maintenance' && currentUser?.role === 'admin' && (
                         <div className="max-w-3xl">
-                            <h2 className="text-lg font-semibold text-gray-900 mb-6">{t('detailSystemMaintenanceMigration')}</h2>
+                            <h2 className="text-lg font-semibold text-foreground mb-6">{t('detailSystemMaintenanceMigration')}</h2>
                             <div className="space-y-8">
-                                <div className="p-6 bg-blue-50 rounded-2xl border border-blue-100">
+                                <div className="p-6 bg-information-soft rounded-design-group border border-information/30">
                                     <div className="flex items-start gap-4">
-                                        <div className="p-3 bg-blue-100 rounded-xl text-blue-600"><Server className="w-6 h-6" /></div>
+                                        <div className="p-3 bg-information-soft rounded-design-control text-information"><Server className="w-6 h-6" /></div>
                                         <div className="flex-1">
-                                            <h3 className="text-lg font-bold text-blue-900 mb-1">Verschlüsselte Datensicherung</h3>
-                                            <p className="text-sm text-blue-700">Datensicherung und Wiederherstellung erfolgen aus Sicherheitsgründen ausschließlich über den administrativen Serverzugang. Die Sicherung enthält die Datenbank, Dateien und Serverkonfiguration. Der bisherige unverschlüsselte ZIP-Export ist deaktiviert.</p>
+                                            <h3 className="text-lg font-bold text-information mb-1">Verschlüsselte Datensicherung</h3>
+                                            <p className="text-sm text-information">Datensicherung und Wiederherstellung erfolgen aus Sicherheitsgründen ausschließlich über den administrativen Serverzugang. Die Sicherung enthält die Datenbank, Dateien und Serverkonfiguration. Der bisherige unverschlüsselte ZIP-Export ist deaktiviert.</p>
                                         </div>
                                     </div>
                                 </div>
@@ -1279,7 +1279,7 @@ function GeneralSettingsContents() {
 
 export default function GeneralSettingsPage() {
     return (
-        <Suspense fallback={<div className="p-6 text-gray-500">…</div>}>
+        <Suspense fallback={<div className="p-6 text-muted-foreground">…</div>}>
             <GeneralSettingsContents />
         </Suspense>
     )

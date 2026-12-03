@@ -145,12 +145,12 @@ export default function UpdateBanner() {
 
                         {/* One-click update */}
                         {updateState === 'success' ? (
-                            <span className="flex items-center gap-1 text-xs font-semibold text-green-300">
+                            <span className="flex items-center gap-1 text-xs font-semibold text-success">
                                 <CheckCircle2 className="w-4 h-4" />
                                 Updated!
                             </span>
                         ) : updateState === 'error' ? (
-                            <span className="flex items-center gap-1 text-xs font-semibold text-red-300">
+                            <span className="flex items-center gap-1 text-xs font-semibold text-error">
                                 <AlertTriangle className="w-4 h-4" />
                                 Failed — see output below
                             </span>
@@ -159,7 +159,7 @@ export default function UpdateBanner() {
                                 size="sm"
                                 onClick={handleUpdate}
                                 disabled={isWorking}
-                                className="bg-white text-indigo-700 hover:bg-indigo-50 font-semibold text-xs h-7 px-3 shadow-sm disabled:opacity-60"
+                                className="bg-card text-information hover:bg-information-soft font-semibold text-xs h-7 px-3 shadow-design disabled:opacity-60"
                             >
                                 {isWorking ? (
                                     <>
@@ -187,14 +187,14 @@ export default function UpdateBanner() {
 
                 {/* Release notes (collapsible) */}
                 {showNotes && updateInfo.release_notes && (
-                    <div className="mt-3 text-sm text-indigo-100 bg-indigo-800/40 rounded-lg px-4 py-3 whitespace-pre-wrap leading-relaxed border border-indigo-500/30">
+                    <div className="mt-3 text-sm text-indigo-100 bg-indigo-800/40 rounded-design-control px-4 py-3 whitespace-pre-wrap leading-relaxed border border-indigo-500/30">
                         {updateInfo.release_notes}
                     </div>
                 )}
 
                 {/* Update output (shown after attempt) */}
                 {updateOutput && (
-                    <div className={`mt-3 text-xs font-mono rounded-lg px-4 py-3 whitespace-pre-wrap leading-relaxed max-h-48 overflow-y-auto border ${
+                    <div className={`mt-3 text-xs font-mono rounded-design-control px-4 py-3 whitespace-pre-wrap leading-relaxed max-h-48 overflow-y-auto border ${
                         updateState === 'error'
                             ? 'bg-red-900/40 text-red-200 border-red-500/30'
                             : 'bg-indigo-800/40 text-indigo-100 border-indigo-500/30'

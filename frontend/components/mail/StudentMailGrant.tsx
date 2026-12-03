@@ -25,17 +25,17 @@ export default function StudentMailGrant({studentId}:{studentId:string}) {
         try{await api.put(url,{address:next,confirmed:true});setAddress(next);setSaved(next)}
         catch{setError(true)}finally{setBusy(false)}
     }
-    return <div className="mb-5 rounded-2xl border border-gray-100 bg-gray-50 p-4 space-y-2">
+    return <div className="mb-5 rounded-design-group border border-border bg-muted p-4 space-y-2">
         <h3 className="font-bold text-sm">{t('grantTitle')}</h3>
-        <p className="text-sm text-gray-600">{t('grantHint')}</p>
+        <p className="text-sm text-secondary-foreground">{t('grantHint')}</p>
         {ready&&<div className="flex flex-wrap gap-2 items-center">
-            <select aria-label={t('personalAddress')} className="rounded-xl border bg-white px-3 py-2 text-sm min-w-0" value={address} onChange={e=>setAddress(e.target.value)}>
+            <select aria-label={t('personalAddress')} className="rounded-design-control border bg-card px-3 py-2 text-sm min-w-0" value={address} onChange={e=>setAddress(e.target.value)}>
                 <option value="">{t('chooseAddress')}</option>
                 {[...new Set([...(saved?[saved]:[]),...candidates])].map(a=><option key={a} value={a}>{a}</option>)}
             </select>
             <Button size="sm" disabled={busy||!address||address===saved||!candidates.includes(address)} onClick={()=>save(address)}>{t('grant')}</Button>
             {saved&&<Button size="sm" variant="ghost" disabled={busy} onClick={()=>save('')}>{t('revoke')}</Button>}
         </div>}
-        {error&&<p role="alert" className="text-sm text-red-700">{t('error')}</p>}
+        {error&&<p role="alert" className="text-sm text-error">{t('error')}</p>}
     </div>
 }

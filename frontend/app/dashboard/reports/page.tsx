@@ -20,9 +20,9 @@ export default function ReportsPage() {
             title: tr('reportFinancialSummary'),
             description: tr('reportFinancialSummaryDescription'),
             icon: DollarSign,
-            color: 'bg-green-50',
-            iconColor: 'text-green-600',
-            borderColor: 'border-green-200',
+            color: 'bg-success-soft',
+            iconColor: 'text-success',
+            borderColor: 'border-success/30',
             lastGenerated: 'Today, 9:00 AM'
         },
         {
@@ -30,9 +30,9 @@ export default function ReportsPage() {
             title: tr('reportAttendanceReport'),
             description: tr('reportAttendanceReportDescription'),
             icon: Calendar,
-            color: 'bg-blue-50',
-            iconColor: 'text-blue-600',
-            borderColor: 'border-blue-200',
+            color: 'bg-information-soft',
+            iconColor: 'text-information',
+            borderColor: 'border-information/30',
             lastGenerated: 'Yesterday'
         },
         {
@@ -292,12 +292,12 @@ export default function ReportsPage() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl md:text-4xl font-bold text-gray-900">{tr('reportsAnalytics')}</h1>
-                    <p className="text-sm text-gray-600 mt-1">{tr('exportBusinessInsightsAndPerformanceMetrics')}</p>
+                    <h1 className="workspace-title">{tr('reportsAnalytics')}</h1>
+                    <p className="text-sm text-secondary-foreground mt-1">{tr('exportBusinessInsightsAndPerformanceMetrics')}</p>
                 </div>
-                <div className="flex items-center gap-2 px-3 py-2 bg-blue-50 border border-blue-200 rounded-lg">
-                    <BarChart3 className="w-5 h-5 text-blue-600" />
-                    <span className="text-sm font-medium text-blue-900">{reports.length} Reports Available</span>
+                <div className="flex items-center gap-2 px-3 py-2 bg-information-soft border border-information/30 rounded-design-control">
+                    <BarChart3 className="w-5 h-5 text-information" />
+                    <span className="text-sm font-medium text-information">{reports.length} Reports Available</span>
                 </div>
             </div>
 
@@ -306,19 +306,19 @@ export default function ReportsPage() {
                 {reports.map((report) => (
                     <div
                         key={report.id}
-                        className="bg-white rounded-lg border border-gray-200 p-4 sm:p-5 hover:shadow-md transition-shadow"
+                        className="bg-card rounded-design-control border border-border p-4 sm:p-5 hover:shadow-design transition-shadow"
                     >
                         <div className="flex items-start gap-4">
                             {/* Icon */}
-                            <div className={`w-12 h-12 ${report.color} rounded-lg flex items-center justify-center border ${report.borderColor} shrink-0`}>
+                            <div className={`w-12 h-12 ${report.color} rounded-design-control flex items-center justify-center border ${report.borderColor} shrink-0`}>
                                 <report.icon className={`w-6 h-6 ${report.iconColor}`} />
                             </div>
 
                             {/* Content */}
                             <div className="flex-1 min-w-0">
-                                <h3 className="font-semibold text-gray-900 mb-1">{report.title}</h3>
-                                <p className="text-sm text-gray-600 mb-2">{report.description}</p>
-                                <div className="flex items-center gap-2 text-xs text-gray-500">
+                                <h3 className="font-semibold text-foreground mb-1">{report.title}</h3>
+                                <p className="text-sm text-secondary-foreground mb-2">{report.description}</p>
+                                <div className="flex items-center gap-2 text-xs text-muted-foreground">
                                     <div className="w-1.5 h-1.5 bg-gray-400 rounded-full"></div>
                                     <span>{report.lastGenerated}</span>
                                 </div>
@@ -330,7 +330,7 @@ export default function ReportsPage() {
                             <button
                                 onClick={() => handleDownloadCSV(report.id)}
                                 disabled={downloading === report.id}
-                                className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 disabled:opacity-50 transition-colors"
+                                className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-secondary-foreground bg-muted rounded-design-control hover:bg-accent disabled:opacity-50 transition-colors"
                             >
                                 {downloading === report.id ? (
                                     <>
@@ -348,7 +348,7 @@ export default function ReportsPage() {
                             <button
                                 onClick={() => handleDownloadExcel(report.id)}
                                 disabled={downloading === `${report.id}-excel`}
-                                className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
+                                className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-design-control hover:bg-blue-700 disabled:opacity-50 transition-colors"
                             >
                                 {downloading === `${report.id}-excel` ? (
                                     <>
@@ -366,7 +366,7 @@ export default function ReportsPage() {
                             <button
                                 onClick={() => handleDownloadJSON(report.id)}
                                 disabled={downloading === `${report.id}-json`}
-                                className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+                                className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-design-control hover:bg-indigo-700 disabled:opacity-50 transition-colors"
                             >
                                 {downloading === `${report.id}-json` ? (
                                     <>
@@ -386,38 +386,38 @@ export default function ReportsPage() {
             </div>
 
             {/* Info Card */}
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 sm:p-5 flex items-start gap-4">
-                <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center border border-blue-200 shrink-0">
-                    <Info className="w-5 h-5 text-blue-600" />
+            <div className="bg-information-soft border border-information/30 rounded-design-control p-4 sm:p-5 flex items-start gap-4">
+                <div className="w-10 h-10 bg-information-soft rounded-design-control flex items-center justify-center border border-information/30 shrink-0">
+                    <Info className="w-5 h-5 text-information" />
                 </div>
                 <div className="flex-1 min-w-0">
-                    <h3 className="text-sm font-bold text-blue-900 mb-1">{tr('needCustomReports')}</h3>
-                    <p className="text-sm text-blue-700 leading-relaxed">
+                    <h3 className="text-sm font-bold text-information mb-1">{tr('needCustomReports')}</h3>
+                    <p className="text-sm text-information leading-relaxed">
                         {tr('weReBuildingMoreAdvancedAnalyticsContactSupportToRequestSpecificDataPointsO')}
                     </p>
                 </div>
             </div>
 
             {/* Export Info */}
-            <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
-                <h4 className="text-sm font-semibold text-gray-900 mb-2">{tr('exportFormats')}</h4>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm text-gray-600">
+            <div className="bg-muted border border-border rounded-design-control p-4">
+                <h4 className="text-sm font-semibold text-foreground mb-2">{tr('exportFormats')}</h4>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm text-secondary-foreground">
                     <div className="flex items-start gap-2">
-                        <FileDown className="w-4 h-4 text-gray-400 mt-0.5 shrink-0" />
+                        <FileDown className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
                         <div>
-                            <strong className="text-gray-900">CSV:</strong> {tr('simpleTextFormatCompatibleWithAllSpreadsheetApps')}
+                            <strong className="text-foreground">CSV:</strong> {tr('simpleTextFormatCompatibleWithAllSpreadsheetApps')}
                         </div>
                     </div>
                     <div className="flex items-start gap-2">
-                        <FileSpreadsheet className="w-4 h-4 text-green-600 mt-0.5 shrink-0" />
+                        <FileSpreadsheet className="w-4 h-4 text-success mt-0.5 shrink-0" />
                         <div>
-                            <strong className="text-gray-900">Excel:</strong> {tr('richFormattingWithStyledHeadersAndBorders')}
+                            <strong className="text-foreground">Excel:</strong> {tr('richFormattingWithStyledHeadersAndBorders')}
                         </div>
                     </div>
                     <div className="flex items-start gap-2">
-                        <Braces className="w-4 h-4 text-indigo-500 mt-0.5 shrink-0" />
+                        <Braces className="w-4 h-4 text-information mt-0.5 shrink-0" />
                         <div>
-                            <strong className="text-gray-900">JSON:</strong> {tr('structuredDataForDevelopersAndIntegrations')}
+                            <strong className="text-foreground">JSON:</strong> {tr('structuredDataForDevelopersAndIntegrations')}
                         </div>
                     </div>
                 </div>

@@ -250,7 +250,7 @@ export default function MaterialManager({ close, refreshLibrary, initialMove }: 
         return failures
     }, false)
 
-    return <section aria-label={t('manager')} className="relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border bg-gray-50 text-gray-900">
+    return <section aria-label={t('manager')} className="relative flex h-full min-h-0 min-w-0 flex-col overflow-hidden rounded-design-control border bg-muted text-foreground">
         <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden" onKeyDown={event => {
             const editing = event.target instanceof HTMLElement && !!event.target.closest('input:not([type=checkbox]):not([type=radio]), textarea, select, [contenteditable]')
             if (event.key === 'Escape' && !busy) {
@@ -264,7 +264,7 @@ export default function MaterialManager({ close, refreshLibrary, initialMove }: 
                 event.preventDefault(); remove()
             }
         }}>
-            <header className="flex min-h-12 shrink-0 items-center justify-between border-b bg-white px-3">
+            <header className="flex min-h-12 shrink-0 items-center justify-between border-b bg-card px-3">
                 <h1 className="text-base font-semibold">{t('manager')}</h1>
                 <div className="flex items-center gap-2">
                     {loading && <Loader2 className="size-4 animate-spin" aria-label={t('loadingLibrary')} />}
@@ -277,10 +277,10 @@ export default function MaterialManager({ close, refreshLibrary, initialMove }: 
                     navigate={id => navigate(side, id)} back={() => back(side)} update={patch => updatePane(side, patch)}
                     upload={upload} />)}
             </div>
-            {reports.length > 0 && <div role="status" className="mx-2 mb-1 max-h-24 shrink-0 overflow-y-auto rounded border bg-white p-2 text-sm">
+            {reports.length > 0 && <div role="status" className="mx-2 mb-1 max-h-24 shrink-0 overflow-y-auto rounded border bg-card p-2 text-sm">
                 {reports.map((message, index) => <p key={index}>{message}</p>)}
             </div>}
-            <footer className="flex min-w-0 shrink-0 flex-nowrap gap-1 overflow-x-auto overscroll-x-contain border-t bg-white p-2">
+            <footer className="flex min-w-0 shrink-0 flex-nowrap gap-1 overflow-x-auto overscroll-x-contain border-t bg-card p-2">
                 <input ref={uploadInput} type="file" multiple hidden onChange={event => {
                     if (event.target.files) upload(event.target.files, panes[active].folder)
                     event.target.value = ''
@@ -304,7 +304,7 @@ export default function MaterialManager({ close, refreshLibrary, initialMove }: 
                 <Button className={toolbarButton} variant="outline" disabled={!ready || !movable.length}
                     onClick={remove}><Trash2 className="size-4" />{t('delete')}</Button>
             </footer>
-            {drag.dragging && <div className="pointer-events-none fixed z-50 rounded-lg border border-primary bg-white px-3 py-2 text-sm shadow-lg"
+            {drag.dragging && <div className="pointer-events-none fixed z-50 rounded-design-control border border-primary bg-card px-3 py-2 text-sm shadow-design-raised"
                 style={{ left: Math.min(drag.dragging.x + 12, window.innerWidth - 145), top: Math.max(0, drag.dragging.y - 42) }}>
                 {t('dragCount', { count: drag.dragging.count })}
             </div>}
@@ -312,7 +312,7 @@ export default function MaterialManager({ close, refreshLibrary, initialMove }: 
         {prompt && <MaterialDialog label={prompt.title} close={() => answer(null)}>
             <form onSubmit={event => { event.preventDefault(); if (prompt.initial !== undefined && input.trim()) answer(input.trim()) }}>
                 <h2 className="mb-2 text-base font-semibold">{prompt.title}</h2>
-                {prompt.text && <p className="mb-4 text-sm text-gray-700">{prompt.text}</p>}
+                {prompt.text && <p className="mb-4 text-sm text-secondary-foreground">{prompt.text}</p>}
                 {prompt.initial !== undefined && <input autoFocus aria-label={t('sort_name')} value={input} maxLength={320}
                     className="min-h-11 w-full rounded border px-2" onChange={event => setInput(event.target.value)} />}
                 <div className="mt-4 flex flex-wrap justify-end gap-2">

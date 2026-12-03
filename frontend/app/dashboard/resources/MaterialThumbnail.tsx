@@ -171,7 +171,7 @@ export function MaterialThumbnail({ file, kind, userId, fallback }: {
         }
     }, [key, kind, userId])
     const ready = preview?.key === key
-    return <span ref={element} className="flex h-full min-w-0 w-full items-center justify-center overflow-hidden bg-white">
+    return <span ref={element} className="flex h-full min-w-0 w-full items-center justify-center overflow-hidden bg-card">
         {preview && ready ? <img src={preview.url} alt="" draggable={false} decoding="async" onError={() => setPreview(null)}
             className="block h-full w-full object-contain" /> : fallback}
     </span>

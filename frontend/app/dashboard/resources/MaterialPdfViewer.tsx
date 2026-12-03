@@ -91,7 +91,7 @@ function PdfSheet({ pdf, page, size, scroll, overlay, cache, schedule }: {
     return <div ref={host} data-pdf-page={page} className="relative mx-auto shrink-0 bg-white" style={size}>
         {near && preview?.key === key && <img src={preview.url} alt={t('pdfPage', { page })} draggable={false}
             className="pointer-events-none block h-full w-full max-w-none select-none bg-white" />}
-        {error && <p role="alert" className="absolute left-2 top-2 bg-white p-2 text-red-700">{t('pdfOpenError')}</p>}
+        {error && <p role="alert" className="absolute left-2 top-2 bg-media-panel p-2 text-media-error">{t('pdfOpenError')}</p>}
         {overlay}
     </div>
 }
@@ -293,7 +293,7 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
         setZoom(1)
     }
     const gestures = useMaterialPdfGestures(scroll, zoom, changeZoom, audioControls, marks.drawingActive)
-    const content = <div ref={fullscreen} className="relative h-full w-full overflow-hidden overscroll-none bg-neutral-900">
+    const content = <div ref={fullscreen} className="relative h-full w-full overflow-hidden overscroll-none bg-media-stage">
         <div ref={scroll} tabIndex={0}
             onScroll={onScroll}
             onKeyDown={event => {
@@ -307,7 +307,7 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
             onClick={event => {
                 if (tools && !marks.drawingActive && !(event.target instanceof Element && event.target.closest('form,input,button,select'))) setTools(false)
             }}>
-            {error ? <p role="alert" className="p-5 text-white">{t('pdfOpenError')}</p>
+            {error ? <p role="alert" className="p-5 text-media-stage-text">{t('pdfOpenError')}</p>
                 : pdf && bounds.width > 0 && bounds.height > 0
                     ? <div className="flex w-max min-w-full flex-col gap-2">
                         {dimensions.map((base, index) => {
@@ -318,9 +318,9 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
                                 cache={pageCache} schedule={renderQueue} overlay={marks.overlay(index + 1)} />
                         })}
                     </div>
-                    : <span role="status" className="absolute left-4 top-4 text-white">{t('loadingLibrary')}</span>}
+                    : <span role="status" className="absolute left-4 top-4 text-media-stage-text">{t('loadingLibrary')}</span>}
         </div>
-        <div className="absolute left-2 top-2 flex items-center gap-1 rounded-lg bg-slate-800 p-1 text-white [&_button]:h-12 [&_button]:w-12 [&_button]:text-white [&_button]:hover:bg-slate-600 [&_button]:hover:text-white">
+        <div className="absolute left-2 top-2 flex items-center gap-1 rounded-lg bg-media-panel p-1 text-media-text [&_button]:h-12 [&_button]:w-12 [&_button]:text-media-control-text [&_button]:hover:bg-media-hover [&_button]:hover:text-media-control-text">
             <Button variant="ghost" size="icon" aria-label={t('closeWindow')} onClick={() => void closeViewer()}><LogOut className="size-5 -scale-x-100" /></Button>
             <Button variant="ghost" size="icon" aria-label={t('pdfTools')} aria-expanded={tools} onClick={() => { if (tools) marks.hideTools(); setTools(!tools) }}>
                 {tools ? <X className="size-5" /> : <SlidersHorizontal className="size-5" />}
@@ -331,9 +331,9 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
                 {immersive.fullscreen ? <Minimize className="size-6" /> : <Maximize className="size-6" />}
             </Button>}
         </div>
-        {tools && <div className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 flex w-max max-w-[98%] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-xl border border-slate-500 bg-slate-800 p-2 text-white shadow-xl [&_button]:min-h-12 [&_button]:text-base [&_button]:text-white [&_button]:hover:bg-slate-600 [&_button]:hover:text-white [&_button]:bg-slate-700 [&_select]:min-h-10">
+        {tools && <div className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 flex w-max max-w-[98%] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-xl border border-media-border bg-media-panel p-2 text-media-text shadow-xl [&_button]:min-h-12 [&_button]:text-base [&_button]:text-media-control-text [&_button]:hover:bg-media-hover [&_button]:hover:text-media-control-text [&_button]:bg-media-control [&_select]:min-h-10">
             <Button variant="ghost" size="icon" aria-label={t('previousPage')} disabled={page === 1} onClick={() => changePage(-1)}><ChevronLeft className="size-5" /></Button>
-            <select aria-label={t('pdfPage', { page })} className="rounded border border-slate-500 bg-slate-700 p-2 text-white" value={page} onChange={event => goToPage(Number(event.target.value))}>
+            <select aria-label={t('pdfPage', { page })} className="rounded border border-media-border bg-media-control p-2 text-media-text" value={page} onChange={event => goToPage(Number(event.target.value))}>
                 {Array.from({ length: pdf?.numPages ?? 1 }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1} / {pdf?.numPages ?? 1}</option>)}
             </select>
             <Button variant="ghost" size="icon" aria-label={t('nextPage')} disabled={page >= (pdf?.numPages ?? 1)} onClick={() => changePage(1)}><ChevronRight className="size-5" /></Button>
@@ -346,7 +346,7 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
     </div>
     if (embedded) return content
     return <dialog ref={dialog} aria-label={file.title}
-        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden overscroll-none border-0 bg-neutral-900 p-0 text-white backdrop:bg-neutral-900"
+        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden overscroll-none border-0 bg-media-stage p-0 text-media-stage-text backdrop:bg-media-stage"
         onCancel={event => { event.preventDefault(); void closeViewer() }}
         onKeyDown={event => {
             if (event.key === 'Escape') { event.preventDefault(); void closeViewer() }

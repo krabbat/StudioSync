@@ -100,14 +100,14 @@ export default function ICloudSyncPanel({ enabled, syncCalendarUrl }: { enabled:
     const archived = rows.filter(item => item.dismissed)
     const archiveButton = (item: LinkedSeries) => <button type="button" disabled={noticeBusy !== null}
         onClick={() => void notice(item, 'dismiss')} title="Meldung archivieren" aria-label={'Meldung archivieren: ' + item.title}
-        className="inline-flex items-center gap-1 text-xs text-gray-600 rounded border border-gray-300 px-2 py-1 bg-white"><Archive className="h-3.5 w-3.5" /> Archivieren</button>
+        className="inline-flex items-center gap-1 text-xs text-secondary-foreground rounded border border-input px-2 py-1 bg-card"><Archive className="h-3.5 w-3.5" /> Archivieren</button>
 
     return (
-        <div className="mt-5 space-y-4 border-t border-gray-200 pt-5">
+        <div className="mt-5 space-y-4 border-t border-border pt-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h4 className="text-sm font-semibold text-gray-900">Bidirektionaler Unterrichtskalender</h4>
-                    <p className="mt-1 text-xs text-gray-500">
+                    <h4 className="text-sm font-semibold text-foreground">Bidirektionaler Unterrichtskalender</h4>
+                    <p className="mt-1 text-xs text-muted-foreground">
                         Hier werden Schülerzuordnungen und Konflikte verwaltet. Den manuellen Abgleich
                         startest du im Terminkalender direkt neben „Drucken“.
                     </p>
@@ -115,11 +115,11 @@ export default function ICloudSyncPanel({ enabled, syncCalendarUrl }: { enabled:
             </div>
 
             {last && (
-                <div className="rounded-lg border border-gray-200 bg-white p-3 text-sm">
-                    <p className="flex items-center gap-2 font-semibold text-gray-800">
-                        <CheckCircle2 className="h-4 w-4 text-green-600" /> Letzter Abgleich
+                <div className="rounded-design-control border border-border bg-card p-3 text-sm">
+                    <p className="flex items-center gap-2 font-semibold text-foreground">
+                        <CheckCircle2 className="h-4 w-4 text-success" /> Letzter Abgleich
                     </p>
-                    <p className="mt-1 text-gray-600">
+                    <p className="mt-1 text-secondary-foreground">
                         {last.imported} importiert · {last.exported} exportiert · {last.cancelled ?? 0} als abgesagt erhalten ·
                         {' '}{last.unassigned} nicht zugeordnet · {last.conflicts} Konflikte
                     </p>
@@ -127,24 +127,24 @@ export default function ICloudSyncPanel({ enabled, syncCalendarUrl }: { enabled:
             )}
 
             {enabled && <ICloudHistoryPanel students={students} studentsLoading={studentsLoading} studentsError={studentsError} syncCalendarUrl={syncCalendarUrl} />}
-            <details className="space-y-3 rounded-lg border border-gray-200 p-3">
-                <summary className="cursor-pointer text-sm font-semibold text-gray-700">Synchronisationsmeldungen ({pending.length + problems.length})</summary>
+            <details className="space-y-3 rounded-design-control border border-border p-3">
+                <summary className="cursor-pointer text-sm font-semibold text-secondary-foreground">Synchronisationsmeldungen ({pending.length + problems.length})</summary>
             {pending.length > 0 && (
                 <div className="space-y-3">
-                    <p className="text-sm font-semibold text-amber-800">
+                    <p className="text-sm font-semibold text-warning">
                         Schülerzuordnung erforderlich ({pending.length})
                     </p>
                     {pending.map(item => (
-                        <div key={item.id} className="space-y-2 rounded-lg border border-amber-200 bg-amber-50 p-3">
+                        <div key={item.id} className="space-y-2 rounded-design-control border border-warning/30 bg-warning-soft p-3">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <p className="text-sm font-semibold text-gray-900">{item.title || 'Ohne Titel'}</p>{archiveButton(item)}
+                                <p className="text-sm font-semibold text-foreground">{item.title || 'Ohne Titel'}</p>{archiveButton(item)}
                             </div>
-                            <p className="text-xs text-gray-600">{item.uid}</p>
+                            <p className="text-xs text-secondary-foreground">{item.uid}</p>
                             <div className="flex flex-wrap gap-2">
                                 <select value={choices[item.id] || ''}
                                     onChange={e => setChoices(previous => ({ ...previous, [item.id]: e.target.value }))}
                                     aria-label={'Schüler für ' + item.title}
-                                    className="min-w-48 flex-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm">
+                                    className="min-w-48 flex-1 rounded-design-control border border-border bg-card px-3 py-2 text-sm">
                                     <option value="">Schüler auswählen</option>
                                     {students.map(student => (
                                         <option key={student.id} value={student.id}>{student.name}</option>
@@ -152,7 +152,7 @@ export default function ICloudSyncPanel({ enabled, syncCalendarUrl }: { enabled:
                                 </select>
                                 <button type="button" onClick={() => void assign(item.id)}
                                     disabled={assigning !== null || !choices[item.id]}
-                                    className="inline-flex items-center gap-2 rounded-lg bg-primary px-3 py-2 text-sm font-semibold text-white disabled:opacity-50">
+                                    className="inline-flex items-center gap-2 rounded-design-control bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">
                                     {assigning === item.id && <Loader2 className="h-4 w-4 animate-spin" />}
                                     Zuordnen
                                 </button>
@@ -163,7 +163,7 @@ export default function ICloudSyncPanel({ enabled, syncCalendarUrl }: { enabled:
             )}
 
             {problems.length > 0 && (
-                <div className="rounded-lg border border-orange-200 bg-orange-50 p-3 text-xs text-orange-800">
+                <div className="rounded-design-control border border-orange-200 bg-orange-50 p-3 text-xs text-orange-800">
                     <p className="flex items-center gap-2 font-semibold">
                         <AlertTriangle className="h-4 w-4" /> Kalenderkonflikte
                     </p>
@@ -176,12 +176,12 @@ export default function ICloudSyncPanel({ enabled, syncCalendarUrl }: { enabled:
                                 <div className="flex flex-wrap gap-2">
                                     <button type="button" disabled={resolving !== null || assigning !== null}
                                         onClick={() => void resolve(item.id, 'apple')}
-                                        className="rounded-md border border-orange-300 bg-white px-3 py-1.5 font-semibold disabled:opacity-50">
+                                        className="rounded-md border border-orange-300 bg-card px-3 py-1.5 font-semibold disabled:opacity-50">
                                         Apple übernehmen
                                     </button>
                                     <button type="button" disabled={resolving !== null || assigning !== null}
                                         onClick={() => void resolve(item.id, 'studiosync')}
-                                        className="rounded-md border border-orange-300 bg-white px-3 py-1.5 font-semibold disabled:opacity-50">
+                                        className="rounded-md border border-orange-300 bg-card px-3 py-1.5 font-semibold disabled:opacity-50">
                                         StudioSync übernehmen
                                     </button>
                                 </div>
@@ -191,21 +191,21 @@ export default function ICloudSyncPanel({ enabled, syncCalendarUrl }: { enabled:
                 </div>
             )}
 
-            {pending.length + problems.length === 0 && <p className="text-xs text-gray-500">Keine offenen Meldungen.</p>}
+            {pending.length + problems.length === 0 && <p className="text-xs text-muted-foreground">Keine offenen Meldungen.</p>}
             </details>
-            {archived.length > 0 && <details className="rounded-lg border border-gray-200 p-3 space-y-2">
-                <summary className="cursor-pointer text-sm font-medium text-gray-600">Archivierte Meldungen ({archived.length})</summary>
+            {archived.length > 0 && <details className="rounded-design-control border border-border p-3 space-y-2">
+                <summary className="cursor-pointer text-sm font-medium text-secondary-foreground">Archivierte Meldungen ({archived.length})</summary>
                 {archived.map(item => <div key={item.id} className="flex items-center justify-between gap-2 text-sm border-t pt-2">
-                    <div><strong>{item.title}</strong><p className="text-xs text-gray-500">{item.error}</p></div>
+                    <div><strong>{item.title}</strong><p className="text-xs text-muted-foreground">{item.error}</p></div>
                     <button type="button" disabled={noticeBusy !== null} onClick={() => void notice(item, 'restore')}
                         className="inline-flex items-center gap-1 text-xs rounded border px-2 py-1"><RotateCcw className="h-3.5 w-3.5" /> Wiederherstellen</button>
                 </div>)}
             </details>}
             {enabled && (
-                <div className="flex items-center justify-between gap-2 text-xs text-gray-500">
+                <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
                     <span>{rows.length} verknüpfte Kalender-Serien / Termine</span>
                     <button type="button" onClick={() => void list()}
-                        className="inline-flex items-center gap-1 text-indigo-700 hover:text-indigo-900">
+                        className="inline-flex items-center gap-1 text-information hover:text-information">
                         <RefreshCw className="h-3.5 w-3.5" /> Übersicht aktualisieren
                     </button>
                 </div>

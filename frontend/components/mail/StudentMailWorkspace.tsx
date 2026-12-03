@@ -61,9 +61,9 @@ export default function StudentMailWorkspace(){
                 </div>
                 <button type="button" className="mail-icon" aria-label={t('refresh')} onClick={()=>setRevision(v=>v+1)}><RefreshCw size={17}/></button>
             </div>
-            <div className="flex gap-2 items-center px-3 py-2 border-b"><Search size={16}/><input className="w-full min-w-0 rounded-xl border px-3 py-2 text-sm" aria-label={t('search')} placeholder={t('search')} value={query} onChange={e=>{setQuery(e.target.value);setOffset(0)}}/></div>
+            <div className="flex gap-2 items-center px-3 py-2 border-b"><Search size={16}/><input className="w-full min-w-0 rounded-design-control border px-3 py-2 text-sm" aria-label={t('search')} placeholder={t('search')} value={query} onChange={e=>{setQuery(e.target.value);setOffset(0)}}/></div>
             <div className="mail-list-scroll">
-                {loading?<p className="p-4 text-sm">{t('loading')}</p>:error?<p role="alert" className="p-4 text-sm text-red-700">{t('error')}</p>:!page?.enabled?<p className="p-4 text-sm">{t('notGranted')}</p>:!page.configured?<p className="p-4 text-sm">{t('notConfigured')}</p>:rows.length===0?<p className="p-4 text-sm">{t('empty')}</p>:rows.map(row=>
+                {loading?<p className="p-4 text-sm">{t('loading')}</p>:error?<p role="alert" className="p-4 text-sm text-error">{t('error')}</p>:!page?.enabled?<p className="p-4 text-sm">{t('notGranted')}</p>:!page.configured?<p className="p-4 text-sm">{t('notConfigured')}</p>:rows.length===0?<p className="p-4 text-sm">{t('empty')}</p>:rows.map(row=>
                     <button className={'mail-message-content w-full px-3 py-3 border-b text-left '+(detail?.id===row.id?'bg-primary/10':'')} key={row.id} type="button" onClick={()=>void open(row)}>
                         <div className="mail-message-topline"><span className="mail-message-sender">{row.from}</span><span className="mail-message-date">{date(row.date)}</span></div>
                         <div className="mail-message-subject">{row.subject}</div>
@@ -79,7 +79,7 @@ export default function StudentMailWorkspace(){
                 <div className="mail-reader-title">{t('title')}</div>
                 {mailto&&<a className="mail-secondary-button" href={mailto}>{t(detail?'replyExternal':'writeExternal')}</a>}
             </div>
-            {readError?<p role="alert" className="p-4 text-red-700">{t('error')}</p>:detail?<div className="mail-reader-scroll">
+            {readError?<p role="alert" className="p-4 text-error">{t('error')}</p>:detail?<div className="mail-reader-scroll">
                 <h2 className="mail-reader-subject">{detail.subject}</h2>
                 <div className="mail-reader-from"><div className="mail-sender-details"><strong>{detail.from}</strong><span>{date(detail.date)}</span></div></div>
                 <div className="mail-body-text whitespace-pre-wrap break-words">{reading?t('loading'):detail.body||''}</div>

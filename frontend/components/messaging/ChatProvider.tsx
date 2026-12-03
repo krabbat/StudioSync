@@ -110,11 +110,11 @@ export const ChatProvider: React.FC<ChatProviderProps> = ({ children }) => {
         return (
             <div className="flex w-full h-full items-center justify-center p-8">
                 <div className="text-center max-w-sm">
-                    <p className="text-gray-500 text-sm">{error || tr('unavailable')}</p>
-                    <p className="text-gray-400 text-xs mt-2">
+                    <p className="text-muted-foreground text-sm">{error || tr('unavailable')}</p>
+                    <p className="text-muted-foreground text-xs mt-2">
                         {configurationMissing ? (
                             <>
-                                {tr('configureIntro')} <code className="bg-gray-100 px-1 rounded">STREAM_API_KEY</code> {tr('and')} <code className="bg-gray-100 px-1 rounded">STREAM_API_SECRET</code> {tr('configureOutro')}
+                                {tr('configureIntro')} <code className="bg-muted px-1 rounded">STREAM_API_KEY</code> {tr('and')} <code className="bg-muted px-1 rounded">STREAM_API_SECRET</code> {tr('configureOutro')}
                             </>
                         ) : tr('checkBackend')}
                     </p>

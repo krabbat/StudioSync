@@ -24,8 +24,8 @@ type HASettings = {
 }
 const defaultUrl = 'https://musart.myds.me:8123'
 const defaultTracker = 'device_tracker.peters_iphone'
-const field = 'w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
-const action = 'inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50'
+const field = 'w-full rounded-design-control border border-border bg-card px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
+const action = 'inline-flex items-center justify-center gap-2 rounded-design-control px-4 py-2 text-sm font-semibold disabled:opacity-50'
 
 export default function HomeAssistantConnectionSettings() {
     const { currentUser, setCurrentUser } = useUser()
@@ -92,53 +92,53 @@ export default function HomeAssistantConnectionSettings() {
     const trackerKnown = trackers.some(item => item.entity_id === tracker)
 
     return (
-        <section className="rounded-xl border border-gray-200 bg-white p-5 space-y-4">
+        <section className="rounded-design-control border border-border bg-card p-5 space-y-4">
             <div>
-                <h3 className="text-base font-semibold text-gray-900">Home Assistant API</h3>
-                <p className="mt-1 text-sm text-gray-600">Verbindung zum GPS-Tracker und zu den Unterrichtszonen. StudioSync liest ausschließlich Daten.</p>
+                <h3 className="text-base font-semibold text-foreground">Home Assistant API</h3>
+                <p className="mt-1 text-sm text-secondary-foreground">Verbindung zum GPS-Tracker und zu den Unterrichtszonen. StudioSync liest ausschließlich Daten.</p>
             </div>
-            <div className="space-y-4 rounded-lg bg-gray-50 p-4">
+            <div className="space-y-4 rounded-design-control bg-muted p-4">
                 <div>
-                    <label htmlFor="ha-url" className="block text-xs font-medium text-gray-700 mb-1">Serveradresse (HTTPS)</label>
+                    <label htmlFor="ha-url" className="block text-xs font-medium text-secondary-foreground mb-1">Serveradresse (HTTPS)</label>
                     <input id="ha-url" type="url" value={url} onChange={e => { setUrl(e.target.value); setResult(null) }} disabled={!!busy} className={field} />
                 </div>
                 <div>
-                    <label htmlFor="ha-token" className="block text-xs font-medium text-gray-700 mb-1">Langlebiger Zugriffstoken</label>
+                    <label htmlFor="ha-token" className="block text-xs font-medium text-secondary-foreground mb-1">Langlebiger Zugriffstoken</label>
                     <input id="ha-token" type="password" autoComplete="new-password" value={token}
                         onChange={e => { setToken(e.target.value); setResult(null) }} disabled={!!busy}
                         placeholder={saved.ha_access_token_set ? 'Token gespeichert' : 'Zugriffstoken eingeben'} className={field} />
-                    <p className="mt-1 text-xs text-gray-500">Leer lassen, um den gespeicherten Token beizubehalten. Er wird nicht an den Browser zurückgegeben.</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Leer lassen, um den gespeicherten Token beizubehalten. Er wird nicht an den Browser zurückgegeben.</p>
                 </div>
                 <div>
-                    <label htmlFor="ha-tracker" className="block text-xs font-medium text-gray-700 mb-1">GPS-Tracker</label>
+                    <label htmlFor="ha-tracker" className="block text-xs font-medium text-secondary-foreground mb-1">GPS-Tracker</label>
                     <select id="ha-tracker" value={tracker} onChange={e => setTracker(e.target.value)} disabled={!!busy} className={field}>
                         {!trackerKnown && <option value={tracker}>{tracker || 'Bitte auswählen'}</option>}
                         {trackers.map(item => <option key={item.entity_id} value={item.entity_id}>{item.name} ({item.entity_id})</option>)}
                     </select>
-                    <p className="mt-1 text-xs text-gray-500">Der Verbindungstest lädt die verfügbaren GPS-Tracker und Zonen.</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Der Verbindungstest lädt die verfügbaren GPS-Tracker und Zonen.</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                    <button type="button" onClick={save} disabled={!!busy || !url.trim()} className={action + ' bg-primary text-white'}>
+                    <button type="button" onClick={save} disabled={!!busy || !url.trim()} className={action + ' bg-primary text-primary-foreground'}>
                         {busy === 'save' ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Einstellungen speichern
                     </button>
-                    <button type="button" onClick={checkConnection} disabled={!!busy || dirty} className={action + ' bg-indigo-50 text-indigo-600'}>
+                    <button type="button" onClick={checkConnection} disabled={!!busy || dirty} className={action + ' bg-information-soft text-information'}>
                         {busy === 'test' ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />} Verbindung testen / Zonen abrufen
                     </button>
                 </div>
-                {dirty && <p className="text-xs text-gray-500">Änderungen vor dem Verbindungstest speichern.</p>}
+                {dirty && <p className="text-xs text-muted-foreground">Änderungen vor dem Verbindungstest speichern.</p>}
             </div>
-            {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-            {result && !result.connected && <p role="status" className="text-sm text-amber-800">{result.detail || 'Nicht verbunden.'}</p>}
+            {error && <p role="alert" className="text-sm text-error">{error}</p>}
+            {result && !result.connected && <p role="status" className="text-sm text-warning">{result.detail || 'Nicht verbunden.'}</p>}
             {result?.connected && (
                 <div role="status" className="space-y-3 text-sm">
-                    <p className="font-semibold text-green-700">Verbindung erfolgreich.</p>
-                    <p className="break-all text-gray-600">{result.url}</p>
-                    <p className="text-gray-700">{result.zones?.length || 0} Zonen · {trackers.length} GPS-Tracker</p>
-                    <p className={trackerKnown ? 'text-green-700 text-xs' : 'text-amber-800 text-xs'}>{trackerKnown ? 'Ausgewählter Tracker gefunden.' : 'Ausgewählter Tracker nicht gefunden. Bitte auswählen.'}</p>
+                    <p className="font-semibold text-success">Verbindung erfolgreich.</p>
+                    <p className="break-all text-secondary-foreground">{result.url}</p>
+                    <p className="text-secondary-foreground">{result.zones?.length || 0} Zonen · {trackers.length} GPS-Tracker</p>
+                    <p className={trackerKnown ? 'text-success text-xs' : 'text-warning text-xs'}>{trackerKnown ? 'Ausgewählter Tracker gefunden.' : 'Ausgewählter Tracker nicht gefunden. Bitte auswählen.'}</p>
                     <div>
-                        <h4 className="font-semibold text-gray-800">Zonen</h4>
-                        <ul className="mt-1 grid gap-1 text-xs text-gray-600 sm:grid-cols-2">
-                            {result.zones?.map(zone => <li key={zone.entity_id}>{zone.name} <span className="text-gray-400">({zone.entity_id})</span></li>)}
+                        <h4 className="font-semibold text-foreground">Zonen</h4>
+                        <ul className="mt-1 grid gap-1 text-xs text-secondary-foreground sm:grid-cols-2">
+                            {result.zones?.map(zone => <li key={zone.entity_id}>{zone.name} <span className="text-muted-foreground">({zone.entity_id})</span></li>)}
                         </ul>
                     </div>
                 </div>

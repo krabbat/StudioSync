@@ -111,9 +111,9 @@ const FILTER_GROUPS: { label: string; value: FilterType }[] = [
             {/* Page Header */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl md:text-3xl font-bold text-gray-900 flex items-center gap-3">
-                        <div className="w-10 h-10 bg-primary/10 rounded-xl flex items-center justify-center">
-                            <Bell className="w-5 h-5 text-primary" />
+                    <h1 className="workspace-title flex items-center gap-3">
+                        <div className="w-10 h-10 bg-primary/10 rounded-design-control flex items-center justify-center">
+                            <Bell className="w-5 h-5 text-primary-text" />
                         </div>
                         Notifications
                         {unreadCount > 0 && (
@@ -122,7 +122,7 @@ const FILTER_GROUPS: { label: string; value: FilterType }[] = [
                             </span>
                         )}
                     </h1>
-                    <p className="text-sm text-gray-500 mt-1">{tr('stayUpToDateWithYourStudioActivity')}</p>
+                    <p className="text-sm text-muted-foreground mt-1">{tr('stayUpToDateWithYourStudioActivity')}</p>
                 </div>
 
                 {/* Actions */}
@@ -143,7 +143,7 @@ const FILTER_GROUPS: { label: string; value: FilterType }[] = [
                             variant="outline"
                             size="sm"
                             onClick={handleClearAll}
-                            className="gap-2 text-xs text-red-600 hover:bg-red-50 hover:border-red-200 hover:text-red-700"
+                            className="gap-2 text-xs text-error hover:bg-error-soft hover:border-error/30 hover:text-error"
                         >
                             <Trash2 className="w-4 h-4" />
                             {tr('clearAll')}
@@ -160,13 +160,13 @@ const FILTER_GROUPS: { label: string; value: FilterType }[] = [
                         onClick={() => setFilter(f.value)}
                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors border ${
                             filter === f.value
-                                ? 'bg-primary text-white border-primary shadow-sm'
-                                : 'bg-white text-gray-600 border-gray-200 hover:border-gray-300 hover:text-gray-900'
+                                ? 'bg-primary text-primary-foreground border-primary shadow-design'
+                                : 'bg-card text-secondary-foreground border-border hover:border-input hover:text-foreground'
                         }`}
                     >
                         {f.label}
                         {f.value === 'unread' && unreadCount > 0 && (
-                            <span className={`text-[10px] font-black px-1 rounded ${filter === 'unread' ? 'bg-white/20' : 'bg-red-100 text-red-600'}`}>
+                            <span className={`text-[10px] font-black px-1 rounded ${filter === 'unread' ? 'bg-card/20' : 'bg-error-soft text-error'}`}>
                                 {unreadCount}
                             </span>
                         )}
@@ -177,18 +177,18 @@ const FILTER_GROUPS: { label: string; value: FilterType }[] = [
             {/* Notification List */}
             {loading ? (
                 <div className="flex flex-col items-center justify-center py-20 gap-4">
-                    <Loader2 className="w-8 h-8 text-primary animate-spin" />
-                    <p className="text-sm text-gray-500 font-medium">{tr('loadingNotifications')}</p>
+                    <Loader2 className="w-8 h-8 text-primary-text animate-spin" />
+                    <p className="text-sm text-muted-foreground font-medium">{tr('loadingNotifications')}</p>
                 </div>
             ) : grouped.length === 0 ? (
-                <div className="bg-white border border-gray-200 rounded-2xl p-16 text-center">
-                    <div className="w-16 h-16 bg-gray-100 rounded-2xl flex items-center justify-center mx-auto mb-4 text-3xl">
+                <div className="bg-card border border-border rounded-design-group p-16 text-center">
+                    <div className="w-16 h-16 bg-muted rounded-design-group flex items-center justify-center mx-auto mb-4 text-3xl">
                         🔔
                     </div>
-                    <h3 className="text-lg font-bold text-gray-900 mb-1">
+                    <h3 className="text-lg font-bold text-foreground mb-1">
                         {filter === 'unread' ? tr('allCaughtUp') : tr('noNotifications')}
                     </h3>
-                    <p className="text-sm text-gray-500">
+                    <p className="text-sm text-muted-foreground">
                         {filter === 'unread'
                             ? tr('noUnread')
                             : filter === 'all'
@@ -202,8 +202,8 @@ const FILTER_GROUPS: { label: string; value: FilterType }[] = [
                         <div key={group.label}>
                             {/* Date header */}
                             <div className="flex items-center gap-3 mb-3">
-                                <span className="text-xs font-bold text-gray-500 uppercase tracking-widest">{group.label}</span>
-                                <div className="flex-1 h-px bg-gray-100" />
+                                <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{group.label}</span>
+                                <div className="flex-1 h-px bg-muted" />
                             </div>
 
                             {/* Notification cards */}
@@ -217,10 +217,10 @@ const FILTER_GROUPS: { label: string; value: FilterType }[] = [
                                             key={n.id}
                                             onClick={() => handleClick(n)}
                                             className={`
-                                                group relative flex gap-4 p-4 rounded-xl border transition-all cursor-pointer
+                                                group relative flex gap-4 p-4 rounded-design-control border transition-all cursor-pointer
                                                 ${!n.read
-                                                    ? 'bg-blue-50/40 border-blue-100 hover:bg-blue-50/70 hover:border-blue-200'
-                                                    : 'bg-white border-gray-100 hover:border-gray-200 hover:bg-gray-50/50'
+                                                    ? 'bg-information-soft/40 border-information/30 hover:bg-information-soft/70 hover:border-information/30'
+                                                    : 'bg-card border-border hover:border-border hover:bg-accent/50'
                                                 }
                                             `}
                                         >
@@ -230,7 +230,7 @@ const FILTER_GROUPS: { label: string; value: FilterType }[] = [
                                             )}
 
                                             {/* Icon */}
-                                            <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 text-lg ${meta.color}`}>
+                                            <div className={`w-10 h-10 rounded-design-control flex items-center justify-center flex-shrink-0 text-lg ${meta.color}`}>
                                                 {meta.emoji}
                                             </div>
 
@@ -238,7 +238,7 @@ const FILTER_GROUPS: { label: string; value: FilterType }[] = [
                                             <div className="flex-1 min-w-0 pr-4">
                                                 <div className="flex items-start justify-between gap-2 flex-wrap">
                                                     <div className="flex items-center gap-2 flex-wrap">
-                                                        <p className={`text-sm leading-snug ${!n.read ? 'font-bold text-gray-900' : 'font-semibold text-gray-800'}`}>
+                                                        <p className={`text-sm leading-snug ${!n.read ? 'font-bold text-foreground' : 'font-semibold text-foreground'}`}>
                                                             {n.title}
                                                         </p>
                                                         <span className={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full ${meta.color}`}>
@@ -246,13 +246,13 @@ const FILTER_GROUPS: { label: string; value: FilterType }[] = [
                                                         </span>
                                                     </div>
                                                 </div>
-                                                <p className="text-sm text-gray-600 mt-1 leading-relaxed">{n.message}</p>
+                                                <p className="text-sm text-secondary-foreground mt-1 leading-relaxed">{n.message}</p>
                                                 <div className="flex items-center gap-3 mt-2">
-                                                    <span className="text-[11px] text-gray-400 font-medium">{n.time_ago}</span>
+                                                    <span className="text-[11px] text-muted-foreground font-medium">{n.time_ago}</span>
                                                     <span className="text-[11px] text-gray-300">•</span>
-                                                    <span className="text-[11px] text-gray-400">{formatDate(n.created_at)}</span>
+                                                    <span className="text-[11px] text-muted-foreground">{formatDate(n.created_at)}</span>
                                                     {n.link && (
-                                                        <span className="text-[11px] text-primary font-semibold flex items-center gap-0.5 group-hover:underline">
+                                                        <span className="text-[11px] text-primary-text font-semibold flex items-center gap-0.5 group-hover:underline">
                                                             {tr('view')} <ExternalLink className="w-3 h-3" />
                                                         </span>
                                                     )}
@@ -269,7 +269,7 @@ const FILTER_GROUPS: { label: string; value: FilterType }[] = [
 
             {/* Footer summary */}
             {!loading && notifications.length > 0 && (
-                <p className="text-center text-xs text-gray-400 pb-4">
+                <p className="text-center text-xs text-muted-foreground pb-4">
                     {tr('showingCount', {count: filteredNotifications.length})}
                     {filter !== 'all' && ` · ${filter === 'unread' ? tr('unreadOnly') : FILTER_GROUPS.find(f => f.value === filter)?.label ?? filter}`}
                 </p>

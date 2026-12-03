@@ -79,11 +79,11 @@ const STATUS_KEY = {
     cancelled: 'statusCancelled',
 } as const
 const STATUS_COLOR: Record<string, string> = {
-    open: 'bg-emerald-50 text-emerald-700',
-    pending_approval: 'bg-amber-50 text-amber-700',
-    assigned: 'bg-blue-50 text-blue-700',
-    completed: 'bg-gray-100 text-gray-500',
-    cancelled: 'bg-red-50 text-red-600',
+    open: 'bg-success-soft text-success',
+    pending_approval: 'bg-warning-soft text-warning',
+    assigned: 'bg-information-soft text-information',
+    completed: 'bg-muted text-muted-foreground',
+    cancelled: 'bg-error-soft text-error',
 }
 
 function fmt(dt: string, locale: string) {
@@ -105,9 +105,9 @@ function PayBadge({ gig }: { gig: Gig }) {
   const { money } = useStudioFormatting()
     const rate = parseFloat(gig.pay_rate || '0')
     return (
-        <span className="flex items-center gap-1 font-bold text-emerald-700">
+        <span className="flex items-center gap-1 font-bold text-success">
             {money(rate)}
-            <span className="font-normal text-gray-400 text-xs">
+            <span className="font-normal text-muted-foreground text-xs">
                 {gig.pay_type === 'hourly' ? t('perHour') : t('flatShort')}
             </span>
         </span>
@@ -115,8 +115,8 @@ function PayBadge({ gig }: { gig: Gig }) {
 }
 
 // ─── Shared input classes ─────────────────────────────────────────────────────
-const inp = 'w-full px-3.5 py-2.5 rounded-xl border border-gray-200 bg-gray-50 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary focus:bg-white transition-all'
-const lbl = 'block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5'
+const inp = 'w-full px-3.5 py-2.5 rounded-design-control border border-border bg-muted text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary focus:bg-card transition-all'
+const lbl = 'block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5'
 
 // ─── Post Gig Modal (admin) ───────────────────────────────────────────────────
 const EMPTY_GIG = { title: '', description: '', venue_ref: '', scheduled_start: '', scheduled_end: '', pay_rate: '', pay_type: 'flat' as const }
@@ -166,29 +166,29 @@ function PostGigModal({ open, onClose, onCreated }: { open: boolean; onClose: ()
                         <div className="min-h-full flex items-center justify-center p-4">
                             <motion.div initial={{ opacity: 0, scale: 0.96, y: 16 }} animate={{ opacity: 1, scale: 1, y: 0 }}
                                 exit={{ opacity: 0, scale: 0.96, y: 16 }} transition={{ type: 'spring', duration: 0.4 }}
-                                className="w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden"
+                                className="w-full max-w-lg bg-card rounded-design-group shadow-design-raised overflow-hidden"
                                 onClick={e => e.stopPropagation()}>
-                                <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
+                                <div className="flex items-center justify-between px-6 py-5 border-b border-border">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
-                                            <Music className="w-4 h-4 text-primary" />
+                                        <div className="w-9 h-9 rounded-design-control bg-primary/10 flex items-center justify-center">
+                                            <Music className="w-4 h-4 text-primary-text" />
                                         </div>
                                         <div>
-                                            <h2 className="text-base font-bold text-gray-900">{t('postNewGig')}</h2>
-                                            <p className="text-xs text-gray-400">{t('releaseAnOpenSlotToTheMarketplace')}</p>
+                                            <h2 className="text-base font-bold text-foreground">{t('postNewGig')}</h2>
+                                            <p className="text-xs text-muted-foreground">{t('releaseAnOpenSlotToTheMarketplace')}</p>
                                         </div>
                                     </div>
-                                    <button onClick={onClose} className="p-2 rounded-lg text-gray-400 hover:bg-gray-100 transition-colors"><X className="w-4 h-4" /></button>
+                                    <button onClick={onClose} className="p-2 rounded-design-control text-muted-foreground hover:bg-accent transition-colors"><X className="w-4 h-4" /></button>
                                 </div>
                                 <form onSubmit={submit} className="p-6 space-y-4">
                                     <div>
-                                        <label className={lbl}>{t('title')} <span className="text-red-400">*</span></label>
+                                        <label className={lbl}>{t('title')} <span className="text-error">*</span></label>
                                         <input type="text" value={form.title} onChange={set('title')} placeholder={t('eGSaturdayNightJazz')} className={inp} required />
                                     </div>
                                     <div>
-                                        <label className={lbl}>{t('venue')} <span className="text-red-400">*</span></label>
+                                        <label className={lbl}>{t('venue')} <span className="text-error">*</span></label>
                                         {venues.length === 0 ? (
-                                            <p className="text-xs text-amber-600 bg-amber-50 border border-amber-100 rounded-xl px-4 py-3">
+                                            <p className="text-xs text-warning bg-warning-soft border border-warning/30 rounded-design-control px-4 py-3">
                                                 {t('noVenuesConfigured')}{' '}
                                                 <a href="/dashboard/settings/gig-venues/" className="underline font-bold">{t('addVenuesInSettingsGigVenues')}</a>
                                                 {' '}{t('beforePostingGigs')}
@@ -204,18 +204,18 @@ function PostGigModal({ open, onClose, onCreated }: { open: boolean; onClose: ()
                                             </select>
                                         )}
                                         {selectedVenue?.allowed_poster_names.length ? (
-                                            <p className="text-[10px] text-gray-400 mt-1.5">
+                                            <p className="text-[10px] text-muted-foreground mt-1.5">
                                                 Authorized posters: {selectedVenue.allowed_poster_names.join(', ')}
                                             </p>
                                         ) : null}
                                     </div>
                                     <div className="grid grid-cols-1 xs:grid-cols-2 sm:grid-cols-2 gap-3">
                                         <div>
-                                            <label className={lbl}>{t('start')} <span className="text-red-400">*</span></label>
+                                            <label className={lbl}>{t('start')} <span className="text-error">*</span></label>
                                             <input type="datetime-local" value={form.scheduled_start} onChange={set('scheduled_start')} className={inp} required />
                                         </div>
                                         <div>
-                                            <label className={lbl}>{t('end')} <span className="text-red-400">*</span></label>
+                                            <label className={lbl}>{t('end')} <span className="text-error">*</span></label>
                                             <input type="datetime-local" value={form.scheduled_end} onChange={set('scheduled_end')} className={inp} required />
                                         </div>
                                     </div>
@@ -237,8 +237,8 @@ function PostGigModal({ open, onClose, onCreated }: { open: boolean; onClose: ()
                                         <textarea value={form.description} onChange={set('description')} placeholder={t('dressCodeGearRequirementsLoadInTime')} rows={2} className={`${inp} resize-none`} />
                                     </div>
                                     <div className="flex justify-end gap-3 pt-2">
-                                        <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors">{t('cancel')}</button>
-                                        <button type="submit" disabled={saving || venues.length === 0} className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary text-white hover:bg-primary/90 transition-colors disabled:opacity-60 flex items-center gap-2">
+                                        <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-design-control text-sm font-medium text-secondary-foreground hover:bg-accent transition-colors">{t('cancel')}</button>
+                                        <button type="submit" disabled={saving || venues.length === 0} className="px-5 py-2.5 rounded-design-control text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-60 flex items-center gap-2">
                                             {saving && <Loader className="w-4 h-4 animate-spin" />} {t('postGigAction')}
                                         </button>
                                     </div>
@@ -289,26 +289,26 @@ function ClaimModal({ gig, bands, open, onClose, onClaimed }: {
                         <div className="min-h-full flex items-center justify-center p-4">
                             <motion.div initial={{ opacity: 0, scale: 0.96, y: 16 }} animate={{ opacity: 1, scale: 1, y: 0 }}
                                 exit={{ opacity: 0, scale: 0.96, y: 16 }} transition={{ type: 'spring', duration: 0.4 }}
-                                className="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden"
+                                className="w-full max-w-md bg-card rounded-design-group shadow-design-raised overflow-hidden"
                                 onClick={e => e.stopPropagation()}>
-                                <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
+                                <div className="flex items-center justify-between px-6 py-5 border-b border-border">
                                     <div>
-                                        <h2 className="text-base font-bold text-gray-900">{t('claimThisGig')}</h2>
-                                        <p className="text-xs text-gray-400 mt-0.5">{gig.title} · {gigVenue(gig)}</p>
+                                        <h2 className="text-base font-bold text-foreground">{t('claimThisGig')}</h2>
+                                        <p className="text-xs text-muted-foreground mt-0.5">{gig.title} · {gigVenue(gig)}</p>
                                     </div>
-                                    <button onClick={onClose} className="p-2 rounded-lg text-gray-400 hover:bg-gray-100 transition-colors"><X className="w-4 h-4" /></button>
+                                    <button onClick={onClose} className="p-2 rounded-design-control text-muted-foreground hover:bg-accent transition-colors"><X className="w-4 h-4" /></button>
                                 </div>
-                                <div className="px-6 py-4 bg-gray-50 border-b border-gray-100">
+                                <div className="px-6 py-4 bg-muted border-b border-border">
                                     <div className="flex items-center justify-between text-sm">
-                                        <span className="text-gray-500 flex items-center gap-1.5"><Calendar className="w-3.5 h-3.5" />{fmt(gig.scheduled_start, locale)}</span>
-                                        <span className="font-bold text-emerald-600">
+                                        <span className="text-muted-foreground flex items-center gap-1.5"><Calendar className="w-3.5 h-3.5" />{fmt(gig.scheduled_start, locale)}</span>
+                                        <span className="font-bold text-success">
                                             {t('estimatedEarningsAmount', {amount: money(gigEarnings(gig))})}
                                         </span>
                                     </div>
                                 </div>
                                 <form onSubmit={submit} className="p-6 space-y-4">
                                     <div>
-                                        <label className={lbl}>{t('claimingAs')} <span className="text-red-400">*</span></label>
+                                        <label className={lbl}>{t('claimingAs')} <span className="text-error">*</span></label>
                                         <select value={bandId} onChange={e => setBandId(e.target.value)} className={inp} required>
                                             <option value="">{t('selectYourBand')}</option>
                                             {bands.map(b => <option key={b.id} value={b.id}>{b.name}{b.genre ? ` (${b.genre})` : ''}</option>)}
@@ -319,8 +319,8 @@ function ClaimModal({ gig, bands, open, onClose, onClaimed }: {
                                         <textarea value={notes} onChange={e => setNotes(e.target.value)} placeholder={t('anyNotesQuestionsOrContextForTheBooker')} rows={3} className={`${inp} resize-none`} />
                                     </div>
                                     <div className="flex justify-end gap-3">
-                                        <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors">{t('cancel')}</button>
-                                        <button type="submit" disabled={saving} className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-primary text-white hover:bg-primary/90 transition-colors disabled:opacity-60 flex items-center gap-2">
+                                        <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-design-control text-sm font-medium text-secondary-foreground hover:bg-accent transition-colors">{t('cancel')}</button>
+                                        <button type="submit" disabled={saving} className="px-5 py-2.5 rounded-design-control text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-60 flex items-center gap-2">
                                             {saving && <Loader className="w-4 h-4 animate-spin" />} {t('submitClaimAction')}
                                         </button>
                                     </div>
@@ -365,30 +365,30 @@ function ApproveClaimModal({ gig, open, onClose, onApproved }: {
                         <div className="min-h-full flex items-center justify-center p-4">
                             <motion.div initial={{ opacity: 0, scale: 0.96, y: 16 }} animate={{ opacity: 1, scale: 1, y: 0 }}
                                 exit={{ opacity: 0, scale: 0.96, y: 16 }} transition={{ type: 'spring', duration: 0.4 }}
-                                className="w-full max-w-lg bg-white rounded-2xl shadow-2xl overflow-hidden"
+                                className="w-full max-w-lg bg-card rounded-design-group shadow-design-raised overflow-hidden"
                                 onClick={e => e.stopPropagation()}>
-                                <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
+                                <div className="flex items-center justify-between px-6 py-5 border-b border-border">
                                     <div>
-                                        <h2 className="text-base font-bold text-gray-900">{t('reviewClaims')}</h2>
-                                        <p className="text-xs text-gray-400 mt-0.5">{gig.title} · {gigVenue(gig)} · {fmt(gig.scheduled_start, locale)}</p>
+                                        <h2 className="text-base font-bold text-foreground">{t('reviewClaims')}</h2>
+                                        <p className="text-xs text-muted-foreground mt-0.5">{gig.title} · {gigVenue(gig)} · {fmt(gig.scheduled_start, locale)}</p>
                                     </div>
-                                    <button onClick={onClose} className="p-2 rounded-lg text-gray-400 hover:bg-gray-100 transition-colors"><X className="w-4 h-4" /></button>
+                                    <button onClick={onClose} className="p-2 rounded-design-control text-muted-foreground hover:bg-accent transition-colors"><X className="w-4 h-4" /></button>
                                 </div>
                                 <div className="p-6 space-y-3">
                                     {gig.claims.filter(c => c.status === 'pending').length === 0 ? (
-                                        <p className="text-sm text-center text-gray-400 py-8">{t('noPendingClaimsForThisGig')}</p>
+                                        <p className="text-sm text-center text-muted-foreground py-8">{t('noPendingClaimsForThisGig')}</p>
                                     ) : (
                                         gig.claims.filter(c => c.status === 'pending').map(claim => (
-                                            <div key={claim.id} className="flex items-start justify-between p-4 bg-gray-50 rounded-xl border border-gray-100">
+                                            <div key={claim.id} className="flex items-start justify-between p-4 bg-muted rounded-design-control border border-border">
                                                 <div>
-                                                    <p className="font-semibold text-sm text-gray-900">{claim.band_name}</p>
-                                                    {claim.notes && <p className="text-xs text-gray-500 mt-1 max-w-xs">{claim.notes}</p>}
-                                                    <p className="text-[10px] text-gray-400 mt-1">{t('submittedOn', {date: new Date(claim.created_at).toLocaleDateString(locale)})}</p>
+                                                    <p className="font-semibold text-sm text-foreground">{claim.band_name}</p>
+                                                    {claim.notes && <p className="text-xs text-muted-foreground mt-1 max-w-xs">{claim.notes}</p>}
+                                                    <p className="text-[10px] text-muted-foreground mt-1">{t('submittedOn', {date: new Date(claim.created_at).toLocaleDateString(locale)})}</p>
                                                 </div>
                                                 <button
                                                     onClick={() => approve(claim.id)}
                                                     disabled={saving === claim.id}
-                                                    className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all disabled:opacity-50"
+                                                    className="flex items-center gap-1.5 px-4 py-2 rounded-design-control text-xs font-bold bg-primary/10 text-primary-text hover:bg-primary hover:text-primary-foreground transition-all disabled:opacity-50"
                                                 >
                                                     {saving === claim.id ? <Loader className="w-3 h-3 animate-spin" /> : <ThumbsUp className="w-3 h-3" />}
                                                     {t('approve')}
@@ -444,27 +444,27 @@ function PayoutModal({ gig, open, onClose, onPaid }: {
                         <div className="min-h-full flex items-center justify-center p-4">
                             <motion.div initial={{ opacity: 0, scale: 0.96, y: 16 }} animate={{ opacity: 1, scale: 1, y: 0 }}
                                 exit={{ opacity: 0, scale: 0.96, y: 16 }} transition={{ type: 'spring', duration: 0.4 }}
-                                className="w-full max-w-md bg-white rounded-2xl shadow-2xl overflow-hidden"
+                                className="w-full max-w-md bg-card rounded-design-group shadow-design-raised overflow-hidden"
                                 onClick={e => e.stopPropagation()}>
-                                <div className="flex items-center justify-between px-6 py-5 border-b border-gray-100">
+                                <div className="flex items-center justify-between px-6 py-5 border-b border-border">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-9 h-9 rounded-xl bg-emerald-50 flex items-center justify-center">
-                                            <CreditCard className="w-4 h-4 text-emerald-600" />
+                                        <div className="w-9 h-9 rounded-design-control bg-success-soft flex items-center justify-center">
+                                            <CreditCard className="w-4 h-4 text-success" />
                                         </div>
                                         <div>
-                                            <h2 className="text-base font-bold text-gray-900">{t('processPayout')}</h2>
-                                            <p className="text-xs text-gray-400">{t('forBand', {band: gig.band_name || ''})}</p>
+                                            <h2 className="text-base font-bold text-foreground">{t('processPayout')}</h2>
+                                            <p className="text-xs text-muted-foreground">{t('forBand', {band: gig.band_name || ''})}</p>
                                         </div>
                                     </div>
-                                    <button onClick={onClose} className="p-2 rounded-lg text-gray-400 hover:bg-gray-100 transition-colors"><X className="w-4 h-4" /></button>
+                                    <button onClick={onClose} className="p-2 rounded-design-control text-muted-foreground hover:bg-accent transition-colors"><X className="w-4 h-4" /></button>
                                 </div>
                                 <form onSubmit={submit} className="p-6 space-y-4">
-                                    <div className="p-4 bg-gray-50 rounded-xl border border-gray-100 text-sm space-y-1">
-                                        <div className="flex justify-between"><span className="text-gray-500">{t('gig')}</span><span className="font-semibold text-gray-800">{gig.title}</span></div>
-                                        <div className="flex justify-between"><span className="text-gray-500">{t('venue')}</span><span className="font-semibold text-gray-800">{gigVenue(gig)}</span></div>
-                                        <div className="flex justify-between"><span className="text-gray-500">{t('date')}</span><span className="font-semibold text-gray-800">{fmt(gig.scheduled_start, locale)}</span></div>
-                                        <div className="flex justify-between"><span className="text-gray-500">{t('duration')}</span><span className="font-semibold text-gray-800">{t('hoursCount', {count: gigHours(gig)})}</span></div>
-                                        <div className="flex justify-between"><span className="text-gray-500">{t('baseRate')}</span><span className="font-semibold text-gray-800"><PayBadge gig={gig} /></span></div>
+                                    <div className="p-4 bg-muted rounded-design-control border border-border text-sm space-y-1">
+                                        <div className="flex justify-between"><span className="text-muted-foreground">{t('gig')}</span><span className="font-semibold text-foreground">{gig.title}</span></div>
+                                        <div className="flex justify-between"><span className="text-muted-foreground">{t('venue')}</span><span className="font-semibold text-foreground">{gigVenue(gig)}</span></div>
+                                        <div className="flex justify-between"><span className="text-muted-foreground">{t('date')}</span><span className="font-semibold text-foreground">{fmt(gig.scheduled_start, locale)}</span></div>
+                                        <div className="flex justify-between"><span className="text-muted-foreground">{t('duration')}</span><span className="font-semibold text-foreground">{t('hoursCount', {count: gigHours(gig)})}</span></div>
+                                        <div className="flex justify-between"><span className="text-muted-foreground">{t('baseRate')}</span><span className="font-semibold text-foreground"><PayBadge gig={gig} /></span></div>
                                     </div>
                                     <div>
                                         <label className={lbl}>{t('finalPayoutAmount', {currency})}</label>
@@ -480,10 +480,10 @@ function PayoutModal({ gig, open, onClose, onPaid }: {
                                             <option value="zelle">{t('zelle')}</option>
                                         </select>
                                     </div>
-                                    <p className="text-xs text-gray-400">{t('thisWillCreateAnInvoiceAndPaymentRecordInBillingAndMarkTheGigAsCompleted')}</p>
+                                    <p className="text-xs text-muted-foreground">{t('thisWillCreateAnInvoiceAndPaymentRecordInBillingAndMarkTheGigAsCompleted')}</p>
                                     <div className="flex justify-end gap-3">
-                                        <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-xl text-sm font-medium text-gray-600 hover:bg-gray-100 transition-colors">{t('cancel')}</button>
-                                        <button type="submit" disabled={saving} className="px-5 py-2.5 rounded-xl text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 transition-colors disabled:opacity-60 flex items-center gap-2">
+                                        <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-design-control text-sm font-medium text-secondary-foreground hover:bg-accent transition-colors">{t('cancel')}</button>
+                                        <button type="submit" disabled={saving} className="px-5 py-2.5 rounded-design-control text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 transition-colors disabled:opacity-60 flex items-center gap-2">
                                             {saving && <Loader className="w-4 h-4 animate-spin" />} {t('payAmount', {amount: money(amount)})}
                                         </button>
                                     </div>
@@ -511,30 +511,30 @@ function MarketplaceTab({ gigs, bands, isAdmin, onClaim, onRefresh }: {
     return (
         <div className="space-y-6">
             <div className="relative max-w-md">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                 <input type="text" placeholder={t('searchByTitleOrVenue')} value={search} onChange={e => setSearch(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-primary transition-colors" />
+                    className="w-full pl-10 pr-4 py-2.5 bg-card border border-border rounded-design-control text-sm focus:outline-none focus:border-primary transition-colors" />
             </div>
 
             {open.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 text-center">
                     <Music2 className="w-10 h-10 text-gray-200 mb-4" />
-                    <p className="text-sm font-bold text-gray-400 uppercase tracking-widest">{t('noOpenGigsRightNow')}</p>
-                    {isAdmin && <p className="text-xs text-gray-400 mt-2">{t('postAGigAboveToGetStarted')}</p>}
+                    <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">{t('noOpenGigsRightNow')}</p>
+                    {isAdmin && <p className="text-xs text-muted-foreground mt-2">{t('postAGigAboveToGetStarted')}</p>}
                 </div>
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                     {open.map(gig => (
-                        <div key={gig.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md transition-all overflow-hidden">
+                        <div key={gig.id} className="bg-card rounded-design-group border border-border shadow-design hover:shadow-design transition-all overflow-hidden">
                             <div className="p-5">
                                 <div className="flex items-start justify-between gap-2 mb-3">
-                                    <h3 className="font-bold text-gray-900 leading-tight">{gig.title}</h3>
+                                    <h3 className="font-bold text-foreground leading-tight">{gig.title}</h3>
                                     <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest flex-shrink-0 ${STATUS_COLOR[gig.status]}`}>
                                         {t(STATUS_KEY[gig.status])}
                                     </span>
                                 </div>
 
-                                <div className="space-y-1.5 mb-4 text-sm text-gray-500">
+                                <div className="space-y-1.5 mb-4 text-sm text-muted-foreground">
                                     <div className="flex items-center gap-2">
                                         <MapPin className="w-3.5 h-3.5 text-gray-300 flex-shrink-0" />
                                         {gigVenue(gig)}
@@ -550,22 +550,22 @@ function MarketplaceTab({ gigs, bands, isAdmin, onClaim, onRefresh }: {
                                 </div>
 
                                 {gig.description && (
-                                    <p className="text-xs text-gray-400 mb-4 line-clamp-2">{gig.description}</p>
+                                    <p className="text-xs text-muted-foreground mb-4 line-clamp-2">{gig.description}</p>
                                 )}
 
-                                <div className="flex items-center justify-between pt-4 border-t border-gray-50">
+                                <div className="flex items-center justify-between pt-4 border-t border-border">
                                     <div>
-                                        <p className="text-xs text-gray-400 mb-0.5">{t('estEarnings')}</p>
-                                        <p className="text-lg font-black text-gray-900">
+                                        <p className="text-xs text-muted-foreground mb-0.5">{t('estEarnings')}</p>
+                                        <p className="text-lg font-black text-foreground">
                                             {money(gigEarnings(gig))}
-                                            <span className="text-xs font-normal text-gray-400 ml-1">
+                                            <span className="text-xs font-normal text-muted-foreground ml-1">
                                                 ({gig.pay_type === 'hourly' ? `${money(gig.pay_rate)}${t('perHour')}` : t('flatShort')})
                                             </span>
                                         </p>
                                     </div>
                                     {!isAdmin && bands.length > 0 && (
                                         <button onClick={() => onClaim(gig)}
-                                            className="px-4 py-2 rounded-xl text-sm font-bold bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all">
+                                            className="px-4 py-2 rounded-design-control text-sm font-bold bg-primary/10 text-primary-text hover:bg-primary hover:text-primary-foreground transition-all">
                                             {t('claim')}
                                         </button>
                                     )}
@@ -595,7 +595,7 @@ function ManageTab({ gigs, onApprove, onPayout, onRefresh }: {
             <div className="flex gap-2 flex-wrap">
                 {[['all', t('filterAll')], ['open', t('statusOpen')], ['pending_approval', t('filterPending')], ['assigned', t('statusAssigned')], ['completed', t('statusCompleted')]].map(([v, l]) => (
                     <button key={v} onClick={() => setFilter(v)}
-                        className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${filter === v ? 'bg-primary text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}>
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${filter === v ? 'bg-primary text-primary-foreground' : 'bg-muted text-secondary-foreground hover:bg-accent'}`}>
                         {l}
                         {v === 'pending_approval' && pendingCount > 0 && (
                             <span className="ml-1.5 bg-amber-500 text-white text-[10px] rounded-full px-1.5 py-0.5">{pendingCount}</span>
@@ -604,28 +604,28 @@ function ManageTab({ gigs, onApprove, onPayout, onRefresh }: {
                 ))}
             </div>
 
-            <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+            <div className="bg-card rounded-design-group border border-border shadow-design overflow-hidden">
                 <div className="overflow-x-auto">
                     <table className="w-full">
                         <thead>
-                            <tr className="bg-gray-50 border-b border-gray-100">
+                            <tr className="bg-muted border-b border-border">
                                 {[t('gig'), t('venue'), t('date'), t('payColumn'), t('band'), t('statusColumn'), t('actionsColumn')].map(h => (
-                                    <th key={h} className="px-5 py-4 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">{h}</th>
+                                    <th key={h} className="px-5 py-4 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{h}</th>
                                 ))}
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-50">
+                        <tbody className="divide-y divide-border">
                             {filtered.length === 0 ? (
-                                <tr><td colSpan={7} className="px-5 py-16 text-center text-xs text-gray-400">{t('noGigsInThisCategory')}</td></tr>
+                                <tr><td colSpan={7} className="px-5 py-16 text-center text-xs text-muted-foreground">{t('noGigsInThisCategory')}</td></tr>
                             ) : filtered.map(gig => (
-                                <tr key={gig.id} className="hover:bg-gray-50/50 transition-colors">
-                                    <td className="px-5 py-4 font-semibold text-sm text-gray-900 max-w-[160px]">
+                                <tr key={gig.id} className="hover:bg-accent/50 transition-colors">
+                                    <td className="px-5 py-4 font-semibold text-sm text-foreground max-w-[160px]">
                                         <p className="truncate">{gig.title}</p>
                                     </td>
-                                    <td className="px-5 py-4 text-xs text-gray-500">{gigVenue(gig)}</td>
-                                    <td className="px-5 py-4 text-xs text-gray-500 whitespace-nowrap">{fmt(gig.scheduled_start, locale)}</td>
+                                    <td className="px-5 py-4 text-xs text-muted-foreground">{gigVenue(gig)}</td>
+                                    <td className="px-5 py-4 text-xs text-muted-foreground whitespace-nowrap">{fmt(gig.scheduled_start, locale)}</td>
                                     <td className="px-5 py-4"><PayBadge gig={gig} /></td>
-                                    <td className="px-5 py-4 text-xs font-semibold text-gray-600">{gig.band_name || <span className="text-gray-300">—</span>}</td>
+                                    <td className="px-5 py-4 text-xs font-semibold text-secondary-foreground">{gig.band_name || <span className="text-gray-300">—</span>}</td>
                                     <td className="px-5 py-4">
                                         <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${STATUS_COLOR[gig.status]}`}>
                                             {t(STATUS_KEY[gig.status])}
@@ -635,18 +635,18 @@ function ManageTab({ gigs, onApprove, onPayout, onRefresh }: {
                                         <div className="flex items-center gap-2">
                                             {gig.status === 'pending_approval' && (
                                                 <button onClick={() => onApprove(gig)}
-                                                    className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-50 text-amber-700 hover:bg-amber-100 transition-colors">
+                                                    className="flex items-center gap-1 px-3 py-1.5 rounded-design-control text-xs font-bold bg-warning-soft text-warning hover:bg-warning-soft transition-colors">
                                                     <Users className="w-3 h-3" /> {t('reviewClaims')}
                                                 </button>
                                             )}
                                             {gig.status === 'assigned' && (
                                                 <button onClick={() => onPayout(gig)}
-                                                    className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors">
+                                                    className="flex items-center gap-1 px-3 py-1.5 rounded-design-control text-xs font-bold bg-success-soft text-success hover:bg-success-soft transition-colors">
                                                     <CreditCard className="w-3 h-3" /> {t('payOut')}
                                                 </button>
                                             )}
                                             {gig.status === 'completed' && (
-                                                <span className="flex items-center gap-1 text-xs text-gray-400"><CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" /> {t('paid')}</span>
+                                                <span className="flex items-center gap-1 text-xs text-muted-foreground"><CheckCircle2 className="w-3.5 h-3.5 text-success" /> {t('paid')}</span>
                                             )}
                                         </div>
                                     </td>
@@ -683,8 +683,8 @@ function MyGigsTab({ gigs, onRefresh }: { gigs: Gig[]; onRefresh: () => void }) 
         return (
             <div className="flex flex-col items-center justify-center py-20 text-center">
                 <Music2 className="w-10 h-10 text-gray-200 mb-4" />
-                <p className="text-sm font-bold text-gray-400 uppercase tracking-widest">{t('noGigsYet')}</p>
-                <p className="text-xs text-gray-400 mt-2">{t('headToMarketplaceToClaimOpenGigs')}</p>
+                <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">{t('noGigsYet')}</p>
+                <p className="text-xs text-muted-foreground mt-2">{t('headToMarketplaceToClaimOpenGigs')}</p>
             </div>
         )
     }
@@ -692,32 +692,32 @@ function MyGigsTab({ gigs, onRefresh }: { gigs: Gig[]; onRefresh: () => void }) 
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {mine.map(gig => (
-                <div key={gig.id} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+                <div key={gig.id} className="bg-card rounded-design-group border border-border shadow-design overflow-hidden">
                     <div className={`h-1.5 ${gig.status === 'assigned' ? 'bg-blue-400' : gig.status === 'completed' ? 'bg-emerald-400' : 'bg-amber-400'}`} />
                     <div className="p-5">
                         <div className="flex items-start justify-between gap-2 mb-3">
-                            <h3 className="font-bold text-gray-900">{gig.title}</h3>
+                            <h3 className="font-bold text-foreground">{gig.title}</h3>
                             <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest flex-shrink-0 ${STATUS_COLOR[gig.status]}`}>
                                 {t(STATUS_KEY[gig.status])}
                             </span>
                         </div>
-                        <div className="space-y-1.5 text-sm text-gray-500 mb-4">
+                        <div className="space-y-1.5 text-sm text-muted-foreground mb-4">
                             <div className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-gray-300" />{gigVenue(gig)}</div>
                             <div className="flex items-center gap-2"><Calendar className="w-3.5 h-3.5 text-gray-300" />{fmt(gig.scheduled_start, locale)}</div>
                         </div>
-                        <div className="flex items-center justify-between pt-4 border-t border-gray-50">
+                        <div className="flex items-center justify-between pt-4 border-t border-border">
                             <div>
-                                <p className="text-xs text-gray-400 mb-0.5">{t('yourEarnings')}</p>
-                                <p className="text-base font-black text-gray-900">{money(gigEarnings(gig))}</p>
+                                <p className="text-xs text-muted-foreground mb-0.5">{t('yourEarnings')}</p>
+                                <p className="text-base font-black text-foreground">{money(gigEarnings(gig))}</p>
                             </div>
                             {gig.status === 'assigned' && (
                                 <button onClick={() => release(gig)} disabled={releasing === gig.id}
-                                    className="px-3 py-1.5 rounded-xl text-xs font-bold text-red-500 hover:bg-red-50 transition-colors disabled:opacity-50 flex items-center gap-1">
+                                    className="px-3 py-1.5 rounded-design-control text-xs font-bold text-error hover:bg-error-soft transition-colors disabled:opacity-50 flex items-center gap-1">
                                     {releasing === gig.id ? <Loader className="w-3 h-3 animate-spin" /> : <X className="w-3 h-3" />} {t('release')}
                                 </button>
                             )}
                             {gig.status === 'completed' && (
-                                <span className="flex items-center gap-1 text-xs text-emerald-600 font-semibold">
+                                <span className="flex items-center gap-1 text-xs text-success font-semibold">
                                     <CheckCircle2 className="w-4 h-4" /> {t('paidOut')}
                                 </span>
                             )}
@@ -825,40 +825,40 @@ function AvailabilityTab({ bands, isAdmin }: { bands: Band[]; isAdmin: boolean }
         return (
             <div className="space-y-6">
                 <div className="flex items-center gap-4">
-                    <button onClick={prevMonth} className="p-2 rounded-lg hover:bg-gray-100 transition-colors"><ChevronLeft className="w-4 h-4 text-gray-500" /></button>
-                    <span className="text-base font-bold text-gray-900 min-w-[160px] text-center">{monthName}</span>
-                    <button onClick={nextMonth} className="p-2 rounded-lg hover:bg-gray-100 transition-colors"><ChevronRight className="w-4 h-4 text-gray-500" /></button>
+                    <button onClick={prevMonth} className="p-2 rounded-design-control hover:bg-accent transition-colors"><ChevronLeft className="w-4 h-4 text-muted-foreground" /></button>
+                    <span className="text-base font-bold text-foreground min-w-[160px] text-center">{monthName}</span>
+                    <button onClick={nextMonth} className="p-2 rounded-design-control hover:bg-accent transition-colors"><ChevronRight className="w-4 h-4 text-muted-foreground" /></button>
                 </div>
 
-                {loading ? <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-gray-400" /></div> : (
+                {loading ? <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div> : (
                     <div className="space-y-4">
-                        {bands.length === 0 && <p className="text-sm text-gray-400 text-center py-8">{t('noBandsFoundInThisStudio')}</p>}
+                        {bands.length === 0 && <p className="text-sm text-muted-foreground text-center py-8">{t('noBandsFoundInThisStudio')}</p>}
                         {bands.map(band => {
                             const ba = availMap[band.id]
                             const days = new Set<number>(ba?.availability_data?.available_days || [])
                             return (
-                                <div key={band.id} className="bg-white rounded-2xl border border-gray-100 p-5">
+                                <div key={band.id} className="bg-card rounded-design-group border border-border p-5">
                                     <div className="flex items-center justify-between mb-4">
                                         <div>
-                                            <p className="font-bold text-gray-900">{band.name}</p>
-                                            {band.genre && <p className="text-xs text-gray-400">{band.genre}</p>}
+                                            <p className="font-bold text-foreground">{band.name}</p>
+                                            {band.genre && <p className="text-xs text-muted-foreground">{band.genre}</p>}
                                         </div>
                                         {ba ? (
-                                            <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${ba.is_submitted ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>
+                                            <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${ba.is_submitted ? 'bg-success-soft text-success' : 'bg-muted text-muted-foreground'}`}>
                                                 {ba.is_submitted ? t('submitted') : t('draft')}
                                             </span>
                                         ) : (
-                                            <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-gray-50 text-gray-400">{t('notSubmitted')}</span>
+                                            <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-muted text-muted-foreground">{t('notSubmitted')}</span>
                                         )}
                                     </div>
                                     {ba ? (
                                         <div className="grid grid-cols-7 gap-1">
                                             {weekdays.map((d, i) => (
-                                                <div key={i} className="text-center text-[10px] font-black text-gray-400 uppercase pb-1">{d.short}</div>
+                                                <div key={i} className="text-center text-[10px] font-black text-muted-foreground uppercase pb-1">{d.short}</div>
                                             ))}
                                             {calDays.map((day, i) => (
-                                                <div key={i} className={`aspect-square flex items-center justify-center rounded-lg text-xs font-bold
-                                                    ${day === null ? '' : days.has(day) ? 'bg-emerald-100 text-emerald-700' : 'bg-gray-50 text-gray-300'}`}>
+                                                <div key={i} className={`aspect-square flex items-center justify-center rounded-design-control text-xs font-bold
+                                                    ${day === null ? '' : days.has(day) ? 'bg-success-soft text-success' : 'bg-muted text-gray-300'}`}>
                                                     {day}
                                                 </div>
                                             ))}
@@ -880,12 +880,12 @@ function AvailabilityTab({ bands, isAdmin }: { bands: Band[]; isAdmin: boolean }
         <div className="space-y-6 max-w-xl">
             <div className="flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                    <button onClick={prevMonth} className="p-2 rounded-lg hover:bg-gray-100 transition-colors"><ChevronLeft className="w-4 h-4 text-gray-500" /></button>
-                    <span className="text-base font-bold text-gray-900 min-w-[160px] text-center">{monthName}</span>
-                    <button onClick={nextMonth} className="p-2 rounded-lg hover:bg-gray-100 transition-colors"><ChevronRight className="w-4 h-4 text-gray-500" /></button>
+                    <button onClick={prevMonth} className="p-2 rounded-design-control hover:bg-accent transition-colors"><ChevronLeft className="w-4 h-4 text-muted-foreground" /></button>
+                    <span className="text-base font-bold text-foreground min-w-[160px] text-center">{monthName}</span>
+                    <button onClick={nextMonth} className="p-2 rounded-design-control hover:bg-accent transition-colors"><ChevronRight className="w-4 h-4 text-muted-foreground" /></button>
                 </div>
                 {avail?.is_submitted && (
-                    <span className="flex items-center gap-1.5 text-xs font-bold text-emerald-600">
+                    <span className="flex items-center gap-1.5 text-xs font-bold text-success">
                         <CheckCircle2 className="w-4 h-4" /> {t('submitted')}
                     </span>
                 )}
@@ -901,17 +901,17 @@ function AvailabilityTab({ bands, isAdmin }: { bands: Band[]; isAdmin: boolean }
             )}
 
             {avail?.is_submitted && (
-                <div className="flex items-start gap-3 p-4 bg-amber-50 rounded-xl border border-amber-100 text-sm text-amber-800">
+                <div className="flex items-start gap-3 p-4 bg-warning-soft rounded-design-control border border-warning/30 text-sm text-warning">
                     <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" />
                     {t('availabilityHasBeenSubmittedAndIsLockedContactYourStudioIfChangesAreNeeded')}
                 </div>
             )}
 
-            {loading ? <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-gray-400" /></div> : (
-                <div className="bg-white rounded-2xl border border-gray-100 p-5">
+            {loading ? <div className="flex justify-center py-10"><Loader2 className="w-6 h-6 animate-spin text-muted-foreground" /></div> : (
+                <div className="bg-card rounded-design-group border border-border p-5">
                     <div className="grid grid-cols-7 gap-1 mb-1">
                         {weekdays.map((day, i) => (
-                            <div key={i} className="text-center text-[10px] font-black text-gray-400 uppercase pb-2">
+                            <div key={i} className="text-center text-[10px] font-black text-muted-foreground uppercase pb-2">
                                 <span className="sm:hidden">{day.short}</span>
                                 <span className="hidden sm:inline">{day.long}</span>
                             </div>
@@ -921,20 +921,20 @@ function AvailabilityTab({ bands, isAdmin }: { bands: Band[]; isAdmin: boolean }
                         {calDays.map((day, i) => (
                             <button key={i} disabled={!day || avail?.is_submitted}
                                 onClick={() => day && toggleDay(day)}
-                                className={`aspect-square flex items-center justify-center rounded-xl text-sm font-bold transition-all
+                                className={`aspect-square flex items-center justify-center rounded-design-control text-sm font-bold transition-all
                                     ${!day ? 'cursor-default' :
                                         avail?.is_submitted ? 'cursor-default' :
                                             'cursor-pointer hover:scale-105'}
-                                    ${day && activeDays.has(day) ? 'bg-emerald-500 text-white shadow-sm shadow-emerald-200' :
-                                        day ? 'bg-gray-50 text-gray-400 hover:bg-gray-100' : ''}`}>
+                                    ${day && activeDays.has(day) ? 'bg-emerald-500 text-white shadow-design shadow-emerald-200' :
+                                        day ? 'bg-muted text-muted-foreground hover:bg-accent' : ''}`}>
                                 {day}
                             </button>
                         ))}
                     </div>
-                    <div className="flex items-center gap-3 mt-4 pt-3 border-t border-gray-50 text-xs text-gray-400">
+                    <div className="flex items-center gap-3 mt-4 pt-3 border-t border-border text-xs text-muted-foreground">
                         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-emerald-500 inline-block" /> {t('available')}</span>
-                        <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-gray-100 inline-block" /> {t('unavailable')}</span>
-                        <span className="ml-auto font-semibold text-gray-600">{t('daysSelected', {count: activeDays.size})}</span>
+                        <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-muted inline-block" /> {t('unavailable')}</span>
+                        <span className="ml-auto font-semibold text-secondary-foreground">{t('daysSelected', {count: activeDays.size})}</span>
                     </div>
                 </div>
             )}
@@ -949,15 +949,15 @@ function AvailabilityTab({ bands, isAdmin }: { bands: Band[]; isAdmin: boolean }
                     </div>
                     <div className="flex gap-3">
                         <button onClick={() => save(false)} disabled={saving}
-                            className="flex-1 py-2.5 rounded-xl text-sm font-semibold border border-gray-200 text-gray-700 hover:bg-gray-50 transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
+                            className="flex-1 py-2.5 rounded-design-control text-sm font-semibold border border-border text-secondary-foreground hover:bg-accent transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
                             {saving && <Loader className="w-4 h-4 animate-spin" />} {t('saveDraft')}
                         </button>
                         <button onClick={() => save(true)} disabled={submitting || activeDays.size === 0}
-                            className="flex-1 py-2.5 rounded-xl text-sm font-semibold bg-primary text-white hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
+                            className="flex-1 py-2.5 rounded-design-control text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-50 flex items-center justify-center gap-2">
                             {submitting && <Loader className="w-4 h-4 animate-spin" />} {t('submitAvailability')}
                         </button>
                     </div>
-                    {activeDays.size === 0 && <p className="text-xs text-center text-gray-400">{t('selectAtLeastOneAvailableDayBeforeSubmitting')}</p>}
+                    {activeDays.size === 0 && <p className="text-xs text-center text-muted-foreground">{t('selectAtLeastOneAvailableDayBeforeSubmitting')}</p>}
                 </>
             )}
         </div>
@@ -1008,8 +1008,8 @@ export default function GigsPage() {
 
     if (loading) return (
         <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
-            <Loader2 className="w-10 h-10 text-primary animate-spin" />
-            <p className="text-xs font-black text-gray-400 uppercase tracking-widest">{t('loadingMarketplace')}</p>
+            <Loader2 className="w-10 h-10 text-primary-text animate-spin" />
+            <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">{t('loadingMarketplace')}</p>
         </div>
     )
 
@@ -1024,12 +1024,12 @@ export default function GigsPage() {
                 {/* Header */}
                 <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pt-4">
                     <div>
-                        <h1 className="text-2xl md:text-3xl font-black text-gray-900 tracking-tight">{t('gigMarketplace')}</h1>
-                        <p className="text-gray-500 text-sm mt-1">{t('bandsPickUpGigsSetTheirSchedulesAndGetPaidNoMiddleman')}</p>
+                        <h1 className="workspace-title">{t('gigMarketplace')}</h1>
+                        <p className="text-muted-foreground text-sm mt-1">{t('bandsPickUpGigsSetTheirSchedulesAndGetPaidNoMiddleman')}</p>
                     </div>
                     {isAdmin && (
                         <Button onClick={() => setPostOpen(true)}
-                            className="gap-2 shadow-lg shadow-primary/20 font-bold">
+                            className="gap-2 shadow-design-raised shadow-primary/20 font-bold">
                             <Plus className="w-4 h-4" /> {t('postNewGig')}
                         </Button>
                     )}
@@ -1038,25 +1038,25 @@ export default function GigsPage() {
                 {/* Stats row */}
                 <div className="grid grid-cols-3 gap-3">
                     {[
-                        { label: t('statusOpen'), value: gigs.filter(g => g.status === 'open').length, color: 'text-emerald-600' },
-                        { label: t('filterPending'), value: pendingCount, color: 'text-amber-600' },
-                        { label: t('statusAssigned'), value: gigs.filter(g => g.status === 'assigned').length, color: 'text-blue-600' },
+                        { label: t('statusOpen'), value: gigs.filter(g => g.status === 'open').length, color: 'text-success' },
+                        { label: t('filterPending'), value: pendingCount, color: 'text-warning' },
+                        { label: t('statusAssigned'), value: gigs.filter(g => g.status === 'assigned').length, color: 'text-information' },
                     ].map(({ label, value, color }) => (
-                        <div key={label} className="bg-white rounded-xl border border-gray-100 p-4 text-center">
+                        <div key={label} className="bg-card rounded-design-control border border-border p-4 text-center">
                             <p className={`text-2xl font-black ${color}`}>{value}</p>
-                            <p className="text-xs text-gray-400 font-semibold mt-0.5">{label}</p>
+                            <p className="text-xs text-muted-foreground font-semibold mt-0.5">{label}</p>
                         </div>
                     ))}
                 </div>
 
                 {/* Tabs */}
-                <div className="flex gap-1 bg-gray-100 rounded-xl p-1 overflow-x-auto">
+                <div className="flex gap-1 bg-muted rounded-design-control p-1 overflow-x-auto">
                     {tabs.map(t => (
                         <button key={t.id} onClick={() => setTab(t.id)}
-                            className={`flex-shrink-0 flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-all ${tab === t.id ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
+                            className={`flex-shrink-0 flex items-center gap-2 px-4 py-2 rounded-design-control text-sm font-semibold transition-all ${tab === t.id ? 'bg-card text-foreground shadow-design' : 'text-muted-foreground hover:text-secondary-foreground'}`}>
                             {t.label}
                             {t.count !== undefined && t.count > 0 && (
-                                <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${tab === t.id ? 'bg-primary/10 text-primary' : 'bg-gray-200 text-gray-500'}`}>
+                                <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${tab === t.id ? 'bg-primary/10 text-primary-text' : 'bg-accent text-muted-foreground'}`}>
                                     {t.count}
                                 </span>
                             )}

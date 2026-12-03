@@ -80,6 +80,18 @@ module.exports = {
                     foreground: "hsl(var(--information-foreground, var(--primary-foreground)) / <alpha-value>)",
                     soft: "hsl(var(--design-information-soft, var(--muted)) / <alpha-value>)",
                 },
+                media: {
+                    stage: cssColor("var(--design-media-stage, #171717)"),
+                    "stage-text": cssColor("var(--design-media-stage-text, #ffffff)"),
+                    panel: cssColor("var(--design-media-panel, #1e293b)"),
+                    text: cssColor("var(--design-media-text, #f8fafc)"),
+                    control: cssColor("var(--design-media-control, #334155)"),
+                    "control-text": cssColor("var(--design-media-control-text, #ffffff)"),
+                    hover: cssColor("var(--design-media-hover, #475569)"),
+                    border: cssColor("var(--design-media-border, #94a3b8)"),
+                    error: cssColor("var(--design-media-error, #fca5a5)"),
+                    success: cssColor("var(--design-media-success, #86efac)"),
+                },
                 earth: {
                     primary: '#6366F1', // Vibrant Indigo
                     dark: '#4F46E5',    // Deep Indigo

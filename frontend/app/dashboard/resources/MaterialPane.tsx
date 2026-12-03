@@ -55,9 +55,9 @@ export function MaterialPane({ side, pane, active, activate, all, folders, ready
         return (sorted || name) * (pane.desc ? -1 : 1)
     })
     return <section aria-label={t(side)} data-material-pane={side} onFocus={activate} onPointerDown={activate}
-        className={'flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border-2 bg-white ' +
-            (drag.dragging?.key === targetKey ? 'border-blue-600 bg-blue-50'
-                : active ? 'border-primary' : 'border-gray-200')}
+        className={'flex min-h-0 min-w-0 flex-col overflow-hidden rounded-design-control border-2 bg-card ' +
+            (drag.dragging?.key === targetKey ? 'border-blue-600 bg-information-soft'
+                : active ? 'border-primary' : 'border-border')}
         onDragOver={event => {
             if (event.dataTransfer.types.includes('Files')) {
                 event.preventDefault()
@@ -73,7 +73,7 @@ export function MaterialPane({ side, pane, active, activate, all, folders, ready
             }
         }}
         data-material-drop={roster ? 'blocked' : pane.folder ?? ''}>
-        <div className={'flex min-w-0 shrink-0 items-center gap-1 border-b px-1 ' + (active ? 'bg-primary/10' : 'bg-gray-50')}>
+        <div className={'flex min-w-0 shrink-0 items-center gap-1 border-b px-1 ' + (active ? 'bg-primary/10' : 'bg-muted')}>
             <Button className={touchButton} variant="ghost" aria-label={t('back')}
                 disabled={!pane.history.length} onClick={back}><ArrowLeft className="size-4" /></Button>
             <Button className={touchButton} variant="ghost" aria-label={t('up')}
@@ -103,12 +103,12 @@ export function MaterialPane({ side, pane, active, activate, all, folders, ready
             </Button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain" data-material-scroll>
-            {!rows.length && !loading && <p className="p-3 text-sm text-gray-500">{t('emptyDirectory')}</p>}
+            {!rows.length && !loading && <p className="p-3 text-sm text-muted-foreground">{t('emptyDirectory')}</p>}
             {rows.map(row => {
                 const key = entryId(row), checked = pane.selected.includes(key)
                 const name = label(row)
                 return <div key={key} className={'flex min-h-11 items-center gap-0.5 border-b px-1 ' +
-                    (drag.dragging?.key === side + ':' + row.item.id ? 'bg-blue-100 ring-2 ring-inset ring-blue-600'
+                    (drag.dragging?.key === side + ':' + row.item.id ? 'bg-information-soft ring-2 ring-inset ring-blue-600'
                         : checked ? 'bg-primary/10' : '')}
                     data-material-drop={row.kind === 'folder' ? row.item.kind === 'students' ? 'blocked' : row.item.id : undefined}>
                     <label className="grid min-h-11 w-9 shrink-0 place-items-center">
@@ -118,15 +118,15 @@ export function MaterialPane({ side, pane, active, activate, all, folders, ready
                     </label>
                     <button className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left text-sm"
                         title={name} onClick={() => row.kind === 'folder' ? navigate(row.item.id) : update({ selected: [key] })}>
-                        {row.kind === 'folder' ? <Folder className="size-4 shrink-0 text-amber-600" /> : <File className="size-4 shrink-0 text-gray-500" />}
+                        {row.kind === 'folder' ? <Folder className="size-4 shrink-0 text-warning" /> : <File className="size-4 shrink-0 text-muted-foreground" />}
                         <span className="truncate">{name}</span>
                     </button>
-                    {pane.sort === 'date' && <time className="hidden shrink-0 text-xs text-gray-500 lg:inline"
+                    {pane.sort === 'date' && <time className="hidden shrink-0 text-xs text-muted-foreground lg:inline"
                         dateTime={row.item.updated_at}>{new Date(row.item.updated_at).toLocaleDateString(locale)}</time>}
-                    {pane.sort === 'size' && row.kind === 'resource' && row.item.file_size != null && <span className="shrink-0 text-xs tabular-nums text-gray-500">
+                    {pane.sort === 'size' && row.kind === 'resource' && row.item.file_size != null && <span className="shrink-0 text-xs tabular-nums text-muted-foreground">
                         {new Intl.NumberFormat(locale, { style: 'unit', unit: 'kilobyte', maximumFractionDigits: 1 }).format(row.item.file_size / 1024)}
                     </span>}
-                    {isMovable(row) && <button className="grid min-h-11 w-11 shrink-0 touch-none cursor-grab select-none place-items-center text-gray-500"
+                    {isMovable(row) && <button className="grid min-h-11 w-11 shrink-0 touch-none cursor-grab select-none place-items-center text-muted-foreground"
                         title={t('dragCopy')} aria-label={t('dragCopy')} disabled={!ready}
                         onContextMenu={event => event.preventDefault()}
                         onPointerDown={event => {
@@ -142,7 +142,7 @@ export function MaterialPane({ side, pane, active, activate, all, folders, ready
                 </div>
             })}
         </div>
-        <footer className="flex shrink-0 justify-between gap-1 border-t px-2 py-1 text-xs text-gray-600">
+        <footer className="flex shrink-0 justify-between gap-1 border-t px-2 py-1 text-xs text-secondary-foreground">
             <label className="flex min-h-11 items-center gap-2">
                 <input type="checkbox" checked={rows.length > 0 && rows.every(row => pane.selected.includes(entryId(row)))}
                     onChange={event => update({ selected: event.target.checked ? rows.map(entryId) : [] })} />

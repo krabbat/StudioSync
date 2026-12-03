@@ -510,10 +510,10 @@ button {
   --mail-action-color: var(--color-primary);
   --mail-action-text: hsl(var(--primary-foreground));
   --mail-panel-radius: var(--radius);
-  --mail-panel-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  --mail-panel-shadow: var(--design-shadow, 0 1px 3px rgba(0, 0, 0, 0.04));
   --mail-toolbar-height: 46px;
   --mail-row-min-height: 72px;
-  --mail-content-padding: 12px;
+  --mail-content-padding: calc(12px * var(--design-density, 1));
 }
 
 .dashboard-shell {
@@ -778,4 +778,15 @@ button {
   .touch-visible {
     opacity: 1;
   }
+}
+
+.design-template :is(.str-chat, .str-chat__theme-light, .str-chat__theme-dark) {
+  --str-chat__primary-color: hsl(var(--design-primary-text));
+  --str-chat__text-color: hsl(var(--foreground));
+  --str-chat__text-low-emphasis-color: hsl(var(--muted-foreground));
+  --str-chat__background-color: hsl(var(--card));
+  --str-chat__secondary-background-color: hsl(var(--muted));
+  --str-chat__tertiary-background-color: hsl(var(--accent));
+  --str-chat__border-radius-sm: var(--design-control-radius);
+  --str-chat__border-radius-md: var(--design-group-radius);
 }

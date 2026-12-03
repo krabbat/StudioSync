@@ -23,8 +23,8 @@ export function MaterialDialog({ label, close, children, full = false }: {
         event.stopPropagation()
         close()
     }} className={full
-        ? 'fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-gray-50 text-gray-900 backdrop:bg-black/50'
-        : 'm-auto w-[min(94vw,36rem)] max-h-[90dvh] rounded-2xl bg-white p-5 text-gray-900 shadow-xl backdrop:bg-black/55'}>
+        ? 'fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-muted text-foreground backdrop:bg-black/50'
+        : 'm-auto w-[min(94vw,36rem)] max-h-[90dvh] rounded-design-group bg-card p-5 text-foreground shadow-design-raised backdrop:bg-black/55'}>
         {children}
     </dialog>
 }
@@ -54,12 +54,12 @@ export function MaterialPreview({ file, close }: { file: MaterialFile; close: ()
     else if (media?.type.startsWith('video/')) body = <video controls src={media.url} className="max-h-[64dvh] w-full" />
     else if (media?.type === 'application/pdf') body = <object aria-label={file.title} type="application/pdf"
         data={media.url} className="h-[64dvh] w-full"><p>{t('previewUnavailable')}</p></object>
-    else if (link) body = <a href={link} target="_blank" rel="noreferrer" className="break-all text-primary">{link}</a>
+    else if (link) body = <a href={link} target="_blank" rel="noreferrer" className="break-all text-primary-text">{link}</a>
 
     return <MaterialDialog label={file.title} close={close}>
         <h2 className="mb-3 break-words text-base font-semibold">{file.title}</h2>
         {body}
-        {failed && media && <p role="alert" className="mt-2 text-sm text-red-700">{t('msgDownloadFailed')}</p>}
+        {failed && media && <p role="alert" className="mt-2 text-sm text-error">{t('msgDownloadFailed')}</p>}
         <div className="mt-4 flex flex-wrap gap-2">
             {file.file_url && <Button className="min-h-11" onClick={() => {
                 if (file.file_url) void downloadAuthenticatedFile(file.file_url, materialDownloadName(file)).catch(() => setFailed(true))
@@ -102,7 +102,7 @@ export function MaterialSharing({ folder, close, saved }: { folder: MaterialFold
     }
     return <MaterialDialog label={t('sharing')} close={busy ? () => {} : close}>
         <h2 className="mb-2 text-base font-semibold">{t('sharing')} · {folder.name}</h2>
-        <p className="mb-4 text-sm text-gray-600">{t('sharingHelp')}</p>
+        <p className="mb-4 text-sm text-secondary-foreground">{t('sharingHelp')}</p>
         <select aria-label={t('sharing')} value={audience}
             onChange={event => setAudience(event.target.value as Audience)} className="min-h-11 w-full rounded border px-2">
             {audience === 'legacy' && <option value="legacy" disabled>{t('audience_legacy')}</option>}
@@ -124,7 +124,7 @@ export function MaterialSharing({ folder, close, saved }: { folder: MaterialFold
                     </label>)}
             </div>
         </>}
-        {error && <p role="alert" className="text-sm text-red-700">{t('operationFailed')}</p>}
+        {error && <p role="alert" className="text-sm text-error">{t('operationFailed')}</p>}
         <div className="mt-4 flex justify-end gap-2">
             <Button className="min-h-11" variant="outline" onClick={close} disabled={busy}>{t('cancel')}</Button>
             <Button className="min-h-11" onClick={submit}

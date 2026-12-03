@@ -5,7 +5,7 @@ import api from '@/services/api'
 
 type Rules={automatic:boolean;frequency:number;first_time:string;second_time:string;lookback_days:number;cutoff_day:number;retry_minutes:number;last_auto_attempt:string|null;last_auto_success:string|null}
 const endpoint='/billing/reconciliation/rules/'
-const field='block w-full rounded-lg border border-gray-300 bg-white px-3 py-2'
+const field='block w-full rounded-design-control border border-input bg-card px-3 py-2'
 export default function ReconciliationRulesSettings(){
     const [rules,setRules]=useState<Rules|null>(null)
     const [armed,setArmed]=useState(false)
@@ -24,10 +24,10 @@ export default function ReconciliationRulesSettings(){
     }
     return <section className="space-y-4">
         <h3 className="text-lg font-bold">Konfiguration des automatischen Abrufes und der Verbuchung</h3>
-        {error&&<p role="alert" className="text-sm text-red-600">{error}</p>}
+        {error&&<p role="alert" className="text-sm text-error">{error}</p>}
         {!rules?<p className="text-sm">Konfiguration wird geladen …</p>:<form onSubmit={save} className="space-y-4">
             <label className="flex items-center gap-2 font-semibold"><input type="checkbox" checked={rules.automatic} onChange={e=>change('automatic',e.target.checked)}/> Automatik scharfschalten</label>
-            <p className={armed?'text-sm text-emerald-700':'text-sm text-gray-600'}>Gespeicherter Status: {armed?'Automatik aktiv':'Automatik ausgeschaltet'}. Manuelle Buchungen bleiben möglich.</p>
+            <p className={armed?'text-sm text-success':'text-sm text-secondary-foreground'}>Gespeicherter Status: {armed?'Automatik aktiv':'Automatik ausgeschaltet'}. Manuelle Buchungen bleiben möglich.</p>
             <div className="grid gap-3 sm:grid-cols-2">
                 <label className="text-sm">Abrufhäufigkeit<select className={field} value={rules.frequency} onChange={e=>change('frequency',Number(e.target.value))}><option value={1}>Einmal täglich</option><option value={2}>Zweimal täglich</option></select></label>
                 <label className="text-sm">Erste Abrufzeit (Berlin)<input type="time" required className={field} value={rules.first_time.slice(0,5)} onChange={e=>change('first_time',e.target.value)}/></label>
@@ -36,11 +36,11 @@ export default function ReconciliationRulesSettings(){
                 <label className="text-sm">Frühzahlung für nächsten Monat ab Tag<input className={field} type="number" min={20} max={28} required value={rules.cutoff_day} onChange={e=>change('cutoff_day',Number(e.target.value))}/></label>
                 <label className="text-sm">Wiederholung bei Fehler (Minuten)<input className={field} type="number" min={15} max={1440} required value={rules.retry_minutes} onChange={e=>change('retry_minutes',Number(e.target.value))}/></label>
             </div>
-            <p className="text-sm text-gray-600">Bei einem Ausfall wird der Abruf bis zum letzten erfolgreichen automatischen Abruf erweitert, jedoch nicht vor den gespeicherten Abrufbeginn. Die ältesten offenen Rechnungen werden zuerst beglichen. Teilbeträge bleiben offen; überschüssige Zahlungsteile bleiben nachvollziehbar und werden nicht doppelt gebucht. Unklare Namen und möglicherweise bereits manuell erfasste Zahlungen erfordern Prüfung.</p>
-            <p className="text-sm text-gray-600">PayPal: verfügbar. Sparkasse: FinTS noch nicht verfügbar; dieselbe Konfiguration ist für die spätere Anbindung vorgesehen.</p>
+            <p className="text-sm text-secondary-foreground">Bei einem Ausfall wird der Abruf bis zum letzten erfolgreichen automatischen Abruf erweitert, jedoch nicht vor den gespeicherten Abrufbeginn. Die ältesten offenen Rechnungen werden zuerst beglichen. Teilbeträge bleiben offen; überschüssige Zahlungsteile bleiben nachvollziehbar und werden nicht doppelt gebucht. Unklare Namen und möglicherweise bereits manuell erfasste Zahlungen erfordern Prüfung.</p>
+            <p className="text-sm text-secondary-foreground">PayPal: verfügbar. Sparkasse: FinTS noch nicht verfügbar; dieselbe Konfiguration ist für die spätere Anbindung vorgesehen.</p>
             {rules.last_auto_success&&<p className="text-sm">Letzter erfolgreicher automatischer Abruf: {new Date(rules.last_auto_success).toLocaleString('de-DE')}</p>}
-            <button type="submit" disabled={busy} className="border rounded-lg px-3 py-2 font-semibold text-sm disabled:opacity-50">Speichern</button>
-            {message&&<p role="status" className="text-sm text-emerald-700">{message}</p>}
+            <button type="submit" disabled={busy} className="border rounded-design-control px-3 py-2 font-semibold text-sm disabled:opacity-50">Speichern</button>
+            {message&&<p role="status" className="text-sm text-success">{message}</p>}
         </form>}
     </section>
 }

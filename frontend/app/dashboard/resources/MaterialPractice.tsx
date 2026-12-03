@@ -33,7 +33,7 @@ export function MaterialPractice({ audio, initialPdf, scores, close, savedJump, 
     const [busy, setBusy] = useState(false)
     const [failed, setFailed] = useState(false)
     const fullscreenButton = immersive.available && <Button variant="ghost" size="icon"
-        className="h-12 w-12 bg-slate-700 text-white hover:bg-slate-600 hover:text-white"
+        className="h-12 w-12 bg-media-control text-media-control-text hover:bg-media-hover hover:text-media-text"
         aria-label={t(immersive.fullscreen ? 'exitFullscreen' : 'enterFullscreen')}
         title={t(immersive.fullscreen ? 'exitFullscreen' : 'enterFullscreen')} onClick={immersive.toggleFullscreen}>
         {immersive.fullscreen ? <Minimize className="size-6" /> : <Maximize className="size-6" />}
@@ -74,16 +74,16 @@ export function MaterialPractice({ audio, initialPdf, scores, close, savedJump, 
         setCompact(true)
     }
     const saveButton = pdf && <Button variant="ghost" size="icon" disabled={busy}
-        className="h-12 w-12 bg-slate-700 text-white hover:bg-slate-600 hover:text-white"
+        className="h-12 w-12 bg-media-control text-media-control-text hover:bg-media-hover hover:text-media-text"
         aria-label={t(saved ? 'forgetPracticePair' : 'rememberPracticePair')}
         aria-pressed={saved} title={t(saved ? 'forgetPracticePair' : 'rememberPracticePair')}
         onClick={() => void toggleSave()}>
-        {saved ? <BookmarkCheck className="size-6 text-emerald-300" /> : <Bookmark className="size-6" />}
+        {saved ? <BookmarkCheck className="size-6 text-success" /> : <Bookmark className="size-6" />}
     </Button>
     return <dialog ref={dialog} aria-label={t(compact ? 'practiceMode' : 'audioPlayer')}
-        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden overscroll-none border-0 bg-slate-900 p-0 text-white backdrop:bg-slate-900"
+        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-hidden overscroll-none border-0 bg-media-stage p-0 text-media-stage-text backdrop:bg-media-stage"
         onCancel={event => { event.preventDefault(); void closePractice() }}>
-        <div ref={surface} className="flex h-full min-h-0 w-full flex-col overflow-hidden overscroll-none bg-slate-900 text-white">
+        <div ref={surface} className="flex h-full min-h-0 w-full flex-col overflow-hidden overscroll-none bg-media-stage text-media-stage-text">
             {pdf && <div className={compact ? 'relative min-h-0 flex-1' : 'hidden'}>
                 {isImageScore(pdf)
                     ? <MaterialImageScore key={pdf.id} file={pdf} close={() => void closePractice()} audioControls={audioControls} />
@@ -91,20 +91,20 @@ export function MaterialPractice({ audio, initialPdf, scores, close, savedJump, 
                 {compact && <div className="absolute right-2 top-2 flex gap-2">
                     {saveButton}
                     {fullscreenButton}
-                    <Button className="h-12 w-12 bg-slate-700 text-white hover:bg-slate-600 hover:text-white" size="icon" variant="ghost"
+                    <Button className="h-12 w-12 bg-media-control text-media-control-text hover:bg-media-hover hover:text-media-text" size="icon" variant="ghost"
                         aria-label={t('fullAudioPlayer')} title={t('fullAudioPlayer')} onClick={() => setCompact(false)}>
                         <Headphones className="size-6" />
                     </Button>
                 </div>}
-                {compact && failed && <p role="alert" className="absolute right-2 top-16 rounded bg-slate-900 p-2 text-sm text-red-300">{t('operationFailed')}</p>}
+                {compact && failed && <p role="alert" className="absolute right-2 top-16 rounded bg-media-stage p-2 text-sm text-media-error">{t('operationFailed')}</p>}
             </div>}
             <div className={compact
-                ? 'shrink-0 border-t border-slate-600 bg-slate-800'
-                : 'flex min-h-0 w-full flex-1 flex-col bg-slate-800'}>
-                {!compact && <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-slate-600 bg-slate-900 px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 [&_button]:min-h-12 [&_button]:text-base [&_button]:text-white [&_button]:bg-slate-700 [&_button]:border-slate-500">
+                ? 'shrink-0 border-t border-media-border bg-media-panel'
+                : 'flex min-h-0 w-full flex-1 flex-col bg-media-panel'}>
+                {!compact && <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-media-border bg-media-stage px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 [&_button]:min-h-12 [&_button]:text-base [&_button]:text-media-control-text [&_button]:bg-media-control [&_button]:border-media-border">
                     <h2 className="text-xl font-semibold">{t('audioPlayer')}</h2>
                     <select aria-label={t('chooseScore')} value={scores.some(score => score.id === pdf?.id) ? pdf!.id : ''}
-                        disabled={busy} className="min-h-12 max-w-[35vw] rounded-lg border border-slate-500 bg-slate-700 px-3 text-base text-white"
+                        disabled={busy} className="min-h-12 max-w-[35vw] rounded-lg border border-media-border bg-media-control px-3 text-base text-media-control-text"
                         onChange={event => void selectPdf(event.target.value)}>
                         <option value="">{t('chooseScore')}</option>
                         {scores.map(score => <option key={score.id} value={score.id}>{score.title}</option>)}
@@ -112,7 +112,7 @@ export function MaterialPractice({ audio, initialPdf, scores, close, savedJump, 
                     {pdf && <>
                         <Button variant="outline" onClick={() => setCompact(true)}><Music2 className="size-4" /> {t('practiceMode')}</Button>
                         <Button variant="outline" disabled={busy} onClick={() => void toggleSave()}>
-                            {saved ? <BookmarkCheck className="mr-1 size-4 text-emerald-300" /> : <Bookmark className="mr-1 size-4" />}
+                            {saved ? <BookmarkCheck className="mr-1 size-4 text-success" /> : <Bookmark className="mr-1 size-4" />}
                             {t(saved ? 'forgetPracticePair' : 'rememberPracticePair')}
                         </Button>
                     </>}
@@ -120,7 +120,7 @@ export function MaterialPractice({ audio, initialPdf, scores, close, savedJump, 
                         {fullscreenButton}
                         <Button size="icon" variant="ghost" className="h-12 w-12" aria-label={t('closeWindow')} onClick={() => void closePractice()}><X className="size-6" /></Button>
                     </div>
-                    {failed && <p role="alert" className="w-full text-sm text-red-300">{t('operationFailed')}</p>}
+                    {failed && <p role="alert" className="w-full text-sm text-error">{t('operationFailed')}</p>}
                 </header>}
                 <MaterialAudioPlayer controlsRef={audioControls} file={audio} compact={compact} savedJump={savedJump} changeJump={changeJump} />
             </div>

@@ -55,10 +55,10 @@ export default function BlockBillingSettings({ studentId }: { studentId: string 
       toast.success(t('resetDone'))
     } catch (err) { showError(err) } finally { setBusy(false) }
   }
-  const field = 'w-full rounded-lg border border-input bg-background text-foreground px-3 py-2'
-  return <div className="rounded-xl border border-border p-4 space-y-4">
+  const field = 'w-full rounded-design-control border border-input bg-background text-foreground px-3 py-2'
+  return <div className="rounded-design-control border border-border p-4 space-y-4">
     <h3 className="font-bold text-card-foreground">{t('heading')}</h3>
-    {error && <p role="alert" className="text-sm text-red-600">{error}</p>}
+    {error && <p role="alert" className="text-sm text-error">{error}</p>}
     {!data ? <p className="text-sm text-muted-foreground">{t('loading')}</p> : <>
       <form onSubmit={save} className="space-y-3">
         <label className="block space-y-1 text-sm">{t('model')}
@@ -74,19 +74,19 @@ export default function BlockBillingSettings({ studentId }: { studentId: string 
           </div>
           <label className="flex gap-2 items-center text-sm"><input type="checkbox" checked={form.test_only} onChange={e => setForm(p => ({ ...p, test_only: e.target.checked }))}/>{t('testOnly')}</label>
           <p className="text-xs text-muted-foreground">{t('hint')}</p>
-          <button type="submit" disabled={busy} className="rounded-lg bg-primary px-4 py-2 text-primary-foreground font-semibold disabled:opacity-50">{t('save')}</button>
+          <button type="submit" disabled={busy} className="rounded-design-control bg-primary px-4 py-2 text-primary-foreground font-semibold disabled:opacity-50">{t('save')}</button>
         </>}
       </form>
       {data.plan?.enabled && <div className="border-t border-border pt-3 space-y-2">
         <p className="text-sm text-muted-foreground">{t('openUnits')}</p>
         <p className="text-2xl font-bold tabular-nums">{data.open_units} / {data.plan.units_per_block} UE</p>
         <p className="text-sm">{t('unbilledUnits', { count: data.unbilled_units })}</p>
-        {confirmReset ? <div className="space-y-2"><p className="text-sm">{t('resetWarning')}</p><div className="flex gap-2"><button type="button" disabled={busy} className="rounded-lg bg-primary px-3 py-2 text-primary-foreground" onClick={reset}>{t('confirm')}</button><button type="button" onClick={() => setConfirmReset(false)} className="rounded-lg border px-3 py-2">{t('cancel')}</button></div></div> : <button type="button" disabled={busy || data.open_units === 0} onClick={() => setConfirmReset(true)} className="rounded-lg border border-border px-3 py-2 text-sm disabled:opacity-50">{t('reset')}</button>}
+        {confirmReset ? <div className="space-y-2"><p className="text-sm">{t('resetWarning')}</p><div className="flex gap-2"><button type="button" disabled={busy} className="rounded-design-control bg-primary px-3 py-2 text-primary-foreground" onClick={reset}>{t('confirm')}</button><button type="button" onClick={() => setConfirmReset(false)} className="rounded-design-control border px-3 py-2">{t('cancel')}</button></div></div> : <button type="button" disabled={busy || data.open_units === 0} onClick={() => setConfirmReset(true)} className="rounded-design-control border border-border px-3 py-2 text-sm disabled:opacity-50">{t('reset')}</button>}
         {!!data.bills.filter(b => b.status !== 'paid' || b.error).length && <details className="space-y-2">
           <summary className="cursor-pointer font-semibold text-sm">Blockrechnungen</summary>
-        {data.bills.filter(b => b.status !== 'paid' || b.error).map(b => <div key={b.id} className="text-sm border border-border rounded-lg p-2">
+        {data.bills.filter(b => b.status !== 'paid' || b.error).map(b => <div key={b.id} className="text-sm border border-border rounded-design-control p-2">
           <div className="font-medium">{b.number} · {b.sent ? t('sent') : b.attempted ? t('checkDelivery') : t('draft')}</div>
-          {b.error && <p className="text-red-600">{b.error}</p>}
+          {b.error && <p className="text-error">{b.error}</p>}
         </div>)}
         </details>}
       </div>}

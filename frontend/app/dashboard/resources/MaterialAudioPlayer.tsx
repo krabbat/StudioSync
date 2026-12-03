@@ -171,7 +171,7 @@ export function MaterialAudioPlayer({ file, compact, savedJump, changeJump, cont
         else tap.current = { side, time: now }
     }
 
-    return <section aria-label={t('audioPlayer')} className={`flex min-h-0 flex-col overflow-y-auto overscroll-contain bg-slate-800 text-slate-100 [color-scheme:dark] [&_button]:bg-slate-700 [&_button]:border-slate-500 [&_button]:text-white [&_button]:hover:bg-slate-600 [&_button]:hover:text-white [&_input[type=range]]:accent-slate-300 ${compact ? 'gap-1 px-3 pt-2 pb-[max(1.75rem,env(safe-area-inset-bottom))] sm:px-6' : 'flex-1 gap-4 px-4 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-10 sm:pt-8'}`}
+    return <section aria-label={t('audioPlayer')} className={`flex min-h-0 flex-col overflow-y-auto overscroll-contain bg-media-panel text-media-text [&_button]:bg-media-control [&_button]:border-media-border [&_button]:text-media-control-text [&_button]:hover:bg-media-hover [&_button]:hover:text-media-control-text [&_input[type=range]]:accent-primary ${compact ? 'gap-1 px-3 pt-2 pb-[max(1.75rem,env(safe-area-inset-bottom))] sm:px-6' : 'flex-1 gap-4 px-4 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-10 sm:pt-8'}`}
             onDoubleClick={event => {
                 if (performance.now() - lastTouch.current < 500 || (event.target instanceof Element && event.target.closest('button,input,select,textarea,a,label'))) return
                 const rect = event.currentTarget.getBoundingClientRect()
@@ -202,12 +202,12 @@ export function MaterialAudioPlayer({ file, compact, savedJump, changeJump, cont
                     void audio.current?.play().catch(() => setError(true))
                 } else setPlaying(false)
             }} />
-        <div className={`flex shrink-0 touch-none select-none items-center justify-center gap-2 rounded-xl bg-slate-700/70 px-3 text-center ${compact ? 'min-h-10 text-base' : 'min-h-32 flex-1 text-2xl sm:text-3xl'}`}
+        <div className={`flex shrink-0 touch-none select-none items-center justify-center gap-2 rounded-xl bg-media-control/70 px-3 text-center ${compact ? 'min-h-10 text-base' : 'min-h-32 flex-1 text-2xl sm:text-3xl'}`}
 >
             <Headphones className={compact ? 'size-5 shrink-0' : 'size-9 shrink-0'} />
             <strong className="min-w-0 break-words">{file.title}</strong>
         </div>
-        {error && <p role="alert" className="text-sm text-red-300">{t('audioOpenError')}</p>}
+        {error && <p role="alert" className="text-sm text-error">{t('audioOpenError')}</p>}
         <div className={`mx-auto flex w-full items-center gap-3 tabular-nums ${compact ? '' : 'max-w-5xl'}`}>
             <span className={compact ? 'shrink-0 text-sm' : 'shrink-0 text-lg'}>{timeLabel(position)}</span>
             <input aria-label={t('playbackPosition')} className="h-8 min-w-0 flex-1" type="range" min={0} max={duration || 0}
@@ -216,11 +216,11 @@ export function MaterialAudioPlayer({ file, compact, savedJump, changeJump, cont
         </div>
         <div className={`flex flex-wrap items-center justify-center ${compact ? 'gap-2 [&_button]:min-h-12 [&_button]:min-w-12 [&_button]:text-base' : 'gap-4 [&_button]:min-h-16 [&_button]:min-w-16 [&_button]:text-xl'}`}>
             <Button size="icon" variant="ghost" aria-label={t('seekBackward', { count: savedJump })} disabled={!duration} onClick={() => jump(-1)}><SkipBack className={compact ? 'size-6' : 'size-9'} /></Button>
-            <Button size="icon" className={compact ? '!bg-slate-500 h-12 w-14' : '!bg-slate-500 h-20 w-24'} aria-label={t(playing ? 'pauseAudio' : 'playAudio')} disabled={!duration || error} onClick={toggle}>
+            <Button size="icon" className={compact ? '!bg-primary !text-primary-foreground h-12 w-14' : '!bg-primary !text-primary-foreground h-20 w-24'} aria-label={t(playing ? 'pauseAudio' : 'playAudio')} disabled={!duration || error} onClick={toggle}>
                 {playing ? <Pause className={compact ? 'size-7' : 'size-10'} /> : <Play className={compact ? 'size-7' : 'size-10'} />}
             </Button>
             <Button size="icon" variant="ghost" aria-label={t('seekForward', { count: savedJump })} disabled={!duration} onClick={() => jump(1)}><SkipForward className={compact ? 'size-6' : 'size-9'} /></Button>
-            <Button size="sm" className={loop ? '!bg-slate-500 ring-2 ring-slate-200' : ''} variant={loop ? 'default' : 'outline'} aria-pressed={loop} disabled={!validLoop}
+            <Button size="sm" className={loop ? '!bg-primary !text-primary-foreground ring-2 ring-border' : ''} variant={loop ? 'default' : 'outline'} aria-pressed={loop} disabled={!validLoop}
                 onClick={() => { if (!loop && a !== null && b !== null && (position < a || position >= b)) seek(a); setLoop(!loop) }}>
                 <Repeat2 className={compact ? 'size-5' : 'size-7'} /> <span>A–B</span>
             </Button>
@@ -229,7 +229,7 @@ export function MaterialAudioPlayer({ file, compact, savedJump, changeJump, cont
                     type="range" min={0} max={1} step={0.01} value={volume} onChange={event => setVolume(Number(event.target.value))} />
             </label>
         </div>
-        {!compact && <div className="flex flex-wrap items-center justify-center gap-3 pb-2 [&_button]:min-h-12 [&_button]:text-base [&_select]:min-h-12 [&_select]:rounded-lg [&_select]:border-slate-500 [&_select]:bg-slate-700 [&_select]:px-3 [&_select]:text-lg [&_select]:text-white">
+        {!compact && <div className="flex flex-wrap items-center justify-center gap-3 pb-2 [&_button]:min-h-12 [&_button]:text-base [&_select]:min-h-12 [&_select]:rounded-lg [&_select]:border-media-border [&_select]:bg-media-control [&_select]:px-3 [&_select]:text-lg [&_select]:text-media-text">
             <label className="flex items-center gap-2 text-base">{t('skipLength')}
                 <select className="rounded border p-1" value={savedJump} onChange={event => changeJump(Number(event.target.value))}>
                     {JUMPS.map(value => <option key={value} value={value}>{value} s</option>)}

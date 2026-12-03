@@ -173,64 +173,64 @@ export default function MyAccountPage() {
     return (
         <div className="max-w-5xl mx-auto space-y-6 pb-12">
             <header>
-                <h1 className="text-3xl font-black text-gray-900">{t('title')}</h1>
-                <p className="mt-2 text-gray-500">{t('description')}</p>
+                <h1 className="workspace-title">{t('title')}</h1>
+                <p className="mt-2 text-muted-foreground">{t('description')}</p>
             </header>
             <StudentAccountTabs section={section} onChange={setSection} />
             {section === 'personal' ? (
                 <div className="space-y-6">
-                    <section className="rounded-2xl border border-gray-100 bg-white p-6 sm:p-8 space-y-6">
+                    <section className="rounded-design-group border border-border bg-card p-6 sm:p-8 space-y-6">
                         <h2 className="text-xl font-bold">{t('personal')}</h2>
                         <div className="flex flex-wrap items-center gap-5">
-                            <div className="h-20 w-20 overflow-hidden rounded-2xl bg-gray-100 flex items-center justify-center">
+                            <div className="h-20 w-20 overflow-hidden rounded-design-group bg-muted flex items-center justify-center">
                                 {photo ? <PrivateImage src={photo} alt={t('photo')} className="w-full h-full object-cover" /> :
-                                    <UserRound className="h-9 w-9 text-gray-400" />}
+                                    <UserRound className="h-9 w-9 text-muted-foreground" />}
                             </div>
                             <div className="space-y-2">
-                                <label htmlFor="account-photo" className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-gray-300 px-4 py-2 text-sm font-bold">
+                                <label htmlFor="account-photo" className="inline-flex cursor-pointer items-center gap-2 rounded-design-control border border-input px-4 py-2 text-sm font-bold">
                                     <Camera className="w-4 h-4" />{t('changePhoto')}
                                 </label>
                                 <input id="account-photo" type="file" accept="image/png,image/jpeg,image/webp" className="hidden"
                                     disabled={photoBusy} onChange={choosePhoto} />
                                 {photo && <button type="button" disabled={photoBusy} onClick={removePhoto}
-                                    className="block text-sm text-gray-500 underline">{t('removePhoto')}</button>}
+                                    className="block text-sm text-muted-foreground underline">{t('removePhoto')}</button>}
                             </div>
                         </div>
                         {fetchError ? (
-                            <p role="alert" className="text-red-600">{t('detailError')}</p>
+                            <p role="alert" className="text-error">{t('detailError')}</p>
                         ) : !ready ? (
-                            <p className="text-gray-500">{t('loading')}</p>
+                            <p className="text-muted-foreground">{t('loading')}</p>
                         ) : (
                             <form onSubmit={savePersonal} className="space-y-6">
                                 <StudentPersonalFields value={personal} onChange={patch => setPersonal(prev => ({ ...prev, ...patch }))} />
                                 <label className="block space-y-1 text-sm font-medium">{t('instrument')}
                                     <input value={personal.instrument}
                                         onChange={event => setPersonal(prev => ({ ...prev, instrument: event.target.value }))}
-                                        className="block w-full rounded-xl border border-gray-200 px-4 py-3" />
+                                        className="block w-full rounded-design-control border border-border px-4 py-3" />
                                 </label>
                                 <label className="block space-y-1 text-sm font-medium">{t('bio')}
                                     <textarea rows={3} value={personal.bio}
                                         onChange={event => setPersonal(prev => ({ ...prev, bio: event.target.value }))}
-                                        className="block w-full rounded-xl border border-gray-200 px-4 py-3" />
+                                        className="block w-full rounded-design-control border border-border px-4 py-3" />
                                 </label>
                                 <button type="submit" disabled={busy}
-                                    className="rounded-xl bg-primary px-5 py-3 font-bold text-white disabled:opacity-50">
+                                    className="rounded-design-control bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">
                                     {busy ? t('saving') : t('save')}
                                 </button>
                             </form>
                         )}
                     </section>
-                    <section className="rounded-2xl border border-gray-100 bg-white p-6 sm:p-8 space-y-4">
+                    <section className="rounded-design-group border border-border bg-card p-6 sm:p-8 space-y-4">
                         <h2 className="text-lg font-bold flex items-center gap-2"><KeyRound className="w-5 h-5" />{t('security')}</h2>
                         <form onSubmit={savePassword} className="max-w-md space-y-4">
                             {(['current_password', 'new_password', 'confirm_password'] as const).map(key =>
                                 <label key={key} className="block space-y-1 text-sm font-medium">{t(key)}
                                     <input type="password" name={key} required minLength={key === 'current_password' ? undefined : 8}
                                         autoComplete={key === 'current_password' ? 'current-password' : 'new-password'}
-                                        className="block w-full rounded-xl border border-gray-200 px-4 py-3" />
+                                        className="block w-full rounded-design-control border border-border px-4 py-3" />
                                 </label>
                             )}
-                            <button type="submit" disabled={passwordBusy} className="rounded-xl bg-primary px-5 py-3 font-bold text-white disabled:opacity-50">
+                            <button type="submit" disabled={passwordBusy} className="rounded-design-control bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">
                                 {passwordBusy ? t('saving') : t('changePassword')}
                             </button>
                         </form>

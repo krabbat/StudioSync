@@ -27,8 +27,8 @@ const initialColumns: Column[] = [
     {
         id: 'todo',
         title: 'To Do',
-        color: 'border-gray-300',
-        bgColor: 'bg-gray-50',
+        color: 'border-input',
+        bgColor: 'bg-muted',
         tasks: [
             {
                 id: '1',
@@ -51,7 +51,7 @@ const initialColumns: Column[] = [
         id: 'in-progress',
         title: 'In Progress',
         color: 'border-blue-300',
-        bgColor: 'bg-blue-50',
+        bgColor: 'bg-information-soft',
         tasks: [
             {
                 id: '3',
@@ -66,7 +66,7 @@ const initialColumns: Column[] = [
         id: 'review',
         title: 'Review',
         color: 'border-yellow-300',
-        bgColor: 'bg-yellow-50',
+        bgColor: 'bg-warning-soft',
         tasks: [
             {
                 id: '5',
@@ -81,7 +81,7 @@ const initialColumns: Column[] = [
         id: 'done',
         title: 'Done',
         color: 'border-green-300',
-        bgColor: 'bg-green-50',
+        bgColor: 'bg-success-soft',
         tasks: [
             {
                 id: '6',
@@ -175,18 +175,18 @@ export default function ProjectsPage() {
 
     const getPriorityColor = (priority: string) => {
         switch (priority) {
-            case 'high': return 'border-l-4 border-red-500 bg-red-50/30'
-            case 'medium': return 'border-l-4 border-yellow-500 bg-yellow-50/30'
-            case 'low': return 'border-l-4 border-green-500 bg-green-50/30'
+            case 'high': return 'border-l-4 border-red-500 bg-error-soft/30'
+            case 'medium': return 'border-l-4 border-yellow-500 bg-warning-soft/30'
+            case 'low': return 'border-l-4 border-green-500 bg-success-soft/30'
             default: return 'border-l-4 border-gray-500'
         }
     }
 
     const getPriorityBadge = (priority: string) => {
         const styles = {
-            high: 'bg-red-100 text-red-700 border-red-200',
-            medium: 'bg-yellow-100 text-yellow-700 border-yellow-200',
-            low: 'bg-green-100 text-green-700 border-green-200',
+            high: 'bg-error-soft text-error border-error/30',
+            medium: 'bg-warning-soft text-warning border-warning/30',
+            low: 'bg-success-soft text-success border-success/30',
         }
 
         return (
@@ -201,20 +201,20 @@ export default function ProjectsPage() {
             draggable
             onDragStart={(e) => onDragStart(e, task.id, columnId)}
             onClick={() => setSelectedTask(task)}
-            className={`bg-white p-3 rounded-lg shadow-sm hover:shadow-md transition-all cursor-grab active:cursor-grabbing ${getPriorityColor(task.priority)} ${draggedTaskId === task.id ? 'opacity-50' : ''}`}
+            className={`bg-card p-3 rounded-design-control shadow-design hover:shadow-design transition-all cursor-grab active:cursor-grabbing ${getPriorityColor(task.priority)} ${draggedTaskId === task.id ? 'opacity-50' : ''}`}
         >
             <div className="flex items-start justify-between mb-2">
-                <h4 className="font-semibold text-sm text-gray-900 flex-1 pr-2">
+                <h4 className="font-semibold text-sm text-foreground flex-1 pr-2">
                     {task.title}
                 </h4>
                 {getPriorityBadge(task.priority)}
             </div>
 
-            <p className="text-xs text-gray-600 mb-2 line-clamp-2">
+            <p className="text-xs text-secondary-foreground mb-2 line-clamp-2">
                 {task.description}
             </p>
 
-            <div className="flex items-center justify-between text-xs text-gray-500">
+            <div className="flex items-center justify-between text-xs text-muted-foreground">
                 {task.dueDate && (
                     <div className="flex items-center gap-1">
                         <Clock className="w-3 h-3" />
@@ -222,7 +222,7 @@ export default function ProjectsPage() {
                     </div>
                 )}
                 {task.assignee && (
-                    <div className="w-6 h-6 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-full flex items-center justify-center text-white text-[10px] font-bold">
+                    <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center text-primary-foreground text-[10px] font-bold">
                         {task.assignee.split(' ').map(n => n[0]).join('')}
                     </div>
                 )}
@@ -236,14 +236,14 @@ export default function ProjectsPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
             {/* Header */}
             <div>
-                <h1 className="text-2xl md:text-4xl font-bold text-gray-900">{t('projectBoard')}</h1>
-                <p className="text-sm text-gray-600 mt-1">{t('manageStudioTasksAndProjects')}</p>
+                <h1 className="workspace-title">{t('projectBoard')}</h1>
+                <p className="text-sm text-secondary-foreground mt-1">{t('manageStudioTasksAndProjects')}</p>
             </div>
 
             {/* Add Task Button */}
             <button
                 onClick={() => setShowAddTaskModal(true)}
-                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-[var(--color-primary)] text-white rounded-lg hover:bg-[var(--color-primary-hover)] transition-colors font-medium shadow-sm"
+                className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-primary text-primary-foreground rounded-design-control hover:bg-primary-hover transition-colors font-medium shadow-design"
             >
                 <Plus className="w-5 h-5" />
                 {t('addTask')}
@@ -251,41 +251,41 @@ export default function ProjectsPage() {
 
             {/* Stats Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="bg-white rounded-lg border border-gray-200 p-4">
-                    <p className="text-xs font-medium text-gray-600 uppercase">{t('totalTasks')}</p>
-                    <p className="text-2xl font-bold text-gray-900 mt-1">{totalTasks}</p>
+                <div className="bg-card rounded-design-control border border-border p-4">
+                    <p className="text-xs font-medium text-secondary-foreground uppercase">{t('totalTasks')}</p>
+                    <p className="text-2xl font-bold text-foreground mt-1">{totalTasks}</p>
                 </div>
-                <div className="bg-white rounded-lg border border-gray-200 p-4">
-                    <p className="text-xs font-medium text-gray-600 uppercase">{t('toDo')}</p>
-                    <p className="text-2xl font-bold text-gray-600 mt-1">
+                <div className="bg-card rounded-design-control border border-border p-4">
+                    <p className="text-xs font-medium text-secondary-foreground uppercase">{t('toDo')}</p>
+                    <p className="text-2xl font-bold text-secondary-foreground mt-1">
                         {columns.find(c => c.id === 'todo')?.tasks.length || 0}
                     </p>
                 </div>
-                <div className="bg-white rounded-lg border border-gray-200 p-4">
-                    <p className="text-xs font-medium text-gray-600 uppercase">{t('inProgress')}</p>
-                    <p className="text-2xl font-bold text-blue-600 mt-1">
+                <div className="bg-card rounded-design-control border border-border p-4">
+                    <p className="text-xs font-medium text-secondary-foreground uppercase">{t('inProgress')}</p>
+                    <p className="text-2xl font-bold text-information mt-1">
                         {columns.find(c => c.id === 'in-progress')?.tasks.length || 0}
                     </p>
                 </div>
-                <div className="bg-white rounded-lg border border-gray-200 p-4">
-                    <p className="text-xs font-medium text-gray-600 uppercase">{t('completed')}</p>
-                    <p className="text-2xl font-bold text-green-600 mt-1">
+                <div className="bg-card rounded-design-control border border-border p-4">
+                    <p className="text-xs font-medium text-secondary-foreground uppercase">{t('completed')}</p>
+                    <p className="text-2xl font-bold text-success mt-1">
                         {columns.find(c => c.id === 'done')?.tasks.length || 0}
                     </p>
                 </div>
             </div>
 
             {/* Mobile Column Selector */}
-            <div className="md:hidden bg-white rounded-lg border border-gray-200 p-2">
+            <div className="md:hidden bg-card rounded-design-control border border-border p-2">
                 <div className="grid grid-cols-2 gap-2">
                     {columns.map(column => (
                         <button
                             key={column.id}
                             onClick={() => setSelectedColumnMobile(column.id)}
-                            className={`px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+                            className={`px-3 py-2 rounded-design-control text-sm font-medium transition-all ${
                                 selectedColumnMobile === column.id
-                                    ? 'bg-[var(--color-primary)] text-white'
-                                    : 'bg-gray-50 text-gray-700 hover:bg-gray-100'
+                                    ? 'bg-primary text-primary-foreground'
+                                    : 'bg-muted text-secondary-foreground hover:bg-accent'
                             }`}
                         >
                             {column.title} ({column.tasks.length})
@@ -304,23 +304,23 @@ export default function ProjectsPage() {
                         onDragLeave={onDragLeave}
                         onDrop={(e) => onDrop(e, column.id)}
                     >
-                        <div className={`p-3 rounded-t-lg border-2 ${column.color} ${column.bgColor} ${dragOverColumnId === column.id ? 'ring-2 ring-[var(--color-primary)]' : ''}`}>
+                        <div className={`p-3 rounded-t-lg border-2 ${column.color} ${column.bgColor} ${dragOverColumnId === column.id ? 'ring-2 ring-ring' : ''}`}>
                             <div className="flex items-center justify-between">
-                                <h3 className="font-bold text-gray-900 text-sm uppercase tracking-wide">{column.title}</h3>
-                                <span className="bg-white px-2 py-0.5 rounded-full text-xs font-bold text-gray-700">
+                                <h3 className="font-bold text-foreground text-sm uppercase tracking-wide">{column.title}</h3>
+                                <span className="bg-card px-2 py-0.5 rounded-full text-xs font-bold text-secondary-foreground">
                                     {column.tasks.length}
                                 </span>
                             </div>
                         </div>
 
-                        <div className={`flex-1 p-3 border-2 border-t-0 ${column.color} ${column.bgColor} rounded-b-lg space-y-3 min-h-[400px] transition-all ${dragOverColumnId === column.id ? 'ring-2 ring-[var(--color-primary)] bg-opacity-70' : ''}`}>
+                        <div className={`flex-1 p-3 border-2 border-t-0 ${column.color} ${column.bgColor} rounded-b-lg space-y-3 min-h-[400px] transition-all ${dragOverColumnId === column.id ? 'ring-2 ring-ring bg-opacity-70' : ''}`}>
                             {column.tasks.map((task) => (
                                 <TaskCard key={task.id} task={task} columnId={column.id} />
                             ))}
 
                             <button
                                 onClick={() => setShowAddTaskModal(true)}
-                                className="w-full p-2 border-2 border-dashed border-gray-300 rounded-lg text-gray-400 hover:border-gray-400 hover:text-gray-600 transition-colors text-sm font-medium"
+                                className="w-full p-2 border-2 border-dashed border-input rounded-design-control text-muted-foreground hover:border-gray-400 hover:text-secondary-foreground transition-colors text-sm font-medium"
                             >
                                 {t('addTask')}
                             </button>
@@ -333,9 +333,9 @@ export default function ProjectsPage() {
             <div className="md:hidden">
                 {columns.filter(c => c.id === selectedColumnMobile).map(column => (
                     <div key={column.id} className="space-y-3">
-                        <div className={`p-4 rounded-lg border-2 ${column.color} ${column.bgColor}`}>
-                            <h3 className="font-bold text-gray-900 uppercase tracking-wide">{column.title}</h3>
-                            <p className="text-xs text-gray-600 mt-1">{column.tasks.length} task{column.tasks.length !== 1 ? 's' : ''}</p>
+                        <div className={`p-4 rounded-design-control border-2 ${column.color} ${column.bgColor}`}>
+                            <h3 className="font-bold text-foreground uppercase tracking-wide">{column.title}</h3>
+                            <p className="text-xs text-secondary-foreground mt-1">{column.tasks.length} task{column.tasks.length !== 1 ? 's' : ''}</p>
                         </div>
 
                         {column.tasks.length > 0 ? (
@@ -345,15 +345,15 @@ export default function ProjectsPage() {
                                 ))}
                             </div>
                         ) : (
-                            <div className="bg-white rounded-lg border border-gray-200 p-8 text-center">
+                            <div className="bg-card rounded-design-control border border-border p-8 text-center">
                                 <LayoutGrid className="w-8 h-8 text-gray-300 mx-auto mb-2" />
-                                <p className="text-sm text-gray-500">{t('noTasksInThisColumn')}</p>
+                                <p className="text-sm text-muted-foreground">{t('noTasksInThisColumn')}</p>
                             </div>
                         )}
 
                         <button
                             onClick={() => setShowAddTaskModal(true)}
-                            className="w-full p-3 border-2 border-dashed border-gray-300 rounded-lg text-gray-500 hover:border-gray-400 hover:text-gray-700 transition-colors text-sm font-medium"
+                            className="w-full p-3 border-2 border-dashed border-input rounded-design-control text-muted-foreground hover:border-gray-400 hover:text-secondary-foreground transition-colors text-sm font-medium"
                         >
                             {t('addTask')}
                         </button>
@@ -364,12 +364,12 @@ export default function ProjectsPage() {
             {/* Add Task Modal */}
             {showAddTaskModal && (
                 <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-                    <div className="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
-                        <div className="flex items-center justify-between p-6 border-b border-gray-200">
-                            <h2 className="text-xl font-bold text-gray-900">{t('addNewTask')}</h2>
+                    <div className="bg-card rounded-design-control shadow-design-raised max-w-md w-full max-h-[90vh] overflow-y-auto">
+                        <div className="flex items-center justify-between p-6 border-b border-border">
+                            <h2 className="text-xl font-bold text-foreground">{t('addNewTask')}</h2>
                             <button
                                 onClick={() => setShowAddTaskModal(false)}
-                                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                                className="p-2 hover:bg-accent rounded-design-control transition-colors"
                             >
                                 <X className="w-5 h-5" />
                             </button>
@@ -377,11 +377,11 @@ export default function ProjectsPage() {
 
                         <form onSubmit={handleAddTask} className="p-6 space-y-4">
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">{t('taskTitle')}</label>
+                                <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('taskTitle')}</label>
                                 <input
                                     type="text"
                                     required
-                                    className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
+                                    className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-ring"
                                     value={newTask.title}
                                     onChange={e => setNewTask({ ...newTask, title: e.target.value })}
                                     placeholder={t('taskTitle')}
@@ -389,10 +389,10 @@ export default function ProjectsPage() {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">{t('description')}</label>
+                                <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('description')}</label>
                                 <textarea
                                     rows={3}
-                                    className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
+                                    className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-ring"
                                     value={newTask.description}
                                     onChange={e => setNewTask({ ...newTask, description: e.target.value })}
                                     placeholder={t('taskDescription')}
@@ -401,9 +401,9 @@ export default function ProjectsPage() {
 
                             <div className="grid grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">{t('priority')}</label>
+                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('priority')}</label>
                                     <select
-                                        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
+                                        className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-ring"
                                         value={newTask.priority}
                                         onChange={e => setNewTask({ ...newTask, priority: e.target.value })}
                                     >
@@ -414,10 +414,10 @@ export default function ProjectsPage() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">{t('dueDate')}</label>
+                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('dueDate')}</label>
                                     <input
                                         type="date"
-                                        className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
+                                        className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-ring"
                                         value={newTask.dueDate}
                                         onChange={e => setNewTask({ ...newTask, dueDate: e.target.value })}
                                     />
@@ -425,9 +425,9 @@ export default function ProjectsPage() {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">{t('assignee')}</label>
+                                <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('assignee')}</label>
                                 <select
-                                    className="w-full px-3 py-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]/20 focus:border-[var(--color-primary)]"
+                                    className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-ring"
                                     value={newTask.assignee}
                                     onChange={e => setNewTask({ ...newTask, assignee: e.target.value })}
                                 >
@@ -444,13 +444,13 @@ export default function ProjectsPage() {
                                 <button
                                     type="button"
                                     onClick={() => setShowAddTaskModal(false)}
-                                    className="flex-1 px-4 py-2 border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors font-medium"
+                                    className="flex-1 px-4 py-2 border border-border text-secondary-foreground rounded-design-control hover:bg-accent transition-colors font-medium"
                                 >
                                     {t('cancel')}
                                 </button>
                                 <button
                                     type="submit"
-                                    className="flex-1 px-4 py-2 bg-[var(--color-primary)] text-white rounded-lg hover:bg-[var(--color-primary-hover)] transition-colors font-medium"
+                                    className="flex-1 px-4 py-2 bg-primary text-primary-foreground rounded-design-control hover:bg-primary-hover transition-colors font-medium"
                                 >
                                     {t('addTask')}
                                 </button>
@@ -463,12 +463,12 @@ export default function ProjectsPage() {
             {/* Task Detail Modal */}
             {selectedTask && (
                 <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50" onClick={() => setSelectedTask(null)}>
-                    <div className="bg-white rounded-lg shadow-xl max-w-2xl w-full" onClick={(e) => e.stopPropagation()}>
-                        <div className="flex items-center justify-between p-6 border-b border-gray-200">
-                            <h2 className="text-xl font-bold text-gray-900">{selectedTask.title}</h2>
+                    <div className="bg-card rounded-design-control shadow-design-raised max-w-2xl w-full" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-between p-6 border-b border-border">
+                            <h2 className="text-xl font-bold text-foreground">{selectedTask.title}</h2>
                             <button
                                 onClick={() => setSelectedTask(null)}
-                                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                                className="p-2 hover:bg-accent rounded-design-control transition-colors"
                             >
                                 <X className="w-5 h-5" />
                             </button>
@@ -476,20 +476,20 @@ export default function ProjectsPage() {
 
                         <div className="p-6 space-y-4">
                             <div>
-                                <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">{t('description')}</label>
-                                <p className="text-gray-900">{selectedTask.description}</p>
+                                <label className="block text-xs font-semibold text-muted-foreground uppercase mb-1">{t('description')}</label>
+                                <p className="text-foreground">{selectedTask.description}</p>
                             </div>
 
                             <div className="grid grid-cols-3 gap-4">
                                 <div>
-                                    <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">{t('priority')}</label>
+                                    <label className="block text-xs font-semibold text-muted-foreground uppercase mb-1">{t('priority')}</label>
                                     <div className="mt-1">{getPriorityBadge(selectedTask.priority)}</div>
                                 </div>
 
                                 {selectedTask.dueDate && (
                                     <div>
-                                        <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">{t('dueDate')}</label>
-                                        <p className="text-gray-900 font-semibold flex items-center gap-2">
+                                        <label className="block text-xs font-semibold text-muted-foreground uppercase mb-1">{t('dueDate')}</label>
+                                        <p className="text-foreground font-semibold flex items-center gap-2">
                                             <Clock className="w-4 h-4" /> {selectedTask.dueDate}
                                         </p>
                                     </div>
@@ -497,17 +497,17 @@ export default function ProjectsPage() {
 
                                 {selectedTask.assignee && (
                                     <div>
-                                        <label className="block text-xs font-semibold text-gray-500 uppercase mb-1">{t('assignee')}</label>
-                                        <p className="text-gray-900 font-semibold">{selectedTask.assignee}</p>
+                                        <label className="block text-xs font-semibold text-muted-foreground uppercase mb-1">{t('assignee')}</label>
+                                        <p className="text-foreground font-semibold">{selectedTask.assignee}</p>
                                     </div>
                                 )}
                             </div>
 
-                            <div className="flex gap-3 pt-4 border-t border-gray-200">
-                                <button className="px-4 py-2 bg-gray-900 text-white rounded-lg hover:bg-gray-800 font-medium transition-colors">
+                            <div className="flex gap-3 pt-4 border-t border-border">
+                                <button className="px-4 py-2 bg-gray-900 text-white rounded-design-control hover:bg-gray-800 font-medium transition-colors">
                                     {t('editTask')}
                                 </button>
-                                <button className="px-4 py-2 border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 font-medium transition-colors">
+                                <button className="px-4 py-2 border border-border text-secondary-foreground rounded-design-control hover:bg-accent font-medium transition-colors">
                                     {t('delete')}
                                 </button>
                             </div>
