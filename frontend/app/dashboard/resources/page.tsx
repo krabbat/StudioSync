@@ -728,6 +728,8 @@ function ResourceLibrary() {
         setShowNewFolderInput(false)
     }
     const filterClass = 'min-h-10 rounded-md border border-gray-200 bg-white px-2 text-sm'
+    const toolbarSelect = 'h-9 min-w-0 max-w-[10rem] rounded-xl border-0 bg-card text-card-foreground px-2 text-xs font-semibold shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary'
+    const toolbarGroup = 'flex min-w-0 shrink-0 items-center gap-1 rounded-2xl border border-border bg-muted p-1'
     const typeLabel = (type: DisplayType) => t('type_' + type)
     const typeFilters: DisplayType[] = ['pdf', 'audio', 'image', 'musicxml', 'notion', 'other']
     const menuButton = 'flex min-h-11 w-full items-center justify-start gap-2 rounded px-3 py-2 text-left text-sm font-medium text-slate-100 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-slate-300'
@@ -826,22 +828,26 @@ function ResourceLibrary() {
                     setPage(0)
                 }}>{t('cancel')}</Button>
             </div>}
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex min-w-0 flex-wrap lg:flex-nowrap items-center justify-center gap-2 bg-card p-2 rounded-3xl border border-border shadow-xl">
+                <div className={toolbarGroup}>
                 <MaterialFolderPicker folders={folders} value={activeFolderId} label={folderLabel} change={selectFolder} />
-                {canWriteHere && <Button variant="ghost" size="icon" title={t('newFolder')} aria-label={t('newFolder')}
+                {canWriteHere && <Button variant="ghost" size="icon" className="h-9 w-9 shrink-0 rounded-xl bg-card text-card-foreground shadow-sm" title={t('newFolder')} aria-label={t('newFolder')}
                     onClick={() => { setShowNewFolderInput(value => !value); setTimeout(() => newFolderInputRef.current?.focus(), 0) }}>
                     <FolderPlus className="size-4" />
                 </Button>}
-                <select aria-label={t('fileType')} className={filterClass}
+                </div>
+                <div className={toolbarGroup}>
+                <select aria-label={t('fileType')} className={toolbarSelect}
                     disabled={Boolean(practiceScore)} value={practiceScore ? 'audio' : filterType} onChange={event => { setFilterType(event.target.value as typeof filterType); setPage(0) }}>
                     <option value="all">{t('allFileTypes')}</option>
                     {typeFilters.map(type => <option key={type} value={type}>{typeLabel(type)}</option>)}
                 </select>
-                <input type="search" aria-label={t('searchResources')} className={filterClass + ' min-w-32 flex-1'}
+                </div>
+                <input type="search" aria-label={t('searchResources')} className="h-11 min-w-[5rem] flex-1 rounded-2xl border-2 border-transparent bg-muted px-3 text-sm font-medium text-card-foreground outline-none focus:border-primary"
                     placeholder={t('searchResources')} value={searchQuery}
                     onChange={event => { setSearchQuery(event.target.value); setPage(0) }} />
-                <div className="flex shrink-0 items-center gap-1">
-                    <select aria-label={t('sortOrder')} className={filterClass} value={sort}
+                <div className={toolbarGroup}>
+                    <select aria-label={t('sortOrder')} className={toolbarSelect} value={sort}
                         onChange={event => {
                             const next = event.target.value as SortKey
                             changeView({ ...view, sort: next, direction: ['upload', 'date', 'size'].includes(next) ? 'desc' : 'asc' })
@@ -851,22 +857,24 @@ function ResourceLibrary() {
                         {SORT_KEYS.map(value => <option key={value} value={value}>{t(value === 'title' ? 'sort_alphabetical' : 'sort_' + value)}</option>)}
                     </select>
                     <Button type="button" variant="outline" size="icon"
-                        className="h-10 w-10 shrink-0 border-gray-200 bg-white"
+                        className="h-9 w-9 shrink-0 rounded-xl border-0 bg-card text-card-foreground shadow-sm"
                         aria-label={t(direction === 'asc' ? 'sortAscending' : 'sortDescending')}
                         title={t(direction === 'asc' ? 'sortAscending' : 'sortDescending')}
                         onClick={() => { changeView({ ...view, direction: direction === 'asc' ? 'desc' : 'asc' }); setPage(0); setOpenMenuId(null) }}>
                         {direction === 'asc' ? <ArrowUp className="size-5" /> : <ArrowDown className="size-5" />}
                     </Button>
                 </div>
-                <select aria-label={t('viewMode')} className={filterClass} value={view.list ? 'list' : 'thumbs'}
+                <div className={toolbarGroup}>
+                <select aria-label={t('viewMode')} className={toolbarSelect} value={view.list ? 'list' : 'thumbs'}
                     onChange={event => changeView({ ...view, list: event.target.value === 'list' })}>
                     <option value="thumbs">{t('thumbnailView')}</option>
                     <option value="list">{t('listView')}</option>
                 </select>
-                {!view.list && <select aria-label={t('thumbnailSize')} className={filterClass} value={view.columns}
+                {!view.list && <select aria-label={t('thumbnailSize')} className={toolbarSelect} value={view.columns}
                     onChange={event => changeView({ ...view, columns: Number(event.target.value) })}>
                     {[3, 4, 5].map(columns => <option key={columns} value={columns}>{t('tilesPerRow', { count: columns })}</option>)}
                 </select>}
+                </div>
                 {role === 'student' && selectedFolder?.can_edit && <>
                     <Button variant="ghost" size="icon" aria-label={t('rename')} onClick={() => void changeFolder(selectedFolder, 'rename')}><Pencil className="size-4" /></Button>
                     {selectedFolder.can_delete && <Button variant="ghost" size="icon" aria-label={t('delete')} onClick={() => void changeFolder(selectedFolder, 'delete')}><Trash className="size-4" /></Button>}

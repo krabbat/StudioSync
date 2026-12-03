@@ -27,7 +27,7 @@ export function MaterialFolderPicker({ folders, value, label, change }: {
     const rowClass = 'flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded px-2 text-left text-sm text-slate-100 hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white'
     return <>
         <button id={id} type="button" aria-label={t('libraryFolders') + ': ' + selected} title={selected} aria-expanded={opened}
-            className="flex min-h-10 max-w-56 min-w-0 items-center gap-2 rounded-md border border-gray-200 bg-white px-2 text-left text-sm text-gray-800"
+            className="flex h-9 max-w-36 min-w-0 items-center gap-1.5 rounded-xl border-0 bg-card px-2 text-left text-xs font-semibold text-card-foreground shadow-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
             onClick={() => opened ? setOpened(false) : open()}>
             <Folder className="size-4 shrink-0" />
             <span className="truncate">{selected}</span>
