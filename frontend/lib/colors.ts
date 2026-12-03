@@ -74,22 +74,6 @@ export function resolveColorScheme(value: unknown, fallback: ColorScheme = 'blue
   return Object.prototype.hasOwnProperty.call(colorSchemes, value) ? value as ColorScheme : 'blue'
 }
 
-export function applyColorScheme(scheme: ColorScheme) {
-  const colors = colorSchemes[scheme] || colorSchemes.blue // Fallback to blue if undefined
-  
-  if (!colors) return // Safety check
-
-  // Apply CSS variables to root
-  const root = document.documentElement
-  root.style.setProperty('--color-primary', colors.primary)
-  root.style.setProperty('--color-primary-hover', colors.primaryHover)
-  root.style.setProperty('--color-primary-light', colors.primaryLight)
-  root.style.setProperty('--color-primary-dark', colors.primaryDark)
-
-  // Store in localStorage
-  localStorage.setItem('colorScheme', scheme)
-}
-
 export function getStoredColorScheme(): ColorScheme {
   if (typeof window === 'undefined') return 'blue'
   return resolveColorScheme(localStorage.getItem('colorScheme'))

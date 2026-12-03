@@ -1,87 +1,70 @@
 'use client'
 
-import { createContext, useContext, useEffect, ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useUser } from './UserContext'
-import { applyColorScheme, getStoredColorScheme, resolveColorScheme } from '@/lib/colors'
-import type { ColorScheme } from '@/lib/colors'
-import { useSettings } from '@/hooks/useSettings'
-import { THEMES } from '@/lib/themes'
+import { getStoredColorScheme, resolveColorScheme, type ColorScheme } from '@/lib/colors'
+import { designVariables, standardPalette, type DesignMode } from '@/lib/designTemplates'
 
 interface AppearanceContextType {
-    theme: 'light' | 'dark' | 'auto'
+    mode: DesignMode
+    theme: DesignMode | 'auto'
     colorScheme: ColorScheme
     fontSize: 'small' | 'medium' | 'large'
     compactMode: boolean
 }
 
 const AppearanceContext = createContext<AppearanceContextType>({
+    mode: 'light',
     theme: 'light',
     colorScheme: 'blue',
     fontSize: 'medium',
-    compactMode: false
+    compactMode: false,
 })
+
+const fontSizes = { small: '14px', medium: '16px', large: '18px' } as const
 
 export function AppearanceProvider({ children }: { children: ReactNode }) {
     const { currentUser } = useUser()
-    const { studio } = useSettings()
-    const studioTheme = THEMES[studio?.settings?.theme || 'default'] || THEMES.default
     const saved = currentUser?.preferences?.appearance
+    const [systemDark, setSystemDark] = useState(false)
+    const theme = saved?.theme === 'dark' || saved?.theme === 'auto' ? saved.theme : 'light'
+    const hasSavedScheme = typeof saved?.color_scheme === 'string' && saved.color_scheme !== 'default'
     const appearance: AppearanceContextType = {
-        theme: saved?.theme === 'dark' || saved?.theme === 'auto' ? saved.theme : 'light',
+        mode: theme === 'auto' ? (systemDark ? 'dark' : 'light') : theme,
+        theme,
         colorScheme: resolveColorScheme(saved?.color_scheme, getStoredColorScheme()),
         fontSize: saved?.font_size === 'small' || saved?.font_size === 'large' ? saved.font_size : 'medium',
         compactMode: saved?.compact_mode === true,
     }
 
     useEffect(() => {
-        const root = document.documentElement
-        for (const [key, value] of Object.entries(studioTheme.colors)) {
-            root.style.setProperty(`--${key}`, value)
-        }
-    }, [studioTheme])
+        if (theme !== 'auto') return
+        const media = window.matchMedia('(prefers-color-scheme: dark)')
+        const sync = () => setSystemDark(media.matches)
+        sync()
+        media.addEventListener('change', sync)
+        return () => media.removeEventListener('change', sync)
+    }, [theme])
 
+    const { mode, compactMode, colorScheme, fontSize } = appearance
     useEffect(() => {
-        // Only run on client-side
-        if (typeof window === 'undefined') return
-
-        // Apply theme
-        if (appearance.theme === 'dark') {
-            document.documentElement.classList.add('dark')
-        } else if (appearance.theme === 'auto') {
-            // Use system preference
-            if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                document.documentElement.classList.add('dark')
-            } else {
-                document.documentElement.classList.remove('dark')
-            }
-        } else {
-            document.documentElement.classList.remove('dark')
+        const root = document.documentElement
+        const scheme = mode === 'light' || hasSavedScheme ? colorScheme : undefined
+        const properties = {
+            ...designVariables(standardPalette(mode, scheme), mode),
+            '--base-font-size': fontSizes[fontSize],
         }
-
-        // Apply color scheme
-        applyColorScheme(appearance.colorScheme)
-
-        // Apply font size
-        const fontSizeMap = {
-            small: '14px',
-            medium: '16px',
-            large: '18px'
+        root.classList.add('design-template')
+        root.classList.toggle('dark', mode === 'dark')
+        root.classList.toggle('compact-mode', compactMode)
+        for (const [key, value] of Object.entries(properties)) root.style.setProperty(key, value)
+        return () => {
+            root.classList.remove('design-template', 'dark', 'compact-mode')
+            for (const key of Object.keys(properties)) root.style.removeProperty(key)
         }
-        document.documentElement.style.setProperty('--base-font-size', fontSizeMap[appearance.fontSize])
+    }, [mode, compactMode, colorScheme, fontSize, hasSavedScheme])
 
-        // Apply compact mode
-        if (appearance.compactMode) {
-            document.documentElement.classList.add('compact-mode')
-        } else {
-            document.documentElement.classList.remove('compact-mode')
-        }
-    }, [appearance.theme, appearance.colorScheme, appearance.fontSize, appearance.compactMode])
-
-    return (
-        <AppearanceContext.Provider value={appearance}>
-            {children}
-        </AppearanceContext.Provider>
-    )
+    return <AppearanceContext.Provider value={appearance}>{children}</AppearanceContext.Provider>
 }
 
 export function useAppearance() {

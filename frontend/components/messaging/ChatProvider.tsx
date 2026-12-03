@@ -20,7 +20,7 @@ type ChatClientProviderProps = {
 };
 
 const ChatClientProvider: React.FC<ChatClientProviderProps> = ({ children, user, token, apiKey }) => {
-    const { theme } = useAppearance();
+    const { mode } = useAppearance();
     const locale = useLocale();
     const i18n = useMemo(() => new Streami18n({ language: locale === 'en' ? 'en' : 'de' }), [locale]);
     const client = useCreateChatClient({
@@ -41,7 +41,7 @@ const ChatClientProvider: React.FC<ChatClientProviderProps> = ({ children, user,
         );
     }
 
-    const isDark = theme === 'dark' || (theme === 'auto' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const isDark = mode === 'dark';
     const streamTheme = isDark ? 'str-chat__theme-dark' : 'str-chat__theme-light';
 
     return (

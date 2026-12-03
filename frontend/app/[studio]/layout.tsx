@@ -1,4 +1,6 @@
 import { StudioThemeProvider } from '@/contexts/StudioThemeContext';
+import type { CSSProperties } from 'react';
+import { THEMES } from '@/lib/themes';
 import { notFound } from 'next/navigation';
 
 async function getStudio(subdomain: string) {
@@ -27,9 +29,14 @@ export default async function StudioLayout({
 
     const themeId = studio.settings?.theme || 'default';
 
+    const theme = THEMES[themeId] || THEMES.default;
+    const variables = Object.fromEntries(
+        Object.entries(theme.colors).map(([key, value]) => [`--${key}`, value]),
+    ) as CSSProperties;
+
     return (
         <StudioThemeProvider themeId={themeId} studioName={studio.name}>
-            <div className="min-h-screen bg-background text-foreground transition-colors duration-300">
+            <div style={variables} className="min-h-screen bg-background text-foreground transition-colors duration-300">
                 {children}
             </div>
         </StudioThemeProvider>

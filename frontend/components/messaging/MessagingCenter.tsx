@@ -21,12 +21,12 @@ import { toast } from 'react-hot-toast';
 export const MessagingCenter = () => {
     const t = useTranslations('MessagingCenter');
     const { currentUser } = useUser();
-    const { theme } = useAppearance();
+    const { mode } = useAppearance();
     const { users: allUsers } = useUsers();
     const { client } = useChatContext();
     const [isComposeOpen, setIsComposeOpen] = useState(false);
 
-    const isDark = theme === 'dark' || (theme === 'auto' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const isDark = mode === 'dark';
 
     const filters = useMemo(() => ({
         type: 'messaging',

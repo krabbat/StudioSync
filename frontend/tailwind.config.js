@@ -1,3 +1,8 @@
+const cssColor = (value) => ({ opacityValue }) =>
+    opacityValue === undefined
+        ? value
+        : `color-mix(in srgb, ${value} calc(${opacityValue} * 100%), transparent)`;
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
     darkMode: ["class"],
@@ -17,41 +22,63 @@ module.exports = {
         },
         extend: {
             colors: {
-                border: "hsl(var(--border))",
-                input: "hsl(var(--input))",
-                ring: "hsl(var(--ring))",
-                background: "hsl(var(--background))",
-                foreground: "hsl(var(--foreground))",
+                border: "hsl(var(--border) / <alpha-value>)",
+                input: "hsl(var(--input) / <alpha-value>)",
+                ring: "hsl(var(--ring) / <alpha-value>)",
+                background: "hsl(var(--background) / <alpha-value>)",
+                foreground: "hsl(var(--foreground) / <alpha-value>)",
                 primary: {
-                    DEFAULT: "var(--color-primary, #C4704F)",
-                    hover: "var(--color-primary-hover, #A25A3D)",
-                    light: "var(--color-primary-light, #E5B299)",
-                    dark: "var(--color-primary-dark, #A25A3D)",
-                    foreground: "hsl(var(--primary-foreground))",
+                    DEFAULT: cssColor("var(--color-primary, #C4704F)"),
+                    hover: cssColor("var(--color-primary-hover, #A25A3D)"),
+                    light: cssColor("var(--color-primary-light, #E5B299)"),
+                    dark: cssColor("var(--color-primary-dark, #A25A3D)"),
+                    foreground: "hsl(var(--primary-foreground) / <alpha-value>)",
                 },
                 secondary: {
-                    DEFAULT: "hsl(var(--secondary))",
-                    foreground: "hsl(var(--secondary-foreground))",
+                    DEFAULT: "hsl(var(--secondary) / <alpha-value>)",
+                    foreground: "hsl(var(--secondary-foreground) / <alpha-value>)",
                 },
                 destructive: {
-                    DEFAULT: "hsl(var(--destructive))",
-                    foreground: "hsl(var(--destructive-foreground))",
+                    DEFAULT: "hsl(var(--destructive) / <alpha-value>)",
+                    foreground: "hsl(var(--destructive-foreground) / <alpha-value>)",
                 },
                 muted: {
-                    DEFAULT: "hsl(var(--muted))",
-                    foreground: "hsl(var(--muted-foreground))",
+                    DEFAULT: "hsl(var(--muted) / <alpha-value>)",
+                    foreground: "hsl(var(--muted-foreground) / <alpha-value>)",
                 },
                 accent: {
-                    DEFAULT: "hsl(var(--accent))",
-                    foreground: "hsl(var(--accent-foreground))",
+                    DEFAULT: "hsl(var(--accent) / <alpha-value>)",
+                    foreground: "hsl(var(--accent-foreground) / <alpha-value>)",
                 },
                 popover: {
-                    DEFAULT: "hsl(var(--popover))",
-                    foreground: "hsl(var(--popover-foreground))",
+                    DEFAULT: "hsl(var(--popover) / <alpha-value>)",
+                    foreground: "hsl(var(--popover-foreground) / <alpha-value>)",
                 },
                 card: {
-                    DEFAULT: "hsl(var(--card))",
-                    foreground: "hsl(var(--card-foreground))",
+                    DEFAULT: "hsl(var(--card) / <alpha-value>)",
+                    foreground: "hsl(var(--card-foreground) / <alpha-value>)",
+                },
+                "primary-text": "hsl(var(--design-primary-text, var(--primary)) / <alpha-value>)",
+                highlight: "hsl(var(--design-accent, var(--primary)) / <alpha-value>)",
+                success: {
+                    DEFAULT: "hsl(var(--success) / <alpha-value>)",
+                    foreground: "hsl(var(--success-foreground) / <alpha-value>)",
+                    soft: "hsl(var(--design-success-soft, var(--muted)) / <alpha-value>)",
+                },
+                warning: {
+                    DEFAULT: "hsl(var(--warning) / <alpha-value>)",
+                    foreground: "hsl(var(--warning-foreground) / <alpha-value>)",
+                    soft: "hsl(var(--design-warning-soft, var(--muted)) / <alpha-value>)",
+                },
+                error: {
+                    DEFAULT: "hsl(var(--destructive) / <alpha-value>)",
+                    foreground: "hsl(var(--destructive-foreground) / <alpha-value>)",
+                    soft: "hsl(var(--design-error-soft, var(--muted)) / <alpha-value>)",
+                },
+                information: {
+                    DEFAULT: "hsl(var(--information, var(--primary)) / <alpha-value>)",
+                    foreground: "hsl(var(--information-foreground, var(--primary-foreground)) / <alpha-value>)",
+                    soft: "hsl(var(--design-information-soft, var(--muted)) / <alpha-value>)",
                 },
                 earth: {
                     primary: '#6366F1', // Vibrant Indigo
