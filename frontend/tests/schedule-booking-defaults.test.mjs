@@ -71,55 +71,30 @@ test('new appointments from both weekly and monthly views clear edit state', () 
     assert.match(list, /const openNewLesson = \(\) => \{/)
 })
 
-test('alternating hourly backgrounds remain visible in all seven days', () => {
-    assert.match(page, /hour % 2 === 0 \? "bg-slate-100\/80" : "bg-white"/)
-    assert.match(page, /border-b border-slate-200\/70/)
+test('alternating template surfaces remain visible in all seven days', () => {
+    assert.match(page, /hour % 2 === 0 \? "bg-muted\/80" : "bg-card"/)
+    assert.match(page, /border-b border-border\/70/)
     assert.match(page, /weekDays\.map\(\(day, dayIdx\) => \{/)
     assert.match(page, /getMinutes\(parseISO\(lesson\.scheduled_start\)\)/)
     assert.match(page, /WEEK_HOUR_HEIGHT/)
 })
 
-
-test('time rail and all seven weekday headers use the same fully opaque grey', () => {
-    assert.match(page, /<thead className="bg-slate-200 sticky top-0/)
-    assert.match(page, /z-30 bg-slate-200 border-r/)
-    assert.match(page, /min-w-\[140px\] bg-slate-200 border-b/)
-    assert.match(page, /border-r border-slate-300\/60 bg-slate-200 sticky left-0/)
-    assert.doesNotMatch(page, /bg-slate-200\/80/)
-    assert.equal((page.match(/bg-slate-200(?=[\s"])/g) || []).length, 5)
-})
-
-
-test('cancelled appointments stay red regardless of current color grouping', () => {
-    assert.match(page, /if \(colorMode === "status" \|\| lesson\.status === "scheduled" \|\| lesson\.status === "cancelled" \|\| lesson\.status === "completed"\) return \{\};/)
-    assert.equal(
-        (page.match(/\(colorMode === "status" \|\| lesson\.status === "scheduled" \|\| lesson\.status === "cancelled" \|\| lesson\.status === "completed"\)/g) || []).length,
-        3
-    )
-    assert.match(page, /lesson\.status === "cancelled" \? "bg-red-50 border-red-400"/)
-})
-
-test('weekday header and time rail share one opaque color value', () => {
-    assert.match(page, /const WEEK_CHROME_COLOR = "#e2e8f0";/)
+test('weekday headers and the time rail share one opaque template color', () => {
+    assert.match(page, /const WEEK_CHROME_COLOR = "var\(--design-calendar-chrome, #e2e8f0\)";/)
+    assert.match(page, /<thead className="bg-accent sticky top-0/)
     assert.equal((page.match(/style=\{\{ backgroundColor: WEEK_CHROME_COLOR \}\}/g) || []).length, 5)
-    assert.doesNotMatch(page, /bg-slate-200\/80/)
+    assert.doesNotMatch(page, /bg-accent\/80/)
 })
 
-test('only the calendar colors completed lessons green; planning list styling stays unchanged', () => {
-    assert.match(page, /lesson\.status === "completed" \? "bg-emerald-50 border-emerald-400"/)
-    assert.match(page, /lesson\.status === "completed" \? "bg-emerald-50 border-emerald-400 text-emerald-800"/)
-    assert.match(page, /lesson\.status === "scheduled" \? "bg-blue-50 border-blue-200 text-blue-700/)
-    assert.match(page, /lesson\.status === "cancelled" \? "bg-red-50 border-red-400"/)
-    assert.match(list, /completed: 'bg-green-50 text-green-700 border-green-200'/)
-    assert.doesNotMatch(list, /bg-emerald-50\/60 hover:bg-emerald-50/)
-})
-
-test('scheduled lessons use the planning-list blue in week and month calendar only', () => {
-    assert.match(page, /lesson\.status === "scheduled" \? "bg-blue-50 border-blue-200 text-blue-700 cursor-pointer hover:bg-blue-100"/)
-    assert.match(page, /lesson\.status === "scheduled" \? "bg-blue-50 border-blue-200 text-blue-700"/)
-    assert.match(list, /scheduled: 'bg-blue-50 text-blue-700 border-blue-200'/)
-    assert.match(page, /lesson\.status === "completed" \? "bg-emerald-50 border-emerald-400"/)
-    assert.match(page, /lesson\.status === "cancelled" \? "bg-red-50 border-red-400"/)
+test('status palettes apply consistently in week, month and planning list', () => {
+    const statusGuard = 'colorMode === "status" || lesson.status === "scheduled" || lesson.status === "cancelled" || lesson.status === "completed"'
+    assert.equal(page.split(statusGuard).length - 1, 3)
+    assert.equal((page.match(/lesson\.status === "cancelled" \? "bg-error-soft border-error/g) || []).length, 2)
+    assert.equal((page.match(/lesson\.status === "completed" \? "bg-success-soft border-success/g) || []).length, 2)
+    assert.equal((page.match(/lesson\.status === "scheduled" \? "bg-information-soft border-information\/30 text-information/g) || []).length, 2)
+    assert.match(list, /scheduled: 'bg-information-soft text-information border-information\/30'/)
+    assert.match(list, /completed: 'bg-success-soft text-success border-success\/30'/)
+    assert.doesNotMatch(list, /<tr[^>]*bg-success-soft/)
 })
 
 test('calendar cancellation origin is chosen in both entry points and translated', () => {
