@@ -51,7 +51,7 @@ export default function DashboardHeader({ compact = false }: DashboardHeaderProp
   const mainLabel = labels(mainKey);
   const subLabel = subsection || (subKey ? labels(subKey) : '');
   const locationTitle = subLabel && subLabel !== mainLabel ? mainLabel + ' – ' + subLabel : mainLabel;
-  const isDashboard = pathname.replace(/\/+$/, '') === '/dashboard';
+  const isDashboard = pathname.replace(/\/+$/, '') === '/dashboard/overview';
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const notificationRef = useRef<HTMLDivElement>(null);

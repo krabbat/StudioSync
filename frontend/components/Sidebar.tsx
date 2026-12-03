@@ -126,10 +126,10 @@ export default function Sidebar({ isOpen, onClose, onOpen }: SidebarProps) {
         {
             title: t('overview'),
             items: [
-                { name: t('dashboard'), href: '/dashboard', icon: LayoutDashboard, roles: ['admin', 'teacher', 'student'] },
+                { name: t('studio'), href: '/dashboard/studios', icon: Building2, roles: ['admin', 'teacher', 'student'] },
+                { name: t('dashboard'), href: '/dashboard/overview', icon: LayoutDashboard, roles: ['admin', 'teacher', 'student'] },
                 { name: t('myAccount'), href: '/dashboard/my-account', icon: UserRound, roles: ['student'] },
                 ...(currentUser?.family_access || currentUser?.role==='parent' ? [{name:familyT('portal'),href:'/dashboard/family',icon:Users,roles:['student','parent'] as UserRole[]}] : []),
-                { name: t('studio'), href: '/dashboard/studios', icon: Building2, roles: ['admin', 'teacher', 'student'] },
             ],
         },
         {

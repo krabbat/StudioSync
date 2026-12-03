@@ -1,0 +1,31 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+
+const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
+
+test('staff landing route does not mount dashboard metrics', () => {
+    const entry = read('app/dashboard/page.tsx')
+    assert.match(entry, /currentUser.role === 'admin' \|\| currentUser.role === 'teacher'/)
+    assert.match(entry, /'\/dashboard\/studios'/)
+    assert.match(entry, /'\/dashboard\/overview'/)
+    assert.doesNotMatch(entry, /useDashboardStats|useDashboardAnalytics/)
+    assert.match(read('app/dashboard/overview/page.tsx'), /useDashboardStats/)
+})
+
+test('studio precedes the overview in sidebar navigation', () => {
+    const side = read('components/Sidebar.tsx')
+    assert.ok(side.indexOf("href: '/dashboard/studios'") < side.indexOf("href: '/dashboard/overview'"))
+    assert.match(read('lib/dashboardLocation.ts'), /overview: 'Sidebar.dashboard'/)
+})
+
+test('studio uses the original artwork and has no financial summary', () => {
+    const studio = read('app/dashboard/studios/page.tsx')
+    assert.match(studio, /h-64 md:h-80/)
+    assert.match(studio, /musart-logo-dark.svg/)
+    assert.doesNotMatch(studio, /studioCommand|identityTheme|useDashboardStats/)
+    const original = read('public/branding/musart-logo.svg').match(/data:image\/png;base64,([^"]+)/)?.[1]
+    const dark = read('public/branding/musart-logo-dark.svg').match(/data:image\/png;base64,([^"]+)/)?.[1]
+    assert.ok(original)
+    assert.equal(dark, original)
+})

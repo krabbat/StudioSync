@@ -5,7 +5,7 @@ export function dashboardLocationKeys(pathname: string, student: boolean): [stri
     if (root !== 'dashboard' || !area) return ['Sidebar.dashboard']
     const sections: Record<string, string> = {
         'my-account': 'Sidebar.myAccount', family: 'FamilyAccess.portal',
-        studios: 'Sidebar.studio', students: 'Sidebar.students',
+        overview: 'Sidebar.dashboard', studios: 'Sidebar.studio', students: 'Sidebar.students',
         goals: student ? 'Sidebar.lessonNotebook' : 'Sidebar.lessonBoard',
         bands: 'Sidebar.bands', gigs: 'Sidebar.gigs', teachers: 'Sidebar.instructors',
         schedule: 'Sidebar.schedule', lessons: 'Sidebar.lessons', billing: 'Sidebar.billing',

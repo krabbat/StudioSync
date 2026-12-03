@@ -64,7 +64,7 @@ export function CommandPalette() {
       title: tr('item0Title'),
       subtitle: tr('item0Subtitle'),
       icon: Home,
-      action: () => navigate('/dashboard'),
+      action: () => navigate('/dashboard/overview'),
       keywords: ['home', 'overview']
     },
 
