@@ -5,7 +5,7 @@ import { useState, useRef } from 'react'
 import { useStudios } from '@/hooks/useDashboardData'
 import {
     Loader2, Plus, Building2, MapPin, Globe, Phone, Mail, Settings,
-    Sparkles, Clock, DollarSign, Calendar, Palette, Camera
+    Sparkles, Clock, DollarSign, Camera
 } from 'lucide-react'
 import api from '@/services/api'
 import { toast } from 'react-hot-toast'
@@ -23,6 +23,7 @@ export default function StudiosPage() {
 
     const [lastUpdated, setLastUpdated] = useState(Date.now())
     const activeStudio = studios && studios.length > 0 ? studios[0] : null
+    const isMusart = /^musart\b/i.test(activeStudio?.name || '')
 
     // --- Creation Modal State ---
     const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -380,7 +381,7 @@ export default function StudiosPage() {
                 {/* Upload Button */}
                 <button
                     onClick={() => fileInputRef.current?.click()}
-                    className="absolute top-6 right-6 z-20 bg-black/30 hover:bg-black/50 text-white p-3 rounded-full backdrop-blur-md transition-all"
+                    className="absolute top-8 right-8 md:top-12 md:right-12 z-20 bg-black/30 hover:bg-black/50 text-white p-3 rounded-full backdrop-blur-md transition-all"
                     title={t('changeCoverImage')}
                 >
                     <Camera className="w-5 h-5" />
@@ -400,48 +401,40 @@ export default function StudiosPage() {
                 />
                 <div className="absolute inset-0 bg-black/30 group-hover:bg-black/20 transition-colors duration-500" />
 
-                <div className="absolute bottom-0 left-0 p-8 md:p-12 w-full flex flex-col md:flex-row items-end justify-between gap-6">
-                    <div className="flex items-end gap-6 flex-1">
-                        {/* Logo — click to upload */}
-                        <div
-                            className="relative w-24 h-24 md:w-32 md:h-32 bg-card rounded-design-panel shadow-design-raised flex items-center justify-center overflow-hidden border-4 border-white transform translate-y-4 md:translate-y-0 group-hover:-translate-y-2 transition-transform duration-500 cursor-pointer"
-                            onClick={() => logoInputRef.current?.click()}
-                            title={t('clickToUploadStudioLogo')}
-                        >
+                {/* Same inset on all four corners; preserve the hero's existing height. */}
+                <div className="absolute top-8 left-8 md:top-12 md:left-12 z-10 w-48 sm:w-64 md:w-72 max-w-[65%]">
+                    {isMusart ? (
+                        <img src="/branding/musart-logo-dark.svg" alt="MUSart – Musikunterricht Sartori" className="w-full h-auto object-contain" />
+                    ) : (
+                        <button type="button" onClick={() => logoInputRef.current?.click()} title={t('clickToUploadStudioLogo')}
+                            className="relative block w-full max-h-24 text-white text-left">
                             {(activeStudio.logo || activeStudio.settings?.logo_url) ? (
-                                <img
-                                    src={`${activeStudio.logo || activeStudio.settings.logo_url}${(activeStudio.logo || activeStudio.settings.logo_url).includes('?') ? '&' : '?'}t=${lastUpdated}`}
-                                    alt="Logo"
-                                    className="w-full h-full object-cover"
-                                />
-                            ) : (
-                                <Building2 className="w-10 h-10 md:w-12 md:h-12 text-gray-300" />
-                            )}
-                            {/* Hover overlay */}
-                            <div className="absolute inset-0 bg-black/0 hover:bg-black/40 transition-colors flex items-center justify-center">
-                                <Camera className="w-6 h-6 text-white touch-visible opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity" />
-                            </div>
-                        </div>
+                                <img src={`${activeStudio.logo || activeStudio.settings.logo_url}${(activeStudio.logo || activeStudio.settings.logo_url).includes('?') ? '&' : '?'}t=${lastUpdated}`}
+                                    alt={activeStudio.name} className="max-w-full max-h-24 object-contain object-left" />
+                            ) : <Building2 className="w-12 h-12" />}
+                        </button>
+                    )}
+                </div>
 
-                        <div className="mb-2 text-white shadow-design flex-1">
-                            <h1 className="workspace-title">{activeStudio.name}</h1>
-                            <div className="flex flex-col gap-1">
-                                <p className="font-medium text-white/90 flex items-center gap-2 text-sm md:text-base drop-shadow">
-                                    <MapPin className="w-4 h-4" />
-                                    {[activeStudio.city, activeStudio.state, activeStudio.country].filter(Boolean).join(', ')}
+                <div className="absolute bottom-0 left-0 p-8 md:p-12 w-full flex flex-wrap md:flex-nowrap items-end justify-between gap-4">
+                    <div className="min-w-0 flex-1 text-white">
+                        <h1 className="workspace-title !text-white break-words">{activeStudio.name}</h1>
+                        <div className="flex flex-col gap-1 mt-1">
+                            <p className="font-medium text-white/90 flex items-center gap-2 text-sm md:text-base drop-shadow">
+                                <MapPin className="w-4 h-4 shrink-0" />
+                                {[activeStudio.city, activeStudio.state, activeStudio.country].filter(Boolean).join(', ')}
+                            </p>
+                            {activeStudio.settings?.studio_description && (
+                                <p className="text-white/80 text-xs md:text-sm line-clamp-2 max-w-2xl drop-shadow">
+                                    {activeStudio.settings.studio_description}
                                 </p>
-                                {activeStudio.settings?.studio_description && (
-                                    <p className="text-white/80 text-xs md:text-sm line-clamp-2 max-w-2xl drop-shadow">
-                                        {activeStudio.settings.studio_description}
-                                    </p>
-                                )}
-                            </div>
+                            )}
                         </div>
                     </div>
 
                     <Button
                         onClick={() => router.push('/dashboard/settings')}
-                        className="bg-card/20 hover:bg-accent/30 text-white border border-white/40 backdrop-blur-md gap-2 px-6 py-6 rounded-design-group transition-all font-bold mb-2 shadow-design-raised whitespace-nowrap"
+                        className="bg-card/20 hover:bg-accent/30 text-white border border-white/40 backdrop-blur-md gap-2 px-6 py-6 rounded-design-group transition-all font-bold shadow-design-raised whitespace-nowrap shrink-0"
                     >
                         <Settings className="w-5 h-5" />
                         {t('configureStudio')}
@@ -449,24 +442,20 @@ export default function StudiosPage() {
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                {/* Info Card */}
-                <div className="lg:col-span-2 space-y-8">
-                    {/* Operational Details */}
-                    <div className="bg-card rounded-design-panel border border-border p-8 shadow-design hover:shadow-design transition-shadow duration-300">
-                        <div className="flex items-center gap-4 border-b border-border pb-6 mb-8">
-                            <div className="w-12 h-12 bg-information-soft rounded-design-group flex items-center justify-center text-information">
-                                <Globe className="w-6 h-6" />
-                            </div>
-                            <div>
-                                <h3 className="text-xl font-black text-foreground">{t('operationalDetails')}</h3>
-                                <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">{t('contactLocation')}</p>
-                            </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-y-10 gap-x-12">
-                            <div className="space-y-4">
-                                <div className="space-y-2">
+            {/* All organizational information in one full-width, three-column panel. */}
+            <section className="bg-card rounded-design-panel border border-border p-6 shadow-design">
+                <div className="flex items-center gap-3 border-b border-border pb-4 mb-5">
+                    <div className="w-10 h-10 bg-information-soft rounded-design-group flex items-center justify-center text-information">
+                        <Globe className="w-5 h-5" />
+                    </div>
+                    <div>
+                        <h2 className="text-lg font-black text-foreground">{t('operationalDetails')}</h2>
+                        <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">{t('contactLocation')}</p>
+                    </div>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div className="min-w-0 md:pr-5 md:border-r border-border">
+                        <div className="space-y-2">
                                     <span className="flex items-center gap-2 text-[10px] font-black text-muted-foreground uppercase tracking-widest">
                                         <MapPin className="w-3 h-3" /> {t('physicalAddress')}
                                     </span>
@@ -492,21 +481,9 @@ export default function StudiosPage() {
                                         )}
                                     </div>
                                 </div>
-
-                                <div className="pt-4 border-t border-border grid grid-cols-2 gap-4">
-                                    <div className="space-y-1">
-                                        <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('timezone')}</span>
-                                        <p className="text-sm font-bold text-secondary-foreground">{activeStudio.timezone}</p>
-                                    </div>
-                                    <div className="space-y-1">
-                                        <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('currency')}</span>
-                                        <p className="text-sm font-bold text-secondary-foreground">{activeStudio.currency}</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div className="space-y-4">
-                                <div className="space-y-2">
+                    </div>
+                    <div className="min-w-0 md:pr-5 md:border-r border-border [&_span]:break-words [&_span]:min-w-0">
+                        <div className="space-y-2">
                                     <span className="flex items-center gap-2 text-[10px] font-black text-muted-foreground uppercase tracking-widest">
                                         <Phone className="w-3 h-3" /> {t('contactMethods')}
                                     </span>
@@ -529,71 +506,27 @@ export default function StudiosPage() {
                                         )}
                                     </div>
                                 </div>
-
-                                <div className="pt-4 border-t border-border grid grid-cols-2 gap-4">
-                                    <div className="space-y-1">
-                                        <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('lessonDefault')}</span>
-                                        <p className="text-sm font-bold text-secondary-foreground">{activeStudio.settings?.default_lesson_duration || 60} min</p>
-                                    </div>
-                                    <div className="space-y-1">
-                                        <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('noticePeriod')}</span>
-                                        <p className="text-sm font-bold text-secondary-foreground">{activeStudio.settings?.cancellation_notice_period || 24} hrs</p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
                     </div>
+                    <dl className="grid grid-cols-2 gap-x-4 gap-y-4 content-start min-w-0">
+                        <div className="min-w-0 space-y-1">
+                            <dt className="text-[10px] font-black text-muted-foreground uppercase tracking-wide">{t('timezone')}</dt>
+                            <dd className="text-sm font-bold text-secondary-foreground break-words">{activeStudio.timezone}</dd>
+                        </div>
+                        <div className="min-w-0 space-y-1">
+                            <dt className="text-[10px] font-black text-muted-foreground uppercase tracking-wide">{t('currency')}</dt>
+                            <dd className="text-sm font-bold text-secondary-foreground">{activeStudio.currency}</dd>
+                        </div>
+                        <div className="min-w-0 space-y-1">
+                            <dt className="text-[10px] font-black text-muted-foreground uppercase tracking-wide">{t('lessonDefault')}</dt>
+                            <dd className="text-sm font-bold text-secondary-foreground">{activeStudio.settings?.default_lesson_duration || 60} min</dd>
+                        </div>
+                        <div className="min-w-0 space-y-1">
+                            <dt className="text-[10px] font-black text-muted-foreground uppercase tracking-wide">{t('noticePeriod')}</dt>
+                            <dd className="text-sm font-bold text-secondary-foreground">{activeStudio.settings?.cancellation_notice_period || 24} hrs</dd>
+                        </div>
+                    </dl>
                 </div>
-
-                {/* Sidebar: Quick Actions & Branding */}
-                <div className="space-y-6">
-                    {/* Quick Actions */}
-                    <div className="bg-gray-900 text-white rounded-design-panel p-8 shadow-design-raised relative overflow-hidden group">
-                        <div className="absolute top-0 right-0 w-48 h-48 bg-indigo-500 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl opacity-30 group-hover:opacity-50 transition-opacity duration-700" />
-                        <div className="absolute bottom-0 left-0 w-32 h-32 bg-purple-500 rounded-full translate-y-1/2 -translate-x-1/2 blur-3xl opacity-20 group-hover:opacity-40 transition-opacity duration-700" />
-
-                        <h3 className="text-xl font-black mb-2 relative z-10">{t('studioCommand')}</h3>
-                        <p className="text-muted-foreground text-sm mb-8 relative z-10">{t('manageYourDailyOperations')}</p>
-
-                        <div className="space-y-3 relative z-10">
-                            <Button
-                                className="w-full justify-start text-foreground bg-card hover:bg-accent font-bold h-auto py-4 px-6 rounded-design-control"
-                                onClick={() => router.push('/dashboard/schedule')}
-                            >
-                                <Calendar className="w-5 h-5 mr-3 text-information" />
-                                {t('masterSchedule')}
-                            </Button>
-                            <Button
-                                variant="ghost"
-                                className="w-full justify-start text-white bg-card/5 hover:bg-accent/10 font-bold h-auto py-4 px-6 rounded-design-control border border-white/20"
-                                onClick={() => router.push('/dashboard/students')}
-                            >
-                                <Sparkles className="w-5 h-5 mr-3 text-warning" />
-                                {t('studentRoster')}
-                            </Button>
-                        </div>
-                    </div>
-
-                    {/* Branding Preview Mini-Card */}
-                    <div className="bg-primary rounded-design-panel p-8 text-primary-foreground relative overflow-hidden">
-                        <div className="relative z-10">
-                            <div className="flex items-center gap-3 mb-4">
-                                <Palette className="w-5 h-5 text-white/80" />
-                                <h4 className="font-bold text-lg">{t('identityTheme')}</h4>
-                            </div>
-                            <p className="text-white/80 text-sm mb-6 leading-relaxed">
-                                {t('customizeYourStudioSDigitalPresenceYourBrandColorCommunicatesYourVibe')}
-                            </p>
-                            <Button
-                                onClick={() => router.push('/dashboard/settings?tab=appearance')}
-                                className="w-full bg-card text-information hover:bg-accent font-bold border-none shadow-design-raised py-6 rounded-design-control"
-                            >
-                                {t('openVisualEditor')}
-                            </Button>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            </section>
         </div>
     )
 }
