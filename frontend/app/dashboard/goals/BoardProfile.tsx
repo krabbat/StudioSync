@@ -124,7 +124,7 @@ export default function BoardProfile({ profile, students, entries, staff, loadin
     }) : ''].filter(Boolean).join(' · ')
 
     return <section className="flex min-h-full w-full flex-col gap-3 p-3">
-        <header className="flex flex-wrap items-center gap-2">
+        <header className="flex flex-wrap items-center gap-2 rounded-3xl border border-border bg-card p-3 shadow-xl">
             {staff && <Link href={boardHref()} className={`${button} max-[1439px]:size-10 max-[1439px]:shrink-0 max-[1439px]:!p-0`}
                 aria-label={t('overview')} title={t('overview')}>
                 <ArrowLeft size={16} className="hidden min-[1440px]:block" />
@@ -230,8 +230,8 @@ function Tile({ category, entries, profile, columns, staff, canManage, editing, 
     }
 
     return <article ref={setNodeRef} style={dragStyle}
-        className={`min-w-0 self-start rounded-xl border border-gray-200 bg-white ${category.hidden ? 'opacity-65' : ''} ${isDragging ? 'relative z-10 shadow-xl' : ''} ${editingCollapsed ? '' : tileHeights[category.height - 1]}`}>
-        <header className={`flex min-h-11 items-center gap-1 rounded-t-xl px-2 ${colors[category.color] ?? colors.gray}`}>
+        className={`min-w-0 self-start rounded-3xl border border-border bg-card shadow-sm ${category.hidden ? 'opacity-65' : ''} ${isDragging ? 'relative z-10 shadow-xl' : ''} ${editingCollapsed ? '' : tileHeights[category.height - 1]}`}>
+        <header className={`flex min-h-11 items-center gap-1 rounded-t-3xl px-2 ${colors[category.color] ?? colors.gray}`}>
             {editing && <button type="button" ref={setActivatorNodeRef} {...attributes} {...listeners}
                 className="grid size-10 shrink-0 cursor-grab touch-none place-items-center rounded-lg hover:bg-white/60"
                 aria-label={t('moveCategory', { name: display })}><GripVertical size={18} /></button>}

@@ -112,9 +112,15 @@ function LessonBoard() {
         {activeProfile ? <BoardProfile key={activeProfile.id} profile={activeProfile} students={students}
             entries={list?.results ?? []} staff={staff} loadingEntries={listLoading} entriesFailed={!listLoading && !list}
             changeStudent={(id) => router.push(boardHref(id))} newEntry={(category) => setNewCategory(category ?? '')} refresh={refresh} />
-            : <section className="space-y-3 p-3">
-                <h1 className="text-xl font-semibold">{t('overview')}</h1>
-                <div className="flex flex-wrap items-center gap-2">
+            : <section className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-8 space-y-4 pt-4">
+                <header className="flex items-center justify-between gap-4">
+                    <h1 className="text-3xl md:text-4xl font-black text-foreground tracking-tight">{t('overview')}</h1>
+                    <button className={primary + ' shadow-lg shadow-primary/20'} type="button" disabled={students.length === 0} onClick={() => setNewCategory('')}>
+                        <Plus size={16} />{t('newEntry')}
+                    </button>
+                </header>
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-3xl border border-border bg-card p-3 shadow-xl">
+                <div className="flex items-center gap-1 rounded-2xl bg-muted border border-border p-1">
                     <select className={control} aria-label={t('student')} value={selected} onChange={(event) => {
                         setSelected(event.target.value)
                         setPage(1)
@@ -125,23 +131,21 @@ function LessonBoard() {
                     <button className={button} type="button" disabled={!selected} onClick={() => router.push(boardHref(selected))}>
                         {t('openProfile')}
                     </button>
-                    <button className={primary} type="button" disabled={students.length === 0} onClick={() => setNewCategory('')}>
-                        <Plus size={16} />{t('newEntry')}
-                    </button>
                 </div>
-                {studentsFailed && <p role="alert" className="text-sm text-red-700">{t('loadFailed')}</p>}
-                <div className="flex flex-wrap gap-1" aria-label={t('status')}>
+                <div className="flex items-center gap-1 p-1 bg-muted rounded-2xl border border-border" aria-label={t('status')}>
                     {['', ...STATUSES].map((item) => <button key={item} type="button" aria-pressed={status === item}
-                        className={status === item ? primary : button} onClick={() => { setStatus(item); setPage(1) }}>
+                        className={`px-3 py-2 rounded-xl text-[10px] font-black uppercase tracking-wide whitespace-nowrap transition-colors ${status === item ? 'bg-card text-primary shadow-sm' : 'text-muted-foreground hover:text-foreground'}`} onClick={() => { setStatus(item); setPage(1) }}>
                         {item ? t(`statuses.${item}`) : t('allStatuses')}
                     </button>)}
                 </div>
+                </div>
+                {studentsFailed && <p role="alert" className="text-sm text-red-700">{t('loadFailed')}</p>}
                 {listLoading ? <p role="status" className="text-sm text-gray-600">{t('loading')}</p>
                     : !list ? <p role="alert" className="text-sm text-red-700">{t('loadFailed')}</p>
-                        : list.results.length === 0 ? <p className="rounded-lg border bg-white p-3 text-sm">{t('noEntries')}</p>
-                            : <div className="overflow-x-auto rounded-lg border bg-white">
+                        : list.results.length === 0 ? <p className="rounded-3xl border border-border bg-card p-4 text-sm shadow-sm">{t('noEntries')}</p>
+                            : <div className="overflow-x-auto rounded-3xl border border-border bg-card shadow-xl">
                                 <div className="min-w-[34rem]">
-                                    <div className="grid grid-cols-[1fr_1.7fr_1.2fr_.8fr_1fr_auto] items-center gap-2 border-b bg-gray-50 px-3 py-2 text-sm font-medium text-gray-600" aria-hidden="true">
+                                    <div className="grid grid-cols-[1fr_1.7fr_1.2fr_.8fr_1fr_auto] items-center gap-2 border-b border-border bg-muted px-3 py-3 text-xs font-bold text-muted-foreground" aria-hidden="true">
                                         <span>{t('student')}</span><span>{t('entryTitle')}</span><span>{t('category')}</span>
                                         <span>{t('status')}</span><span>{t('lastChanged')}</span>
                                         <span className="w-4" />
@@ -149,7 +153,7 @@ function LessonBoard() {
                                     <ul className="divide-y">
                                         {list.results.map((entry) => <li key={entry.id}>
                                             <Link href={boardHref(entry.student, entry.id)}
-                                                className="grid min-h-11 grid-cols-[1fr_1.7fr_1.2fr_.8fr_1fr_auto] items-center gap-2 px-3 py-2 text-sm hover:bg-gray-50">
+                                                className="grid min-h-11 grid-cols-[1fr_1.7fr_1.2fr_.8fr_1fr_auto] items-center gap-2 px-3 py-2 text-sm hover:bg-muted/70">
                                                 <span className="break-words">{entry.student_name}</span>
                                                 <span className="flex items-center gap-1 font-medium">
                                                     {entry.is_private && <Lock size={14} className="shrink-0 text-amber-800" aria-label={t('privateCategory')} />}
