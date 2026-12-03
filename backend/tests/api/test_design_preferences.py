@@ -47,26 +47,26 @@ def test_design_validation_rejects_bad_data(invalid):
 
 
 @pytest.mark.django_db
-def test_design_remains_private_and_merges_with_older_preferences(student_client, admin_client, student_user, admin_user):
+def test_design_remains_private_and_merges_with_older_preferences(student_authenticated_client, authenticated_client, student, student_user, admin_user):
     student_user.preferences = {"appearance": {"theme": "auto", "color_scheme": "teal"}, "language": "de"}
     student_user.save(update_fields=["preferences"])
     design = payload()
 
-    write = student_client.patch(ME, {"preferences": {"studiosync_design": design}}, format="json")
+    write = student_authenticated_client.patch(ME, {"preferences": {"studiosync_design": design}}, format="json")
     assert write.status_code == 200, write.data
     saved = write.data["preferences"]["studiosync_design"]
     assert saved["revision"] == 1
     assert saved["templates"][0]["name"] == "Musik"
     assert saved["templates"][0]["colors"]["header"] == "#bada55"
     assert write.data["preferences"]["appearance"]["color_scheme"] == "teal"
-    assert "studiosync_design" not in admin_client.get(ME).data["preferences"]
-    assert "studiosync_design" not in admin_client.get(f"/api/core/users/{student_user.pk}/").data["preferences"]
+    assert "studiosync_design" not in authenticated_client.get(ME).data["preferences"]
+    assert "studiosync_design" not in authenticated_client.get(f"/api/core/users/{student_user.pk}/").data["preferences"]
 
-    stale = student_client.patch(ME, {"preferences": {"studiosync_design": design}}, format="json")
+    stale = student_authenticated_client.patch(ME, {"preferences": {"studiosync_design": design}}, format="json")
     assert stale.status_code == 400
     assert "stale_design" in stale.data["preferences"]["studiosync_design"]
 
-    change_language = student_client.patch(ME, {"preferences": {"language": "en"}}, format="json")
+    change_language = student_authenticated_client.patch(ME, {"preferences": {"language": "en"}}, format="json")
     assert change_language.status_code == 200
     assert change_language.data["preferences"]["studiosync_design"] == saved
     assert User.objects.get(pk=admin_user.pk).preferences.get("studiosync_design") is None
