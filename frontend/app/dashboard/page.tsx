@@ -131,7 +131,7 @@ function MetricCard({
   return (
     <div
       onClick={onClick}
-      className={`bg-white rounded-2xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-all ${onClick ? "cursor-pointer hover:scale-[1.02]" : ""} ${className || ""}`}
+      className={`flex flex-1 flex-col bg-white rounded-2xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-all ${onClick ? "cursor-pointer hover:scale-[1.02]" : ""} ${className || ""}`}
     >
       <div className="flex items-start justify-between gap-4 mb-4">
         <div className="flex-1 min-w-0">
@@ -151,7 +151,7 @@ function MetricCard({
       </div>
       {trend && (
         <div
-          className={`flex items-center gap-1.5 text-xs font-bold ${trend.positive ? "text-emerald-600" : "text-red-600"}`}
+          className={`mt-auto flex items-center gap-1.5 text-xs font-bold ${trend.positive ? "text-emerald-600" : "text-red-600"}`}
         >
           <span>{trend.positive ? "↑" : "↓"}</span>
           <span>{trend.value}</span>
@@ -189,7 +189,7 @@ function SortableWidget({ widget, children, isEditing, onToggleVisibility }: Sor
     <div
       ref={setNodeRef}
       style={style}
-      className={`relative group ${!widget.visible ? "opacity-50 grayscale" : ""}`}
+      className={`relative group flex min-w-0 flex-col ${!widget.visible ? "opacity-50 grayscale" : ""}`}
     >
       {children}
 
@@ -639,7 +639,7 @@ function StudioDashboardPage() {
       {/* Draggable Grid */}
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={widgets.map((w) => w.id)} strategy={rectSortingStrategy}>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className="grid auto-rows-fr items-stretch grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
             {widgets.map((widget) => (
               <SortableWidget
                 key={widget.id}
