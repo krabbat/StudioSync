@@ -129,6 +129,16 @@ export default function DashboardHeader({ compact = false }: DashboardHeaderProp
 
         {/* Right: Actions */}
         <div className="flex items-center gap-1.5 md:gap-2">
+          {/* Google Cast */}
+          <div
+            className="hidden md:flex p-2 rounded-lg w-9 h-9 items-center justify-center"
+            style={{ color: H.muted }}
+          >
+            {createElement("google-cast-launcher", {
+              style: { width: "20px", height: "20px", opacity: 0.5 },
+            })}
+          </div>
+
           {/* Notification Bell */}
           <div className="relative" ref={notificationRef}>
             <Button
@@ -312,16 +322,6 @@ export default function DashboardHeader({ compact = false }: DashboardHeaderProp
                 </div>
               </div>
             )}
-          </div>
-
-          {/* Google Cast */}
-          <div
-            className="hidden md:flex p-2 rounded-lg w-9 h-9 items-center justify-center"
-            style={{ color: H.muted }}
-          >
-            {createElement("google-cast-launcher", {
-              style: { width: "20px", height: "20px", opacity: 0.5 },
-            })}
           </div>
 
           <Button
