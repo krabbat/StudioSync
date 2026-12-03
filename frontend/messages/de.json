@@ -1275,6 +1275,10 @@
     "online": "Onlineunterricht"
   },
   "Billing": {
+    "billingSubtitleAdmin": "Rechnungen verwalten und Einnahmen im Blick behalten.",
+    "billingSubtitleTeacher": "Rechnungen und Einnahmen einsehen (nur Lesezugriff).",
+    "billingSubtitleStudent": "Deine Rechnungen einsehen.",
+    "dueDateColumn": "Fälligkeitsdatum",
     "chooseRecipientMonth": "Bitte Empfänger und Leistungsmonat auswählen.",
     "invalidEndMonth": "Der Endmonat darf nicht vor dem Anfangsmonat liegen.",
     "confirmGenerateAndSend": "Reguläre Rechnung(en) für die ausgewählte Abrechnung erstellen und sofort versenden?",

@@ -1275,6 +1275,10 @@
     "online": "Online lesson"
   },
   "Billing": {
+    "billingSubtitleAdmin": "Manage invoices and track studio revenue.",
+    "billingSubtitleTeacher": "View invoices and track studio revenue (read only).",
+    "billingSubtitleStudent": "View your invoices.",
+    "dueDateColumn": "Due date",
     "chooseRecipientMonth": "Select a recipient and service month.",
     "invalidEndMonth": "The end month must be on or after the start month.",
     "confirmGenerateAndSend": "Create regular invoices for this selection and send them immediately?",

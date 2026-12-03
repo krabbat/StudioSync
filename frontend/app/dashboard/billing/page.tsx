@@ -5,7 +5,7 @@ import { useDashboardSubsection } from '@/contexts/DashboardLocationContext'
 import { useStudioFormatting } from '@/lib/useStudioFormatting'
 import { useState, useEffect } from 'react'
 import { useUser } from '@/contexts/UserContext'
-import { useInvoices, useSubscriptionPlans, useSubscriptions } from '@/hooks/useDashboardData'
+import { useInvoices } from '@/hooks/useDashboardData'
 import api from '@/services/api'
 import { toast } from 'react-hot-toast'
 import {
@@ -29,8 +29,6 @@ import {
     Receipt,
     ChevronRight,
     ArrowUpRight,
-    CreditCard,
-    Repeat
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogHeader, DialogContent, DialogFooter } from '@/components/ui/dialog'
@@ -97,8 +95,6 @@ export default function BillingPage() {
   const { money } = useStudioFormatting()
     const { currentUser } = useUser()
     const { invoices, loading: loadingInvoices, refetch: refetchInvoices } = useInvoices()
-    const { plans, loading: loadingPlans } = useSubscriptionPlans()
-    const { subscriptions, loading: loadingSubs, refetch: refetchSubs } = useSubscriptions()
     // Keep API values intact; only translate visible labels.
     const statusLabels: Record<string, string> = {
         paid: tr('paid'), pending: tr('pending'), overdue: tr('overdue'),
@@ -112,18 +108,13 @@ export default function BillingPage() {
         overdue: statusLabels.overdue,
         cancelled: statusLabels.cancelled,
     }
-    const intervalLabels: Record<string, string> = {
-        day: tr('intervalDay'), week: tr('intervalWeek'),
-        month: tr('intervalMonth'), year: tr('intervalYear')
-    }
     const [studio, setStudio] = useState<any>(null)
 
     useEffect(() => {
         api.get('/core/studios/current/').then(res => setStudio(res.data)).catch(() => { })
     }, [])
 
-    const [activeTab, setActiveTab] = useState<'invoices' | 'subscriptions'>('invoices')
-    useDashboardSubsection(tr(activeTab))
+    useDashboardSubsection(tr('invoices'))
 
     const [showCreateModal, setShowCreateModal] = useState(false)
     const [viewingInvoice, setViewingInvoice] = useState<Invoice | null>(null)
@@ -475,10 +466,9 @@ export default function BillingPage() {
     ]
 
     const isAdmin = currentUser?.role === 'admin'
-    const isManager = currentUser && ['admin', 'teacher'].includes(currentUser.role)
     const isTeacher = currentUser?.role === 'teacher'
 
-    if (loadingInvoices || loadingPlans || loadingSubs) {
+    if (loadingInvoices) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4 animate-in fade-in duration-500">
                 <Loader2 className="w-10 h-10 text-primary animate-spin" />
@@ -490,38 +480,17 @@ export default function BillingPage() {
     return (
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
             {/* Header */}
-            <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 pt-4">
+            <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-4">
                 <div className="space-y-4">
                     <div className="space-y-2 text-center md:text-left">
                         <h1 className="text-3xl md:text-4xl font-black text-gray-900 tracking-tight">{tr('billingInvoices')}</h1>
                         <p className="text-gray-500 font-medium max-w-lg mx-auto md:mx-0">
-                            {isAdmin ? 'Manage invoices and track studio revenue.' : isTeacher ? 'View invoices and track studio revenue (Read Only).' : 'View your invoices and manage your subscription.'}
+                            {tr(isAdmin ? 'billingSubtitleAdmin' : isTeacher ? 'billingSubtitleTeacher' : 'billingSubtitleStudent')}
                         </p>
                     </div>
 
-                    {/* Tabs */}
-                    <div className="flex gap-2 p-1 bg-gray-50 w-full sm:w-fit rounded-2xl border border-gray-100 overflow-x-auto no-scrollbar">
-                        <button
-                            onClick={() => setActiveTab('invoices')}
-                            className={`flex-1 sm:flex-none px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'invoices'
-                                ? 'bg-white text-gray-900 shadow-sm border border-gray-100'
-                                : 'text-gray-400 hover:text-gray-600'
-                                }`}
-                        >
-                            {tr('invoices')}
-                        </button>
-                        <button
-                            onClick={() => setActiveTab('subscriptions')}
-                            className={`flex-1 sm:flex-none px-6 py-2.5 rounded-xl text-xs font-black uppercase tracking-widest transition-all whitespace-nowrap ${activeTab === 'subscriptions'
-                                ? 'bg-white text-gray-900 shadow-sm border border-gray-100'
-                                : 'text-gray-400 hover:text-gray-600'
-                                }`}
-                        >
-                            {tr('subscriptions')}
-                        </button>
-                    </div>
                 </div>
-                {isAdmin && activeTab === 'invoices' && (
+                {isAdmin && (
                     <Button
                         onClick={() => {setInvoiceKind('single');setTargetId('');setSkippedInfo('');setShowCreateModal(true)}}
                         className="gap-2 hover:scale-105 shadow-xl shadow-primary/10 py-6 px-8 rounded-2xl font-black uppercase tracking-widest text-[10px]"
@@ -532,67 +501,23 @@ export default function BillingPage() {
                 )}
             </header>
 
-            {activeTab === 'invoices' && (
-                <>
+            <>
                     {typedInvoices.some(i => i.monthly_test) && <p className="text-sm text-amber-700">{tr('testTotalsNotice')}</p>}
                     {/* Stats Overview */}
-                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-                        <div className="bg-white p-5 sm:p-6 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow group">
-                            <div className="flex items-center justify-between mb-4">
-                                <div className="w-10 h-10 bg-green-50 rounded-xl flex items-center justify-center text-green-600 group-hover:scale-110 transition-transform">
-                                    <CheckCircle2 className="w-5 h-5" />
-                                </div>
-                                <span className="hidden sm:inline-block text-[10px] font-black text-green-500 uppercase tracking-widest bg-green-50 px-2 py-0.5 rounded-full">{tr('paid')}</span>
+                    <div className="grid grid-cols-4 gap-2">
+                        {[
+                            {label: tr('paid'), value: money(paidAmount), icon: CheckCircle2, color: 'text-green-600'},
+                            {label: tr('pending'), value: money(pendingAmount), icon: Clock, color: 'text-amber-600'},
+                            {label: tr('overdue'), value: money(overdueAmount), icon: AlertCircle, color: 'text-red-600'},
+                            {label: tr('totalInvoices'), value: typedInvoices.length, icon: Receipt, color: 'text-muted-foreground'},
+                        ].map(stat => <div key={stat.label} className="min-w-0 bg-card text-card-foreground px-3 py-2 rounded-2xl border border-border shadow-sm">
+                            <div className="flex items-center gap-1.5">
+                                <stat.icon className={'w-4 h-4 shrink-0 '+stat.color} aria-hidden="true" />
+                                <span className="text-lg font-black tabular-nums tracking-tight">{stat.value}</span>
                             </div>
-                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{tr('paid')}</p>
-                            <div className="flex items-baseline gap-1">
-                                <h3 className="text-xl sm:text-3xl font-black text-gray-900 tracking-tight">{money(paidAmount)}</h3>
-                                
-                            </div>
-                        </div>
-
-                        <div className="bg-white p-5 sm:p-6 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow group">
-                            <div className="flex items-center justify-between mb-4">
-                                <div className="w-10 h-10 bg-yellow-50 rounded-xl flex items-center justify-center text-yellow-600 group-hover:scale-110 transition-transform">
-                                    <Clock className="w-5 h-5" />
-                                </div>
-                                <span className="hidden sm:inline-block text-[10px] font-black text-yellow-500 uppercase tracking-widest bg-yellow-50 px-2 py-0.5 rounded-full">{tr('pending')}</span>
-                            </div>
-                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{tr('pending')}</p>
-                            <div className="flex items-baseline gap-1">
-                                <h3 className="text-xl sm:text-3xl font-black text-gray-900 tracking-tight">{money(pendingAmount)}</h3>
-                                
-                            </div>
-                        </div>
-
-                        <div className="bg-white p-5 sm:p-6 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow group">
-                            <div className="flex items-center justify-between mb-4">
-                                <div className="w-10 h-10 bg-red-50 rounded-xl flex items-center justify-center text-red-600 group-hover:scale-110 transition-transform">
-                                    <AlertCircle className="w-5 h-5" />
-                                </div>
-                                <span className="hidden sm:inline-block text-[10px] font-black text-red-500 uppercase tracking-widest bg-red-50 px-2 py-0.5 rounded-full">{tr('overdue')}</span>
-                            </div>
-                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{tr('overdue')}</p>
-                            <div className="flex items-baseline gap-1">
-                                <h3 className="text-xl sm:text-3xl font-black text-red-600 tracking-tight">{money(overdueAmount)}</h3>
-                                
-                            </div>
-                        </div>
-
-                        <div className="bg-white p-5 sm:p-6 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow group">
-                            <div className="flex items-center justify-between mb-4">
-                                <div className="w-10 h-10 bg-gray-50 rounded-xl flex items-center justify-center text-gray-600 group-hover:scale-110 transition-transform">
-                                    <Receipt className="w-5 h-5" />
-                                </div>
-                                <span className="hidden sm:inline-block text-[10px] font-black text-gray-400 uppercase tracking-widest bg-gray-50 px-2 py-0.5 rounded-full">{tr('volume')}</span>
-                            </div>
-                            <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{tr('totalInvoices')}</p>
-                            <div className="flex items-baseline gap-1">
-                                <h3 className="text-xl sm:text-3xl font-black text-gray-900 tracking-tight">{typedInvoices.length}</h3>
-                                <span className="text-[10px] sm:text-xs font-bold text-gray-400">{tr('count')}</span>
-                            </div>
-                        </div>
-                    </div>
+                            <p className="text-[10px] leading-tight font-bold text-muted-foreground mt-1">{stat.label}</p>
+                        </div>)}
+                     </div>
 
                     {/* Controls */}
                     <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-white p-4 rounded-3xl border border-gray-100 shadow-xl">
@@ -626,33 +551,31 @@ export default function BillingPage() {
                     <section className="bg-white rounded-[2rem] border border-gray-100 shadow-2xl overflow-hidden">
                         <h2 className="px-6 py-4 font-semibold">{tr('invoices')} ({filteredInvoices.length})</h2>
                         {/* Desktop Table View */}
-                        <div className="hidden md:block overflow-x-auto custom-scrollbar">
-                            <table className="w-full border-separate border-spacing-0">
+                        <div className="hidden lg:block">
+                             <table className="w-full table-fixed border-separate border-spacing-0">
+                                 <colgroup><col className="w-[18%]"/><col className="w-[14%]"/><col className="w-[11%]"/><col/><col className="w-[7rem]"/><col className="w-[13.75rem]"/></colgroup>
                                 <thead>
                                     <tr className="bg-gray-50/50">
-                                        <th className="px-6 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('invoice')}</th>
-                                        <th className="px-6 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('client')}</th>
-                                        <th className="px-6 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('amount')}</th>
-                                        <th className="px-6 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('status')}</th>
-                                        <th className="px-6 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('dueDate')}</th>
-                                        <th className="px-6 py-5 text-right text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('actions')}</th>
+                                        <th className="px-2 py-3 text-left text-[10px] font-black text-gray-400 uppercase tracking-wide">{tr('invoice')}</th>
+                                        <th className="px-2 py-3 text-left text-[10px] font-black text-gray-400 uppercase tracking-wide">{tr('client')}</th>
+                                        <th className="px-2 py-3 text-left text-[10px] font-black text-gray-400 uppercase tracking-wide">{tr('amount')}</th>
+                                        <th className="px-2 py-3 text-left text-[10px] font-black text-gray-400 uppercase tracking-wide">{tr('status')}</th>
+                                        <th className="px-2 py-3 text-left text-[10px] font-black text-gray-400 uppercase tracking-normal whitespace-nowrap">{tr('dueDateColumn')}</th>
+                                        <th className="px-2 py-3 text-right text-[10px] font-black text-gray-400 uppercase tracking-wide">{tr('actions')}</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-gray-50">
                                     {filteredInvoices.length > 0 ? filteredInvoices.map((invoice) => (
                                         <tr key={invoice.id} className="group hover:bg-gray-50/50 transition-colors">
-                                            <td className="px-6 py-6">
+                                            <td className="px-2 py-3">
                                                 <div className="flex items-center gap-3">
-                                                    <div className="w-10 h-10 bg-primary/5 rounded-xl flex items-center justify-center text-primary font-black text-xs">
-                                                        #{invoice.invoice_number.slice(-3)}
-                                                    </div>
-                                                    <span className="font-bold text-gray-900 text-sm tracking-tight">{invoice.invoice_number}</span>
+                                                    <span className="font-bold text-gray-900 text-xs tracking-tight [overflow-wrap:anywhere]">{invoice.invoice_number}</span>
                                                 </div>
                                             </td>
-                                            <td className="px-6 py-6 font-bold text-gray-600 text-sm">
+                                            <td className="px-2 py-3 font-bold text-gray-600 text-sm break-words">
                                                 {invoice.student_name || invoice.band_name || tr('genericClient')}
                                             </td>
-                                            <td className="px-6 py-6 font-black text-gray-900 text-sm">
+                                            <td className="px-2 py-3 font-black text-gray-900 text-sm">
                                                 <span className={invoice.payment_status === 'paid' ? 'text-green-700' : invoice.payment_status === 'overdue' ? 'text-red-600' : 'text-amber-700'}>
                                                     {money(invoice.total_amount)}
                                                 </span>
@@ -662,23 +585,23 @@ export default function BillingPage() {
                                                     </div>
                                                 )}
                                             </td>
-                                            <td className="px-6 py-6">
-                                                <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${getStatusColor(invoice.payment_status)}`}>
+                                            <td className="px-2 py-3 break-words">
+                                                 <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-black uppercase tracking-wide border ${getStatusColor(invoice.payment_status)}`}>
                                                     {getStatusIcon(invoice.payment_status)}
                                                     {paymentStatusLabels[invoice.payment_status] || paymentStatusLabels.cancelled}
                                                 </span>
                                                 <InvoicePaymentDates payments={invoice.payment_entries}/>
                                             </td>
-                                            <td className="px-6 py-6 font-bold text-gray-500 text-xs">
+                                            <td className="px-2 py-3 font-bold text-gray-500 text-xs">
                                                 {new Date(invoice.effective_due_date || invoice.due_date).toLocaleDateString(locale, { month: 'short', day: 'numeric', year: 'numeric' })}
                                             </td>
-                                            <td className="px-6 py-6">
-                                                <div className="flex items-center justify-end gap-2">
+                                            <td className="px-2 py-3">
+                                                <div className="flex items-center justify-end gap-0.5">
                                                     <Button
                                                         variant="ghost"
                                                         size="icon"
                                                         onClick={() => setViewingInvoice(invoice)}
-                                                        className="hover:scale-110 active:scale-95"
+                                                        className="!w-8 !h-9 shrink-0 hover:scale-110 active:scale-95"
                                                     >
                                                         <Eye className="w-4 h-4 text-gray-400" />
                                                     </Button>
@@ -688,7 +611,7 @@ export default function BillingPage() {
                                                             size="icon"
                                                             title={tr('markPaid')}
                                                             onClick={() => handleMarkPaid(invoice)}
-                                                            className="hover:scale-110 active:scale-95"
+                                                            className="!w-8 !h-9 shrink-0 hover:scale-110 active:scale-95"
                                                         >
                                                             <CheckCircle2 className="w-4 h-4 text-green-600" />
                                                         </Button>
@@ -699,7 +622,7 @@ export default function BillingPage() {
                                                             size="icon"
                                                             title={tr('reverseManualPayment')}
                                                             onClick={() => handleMarkPending(invoice)}
-                                                            className="hover:scale-110 active:scale-95"
+                                                            className="!w-8 !h-9 shrink-0 hover:scale-110 active:scale-95"
                                                         >
                                                             <Clock className="w-4 h-4 text-amber-600" />
                                                         </Button>
@@ -710,7 +633,7 @@ export default function BillingPage() {
                                                             size="icon"
                                                             onClick={() => handleSendInvoice(invoice.id)}
                                                             title={invoice.email_sent ? tr('resendByEmail') : tr('sendByEmail')}
-                                                            className="hover:scale-110 active:scale-95"
+                                                            className="!w-8 !h-9 shrink-0 hover:scale-110 active:scale-95"
                                                         >
                                                             <Mail className="w-4 h-4 text-gray-400" />
                                                         </Button>
@@ -720,14 +643,14 @@ export default function BillingPage() {
                                                             variant="ghost"
                                                             size="icon"
                                                             onClick={() => handleDeleteInvoice(invoice.id)}
-                                                            className="hover:scale-110 active:scale-95 text-red-400 hover:text-red-500 hover:bg-red-50"
+                                                            className="!w-8 !h-9 shrink-0 hover:scale-110 active:scale-95 text-red-400 hover:text-red-500 hover:bg-red-50"
                                                         >
                                                             <Trash2 className="w-4 h-4" />
                                                         </Button>
                                                     )}
                                                     {isAdmin && invoice.status !== 'draft' && invoice.status !== 'cancelled' && (
-                                                        <Button variant="outline" size="icon"
-                                                            title={tr('shareTitle')}
+                                                        <Button variant="outline" size="icon" className="!w-8 !h-9 shrink-0"
+                                                             title={tr('shareTitle')}
                                                             aria-label={tr('shareInvoice', { number: invoice.invoice_number })}
                                                             onClick={() => void handleShareInvoice(invoice)}>
                                                             <Share2 className="w-4 h-4" />
@@ -738,7 +661,7 @@ export default function BillingPage() {
                                                         size="icon"
                                                         onClick={() => handleDownloadInvoice(invoice)}
                                                         title={tr('downloadPDF')}
-                                                        className="hover:scale-110 active:scale-95"
+                                                        className="!w-8 !h-9 shrink-0 hover:scale-110 active:scale-95"
                                                     >
                                                         <Download className="w-4 h-4 text-gray-400" />
                                                     </Button>
@@ -751,14 +674,11 @@ export default function BillingPage() {
                         </div>
 
                         {/* Mobile Card View */}
-                        <div className="md:hidden divide-y divide-gray-50">
+                        <div className="lg:hidden divide-y divide-gray-50">
                             {filteredInvoices.length > 0 ? filteredInvoices.map((invoice) => (
                                 <div key={invoice.id} className="p-4 space-y-4 hover:bg-gray-50/50 transition-colors">
                                     <div className="flex items-start justify-between">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 bg-primary/5 rounded-xl flex items-center justify-center text-primary font-black text-xs">
-                                                #{invoice.invoice_number.slice(-3)}
-                                            </div>
                                             <div>
                                                 <div className="font-black text-gray-900 text-sm tracking-tight">{invoice.invoice_number}</div>
                                                 <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-none mt-1">
@@ -860,97 +780,7 @@ export default function BillingPage() {
                             </div>
                         )}
                     </section>
-                </>
-            )}
-
-            {activeTab === 'subscriptions' && (
-                <div className="space-y-8 animate-in fade-in duration-500">
-                    <div className="flex flex-col md:flex-row gap-8">
-                        {/* Subscriptions List (Left side for students, full width maybe for admins) */}
-                        <div className="flex-1 space-y-6">
-                            <h2 className="text-xl font-black text-gray-900 tracking-tight">{tr('yourSubscriptions')}</h2>
-                            <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden">
-                                {subscriptions?.length > 0 ? (
-                                    <div className="divide-y divide-gray-50">
-                                        {subscriptions.map((sub: any) => (
-                                            <div key={sub.id} className="p-5 sm:p-6 hover:bg-gray-50/50 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                                <div>
-                                                    <h3 className="font-bold text-gray-900">{sub.plan_details?.name}</h3>
-                                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-1">
-                                                        {isManager ? tr('studentName', {name: sub.student_name || ''}) : ''}
-                                                        ({intervalLabels[sub.plan_details?.interval] || sub.plan_details?.interval})
-                                                    </p>
-                                                </div>
-                                                <div className="flex items-center justify-between sm:justify-end gap-4">
-                                                    <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${sub.status === 'active' ? 'bg-green-50 text-green-600 border-green-100' :
-                                                        sub.status === 'past_due' ? 'bg-red-50 text-red-600 border-red-100' :
-                                                            'bg-gray-50 text-gray-500 border-gray-100'
-                                                        }`}>
-                                                        {statusLabels[sub.status] || sub.status}
-                                                    </span>
-                                                    <span className="font-black text-gray-900">{money(sub.plan_details?.price)}</span>
-                                                </div>
-                                            </div>
-                                        ))}
-                                    </div>
-                                ) : (
-                                    <div className="p-12 text-center text-gray-400 font-bold text-sm">
-                                        <Repeat className="w-8 h-8 mx-auto mb-3 opacity-20" />
-                                        {tr('noActiveSubscriptions')}
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-
-                        {/* Available Plans (Right side for students) */}
-                        <div className="md:w-96 space-y-6">
-                            <h2 className="text-xl font-black text-gray-900 tracking-tight">{tr('availablePlans')}</h2>
-                            <div className="space-y-4">
-                                {plans?.map((plan: any) => (
-                                    <div key={plan.id} className="bg-white p-6 rounded-[2rem] border border-gray-100 shadow-sm hover:shadow-md transition-all group relative overflow-hidden">
-                                        <div className="absolute top-0 right-0 p-6 opacity-5 group-hover:scale-110 transition-transform">
-                                            <Repeat className="w-24 h-24" />
-                                        </div>
-                                        <div className="relative z-10 space-y-4">
-                                            <div>
-                                                <h3 className="font-black text-lg text-gray-900 mb-1">{plan.name}</h3>
-                                                <div className="flex items-baseline gap-1">
-                                                    <span className="text-3xl font-black tracking-tight">{money(plan.price)}</span>
-                                                    <span className="text-xs font-bold text-gray-500 uppercase tracking-widest">/ {intervalLabels[plan.interval] || plan.interval}</span>
-                                                </div>
-                                                <p className="text-xs font-medium text-gray-500 mt-2">{plan.description || tr('subscriptionPlanDescription')}</p>
-                                            </div>
-                                            {!isManager && (
-                                                <Button
-                                                    onClick={async () => {
-                                                        const tid = toast.loading(tr('messageStartingCheckout'));
-                                                        try {
-                                                            const res = await api.post(`/billing/create-subscription-checkout-session/${plan.id}/`);
-                                                            if (res.data.url) window.location.href = res.data.url;
-                                                            else toast.error(tr('messageCheckoutFailed'), { id: tid });
-                                                        } catch (e) {
-                                                            toast.error(tr('messageCouldNotInitiateCheckout'), { id: tid });
-                                                        }
-                                                    }}
-                                                    className="w-full bg-gray-900 hover:bg-gray-800 py-6 rounded-2xl font-black uppercase tracking-widest text-[10px] shadow-xl shadow-gray-200"
-                                                >
-                                                    {tr('subscribeNow')}
-                                                </Button>
-                                            )}
-                                        </div>
-                                    </div>
-                                ))}
-                                {plans?.length === 0 && (
-                                    <div className="p-8 text-center text-gray-400 font-bold text-sm bg-white rounded-[2rem] border border-dashed border-gray-200">
-                                        {tr('noPlansAvailableRightNow')}
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            )
-            }
+            </>
 
             {/* Create Invoice Modal */}
             <Dialog
