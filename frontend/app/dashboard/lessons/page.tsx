@@ -423,8 +423,8 @@ export default function LessonsPage() {
 
             {/* Controls */}
             <div className="bg-white p-2 sm:p-4 rounded-3xl border border-gray-100 shadow-xl space-y-4">
-                <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-start justify-between gap-4">
-                    <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 items-start">
+                <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-4">
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 items-center">
                         <div className="flex items-start gap-2 w-full sm:w-auto">
                             <LessonScopeControl value={viewMode} onChange={scope => { setViewMode(scope); setCurrentPage(1); }} />
                             <div className="flex bg-gray-50 rounded-2xl p-1 border border-gray-100 shrink-0">
@@ -452,7 +452,7 @@ export default function LessonsPage() {
                         </div>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 min-w-0 lg:flex-1">
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap items-center gap-3 min-w-0 lg:flex-1">
                         <div className="relative flex-1 min-w-[8rem]">
                             <Search className="w-4 h-4 absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" />
                             <input

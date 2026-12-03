@@ -229,7 +229,7 @@ export default function StudentsPage() {
             )}
 
             {/* Stats */}
-            <div className="grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className={`grid gap-2 ${currentUser?.role === 'admin' ? 'grid-cols-6' : 'grid-cols-4'}`}>
                 {[
                     { label: t('totalStudents'), value: statsLoading ? '-' : (studentStats?.total_students || 0), icon: GraduationCap, color: 'blue' },
                     { label: t('activeStudents'), value: statsLoading ? '-' : (studentStats?.active_students || 0), icon: Target, color: 'purple' },
@@ -240,14 +240,12 @@ export default function StudentsPage() {
                         {label: pt('trials'), value: statsLoading ? '-' : studentStats?.trial_students || 0, icon: Calendar, color: 'purple'},
                     ] : [])
                 ].map((stat, i) => (
-                    <div key={i} className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
-                        <div className="flex items-center justify-between mb-4">
-                            <div className={`w-10 h-10 bg-${stat.color}-50 rounded-xl flex items-center justify-center text-${stat.color}-600`}>
-                                <stat.icon className="w-5 h-5" />
-                            </div>
+                    <div key={i} className="min-w-0 bg-card text-card-foreground px-3 py-2 rounded-2xl border border-border shadow-sm">
+                        <div className="flex items-center gap-1.5">
+                            <stat.icon className="w-4 h-4 shrink-0 text-primary" aria-hidden="true" />
+                            <span className="text-lg font-black tabular-nums tracking-tight">{stat.value}</span>
                         </div>
-                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{stat.label}</p>
-                        <h3 className="text-2xl font-black text-gray-900 tracking-tight uppercase tracking-tighter">{stat.value}</h3>
+                        <p className="text-[10px] leading-tight font-bold text-muted-foreground mt-1">{stat.label}</p>
                     </div>
                 ))}
             </div>
