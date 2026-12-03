@@ -156,7 +156,8 @@ class StudentMailView(APIView):
                 body,attachments = data.get("body",""),data.get("attachments",[])
                 # Re-check the current grant and cache row after the network request.
                 current = scope(request)
-                if current[1] != address or current[3] != config or not own_mail_rows(student,address,owner,config,folder).filter(pk=row.pk,folder_cache__uidvalidity=row.folder_cache.uidvalidity).exists():
+                refreshed = own_mail_rows(student,address,owner,config,folder).filter(pk=row.pk,folder_cache__uidvalidity=row.folder_cache.uidvalidity).first()
+                if current[1] != address or current[3] != config or not refreshed or not row_allowed(student,address,aliases,refreshed):
                     raise NotFound()
             return Response({**serialize_row(row),"body":body,"attachments":[a for a in attachments if isinstance(a,str)]})
         try:

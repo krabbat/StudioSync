@@ -194,7 +194,9 @@ class BoardEntryDetailSerializer(BoardEntrySerializer):
         return list(resources.order_by("title").values("id", "title", "resource_type", "folder_id"))
 
     def get_repertoire(self, obj):
-        return work_data(obj.repertoire_work) if obj.repertoire_work_id else None
+        if not obj.repertoire_work_id or obj.repertoire_work.creator.studio_id != obj.student.studio_id:
+            return None
+        return work_data(obj.repertoire_work)
 
     def _apply_repertoire(self, data):
         if "repertoire_data" in data:

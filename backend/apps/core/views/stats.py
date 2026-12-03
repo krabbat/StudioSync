@@ -12,7 +12,7 @@ from rest_framework.views import APIView
 
 from apps.billing.models import Invoice
 from apps.billing.payment_status import payment_totals
-from apps.core.models import Student, Teacher
+from apps.core.models import Student, StudentProspect, Teacher
 from apps.core.tenancy import studio_for_request
 from apps.lessons.models import Lesson
 
@@ -125,8 +125,9 @@ class DashboardStatsView(APIView):
                 rate_val = int(completed_c / total_past * 100) if total_past > 0 else 100
                 avg_attendance = f"{rate_val}%"
 
-            # 7. New Enquiries (Placeholder until Enquiry module exists)
-            new_enquiries = 0
+            prospects = StudentProspect.objects.filter(studio=studio, studio__owner=user) if studio else StudentProspect.objects.none()
+            new_enquiries = prospects.filter(status="inquiry").count()
+            trial_students = prospects.filter(status="trial").count()
 
             stats["overview"] = {
                 "total_students": {
@@ -158,6 +159,7 @@ class DashboardStatsView(APIView):
                     "trend": "Last 30 days",
                     "positive": True,
                 },
+                "trial_students": {"value": trial_students},
                 "new_enquiries": {
                     "value": new_enquiries,
                     "trend": "Needs action",

@@ -58,6 +58,7 @@ type WidgetId =
   | "invoice_overdue"
   | "avg_attendance"
   | "new_enquiries"
+  | "trial_students"
   | "next_lesson"
   | "practice_goal"
   | "balance_due"
@@ -83,6 +84,7 @@ const DEFAULT_WIDGETS: Record<string, WidgetConfig[]> = {
     { id: "invoice_overdue", visible: true },
     { id: "avg_attendance", visible: false },
     { id: "new_enquiries", visible: false },
+    { id: "trial_students", visible: false },
   ],
   teacher: [
     { id: "my_students", visible: true },
@@ -437,6 +439,17 @@ function StudioDashboardPage() {
         }}
         color="blue"
         icon={<Music className="w-6 h-6" />}
+        className={isEditing ? "pointer-events-none" : ""}
+      />
+    ),
+
+    trial_students: (
+      <MetricCard
+        title={t("trialStudents")}
+        value={overview.trial_students?.value || 0}
+        subtitle={t("trialStudentsHint")}
+        color="blue"
+        icon={<GraduationCap className="w-6 h-6" />}
         className={isEditing ? "pointer-events-none" : ""}
       />
     ),

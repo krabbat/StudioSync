@@ -132,7 +132,7 @@ class BoardStudentViewSet(viewsets.ViewSet):
         require_staff(request)
         student = get_student(request, pk)
         return Response(material_suggestions(request, student, request.query_params.get("creator", "")[:200],
-                                             request.query_params.get("title", "")[:200]))
+                                             request.query_params.get("title", "")[:200], request.query_params.get("surname", "")[:100]))
 
     @action(detail=True, methods=["post"], url_path="apply-layout")
     @transaction.atomic

@@ -33,11 +33,11 @@ export default function RepertoireFields({student, value, changed, materials, ad
         if (!student || !name || !value.title.trim()) return
         const abort = new AbortController()
         const timer = window.setTimeout(async () => {
-            try {const {data}=await api.get<Material[]>(STUDENTS+student+'/repertoire-materials/',{signal:abort.signal,params:{creator:name,title:value.title}});if(!abort.signal.aborted)setSuggested(data)}
+            try {const {data}=await api.get<Material[]>(STUDENTS+student+'/repertoire-materials/',{signal:abort.signal,params:{creator:name,title:value.title,surname:value.kind==='person'?value.last_name:undefined}});if(!abort.signal.aborted)setSuggested(data)}
             catch {if(!abort.signal.aborted)setFailed(true)}
         },250)
         return () => {abort.abort();window.clearTimeout(timer)}
-    },[student,name,value.title])
+    },[student,name,value.title,value.kind,value.last_name])
     const selectCreator = (c: RepertoireCreator) => {setCreatorId(c.id);changed({...value,kind:c.kind,first_name:c.first_name,last_name:c.last_name,group_name:c.group_name})}
     const selectWork = (w: RepertoireWork) => {setCreatorId(w.creator.id);changed({kind:w.creator.kind,first_name:w.creator.first_name,last_name:w.creator.last_name,group_name:w.creator.group_name,title:w.title})}
     const edit = (field: keyof RepertoireDraft, text: string) => {if(field!=='title')setCreatorId('');changed({...value,[field]:text})}

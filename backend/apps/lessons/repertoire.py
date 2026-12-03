@@ -30,6 +30,10 @@ class RepertoireInput(serializers.Serializer):
     title = serializers.CharField(max_length=200)
 
     def validate(self, attrs):
+        if "kind" not in attrs or "title" not in attrs:
+            raise serializers.ValidationError("Creator type and title are required.")
+        for field in ("first_name", "last_name", "group_name"):
+            attrs.setdefault(field, "")
         if attrs["kind"] == "person":
             if not attrs["last_name"] and not attrs["first_name"]:
                 raise serializers.ValidationError("A person requires a name.")
@@ -68,12 +72,14 @@ def suggestions(student, creator_query="", work_query="", creator_id=None):
             creators = creators.filter(Q(first_name__icontains=term) | Q(last_name__icontains=term) | Q(group_name__icontains=term))
     if creator_id:
         works = works.filter(creator_id=creator_id)
+    elif creator_query:
+        works = works.filter(creator__in=creators)
     if work_query:
         works = works.filter(title__icontains=work_query)
     return {"creators": [creator_data(c) for c in creators[:50]], "works": [work_data(w) for w in works[:50]]}
 
 
-def material_suggestions(request, student, creator, title):
+def material_suggestions(request, student, creator, title, surname=""):
     # Match both the title and musical name; never inspect a foreign student's personal folder.
     if not creator.strip() or not title.strip():
         return []
@@ -84,16 +90,17 @@ def material_suggestions(request, student, creator, title):
     def words(value):
         return set(re.findall(r"[^\W_]+", normalize(value), flags=re.UNICODE))
     title_words, creator_words = words(title), words(creator)
+    surname_words = words(surname) if surname else set()
     if not title_words or not creator_words:
         return []
     # Narrow the database search by a substantial title token before Python matching.
     token = max(title_words, key=len)
-    candidates = qs.filter(title__icontains=token).order_by("title", "id").values("id","title","resource_type","composer","file")[:500]
+    candidates = qs.filter(Q(title__icontains=token) | Q(file__icontains=token)).order_by("title", "id").values("id","title","resource_type","composer","file")[:500]
     matches = []
     for row in candidates:
         title_tokens = words(row["title"] + " " + str(row["file"]))
         creator_tokens = title_tokens | words(row["composer"])
-        if title_words <= title_tokens and creator_words <= creator_tokens:
+        if title_words <= title_tokens and (creator_words <= creator_tokens or (surname_words and surname_words <= creator_tokens)):
             matches.append({k: row[k] for k in ("id","title","resource_type")})
             if len(matches) == 30:
                 break

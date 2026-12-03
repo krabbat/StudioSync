@@ -670,6 +670,8 @@
     "logout": "Log Out"
   },
   "Dashboard": {
+    "trialStudents": "Trial students",
+    "trialStudentsHint": "Not yet enrolled",
     "pendingAndOverdue": "Pending and overdue",
     "pendingInvoices": "Pending invoices",
     "paidInvoices": "Paid invoices",

@@ -50,7 +50,7 @@ class ProspectViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["post"])
     @transaction.atomic
     def convert(self, request, pk=None):
-        prospect = get_object_or_404(self.get_queryset().select_for_update(), pk=pk)
+        prospect = get_object_or_404(self.get_queryset().select_for_update(), pk=serializers.UUIDField().run_validation(pk))
         if prospect.status != "trial":
             raise ValidationError("Only a trial can be converted.")
         data = {field: getattr(prospect, field) for field in (
@@ -59,7 +59,10 @@ class ProspectViewSet(viewsets.ModelViewSet):
         data.update(access_mode="none", instruments=[prospect.instrument] if prospect.instrument else [])
         serializer = StudentCreateUpdateSerializer(data=data, context=self.get_serializer_context())
         serializer.is_valid(raise_exception=True)
-        extra = {"studio": prospect.studio, "notes": prospect.notes}
+        notes = prospect.notes
+        if prospect.trial_date:
+            notes = "\n".join(filter(None, (notes, f"Probestunde / Trial lesson: {prospect.trial_date:%d.%m.%Y}")))
+        extra = {"studio": prospect.studio, "notes": notes}
         teacher = Teacher.objects.filter(studio=prospect.studio, user=prospect.studio.owner, is_active=True).first()
         if teacher and (prospect.studio.settings or {}).get("solo_teacher_mode"):
             extra["primary_teacher"] = teacher

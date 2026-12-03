@@ -670,6 +670,8 @@
     "logout": "Abmelden"
   },
   "Dashboard": {
+    "trialStudents": "Probeschüler",
+    "trialStudentsHint": "Noch ohne reguläre Anmeldung",
     "pendingAndOverdue": "Ausstehend und überfällig",
     "pendingInvoices": "Ausstehende Rechnungen",
     "paidInvoices": "Bezahlte Rechnungen",

@@ -15,7 +15,7 @@ import './mail.css'
 export default function MessagesPage() {
     const { currentUser } = useUser()
     if (!currentUser) return null
-    if (currentUser.role === 'student') return <Suspense fallback={null}><StudentMessages/></Suspense>
+    if (currentUser.role === 'student') return <Suspense fallback={null}><StudentMessages key={currentUser.id}/></Suspense>
     if (currentUser.role !== 'admin') {
         return (
             <ChatProvider>
