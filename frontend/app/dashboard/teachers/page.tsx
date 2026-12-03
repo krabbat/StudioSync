@@ -1,6 +1,6 @@
 'use client'
 
-import { StatTile } from '@/components/ui/workspace'
+import { StatTile, PageHeading, PageAction } from '@/components/ui/workspace'
 import PrivateImage from '@/components/PrivateImage'
 import { useTranslations } from 'next-intl'
 import { useStudioFormatting } from '@/lib/useStudioFormatting'
@@ -228,21 +228,7 @@ export default function InstructorsPage() {
     return (
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
             {/* Header */}
-            <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 pt-4">
-                <div className="space-y-2">
-                    <h1 className="text-2xl md:text-4xl font-black text-foreground tracking-tight">{tr('facultyMentors')}</h1>
-                    <p className="text-muted-foreground font-medium max-w-lg">{tr('overseePedagogicalImpactInstructionalQualityAndFacultyGrowth')}</p>
-                </div>
-                {currentUser?.role === 'admin' && (
-                    <Button
-                        onClick={() => router.push('/dashboard/users')}
-                        className="gap-2 hover:scale-105 shadow-design-raised shadow-primary/20 transition-all font-black uppercase tracking-widest text-[10px] py-6 px-8"
-                    >
-                        <UserPlus className="w-4 h-4" />
-                        {tr('onboardFaculty')}
-                    </Button>
-                )}
-            </header>
+            <PageHeading title={tr('facultyMentors')} description={tr('overseePedagogicalImpactInstructionalQualityAndFacultyGrowth')} actions={currentUser?.role === 'admin' && <PageAction onClick={() => router.push('/dashboard/users')}><UserPlus className="w-4 h-4" />{tr('onboardFaculty')}</PageAction>} className="pt-4" />
 
             {currentUser?.role === 'admin' && (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-design-group border border-border bg-card p-5">

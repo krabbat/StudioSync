@@ -39,7 +39,7 @@ import {
     Package,
     Tag
 } from 'lucide-react'
-import { FilterGroup, WorkspaceInput, WorkspacePanel, WorkspaceTable } from '@/components/ui/workspace'
+import { FilterGroup, WorkspaceInput, WorkspacePanel, WorkspaceTable, PageHeading, PageAction } from '@/components/ui/workspace'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogHeader, DialogContent, DialogFooter } from '@/components/ui/dialog'
 
@@ -402,31 +402,7 @@ export default function LessonsPage() {
     return (
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
             {/* Header */}
-            <header className="workspace-heading pt-4">
-                <div className="space-y-2">
-                    <h1 className="workspace-title">{tr('lessonsPlans')}</h1>
-                    <p className="workspace-description">{tr('orchestrateYourPedagogicalWorkflowAndTrackStudentEvolution')}</p>
-                </div>
-                {currentUser && ['admin', 'teacher'].includes(currentUser.role) && (
-                    <div className="grid grid-cols-2 sm:flex sm:flex-row gap-3">
-                        <Button
-                            onClick={openNewLesson}
-                            className="gap-2 shadow-design-raised shadow-primary/20 transition-all hover:scale-105 h-12 sm:h-auto"
-                        >
-                            <Calendar className="w-4 h-4" />
-                            <span className="text-xs sm:text-sm">{tr('newLesson')}</span>
-                        </Button>
-                        <Button
-                            variant="secondary"
-                            onClick={() => setShowPlanModal(true)}
-                            className="gap-2 transition-all hover:scale-105 text-primary-text border-primary/20 bg-primary/5 hover:bg-primary/10 h-12 sm:h-auto"
-                        >
-                            <Plus className="w-4 h-4" />
-                            <span className="text-xs sm:text-sm">{tr('newTemplate')}</span>
-                        </Button>
-                    </div>
-                )}
-            </header>
+            <PageHeading title={tr('lessonsPlans')} description={tr('orchestrateYourPedagogicalWorkflowAndTrackStudentEvolution')} actions={currentUser && ['admin', 'teacher'].includes(currentUser.role) && <><PageAction onClick={openNewLesson}><Calendar className="w-4 h-4" />{tr('newLesson')}</PageAction><PageAction variant="secondary" onClick={() => setShowPlanModal(true)}><Plus className="w-4 h-4" />{tr('newTemplate')}</PageAction></>} className="pt-4" />
 
             {/* Controls */}
             <WorkspacePanel className="workspace-inset">

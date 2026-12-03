@@ -1,5 +1,7 @@
 'use client'
 
+import { PageHeading, PageAction } from '@/components/ui/workspace'
+
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useFormatter, useTranslations } from 'next-intl'
@@ -113,12 +115,7 @@ function LessonBoard() {
             entries={list?.results ?? []} staff={staff} loadingEntries={listLoading} entriesFailed={!listLoading && !list}
             changeStudent={(id) => router.push(boardHref(id))} newEntry={(category) => setNewCategory(category ?? '')} refresh={refresh} />
             : <section className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-8 space-y-4 pt-4">
-                <header className="flex items-center justify-between gap-4">
-                    <h1 className="workspace-title">{t('overview')}</h1>
-                    <button className={primary + ' shadow-design-raised shadow-primary/20'} type="button" disabled={students.length === 0} onClick={() => setNewCategory('')}>
-                        <Plus size={16} />{t('newEntry')}
-                    </button>
-                </header>
+                <PageHeading title={t('overview')} actions={<PageAction disabled={students.length === 0} onClick={() => setNewCategory('')}><Plus size={16} />{t('newEntry')}</PageAction>} />
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-design-panel border border-border bg-card p-3 shadow-design-raised">
                 <div className="flex items-center gap-1 rounded-design-group bg-muted border border-border p-1">
                     <select className={control} aria-label={t('student')} value={selected} onChange={(event) => {

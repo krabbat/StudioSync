@@ -1,7 +1,7 @@
 'use client'
 
 import PrivateImage from '@/components/PrivateImage'
-import { StatTile } from '@/components/ui/workspace'
+import { StatTile, PageHeading, PageAction } from '@/components/ui/workspace'
 import { useTranslations } from 'next-intl'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
@@ -161,24 +161,7 @@ export default function BandsPage() {
     return (
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
             {/* Header */}
-            <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 pt-4">
-                <div className="space-y-2">
-                    <h1 className="workspace-title">
-                        {t('bandsGroups')}
-                        <div className="bg-primary/10 px-3 py-1 rounded-full text-xs font-black text-primary-text uppercase tracking-widest">
-                            {t('activeCount', {count: bands.length})}
-                        </div>
-                    </h1>
-                    <p className="workspace-description">{t('manageYourBandsRehearsalSchedulesAndStudentGroups')}</p>
-                </div>
-                <Button
-                    onClick={handleOpenCreate}
-                    className="gap-2 hover:scale-105 shadow-design-raised shadow-primary/20 transition-all py-6 px-10 font-black uppercase tracking-widest text-[10px]"
-                >
-                    <Plus className="w-4 h-4" />
-                    {t('createNewBand')}
-                </Button>
-            </header>
+            <PageHeading title={<span className="flex flex-wrap items-center gap-3">{t('bandsGroups')}<span className="text-xs font-bold text-primary-text">{t('activeCount', {count: bands.length})}</span></span>} description={t('manageYourBandsRehearsalSchedulesAndStudentGroups')} actions={<PageAction onClick={handleOpenCreate}><Plus className="w-4 h-4" />{t('createNewBand')}</PageAction>} className="pt-4" />
 
              {/* Stats */}
              <div className="grid grid-cols-4 gap-2">

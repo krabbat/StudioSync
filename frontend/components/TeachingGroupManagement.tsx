@@ -1,5 +1,7 @@
 'use client'
 
+import { PageHeading, PageAction } from '@/components/ui/workspace'
+
 import {useEffect,useState} from 'react'
 import {useTranslations} from 'next-intl'
 import {Button} from '@/components/ui/button'
@@ -43,7 +45,7 @@ export default function TeachingGroupManagement(){
         catch{toast.error(t('saveError'))}finally{setBusy(false)}
     }
     return <section className="space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-xl font-semibold">{t('title')}</h1><Button onClick={()=>{setDraft({name:'',student_ids:[]});setSearch('')}}>{t('new')}</Button></div>
+        <PageHeading title={t('title')} actions={<PageAction onClick={()=>{setDraft({name:'',student_ids:[]});setSearch('')}}>{t('new')}</PageAction>} />
         {loading?<p>{t('loading')}</p>:failed?<div><p>{t('loadError')}</p><Button variant="outline" onClick={()=>void load()}>{t('retry')}</Button></div>:draft?<div className="space-y-4 border rounded-design-control p-4">
             <label className="block space-y-1 text-sm">{t('name')}<input className="block w-full rounded-design-control border px-3 py-2" value={draft.name} maxLength={200} onChange={e=>setDraft(old=>old?{...old,name:e.target.value}:null)}/></label>
             <h3 className="font-semibold">{t('members')}</h3>

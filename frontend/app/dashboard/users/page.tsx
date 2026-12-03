@@ -1,6 +1,6 @@
 'use client'
 
-import { StatTile } from '@/components/ui/workspace'
+import { StatTile, PageHeading, PageAction } from '@/components/ui/workspace'
 import PrivateImage from '@/components/PrivateImage'
 import { useTranslations } from 'next-intl'
 import { useState, useEffect } from 'react'
@@ -274,24 +274,7 @@ export default function UsersPage() {
     return (
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
             {/* Header */}
-            <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 pt-4">
-                <div className="space-y-2">
-                    <h1 className="workspace-title flex items-center gap-3">
-                        {t('users')}
-                        <div className="bg-primary/10 px-3 py-1 rounded-full text-xs font-black text-primary-text uppercase tracking-widest">
-                            {t('totalCount', {count: meta?.count || 0})}
-                        </div>
-                    </h1>
-                    <p className="text-muted-foreground font-medium max-w-lg">{t('manageTheStudioCommunityVerifyCredentialsAndOrchestrateRoles')}</p>
-                </div>
-                <Button
-                    onClick={() => handleOpenModal()}
-                    className="gap-2 hover:scale-105 shadow-design-raised shadow-gray-200"
-                >
-                    <UserPlus className="w-4 h-4" />
-                    {t('onboardUser')}
-                </Button>
-            </header>
+            <PageHeading title={<span className="flex flex-wrap items-center gap-3">{t('users')}<span className="text-xs font-bold text-primary-text">{t('totalCount', {count: meta?.count || 0})}</span></span>} description={t('manageTheStudioCommunityVerifyCredentialsAndOrchestrateRoles')} actions={<PageAction onClick={() => handleOpenModal()}><UserPlus className="w-4 h-4" />{t('onboardUser')}</PageAction>} className="pt-4" />
 
             {/* Quick Stats */}
             <div className="grid grid-cols-4 gap-2">

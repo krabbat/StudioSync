@@ -1,6 +1,6 @@
 'use client'
 
-import { FilterGroup, StatTile, WorkspaceInput, WorkspaceTable } from '@/components/ui/workspace'
+import { FilterGroup, StatTile, WorkspaceInput, WorkspaceTable, PageHeading, PageAction } from '@/components/ui/workspace'
 import { useTranslations, useLocale } from 'next-intl'
 import { useDashboardSubsection } from '@/contexts/DashboardLocationContext'
 import { useStudioFormatting } from '@/lib/useStudioFormatting'
@@ -481,26 +481,7 @@ export default function BillingPage() {
     return (
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
             {/* Header */}
-            <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-4">
-                <div className="space-y-4">
-                    <div className="space-y-2 text-center md:text-left">
-                        <h1 className="workspace-title">{tr('billingInvoices')}</h1>
-                        <p className="text-muted-foreground font-medium max-w-lg mx-auto md:mx-0">
-                            {tr(isAdmin ? 'billingSubtitleAdmin' : isTeacher ? 'billingSubtitleTeacher' : 'billingSubtitleStudent')}
-                        </p>
-                    </div>
-
-                </div>
-                {isAdmin && (
-                    <Button
-                        onClick={() => {setInvoiceKind('single');setTargetId('');setSkippedInfo('');setShowCreateModal(true)}}
-                        className="gap-2 hover:scale-105 shadow-design-raised shadow-primary/10 py-6 px-8 rounded-design-group font-black uppercase tracking-widest text-[10px]"
-                    >
-                        <Plus className="w-4 h-4" />
-                        {tr('createInvoice')}
-                    </Button>
-                )}
-            </header>
+            <PageHeading title={tr('billingInvoices')} description={tr(isAdmin ? 'billingSubtitleAdmin' : isTeacher ? 'billingSubtitleTeacher' : 'billingSubtitleStudent')} actions={isAdmin && <PageAction onClick={() => {setInvoiceKind('single');setTargetId('');setSkippedInfo('');setShowCreateModal(true)}}><Plus className="w-4 h-4" />{tr('createInvoice')}</PageAction>} className="pt-4" />
 
             <>
                     {typedInvoices.some(i => i.monthly_test) && <p className="text-sm text-warning">{tr('testTotalsNotice')}</p>}

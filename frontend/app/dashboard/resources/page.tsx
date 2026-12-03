@@ -1,5 +1,7 @@
 'use client'
 
+import { PageHeading, PageAction } from '@/components/ui/workspace'
+
 import { useLocale, useTranslations } from 'next-intl'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Suspense, useState, useRef, useCallback, useEffect, useLayoutEffect, useMemo } from 'react'
@@ -800,23 +802,7 @@ function ResourceLibrary() {
             )}
 
             {/* ── Header ── */}
-            <header className="flex flex-wrap items-center justify-between gap-2">
-                <h1 className="workspace-title">{t('resourcesLibrary')}</h1>
-                <div className="flex flex-wrap justify-center gap-2 md:justify-end">
-                    {admin && <>
-                        <Button variant="outline" className="min-h-11" onClick={provisionFolders} disabled={provisioning}>
-                            {t('provisionStudents')}
-                        </Button>
-                        <Button variant="outline" className="min-h-11 gap-2" onClick={() => {
-                            setManagerEntry(null); setShowManager(true)
-                        }}><Columns2 className="size-4" /> {t('manager')}</Button>
-                    </>}
-                    {canWriteHere && <Button onClick={() => setShowUploadPanel(true)}
-                        className="min-h-11 gap-2">
-                        <CloudUpload className="size-4" /> {t('uploadFiles')}
-                    </Button>}
-                </div>
-            </header>
+            <PageHeading title={t('resourcesLibrary')} className="pt-4 mx-1 sm:mx-2 lg:mx-4" actions={<>{admin && <><PageAction variant="outline" onClick={provisionFolders} disabled={provisioning}>{t('provisionStudents')}</PageAction><PageAction variant="outline" onClick={() => {setManagerEntry(null); setShowManager(true)}}><Columns2 className="size-4" />{t('manager')}</PageAction></>}{canWriteHere && <PageAction onClick={() => setShowUploadPanel(true)}><CloudUpload className="size-4" />{t('uploadFiles')}</PageAction>}</>} />
 
             {practiceScore && <div className="flex flex-wrap items-center gap-2 rounded-md border bg-card p-2">
                 <p className="text-sm font-semibold">{t('choosePracticeAudio', { title: practiceScore.title })}</p>

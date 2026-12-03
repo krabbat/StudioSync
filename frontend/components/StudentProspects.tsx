@@ -1,5 +1,7 @@
 'use client'
 
+import { PageHeading, PageAction } from '@/components/ui/workspace'
+
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslations } from 'next-intl'
 import { useRouter } from 'next/navigation'
@@ -58,10 +60,7 @@ export default function StudentProspects({ initial }: { initial?: Prospect['stat
         } catch { setFailure(t('failed')) } finally { setBusy(false) }
     }
     return <section className="space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="text-2xl font-black text-foreground">{t('title')}</h1>
-            <div className="flex gap-2"><Button onClick={() => setDraft(empty('inquiry'))}>{t('newInquiry')}</Button><Button variant="secondary" onClick={() => setDraft(empty('trial'))}>{t('newTrial')}</Button></div>
-        </div>
+        <PageHeading title={t('title')} actions={<><PageAction onClick={() => setDraft(empty('inquiry'))}>{t('newInquiry')}</PageAction><PageAction variant="secondary" onClick={() => setDraft(empty('trial'))}>{t('newTrial')}</PageAction></>} />
         {draft && <form onSubmit={save} className="bg-card rounded-design-panel border border-border p-5 space-y-4">
             <div className="grid grid-cols-2 gap-3">
                 <label className="text-sm">{t('status')}<select className={field} value={draft.status} onChange={e => setDraft({...draft, status: e.target.value as Prospect['status']})}><option value="inquiry">{t('inquiry')}</option><option value="trial">{t('trial')}</option></select></label>

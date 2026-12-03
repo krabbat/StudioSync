@@ -1,5 +1,7 @@
 'use client'
 
+import { PageHeading, PageAction } from '@/components/ui/workspace'
+
 import { useEffect, useEffectEvent, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -183,7 +185,7 @@ export default function FamilyManagement() {
     if (loading) return <div className="p-8 flex gap-3 text-muted-foreground"><Loader2 className="animate-spin" /> {t('loading')}</div>
     if (loadError) return <div className="p-8"><p>{studentT('familyLoadFailed')}</p><Button onClick={() => void load()}>{shellT('retry')}</Button></div>
     if (!draft) return <section className="space-y-5">
-        <div className="flex flex-wrap justify-between items-center gap-3"><div><h2 className="text-2xl font-bold">{groupsT('families')}</h2><p className="text-sm text-muted-foreground">{t('intro')}</p></div><Button onClick={create}><Plus className="w-4 h-4 mr-2"/>{t('addFamily')}</Button></div>
+        <PageHeading title={groupsT('families')} description={t('intro')} actions={<PageAction onClick={create}><Plus className="w-4 h-4"/>{t('addFamily')}</PageAction>} />
         <input className={inputClass} placeholder={t('searchFamilies')} value={search} onChange={e=>setSearch(e.target.value)}/>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {families.filter(f => (f.display_name + ' ' + f.students.map(s=>s.name).join(' ')).toLowerCase().includes(search.toLowerCase())).map(f =>

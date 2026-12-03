@@ -1,5 +1,6 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { Button, type ButtonProps } from './button'
 
 export function PageHeading({ title, description, actions, className }: {
     title: ReactNode
@@ -8,14 +9,19 @@ export function PageHeading({ title, description, actions, className }: {
     className?: string
 }) {
     return (
-        <header className={cn('workspace-heading', className)}>
-            <div className="min-w-0">
-                <h1 className="workspace-title">{title}</h1>
-                {description && <p className="workspace-description">{description}</p>}
+        <header className={cn('min-w-0', className)}>
+            <div className="flex min-h-11 flex-wrap items-center justify-between gap-3">
+                <h1 className="workspace-title min-w-0">{title}</h1>
+                {actions && <div className="flex flex-wrap items-center justify-end gap-2 ml-auto">{actions}</div>}
             </div>
-            {actions && <div className="flex flex-wrap items-center gap-2 shrink-0">{actions}</div>}
+            {description && <p className="workspace-description">{description}</p>}
         </header>
     )
+}
+
+// All page-level actions share one height, typography and theme-dependent shape.
+export function PageAction({ children, ...props }: Omit<ButtonProps, 'className' | 'size'>) {
+    return <Button {...props} size="default" className="h-11 min-h-11 gap-2 shrink-0 px-4 py-0 font-bold normal-case tracking-normal">{children}</Button>
 }
 
 export function WorkspacePanel({ className, ...props }: ComponentPropsWithoutRef<'div'>) {

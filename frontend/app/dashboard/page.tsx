@@ -1,5 +1,7 @@
 "use client";
 
+import { PageHeading, PageAction } from '@/components/ui/workspace'
+
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
@@ -563,19 +565,9 @@ function StudioDashboardPage() {
   return (
     <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
       {/* Header */}
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 pt-4">
-        <div className="space-y-2">
-          <h1 className="workspace-title">
-            {t("dashboard")}
-          </h1>
-          <p className="workspace-description">
-            {t("welcomeOverview", {name: currentUser?.first_name || t("user")})}
-          </p>
-        </div>
-        <div className="flex items-center gap-3">
-          {isEditing ? (
+      <PageHeading className="pt-4" title={t("dashboard")} description={t("welcomeOverview", {name: currentUser?.first_name || t("user")})} actions={<>{isEditing ? (
             <>
-              <button
+              <PageAction
                 onClick={() => {
                   setIsEditing(false);
                   const role = currentUser?.role || "admin";
@@ -602,28 +594,26 @@ function StudioDashboardPage() {
                     setWidgets(roleDefaults);
                   }
                 }}
-                className="px-5 py-3 bg-card border-2 border-border text-secondary-foreground rounded-design-control hover:bg-accent transition-all font-bold text-sm active:scale-95"
+                variant="outline"
               >
                 {t("cancel")}
-              </button>
-              <button
+              </PageAction>
+              <PageAction
                 onClick={handleSaveLayout}
-                className="px-5 py-3 bg-primary text-primary-foreground rounded-design-control hover:bg-primary-hover transition-all font-bold text-sm shadow-design-raised active:scale-95"
+                
               >
                 {t("saveLayout")}
-              </button>
+              </PageAction>
             </>
           ) : (
-            <button
+            <PageAction
               onClick={() => setIsEditing(true)}
-              className="flex items-center gap-2 px-5 py-3 bg-card border border-border text-secondary-foreground rounded-design-control hover:bg-accent transition-all font-bold text-sm shadow-design active:scale-95"
+              variant="outline"
             >
               <Settings className="w-4 h-4" />
               {t("customize")}
-            </button>
-          )}
-        </div>
-      </header>
+            </PageAction>
+          )}</>} />
 
       {/* Editing Instructions */}
       {isEditing && (

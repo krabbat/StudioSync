@@ -1,6 +1,6 @@
 'use client'
 
-import { StatTile, WorkspaceTable } from '@/components/ui/workspace'
+import { StatTile, WorkspaceTable, PageHeading, PageAction } from '@/components/ui/workspace'
 import PrivateImage from '@/components/PrivateImage'
 import { useState, useEffect } from 'react'
 import FamilyManagement from '@/components/FamilyManagement'
@@ -187,17 +187,7 @@ export default function StudentsPage() {
         <div className="w-full px-4 sm:px-6 lg:px-8 pb-12 space-y-6 pt-4">
             {rosterTabs}
             {/* Header */}
-            <header className="flex flex-wrap items-center justify-between gap-3">
-                <h1 className="workspace-title">{t('rosterTitle')}</h1>
-                <Button
-                    onClick={() => router.push('/dashboard/students/add')}
-                    size="sm"
-                    className="gap-2 shrink-0"
-                >
-                    <Plus className="w-4 h-4" />
-                    {t('addStudent')}
-                </Button>
-            </header>
+            <PageHeading title={t('rosterTitle')} actions={<PageAction onClick={() => router.push('/dashboard/students/add')}><Plus className="w-4 h-4" />{t('addStudent')}</PageAction>} />
 
             {/* Teacher-centered assignment, opened from the faculty list. */}
             {assignTeacherId && (
