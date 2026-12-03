@@ -73,6 +73,31 @@ export default function Sidebar({ isOpen, onClose, onOpen }: SidebarProps) {
     const { flags } = useFeatureFlags()
     const { unreadCount } = useNotifications(60000)
     const sidebarRef = useRef<HTMLElement>(null)
+    const sidebarHeaderRef = useRef<HTMLDivElement>(null)
+
+    // Match only the sidebar's internal header to the existing main header.
+    // Do not change the main header, app shell, scroll containers or viewport.
+    useEffect(() => {
+        const mainHeader = document.querySelector<HTMLElement>('.dashboard-content-column > header')
+        const railHeader = sidebarHeaderRef.current
+        if (!mainHeader || !railHeader) return
+
+        const align = () => {
+            const height = mainHeader.getBoundingClientRect().height
+            if (height <= 0) return
+            const size = height + 'px'
+            railHeader.style.height = size
+            railHeader.style.flexBasis = size
+        }
+        align()
+        if (typeof ResizeObserver === 'undefined') {
+            window.addEventListener('resize', align)
+            return () => window.removeEventListener('resize', align)
+        }
+        const observer = new ResizeObserver(align)
+        observer.observe(mainHeader)
+        return () => observer.disconnect()
+    }, [pathname])
 
     useEffect(() => {
         onClose()
@@ -164,7 +189,7 @@ export default function Sidebar({ isOpen, onClose, onOpen }: SidebarProps) {
             aria-label={t('mainNavigation')}
             style={{ backgroundColor: S.bg }}
         >
-            <div className="studiosync-sidebar-header">
+            <div ref={sidebarHeaderRef} className="studiosync-sidebar-header">
                 <button
                     type="button"
                     className="studiosync-sidebar-toggle"
