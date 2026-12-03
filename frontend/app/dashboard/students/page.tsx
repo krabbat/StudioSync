@@ -3,6 +3,7 @@
 import PrivateImage from '@/components/PrivateImage'
 import { useState, useEffect } from 'react'
 import FamilyManagement from '@/components/FamilyManagement'
+import StudentProspects from '@/components/StudentProspects'
 import TeachingGroupManagement from '@/components/TeachingGroupManagement'
 import { useRouter } from 'next/navigation'
 import { useUser } from '@/contexts/UserContext'
@@ -82,11 +83,12 @@ const formatDate = (date: Date | null, locale: string, fallback: string): string
 
 export default function StudentsPage() {
     const t = useTranslations('Students')
+    const pt = useTranslations('Prospects')
     const groupT = useTranslations('TeachingGroups')
     const locale = useLocale()
     const router = useRouter()
     const { currentUser } = useUser()
-    const [rosterTab, setRosterTab] = useState<'students' | 'families' | 'groups'>('students')
+    const [rosterTab, setRosterTab] = useState<'students' | 'families' | 'groups' | 'prospects'>('students')
     const { teachers } = useTeachers()
 
     // --- State ---
@@ -113,7 +115,7 @@ export default function StudentsPage() {
             : undefined
     })
 
-    const { stats: studentStats, loading: statsLoading } = useStudentStats()
+    const { stats: studentStats, loading: statsLoading, refresh: refreshStats } = useStudentStats()
     const { instruments: allInstruments } = useInstruments()
 
 
@@ -161,9 +163,10 @@ export default function StudentsPage() {
 
     const rosterTabs = currentUser?.role === 'admin' ? (
         <nav className="flex gap-4 border-b border-gray-200" aria-label={t('rosterTitle')}>
-            {(['students','families','groups'] as const).map(tab => <button key={tab} onClick={() => { setRosterTab(tab); if (tab === 'students') refresh() }} className={'px-4 py-3 font-semibold border-b-2 '+(rosterTab===tab?'border-primary text-primary':'border-transparent text-gray-500')}>{groupT(tab==='students'?'students':tab==='families'?'families':'title')}</button>)}
+            {(['students','families','groups','prospects'] as const).map(tab => <button key={tab} onClick={() => { setRosterTab(tab); if (tab === 'students') { refresh(); refreshStats() } }} className={'px-4 py-3 font-semibold border-b-2 '+(rosterTab===tab?'border-primary text-primary':'border-transparent text-gray-500')}>{tab === 'prospects' ? pt('title') : groupT(tab==='students'?'students':tab==='families'?'families':'title')}</button>)}
         </nav>
     ) : null
+    if (rosterTab === 'prospects' && currentUser?.role === 'admin') return <div className="w-full px-4 sm:px-6 lg:px-8 pb-12 space-y-6 pt-4">{rosterTabs}<StudentProspects/></div>
     if (rosterTab === 'groups' && currentUser?.role === 'admin') return (<div className="w-full px-4 sm:px-6 lg:px-8 pb-12 space-y-6 pt-4">{rosterTabs}<TeachingGroupManagement/></div>)
     if (rosterTab === 'families' && currentUser?.role === 'admin') return (
         <div className="w-full px-4 sm:px-6 lg:px-8 pb-12 space-y-6 pt-4">
@@ -232,6 +235,10 @@ export default function StudentsPage() {
                     { label: t('activeStudents'), value: statsLoading ? '-' : (studentStats?.active_students || 0), icon: Target, color: 'purple' },
                     { label: t('engagementRate'), value: statsLoading ? '-' : (studentStats?.total_students ? Math.round((studentStats.active_students / studentStats.total_students) * 100) + '%' : '0%'), icon: Star, color: 'emerald' },
                     { label: t('unassigned'), value: statsLoading ? '-' : (studentStats?.unassigned_students || 0), icon: UserCog, color: 'orange' }
+                    ,...(currentUser?.role === 'admin' ? [
+                        {label: pt('inquiries'), value: statsLoading ? '-' : studentStats?.inquiries || 0, icon: Mail, color: 'blue'},
+                        {label: pt('trials'), value: statsLoading ? '-' : studentStats?.trial_students || 0, icon: Calendar, color: 'purple'},
+                    ] : [])
                 ].map((stat, i) => (
                     <div key={i} className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow">
                         <div className="flex items-center justify-between mb-4">

@@ -11,6 +11,7 @@ import { formatPhoneNumber } from '@/lib/utils'
 import ImageCropper from '@/components/ImageCropper'
 import { useTeachers } from '@/hooks/useDashboardData'
 import { useUser } from '@/contexts/UserContext'
+import StudentProspects from '@/components/StudentProspects'
 import AdditionalGuardians, { type GuardianContact } from '@/components/AdditionalGuardians'
 
 /** Returns the age in whole years given an ISO date string, or null if blank. */
@@ -26,6 +27,8 @@ function calcAge(birthDate: string): number | null {
 
 export default function AddStudentPage() {
     const tr = useTranslations('StudentAdd')
+    const pt = useTranslations('Prospects')
+    const [mode, setMode] = useState<'student'|'inquiry'|'trial'>('student')
     const common = useTranslations('Common')
     const notifyFamilyLoadError = useEffectEvent(() => {
         toast.error(tr('familyLoadFailed'))
@@ -201,7 +204,8 @@ export default function AddStudentPage() {
                     <p className="text-gray-500 mt-1">{tr('startANewChapterWithAFreshStudentProfile')}</p>
                 </div>
 
-                <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
+                {currentUser?.role === 'admin' && <div className="flex gap-2 mb-4 rounded-2xl bg-gray-100 p-1">{(['student','inquiry','trial'] as const).map(key => <button key={key} type="button" onClick={() => setMode(key)} className={'rounded-xl px-4 py-2 text-sm font-bold '+(mode===key?'bg-white shadow-sm':'text-gray-500')}>{pt(key)}</button>)}</div>}
+                {mode !== 'student' && currentUser?.role === 'admin' ? <StudentProspects key={mode} initial={mode}/> : <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
                     <form method="post" onSubmit={handleSubmit} className="space-y-8">
 
                         {/* ── Personal Information ── */}
@@ -488,7 +492,7 @@ export default function AddStudentPage() {
                             </button>
                         </div>
                     </form>
-                </div>
+                </div>}
                 {cropImage && (
                     <ImageCropper
                         imageSrc={cropImage}

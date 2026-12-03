@@ -150,6 +150,8 @@ export interface StudentStats {
   total_students: number;
   active_students: number;
   unassigned_students: number;
+  inquiries: number;
+  trial_students: number;
 }
 
 export function useStudentStats() {

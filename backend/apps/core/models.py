@@ -472,6 +472,28 @@ class Student(models.Model):
         return f"{self.user.get_full_name()} - {self.instrument}"
 
 
+class StudentProspect(models.Model):
+    """Pre-enrollment record; deliberately independent of User and Student."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    studio = models.ForeignKey(Studio, on_delete=models.CASCADE, related_name="student_prospects")
+    status = models.CharField(max_length=12, choices=[("inquiry", "Inquiry"), ("trial", "Trial")], default="inquiry")
+    first_name = models.CharField(max_length=100)
+    last_name = models.CharField(max_length=100)
+    email = models.EmailField(blank=True)
+    phone = models.CharField(max_length=40, blank=True)
+    instrument = models.CharField(max_length=100, blank=True)
+    address_line1 = models.CharField(max_length=200, blank=True)
+    postal_code = models.CharField(max_length=20, blank=True)
+    city = models.CharField(max_length=100, blank=True)
+    notes = models.TextField(blank=True)
+    trial_date = models.DateField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["last_name", "first_name", "id"]
+
+
 class TeachingContract(models.Model):
     """Current individual tuition contract; independent of Stripe subscriptions."""
 

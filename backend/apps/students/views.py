@@ -249,11 +249,15 @@ class StudentViewSet(viewsets.ModelViewSet):
         total = qs.count()
         active = qs.filter(is_active=True).count()
         unassigned = qs.filter(primary_teacher__isnull=True).count()
+        from .prospects import prospects_for_request
+        prospects = prospects_for_request(request)
         return Response(
             {
                 "total_students": total,
                 "active_students": active,
                 "unassigned_students": unassigned,
+                "inquiries": prospects.filter(status="inquiry").count(),
+                "trial_students": prospects.filter(status="trial").count(),
             }
         )
 
