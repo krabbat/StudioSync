@@ -296,6 +296,36 @@ class LessonBoardCategory(models.Model):
         ]
 
 
+class RepertoireCreator(models.Model):
+    """Reusable musical name, isolated to one studio."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    studio = models.ForeignKey(Studio, on_delete=models.CASCADE, related_name="repertoire_creators")
+    kind = models.CharField(max_length=8, choices=[("person", "Person"), ("group", "Group")])
+    first_name = models.CharField(max_length=100, blank=True)
+    last_name = models.CharField(max_length=100, blank=True)
+    group_name = models.CharField(max_length=200, blank=True)
+    name_key = models.CharField(max_length=64)
+
+    @property
+    def display_name(self):
+        return self.group_name if self.kind == "group" else " ".join(x for x in (self.first_name, self.last_name) if x)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["studio", "name_key"], name="unique_repertoire_creator_key")]
+        ordering = ["last_name", "first_name", "group_name", "id"]
+
+
+class RepertoireWork(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    creator = models.ForeignKey(RepertoireCreator, on_delete=models.CASCADE, related_name="works")
+    title = models.CharField(max_length=200)
+    title_key = models.CharField(max_length=64)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["creator", "title_key"], name="unique_repertoire_work_key")]
+        ordering = ["title", "id"]
+
+
 class StudentGoal(models.Model):
     """
     Individual goals for students
@@ -328,6 +358,8 @@ class StudentGoal(models.Model):
 
     # Progress
     progress_percentage = models.IntegerField(default=0, null=True, blank=True, help_text="0-100")
+
+    repertoire_work = models.ForeignKey(RepertoireWork, null=True, blank=True, on_delete=models.SET_NULL, related_name="board_entries")
 
     # Legacy goals retain their IDs and historical permissions.
     legacy = models.BooleanField(default=True)

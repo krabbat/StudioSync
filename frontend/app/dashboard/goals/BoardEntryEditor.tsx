@@ -6,6 +6,7 @@ import { Plus, X } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import api from '@/services/api'
 import BoardDialog from './BoardDialog'
+import RepertoireFields, {blankRepertoire, repertoireName} from './RepertoireFields'
 import {
     ENTRIES, PRIORITIES, STATUSES, STUDENTS, STUDENT_CATEGORIES, button, categoryLabel, control, fetchProfile,
     primary, type Detail, type Material, type Profile, type Student,
@@ -16,10 +17,17 @@ export default function BoardEntryEditor({ detail, profile, students, initialStu
     staff: boolean; saved: (entry: Detail) => void; close: () => void
 }) {
     const t = useTranslations('LessonBoard')
+    const rt = useTranslations('Repertoire')
     const [student, setStudent] = useState(initialStudent)
     const [loadedProfile, setLoadedProfile] = useState(profile)
     const [category, setCategory] = useState(initialCategory || detail?.category || '')
     const [title, setTitle] = useState(detail?.title || '')
+    const [structured, setStructured] = useState(Boolean(detail?.repertoire) || !detail)
+    const [repertoire, setRepertoire] = useState(() => detail?.repertoire ? {
+        kind: detail.repertoire.creator.kind, first_name: detail.repertoire.creator.first_name,
+        last_name: detail.repertoire.creator.last_name, group_name: detail.repertoire.creator.group_name,
+        title: detail.repertoire.title,
+    } : blankRepertoire)
     const [description, setDescription] = useState(detail?.description || '')
     const [status, setStatus] = useState(detail?.status || '')
     const [priority, setPriority] = useState(detail?.priority || '')
@@ -47,14 +55,20 @@ export default function BoardEntryEditor({ detail, profile, students, initialStu
     const selected = categories.find((item) => item.id === category)
     const canManage = Boolean(staff && selectedProfile?.can_manage)
     const retired = Boolean(canManage && detail?.category && !categories.some((item) => item.id === detail.category))
-    const canSubmit = Boolean(student && title.trim() && (detail || (selected && (!staff || canManage))) && (!retired || archive || selected))
+    const pieceCategory = ['currentPieces','plannedPieces','wishes'].includes(selected?.key || detail?.category_key || '')
+    const useStructured = canManage && pieceCategory && structured
+    const entryTitle = useStructured ? repertoireName(repertoire) + ' – ' + repertoire.title.trim() : title
+    const validTitle = useStructured ? Boolean(repertoireName(repertoire) && repertoire.title.trim() && entryTitle.length <= 200) : Boolean(title.trim())
+    const canSubmit = Boolean(student && validTitle && (detail || (selected && (!staff || canManage))) && (!retired || archive || selected))
 
     async function submit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
         if (!canSubmit || saving) return
         setSaving(true)
         setFailure('')
-        const payload: Record<string, unknown> = { title, description }
+        const payload: Record<string, unknown> = { title: entryTitle, description }
+        if (useStructured) payload.repertoire_data = repertoire
+        else if (canManage && detail?.repertoire) payload.repertoire_data = null
         if (!detail && staff) payload.student = student
         if (!detail || (category && category !== detail.category)) payload.category = category
         if (staff) {
@@ -86,16 +100,13 @@ export default function BoardEntryEditor({ detail, profile, students, initialStu
                         setStudent(event.target.value)
                         setCategory('')
                         setMaterials([])
+                        setRepertoire(blankRepertoire)
                         setFailure('')
                     }}>
                         <option value="">{t('chooseStudent')}</option>
                         {students.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}
                     </select>
                 </label>}
-                <label className="grid gap-1 text-sm font-medium">
-                    {t('entryTitle')}
-                    <input className={control} required maxLength={200} value={title} onChange={(event) => setTitle(event.target.value)} />
-                </label>
                 {(canManage || !detail) && <label className="grid gap-1 text-sm font-medium">
                     {t('category')}
                     <select className={control} required={!detail} value={selected ? category : ''} onChange={(event) => setCategory(event.target.value)}>
@@ -103,6 +114,9 @@ export default function BoardEntryEditor({ detail, profile, students, initialStu
                         {categories.map((item) => <option key={item.id} value={item.id}>{categoryLabel(t, item)}</option>)}
                     </select>
                 </label>}
+                {canManage && pieceCategory && detail && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={structured} onChange={e=>setStructured(e.target.checked)}/>{rt('structured')}</label>}
+                {useStructured && selectedProfile ? <RepertoireFields student={selectedProfile.id} value={repertoire} changed={setRepertoire} materials={materials} addMaterial={m=>setMaterials(old=>old.some(item=>item.id===m.id)?old:[...old,m])}/> :
+                    <label className="grid gap-1 text-sm font-medium">{t('entryTitle')}<input className={control} required maxLength={200} value={title} onChange={event=>setTitle(event.target.value)}/></label>}
                 {staff && !detail && selectedProfile && !canManage && <p role="status" className="text-sm text-gray-600">{t('accessDenied')}</p>}
                 {(detail?.is_private || selected?.is_private) && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{t('privateEntry')}</p>}
                 <label className="grid gap-1 text-sm font-medium">

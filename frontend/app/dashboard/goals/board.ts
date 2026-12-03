@@ -65,7 +65,11 @@ export type Comment = {
     editable: boolean
 }
 
+export type RepertoireCreator = { id: string; kind: 'person'|'group'; first_name: string; last_name: string; group_name: string; display_name: string }
+export type RepertoireWork = { id: string; creator: RepertoireCreator; title: string }
+export type RepertoireDraft = { kind: 'person'|'group'; first_name: string; last_name: string; group_name: string; title: string }
 export type Detail = Entry & {
+    repertoire?: RepertoireWork | null
     description: string
     priority: '' | typeof PRIORITIES[number]
     target_date: string | null

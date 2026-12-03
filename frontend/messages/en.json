@@ -498,6 +498,21 @@
     "closeMenu": "Close menu",
     "myAccount": "My Account"
   },
+  "Repertoire": {
+    "creatorType": "Composer / artist",
+    "person": "Person",
+    "group": "Band / group",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "groupName": "Group name",
+    "knownCreators": "Known composers / artists",
+    "knownWorks": "Known pieces",
+    "workTitle": "Piece title",
+    "choose": "Select…",
+    "materials": "Suggested sheet music",
+    "structured": "Structured repertoire entry",
+    "failed": "Some suggestions could not be loaded."
+  },
   "Prospects": {
     "title": "Inquiries and trial students",
     "student": "Regular student",

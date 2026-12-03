@@ -498,6 +498,21 @@
     "closeMenu": "Menü schließen",
     "myAccount": "Mein Konto"
   },
+  "Repertoire": {
+    "creatorType": "Komponist / Interpret",
+    "person": "Person",
+    "group": "Band / Gruppe",
+    "firstName": "Vorname",
+    "lastName": "Nachname",
+    "groupName": "Gruppenname",
+    "knownCreators": "Bekannte Komponisten / Interpreten",
+    "knownWorks": "Bekannte Stücke",
+    "workTitle": "Stücktitel",
+    "choose": "Auswählen…",
+    "materials": "Passende Noten (Vorschläge)",
+    "structured": "Strukturierte Repertoire-Erfassung",
+    "failed": "Vorschläge konnten nicht vollständig geladen werden."
+  },
   "Prospects": {
     "title": "Anfragen und Probeschüler",
     "student": "Regulärer Schüler",

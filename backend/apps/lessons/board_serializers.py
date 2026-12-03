@@ -4,6 +4,7 @@ from rest_framework import serializers
 
 from .board_access import BOARD_STAFF, STUDENT_CATEGORIES, board_materials
 from .models import LessonBoardCategory, LessonBoardComment, StudentGoal
+from .repertoire import PIECE_CATEGORIES, RepertoireInput, save_work, work_data
 
 BOARD_ICONS = ["folder", "music", "book", "list", "target", "lock", "clock", "message", "archive"]
 BOARD_COLORS = ["blue", "violet", "green", "teal", "amber", "rose", "gray"]
@@ -92,6 +93,8 @@ class BoardEntrySerializer(serializers.ModelSerializer):
 class BoardEntryDetailSerializer(BoardEntrySerializer):
     category = serializers.UUIDField(required=False, allow_null=True, source="category_id")
     materials = serializers.SerializerMethodField()
+    repertoire = serializers.SerializerMethodField()
+    repertoire_data = RepertoireInput(required=False, allow_null=True, write_only=True)
     comments = BoardCommentSerializer(source="board_comments", many=True, read_only=True)
     material_ids = serializers.ListField(
         child=serializers.UUIDField(), required=False, write_only=True, max_length=100
@@ -110,6 +113,8 @@ class BoardEntryDetailSerializer(BoardEntrySerializer):
             "progress_percentage",
             "materials",
             "material_ids",
+            "repertoire",
+            "repertoire_data",
             "comments",
         ]
         read_only_fields = ["student", "is_private", "achieved_date", "created_at", "updated_at"]
@@ -124,6 +129,17 @@ class BoardEntryDetailSerializer(BoardEntrySerializer):
             if set(self.initial_data) - allowed:
                 raise serializers.ValidationError("student_fields")
         self.validate_category_change(attrs, student, is_student)
+        if "repertoire_data" in attrs and attrs["repertoire_data"] is not None:
+            category_id = attrs.get("category_id", instance.category_id if instance else None)
+            if not student.board_categories.filter(pk=category_id, key__in=PIECE_CATEGORIES, is_private=False).exists():
+                raise serializers.ValidationError({"repertoire_data": "invalid_category"})
+            if is_student:
+                raise serializers.ValidationError("student_fields")
+            data = attrs["repertoire_data"]
+            name = data["group_name"] if data["kind"] == "group" else " ".join(x for x in (data["first_name"], data["last_name"]) if x)
+            if len(name + " – " + data["title"]) > 200:
+                raise serializers.ValidationError({"title": "max_length"})
+            attrs["title"] = name + " – " + data["title"]
         if "material_ids" in attrs:
             attrs["materials"] = self.resolve_materials(
                 request, student, set(attrs.pop("material_ids"))
@@ -177,7 +193,20 @@ class BoardEntryDetailSerializer(BoardEntrySerializer):
         resources = board_materials(self.context["request"], obj.student).filter(board_entries=obj)
         return list(resources.order_by("title").values("id", "title", "resource_type", "folder_id"))
 
+    def get_repertoire(self, obj):
+        return work_data(obj.repertoire_work) if obj.repertoire_work_id else None
+
+    def _apply_repertoire(self, data):
+        if "repertoire_data" in data:
+            value = data.pop("repertoire_data")
+            data["repertoire_work"] = save_work(self.context["student"].studio_id, value) if value else None
+        return data
+
+    def create(self, validated_data):
+        return super().create(self._apply_repertoire(validated_data))
+
     def update(self, instance, validated_data):
+        self._apply_repertoire(validated_data)
         materials = validated_data.pop("materials", None)
         if materials is not None and set(instance.materials.values_list("pk", flat=True)) != {
             item.pk for item in materials

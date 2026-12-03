@@ -26,6 +26,7 @@ from .board_serializers import (
     BoardEntrySerializer,
 )
 from .models import Lesson, LessonBoardCategory, StudentGoal
+from .repertoire import suggestions, material_suggestions
 
 
 def require_staff(request):
@@ -115,6 +116,23 @@ class BoardStudentViewSet(viewsets.ViewSet):
         return Response(
             list(resources.order_by("title", "id").values("id", "title", "resource_type")[:100])
         )
+
+    @action(detail=True, methods=["get"])
+    def repertoire(self, request, pk=None):
+        require_staff(request)
+        student = get_student(request, pk)
+        creator_id = request.query_params.get("creator_id")
+        if creator_id:
+            creator_id = serializers.UUIDField().run_validation(creator_id)
+        return Response(suggestions(student, request.query_params.get("creator", "")[:200],
+                                    request.query_params.get("title", "")[:200], creator_id))
+
+    @action(detail=True, methods=["get"], url_path="repertoire-materials")
+    def repertoire_materials(self, request, pk=None):
+        require_staff(request)
+        student = get_student(request, pk)
+        return Response(material_suggestions(request, student, request.query_params.get("creator", "")[:200],
+                                             request.query_params.get("title", "")[:200]))
 
     @action(detail=True, methods=["post"], url_path="apply-layout")
     @transaction.atomic
@@ -255,7 +273,7 @@ class BoardEntryViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewse
 
     def get_queryset(self):
         entries = board_entries(self.request).select_related(
-            "category", "student__user", "author", "teacher__user"
+            "category", "student__user", "author", "teacher__user", "repertoire_work__creator"
         )
         if self.action == "list":
             student = self.request.query_params.get("student")
@@ -293,7 +311,7 @@ class BoardEntryViewSet(mixins.ListModelMixin, mixins.RetrieveModelMixin, viewse
         entry = self.locked_entry()
         if request.user.role == "student" and (entry.legacy or entry.author_id != request.user.pk):
             raise PermissionDenied()
-        if {"category", "material_ids"} & set(request.data) and request.user.role == "teacher":
+        if {"category", "material_ids", "repertoire_data"} & set(request.data) and request.user.role == "teacher":
             get_student(request, entry.student_id)
         serializer = self.get_serializer(
             entry,
