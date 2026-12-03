@@ -494,6 +494,13 @@ class StudentProspect(models.Model):
         ordering = ["last_name", "first_name", "id"]
 
 
+class StudentMailAccess(models.Model):
+    """Administrator-approved personal correspondence address, not self-editable."""
+    student = models.OneToOneField(Student, on_delete=models.CASCADE, related_name="mail_access")
+    address = models.CharField(max_length=254)
+    approved_at = models.DateTimeField(auto_now=True)
+
+
 class TeachingContract(models.Model):
     """Current individual tuition contract; independent of Stripe subscriptions."""
 

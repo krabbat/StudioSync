@@ -8,6 +8,7 @@ import {
     Paperclip, RefreshCw, Send,
 } from 'lucide-react'
 import api from '@/services/api'
+import StudentMailGrant from '@/components/mail/StudentMailGrant'
 
 const PAGE_SIZE = 40
 
@@ -175,6 +176,7 @@ export default function StudentCommunicationPanel({ studentId, familyId, contact
                 </div>
             </div>
 
+            {studentId && <StudentMailGrant studentId={studentId}/>}
             <div className="flex flex-wrap gap-x-5 gap-y-2 border-b border-gray-100 pb-4 mb-2 text-sm"
                 aria-label={t('counts')}>
                 <span className="font-semibold text-gray-800">{t('total',{count:total})}</span>
