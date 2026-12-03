@@ -74,7 +74,7 @@ export default function LessonRangePicker({ range, onChange }: { range: LessonDa
                     return <button key={day} type="button" onClick={() => select(day)}
                         aria-label={fullDate.format(calendarDate(day))} aria-pressed={endpoint || interior}
                         aria-current={day === today ? 'date' : undefined}
-                        className={`min-h-10 rounded-xl text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${endpoint ? 'bg-primary text-primary-foreground' : interior ? 'bg-primary/15 text-primary rounded-none' : outside ? 'text-muted-foreground/60 hover:bg-accent' : 'hover:bg-accent'} ${day === today && !endpoint ? 'ring-1 ring-inset ring-primary/60' : ''}`}>
+                        className={`min-h-10 rounded-xl text-sm font-bold focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary ${endpoint ? 'bg-primary text-primary-foreground' : interior ? 'bg-primary/10 text-primary rounded-none' : outside ? 'text-muted-foreground/60 hover:bg-accent' : 'hover:bg-accent'} ${day === today && !endpoint ? 'ring-1 ring-inset ring-primary/60' : ''}`}>
                         {Number(day.slice(-2))}
                     </button>
                 })}

@@ -32,9 +32,9 @@ export default function LessonScopeControl({ value, onChange }: { value: LessonS
         if (clickTimer.current !== null) window.clearTimeout(clickTimer.current)
     }, [])
 
-    return <div className="flex flex-col bg-gray-50 rounded-2xl p-1 border border-gray-100 w-full sm:w-auto shrink-0">
+    return <div className="flex flex-col bg-gray-50 rounded-2xl p-1 border border-gray-100 flex-1 sm:flex-none min-w-0">
         <Button type="button" variant={value === 'all' ? 'secondary' : 'ghost'} size="sm"
-            aria-expanded={showSecondRow} aria-pressed={value === 'all'} title={t('scopeHint')}
+            aria-expanded={showSecondRow} aria-pressed={value === 'all'} aria-description={t('scopeHint')} title={t('scopeHint')}
             onPointerDown={event => {
                 if (event.button !== 0) return
                 cancelHold()
