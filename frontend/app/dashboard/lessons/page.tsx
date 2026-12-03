@@ -402,7 +402,7 @@ export default function LessonsPage() {
     return (
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
             {/* Header */}
-            <PageHeading title={tr('lessonsPlans')} description={tr('orchestrateYourPedagogicalWorkflowAndTrackStudentEvolution')} actions={currentUser && ['admin', 'teacher'].includes(currentUser.role) && <><PageAction onClick={openNewLesson}><Calendar className="w-4 h-4" />{tr('newLesson')}</PageAction><PageAction variant="secondary" onClick={() => setShowPlanModal(true)}><Plus className="w-4 h-4" />{tr('newTemplate')}</PageAction></>} className="pt-4" />
+            <PageHeading title={tr('lessonsPlans')} description={tr('orchestrateYourPedagogicalWorkflowAndTrackStudentEvolution')} actions={currentUser && ['admin', 'teacher'].includes(currentUser.role) && <><PageAction variant="secondary" onClick={() => setShowPlanModal(true)}><Plus className="w-4 h-4" />{tr('newTemplate')}</PageAction><PageAction onClick={openNewLesson}><Calendar className="w-4 h-4" />{tr('newLesson')}</PageAction></>} className="pt-4" />
 
             {/* Controls */}
             <WorkspacePanel className="workspace-inset">
