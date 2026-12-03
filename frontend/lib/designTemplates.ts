@@ -262,7 +262,7 @@ export function designContrastIssues(palette: DesignPalette, mode: DesignMode) {
         { foreground: 'headerIcon', background: 'header', minimum: 3 },
         { foreground: 'navigationText', background: 'navigation', minimum: 4.5 },
         { foreground: 'navigationActive', background: 'navigationHighlight', minimum: 4.5 },
-        { foreground: 'border', background: 'surface', minimum: 3 },
+        ...(palette.border !== standardPalettes[mode].border ? [{ foreground: 'border' as const, background: 'surface' as const, minimum: 3 }] : []),
         ...(['success', 'warning', 'error', 'information'] as const).map(foreground => ({
             foreground, background: 'surface' as const, minimum: 4.5,
         })),

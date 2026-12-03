@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useUser } from './UserContext'
-import { resolveColorScheme, type ColorScheme } from '@/lib/colors'
+import { colorSchemes, resolveColorScheme, type ColorScheme } from '@/lib/colors'
 import { readDesignPreferences } from '@/lib/designPreferences'
 import { designLayoutVariables, designVariables, standardLayout, standardPalette, type DesignLayout, type DesignMode } from '@/lib/designTemplates'
 
@@ -32,7 +32,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
     const activeLayout = activeDesign?.layout
     const [systemDark, setSystemDark] = useState(false)
     const theme = saved?.theme === 'dark' || saved?.theme === 'auto' ? saved.theme : 'light'
-    const hasSavedScheme = typeof saved?.color_scheme === 'string' && saved.color_scheme !== 'default'
+    const hasSavedScheme = typeof saved?.color_scheme === 'string' && Object.hasOwn(colorSchemes, saved.color_scheme)
     const appearance: AppearanceContextType = {
         mode: activeDesign?.base ?? (theme === 'auto' ? (systemDark ? 'dark' : 'light') : theme),
         theme,

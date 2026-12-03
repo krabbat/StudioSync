@@ -902,6 +902,7 @@
     "systemSettingsDescription": "System-, Anzeige- und Benachrichtigungseinstellungen verwalten."
   },
   "NotificationsPage": {
+    "title": "Benachrichtigungen",
     "typeWelcome": "Willkommen",
     "typeLessonScheduled": "Unterricht geplant",
     "typeLessonReminder": "Unterrichtserinnerung",
@@ -1105,6 +1106,7 @@
     "abandoned": "Abgebrochen"
   },
   "Reports": {
+    "reportCount": "{count, plural, one {Ein Bericht verfügbar} other {# Berichte verfügbar}}",
     "reportsAnalytics": "Berichte und Auswertungen",
     "exportBusinessInsightsAndPerformanceMetrics": "Kennzahlen und Berichte exportieren",
     "exporting": "Wird exportiert…",
@@ -1859,6 +1861,7 @@
     "type_other": "Sonstiges"
   },
   "Studios": {
+    "setupDescription": "Richte dein Studio ein, um Unterricht, Räume und Lehrkräfte zu verwalten.",
     "accessingInfrastructure": "Studioinformationen werden geladen…",
     "setupYourMainHeadquarters": "Studio erstmals einrichten",
     "initializeHeadquarters": "Studio anlegen",
@@ -2186,6 +2189,7 @@
     "teachersDescription": "Die Lehrkräfteverwaltung im linken Menü ein- oder ausblenden."
   },
   "ApiKeys": {
+    "integrationDescription": "Erstelle Schlüssel, mit denen sich externe Integrationen wie 317booking an der StudioSync-API anmelden können.",
     "settings": "Einstellungen",
     "apiKeys": "API-Schlüssel",
     "saveYourNewKeyItWontBeShownAgain": "Speichere den neuen Schlüssel. Er wird später nicht erneut angezeigt.",
@@ -2241,6 +2245,7 @@
     "goToStudios": "Zur Studioverwaltung"
   },
   "Library": {
+    "chartCount": "{count, plural, one {# Notensatz} other {# Notensätze}}",
     "loadingLibrary": "Bibliothek wird geladen…",
     "library": "Bibliothek",
     "browseAndDiscoverPublicChartsSharedByStudios": "Entdecke öffentlich geteiltes Notenmaterial anderer Studios.",

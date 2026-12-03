@@ -81,9 +81,9 @@ export type Detail = Entry & {
 
 export type EntryPage = { count: number; next: string | null; results: Entry[] }
 
-export const control = 'min-h-10 rounded-xl border border-border bg-card px-3 py-2 text-sm text-card-foreground'
-export const button = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-border bg-card px-3 py-2 text-sm font-medium text-card-foreground shadow-sm hover:bg-muted disabled:opacity-50'
-export const primary = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-sm hover:bg-primary/90 disabled:opacity-50'
+export const control = 'workspace-control min-h-10'
+export const button = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-design-control border border-input bg-card px-3 py-2 text-sm font-medium text-card-foreground shadow-design hover:bg-muted disabled:opacity-50'
+export const primary = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-design-control bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-design hover:bg-primary-hover disabled:opacity-50'
 
 export function categoryLabel(t: BoardTranslations, category: Pick<Category, 'name' | 'key'>) {
     return category.name || t(`categories.${category.key}`)

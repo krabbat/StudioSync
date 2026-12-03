@@ -112,7 +112,7 @@ export default function APIKeysPage() {
                     <h1 className="workspace-title">{t('apiKeys')}</h1>
                 </div>
                 <p className="text-muted-foreground ml-12">
-                    Generate keys for external integrations (e.g. 317booking) to authenticate against the StudioSync API.
+                    {t('integrationDescription')}
                     Keys are shown once — store them securely.
                 </p>
             </div>

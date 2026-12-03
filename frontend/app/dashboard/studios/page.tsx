@@ -148,7 +148,7 @@ export default function StudiosPage() {
                         <div className="space-y-3">
                             <h2 className="text-4xl font-black text-foreground tracking-tight">{t('setupYourMainHeadquarters')}</h2>
                             <p className="text-muted-foreground font-medium max-w-lg mx-auto leading-relaxed">
-                                Initialize your primary studio environment to start orchestrating lesson plans, designing layouts, and managing your faculty roster.
+                                {t('setupDescription')}
                             </p>
                         </div>
                         <Button

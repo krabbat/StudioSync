@@ -902,6 +902,7 @@
     "systemSettingsDescription": "Manage system, display and notification settings."
   },
   "NotificationsPage": {
+    "title": "Notifications",
     "typeWelcome": "Welcome",
     "typeLessonScheduled": "Lesson Scheduled",
     "typeLessonReminder": "Lesson Reminder",
@@ -1105,6 +1106,7 @@
     "abandoned": "Abandoned"
   },
   "Reports": {
+    "reportCount": "{count, plural, one {# report available} other {# reports available}}",
     "reportsAnalytics": "Reports & Analytics",
     "exportBusinessInsightsAndPerformanceMetrics": "Export business insights and performance metrics",
     "exporting": "Exporting...",
@@ -1859,6 +1861,7 @@
     "type_other": "Other"
   },
   "Studios": {
+    "setupDescription": "Set up your studio to manage lessons, rooms, and instructors.",
     "accessingInfrastructure": "Accessing Infrastructure...",
     "setupYourMainHeadquarters": "Setup Your Main Headquarters",
     "initializeHeadquarters": "Initialize Headquarters",
@@ -2186,6 +2189,7 @@
     "teachersDescription": "Show or hide teacher management in the left navigation."
   },
   "ApiKeys": {
+    "integrationDescription": "Create keys to authenticate external integrations such as 317booking with the StudioSync API.",
     "settings": "Settings",
     "apiKeys": "API Keys",
     "saveYourNewKeyItWontBeShownAgain": "Save your new key — it won&apos;t be shown again.",
@@ -2241,6 +2245,7 @@
     "goToStudios": "Go to Studios"
   },
   "Library": {
+    "chartCount": "{count, plural, one {# chart} other {# charts}}",
     "loadingLibrary": "Loading Library...",
     "library": "Library",
     "browseAndDiscoverPublicChartsSharedByStudios": "Browse and discover public charts shared by studios.",

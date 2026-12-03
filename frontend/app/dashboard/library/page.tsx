@@ -86,7 +86,7 @@ export default function LibraryPage() {
                         <BookOpen className="w-8 h-8 text-primary-text" />
                         {t('library')}
                         <div className="bg-primary/10 px-3 py-1 rounded-full text-xs font-black text-primary-text uppercase tracking-widest">
-                            {musicResources.length} Charts
+                            {t('chartCount', { count: musicResources.length })}
                         </div>
                     </h1>
                     <p className="text-muted-foreground font-medium max-w-lg">{t('browseAndDiscoverPublicChartsSharedByStudios')}</p>

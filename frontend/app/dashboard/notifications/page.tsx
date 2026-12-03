@@ -115,9 +115,9 @@ const FILTER_GROUPS: { label: string; value: FilterType }[] = [
                         <div className="w-10 h-10 bg-primary/10 rounded-design-control flex items-center justify-center">
                             <Bell className="w-5 h-5 text-primary-text" />
                         </div>
-                        Notifications
+                        {tr('title')}
                         {unreadCount > 0 && (
-                            <span className="bg-red-500 text-white text-xs font-black px-2 py-0.5 rounded-full">
+                            <span className="bg-error text-error-foreground text-xs font-black px-2 py-0.5 rounded-full">
                                 {tr('unreadCount', {count: unreadCount})}
                             </span>
                         )}

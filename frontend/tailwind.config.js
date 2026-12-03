@@ -1,3 +1,5 @@
+const { fontSize } = require("tailwindcss/defaultTheme");
+
 const cssColor = (value) => ({ opacityValue }) =>
     opacityValue === undefined
         ? value
@@ -109,6 +111,15 @@ module.exports = {
                     dark: '#475569',    // Slate Gray
                 }
             },
+            fontSize: Object.fromEntries(
+                Object.entries(fontSize).map(([name, [size, lineHeight]]) => [
+                    name,
+                    [
+                        `calc(${size} * var(--design-utility-type-scale, 1))`,
+                        { ...lineHeight, lineHeight: lineHeight.lineHeight === "1" ? "1" : `calc(${lineHeight.lineHeight} * var(--design-utility-type-scale, 1))` },
+                    ],
+                ]),
+            ),
             boxShadow: {
                 design: "var(--design-shadow, 0 1px 3px rgb(0 0 0 / 0.09))",
                 "design-raised": "var(--design-shadow-raised, 0 8px 20px rgb(0 0 0 / 0.09))",

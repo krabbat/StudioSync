@@ -16,7 +16,7 @@ export default function DesignPreview({ design }: { design: PersonalDesign }) {
     } as CSSProperties
 
     return (
-        <section aria-label={t('preview')} className="workspace-panel min-w-0 overflow-hidden bg-background text-foreground" style={style}>
+        <section aria-label={t('preview')} className="workspace-preview workspace-panel min-w-0 overflow-hidden bg-background text-foreground" style={style}>
             <div className="flex items-center justify-between gap-2 border-b px-3 py-2" style={{
                 backgroundColor: 'var(--dashboard-header-background)',
                 borderColor: 'var(--dashboard-header-border)',
@@ -39,8 +39,8 @@ export default function DesignPreview({ design }: { design: PersonalDesign }) {
                 <div className="workspace-inset workspace-stack min-w-0 flex-1">
                     <PageHeading title={t('sampleHeading')} />
                     <div className="flex flex-wrap gap-2">
-                        <Button type="button" size="sm" onClick={event => event.currentTarget.blur()}>{t('sampleAction')}</Button>
-                        <Button type="button" size="sm" variant="outline" onClick={event => event.currentTarget.blur()}>{t('sampleSecondary')}</Button>
+                        <Button type="button" size="sm">{t('sampleAction')}</Button>
+                        <Button type="button" size="sm" variant="outline">{t('sampleSecondary')}</Button>
                     </div>
                     <FilterGroup className="justify-center">
                         <span className="workspace-filter inline-flex items-center bg-accent text-accent-foreground">{t('sampleAll')}</span>

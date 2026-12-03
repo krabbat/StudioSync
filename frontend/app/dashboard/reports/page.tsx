@@ -297,7 +297,7 @@ export default function ReportsPage() {
                 </div>
                 <div className="flex items-center gap-2 px-3 py-2 bg-information-soft border border-information/30 rounded-design-control">
                     <BarChart3 className="w-5 h-5 text-information" />
-                    <span className="text-sm font-medium text-information">{reports.length} Reports Available</span>
+                    <span className="text-sm font-medium text-information">{tr('reportCount', { count: reports.length })}</span>
                 </div>
             </div>
 

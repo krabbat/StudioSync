@@ -790,3 +790,11 @@ button {
   --str-chat__border-radius-sm: var(--design-control-radius);
   --str-chat__border-radius-md: var(--design-group-radius);
 }
+
+
+.dashboard-main,
+.dashboard-mail-main,
+.workspace-dialog,
+.workspace-preview {
+  --design-utility-type-scale: var(--design-type-scale, 1);
+}
