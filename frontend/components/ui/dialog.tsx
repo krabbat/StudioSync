@@ -3,6 +3,7 @@
 import * as React from 'react'
 import { createPortal } from 'react-dom'
 import { X } from 'lucide-react'
+import { useTranslations } from 'next-intl'
 
 // ============================================================================
 // Types
@@ -119,8 +120,7 @@ export function Dialog({
         <div
           className={`
             relative w-full ${sizeClasses[size]}
-            bg-white dark:bg-gray-800
-            rounded-3xl shadow-2xl
+            workspace-dialog bg-popover text-popover-foreground border border-border
             animate-in zoom-in-95 duration-200
             flex flex-col
             max-h-[90vh]
@@ -142,19 +142,21 @@ export function Dialog({
 
 export function DialogHeader({ title, showClose = true, className = '' }: DialogHeaderProps) {
   const dialogContext = React.useContext(DialogContext)
+  const t = useTranslations('Common')
 
   return (
-    <div className={`relative px-6 pt-6 pb-4 border-b border-gray-100 dark:border-gray-700 ${className}`}>
-      <h2 className="text-xl md:text-2xl font-black text-gray-900 dark:text-white">
+    <div className={`relative px-6 pt-6 pb-4 border-b border-border ${className}`}>
+      <h2 className="text-xl md:text-2xl font-black text-popover-foreground">
         {title}
       </h2>
       {showClose && dialogContext?.onOpenChange && (
         <button
           onClick={() => dialogContext.onOpenChange(false)}
-          className="absolute top-4 right-4 p-2 rounded-full hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
-          aria-label="Close dialog"
+          className="absolute top-4 right-4 p-2 rounded-full hover:bg-accent transition-colors"
+          aria-label={t('close')}
+          type="button"
         >
-          <X className="w-5 h-5 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200" />
+          <X className="w-5 h-5 text-muted-foreground" />
         </button>
       )}
     </div>
@@ -179,7 +181,7 @@ export function DialogContent({ children, className = '' }: DialogContentProps) 
 
 export function DialogFooter({ children, className = '' }: DialogFooterProps) {
   return (
-    <div className={`px-6 py-4 border-t border-gray-100 dark:border-gray-700 flex flex-col-reverse md:flex-row md:justify-end gap-2 md:gap-3 ${className}`}>
+    <div className={`px-6 py-4 border-t border-border flex flex-col-reverse md:flex-row md:justify-end gap-2 md:gap-3 ${className}`}>
       {children}
     </div>
   )

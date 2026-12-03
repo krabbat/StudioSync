@@ -3,13 +3,13 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useUser } from './UserContext'
 import { getStoredColorScheme, resolveColorScheme, type ColorScheme } from '@/lib/colors'
-import { designVariables, standardPalette, type DesignMode } from '@/lib/designTemplates'
+import { designLayoutVariables, designVariables, standardLayout, standardPalette, type DesignLayout, type DesignMode } from '@/lib/designTemplates'
 
 interface AppearanceContextType {
     mode: DesignMode
     theme: DesignMode | 'auto'
     colorScheme: ColorScheme
-    fontSize: 'small' | 'medium' | 'large'
+    fontSize: DesignLayout['fontSize']
     compactMode: boolean
 }
 
@@ -20,8 +20,6 @@ const AppearanceContext = createContext<AppearanceContextType>({
     fontSize: 'medium',
     compactMode: false,
 })
-
-const fontSizes = { small: '14px', medium: '16px', large: '18px' } as const
 
 export function AppearanceProvider({ children }: { children: ReactNode }) {
     const { currentUser } = useUser()
@@ -52,7 +50,7 @@ export function AppearanceProvider({ children }: { children: ReactNode }) {
         const scheme = mode === 'light' || hasSavedScheme ? colorScheme : undefined
         const properties = {
             ...designVariables(standardPalette(mode, scheme), mode),
-            '--base-font-size': fontSizes[fontSize],
+            ...designLayoutVariables({ ...standardLayout, fontSize, spacing: compactMode ? 'compact' : 'normal' }, mode),
         }
         root.classList.add('design-template')
         root.classList.toggle('dark', mode === 'dark')

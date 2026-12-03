@@ -192,3 +192,38 @@ export function designVariables(palette: DesignPalette, mode: DesignMode, primar
         '--dashboard-shell-background': palette.page,
     }
 }
+
+export const designSizes = {
+    fontSize: ['small', 'medium', 'large'],
+    radius: ['low', 'medium', 'high'],
+    shadow: ['none', 'subtle', 'normal', 'strong'],
+    spacing: ['compact', 'normal', 'spacious'],
+} as const
+
+export type DesignLayout = {
+    [K in keyof typeof designSizes]: typeof designSizes[K][number]
+}
+
+export const standardLayout: DesignLayout = {
+    fontSize: 'medium',
+    radius: 'medium',
+    shadow: 'normal',
+    spacing: 'normal',
+}
+
+export function designLayoutVariables(layout: DesignLayout, mode: DesignMode) {
+    const radius = { low: 0.6, medium: 1, high: 1.4 }[layout.radius]
+    const shadow = { none: 0, subtle: 0.5, normal: 1, strong: 1.7 }[layout.shadow]
+    const opacity = shadow * (mode === 'dark' ? 0.22 : 0.09)
+    return {
+        '--base-font-size': { small: '14px', medium: '16px', large: '18px' }[layout.fontSize],
+        '--design-type-scale': String({ small: 0.9, medium: 1, large: 1.12 }[layout.fontSize]),
+        '--radius': `${0.75 * radius}rem`,
+        '--design-control-radius': `${0.75 * radius}rem`,
+        '--design-group-radius': `${1 * radius}rem`,
+        '--design-panel-radius': `${1.5 * radius}rem`,
+        '--design-density': String({ compact: 0.75, normal: 1, spacious: 1.25 }[layout.spacing]),
+        '--design-shadow': `0 1px 3px rgb(0 0 0 / ${opacity})`,
+        '--design-shadow-raised': `0 8px 20px rgb(0 0 0 / ${opacity})`,
+    }
+}

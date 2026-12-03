@@ -691,3 +691,85 @@ button {
     transition: none !important;
   }
 }
+
+@layer components {
+  .workspace-heading {
+    @apply flex flex-wrap items-end justify-between gap-3;
+  }
+
+  .workspace-title {
+    @apply font-black leading-tight tracking-tight text-foreground;
+    font-size: calc(clamp(1.5rem, 3vw, 2.25rem) * var(--design-type-scale, 1));
+  }
+
+  .workspace-description {
+    @apply mt-1 max-w-prose break-words font-medium text-muted-foreground;
+    font-size: calc(0.875rem * var(--design-type-scale, 1));
+  }
+
+  .workspace-panel {
+    @apply border border-border bg-card text-card-foreground;
+    border-radius: var(--design-panel-radius, 1.5rem);
+    box-shadow: var(--design-shadow, 0 1px 3px rgb(0 0 0 / 0.09));
+  }
+
+  .workspace-inset {
+    padding: calc(1rem * var(--design-density, 1));
+  }
+
+  .workspace-stack {
+    display: grid;
+    gap: calc(1rem * var(--design-density, 1));
+  }
+
+  .workspace-filter-group {
+    @apply flex min-w-0 items-center border border-border bg-muted p-1 text-secondary-foreground;
+    border-radius: var(--design-group-radius, 1rem);
+  }
+
+  .workspace-filter {
+    @apply min-h-9 whitespace-nowrap px-3 text-xs font-bold text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring;
+    border-radius: var(--design-control-radius, 0.75rem);
+  }
+
+  .workspace-filter[aria-pressed="true"], .workspace-filter[aria-selected="true"] {
+    @apply bg-accent text-accent-foreground;
+    box-shadow: var(--design-shadow, 0 1px 3px rgb(0 0 0 / 0.09));
+  }
+
+  .workspace-button {
+    border-radius: var(--design-control-radius, 0.75rem);
+    font-size: calc(0.875rem * var(--design-type-scale, 1));
+    box-shadow: var(--design-shadow, 0 1px 3px rgb(0 0 0 / 0.09));
+  }
+
+  .workspace-control {
+    @apply min-h-9 min-w-0 border border-input bg-card px-3 py-1.5 text-card-foreground placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring;
+    border-radius: var(--design-control-radius, 0.75rem);
+    font-size: calc(0.875rem * var(--design-type-scale, 1));
+  }
+
+  .workspace-dialog {
+    border-radius: var(--design-panel-radius, 1.5rem);
+    box-shadow: var(--design-shadow-raised, 0 8px 20px rgb(0 0 0 / 0.09));
+  }
+
+  .workspace-table {
+    @apply w-full text-left text-card-foreground;
+    font-size: calc(0.875rem * var(--design-type-scale, 1));
+  }
+
+  .workspace-table thead {
+    @apply bg-muted text-secondary-foreground;
+  }
+
+  .workspace-table tbody tr + tr {
+    @apply border-t border-border;
+  }
+
+  .workspace-stat {
+    @apply flex min-w-0 items-center gap-2 border border-border bg-card px-2 py-1.5 text-card-foreground;
+    border-radius: var(--design-control-radius, 0.75rem);
+    font-size: calc(0.75rem * var(--design-type-scale, 1));
+  }
+}
