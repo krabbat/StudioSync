@@ -41,6 +41,11 @@ test('range and scope controls stay in the existing lesson filter surface', () =
     assert.match(scope, /onPointerCancel=/)
     assert.match(scope, /clickTimer.current !== null/)
     assert.match(scope, /showSecondRow && <Button/)
+    assert.match(scope, /const showSecondRow = expanded\b/)
+    assert.match(scope, /onChange\(alternate\); setExpanded\(false\)/)
+    assert.match(scope, /absolute left-0 top-full/)
+    assert.match(page, /lesson.teacher === currentTeacherId/)
+    assert.match(page, /lg:flex-nowrap/)
     for (const language of ['de', 'en']) {
         const messages = JSON.parse(source('messages/' + language + '.json')).Lessons
         for (const key of ['dateRange', 'chooseRangeStart', 'chooseRangeEnd', 'previousMonth', 'nextMonth', 'thisWeek', 'scopeHint', 'rangeLoadFailed']) assert.ok(messages[key], language + ': ' + key)

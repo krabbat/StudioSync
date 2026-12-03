@@ -98,7 +98,8 @@ export default function LessonsPage() {
     const [viewMode, setViewMode] = useState<LessonScope>('all')
     const week = currentLessonWeek()
     const isCurrentWeek = dateRange.start === week.start && dateRange.end === week.end
-    const currentTeacherName = currentUser ? `${currentUser.first_name} ${currentUser.last_name}` : ''
+    const currentTeacherId = currentUser?.teacher_profile?.id
+    const currentTeacherName = (currentUser?.full_name || [currentUser?.first_name, currentUser?.last_name].filter(Boolean).join(' ')).trim().toLocaleLowerCase(locale)
 
     // Pagination
     const [currentPage, setCurrentPage] = useState(1)
@@ -325,7 +326,12 @@ export default function LessonsPage() {
 
     // Filter Logic
     const filteredLessons = typedLessons.filter(lesson => {
-        if (viewMode === 'my_lessons' && lesson.teacher_name !== currentTeacherName) return false
+        if (viewMode === 'my_lessons') {
+            const matchesTeacher = currentTeacherId && lesson.teacher
+                ? lesson.teacher === currentTeacherId
+                : Boolean(currentTeacherName && lesson.teacher_name?.trim().toLocaleLowerCase(locale) === currentTeacherName)
+            if (!matchesTeacher) return false
+        }
         if (filterStatus !== 'all' && lesson.status !== filterStatus) return false
 
         const searchLower = searchQuery.toLowerCase()
@@ -424,9 +430,9 @@ export default function LessonsPage() {
 
             {/* Controls */}
             <WorkspacePanel className="workspace-inset">
-                <div className="flex flex-wrap items-center justify-center gap-3">
-                    <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 items-center">
-                        <div className="flex items-start gap-2 w-full sm:w-auto">
+                <div className="flex flex-wrap lg:flex-nowrap items-center justify-center gap-2">
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap gap-2 items-center">
+                        <div className="flex items-center gap-2 w-full sm:w-auto shrink-0">
                             <LessonScopeControl value={viewMode} onChange={scope => { setViewMode(scope); setCurrentPage(1); }} />
                             <FilterGroup className="shrink-0">
                                 <Button type="button" size="sm" variant={isCurrentWeek ? 'secondary' : 'ghost'}
@@ -437,14 +443,14 @@ export default function LessonsPage() {
                                 </Button>
                             </FilterGroup>
                         </div>
-                        <FilterGroup className="flex-wrap justify-center w-full sm:w-auto">
+                        <FilterGroup className="flex-wrap lg:flex-nowrap justify-center w-full sm:w-auto shrink-0">
                             {['all', 'scheduled', 'completed', 'cancelled'].map(status => (
                                 <button
                                     key={status}
                                     onClick={() => { setFilterStatus(status); setCurrentPage(1); }}
                                     type="button"
                                     aria-pressed={filterStatus === status}
-                                    className="workspace-filter flex-1 sm:flex-none px-4 text-[10px] font-black uppercase tracking-widest"
+                                    className="workspace-filter flex-1 sm:flex-none px-2 text-[10px] font-black uppercase tracking-wide"
                                 >
                                     {statusLabels[status] || status}
                                 </button>
@@ -452,8 +458,8 @@ export default function LessonsPage() {
                         </FilterGroup>
                     </div>
 
-                    <div className="flex flex-col sm:flex-row sm:flex-wrap items-center gap-3 min-w-0 w-full sm:w-auto">
-                        <div className="relative flex-1 min-w-[8rem]">
+                    <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap items-center gap-2 min-w-0 w-full sm:w-auto lg:flex-1">
+                        <div className="relative flex-1 min-w-[5rem] w-full sm:w-auto">
                             <Search className="w-4 h-4 absolute left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground" />
                             <WorkspaceInput
                                 type="text"

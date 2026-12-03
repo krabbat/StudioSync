@@ -187,19 +187,12 @@ export default function StudentsPage() {
         <div className="w-full px-4 sm:px-6 lg:px-8 pb-12 space-y-6 pt-4">
             {rosterTabs}
             {/* Header */}
-            <header className="flex flex-col md:flex-row md:items-end justify-between gap-6">
-                <div className="space-y-2">
-                    <h1 className="workspace-title">
-                        {t('rosterTitle')}
-                        <div className="bg-primary/10 px-3 py-1 rounded-full text-xs font-black text-primary-text uppercase tracking-widest">
-                            {t('studentCount', {count: meta?.count || 0})}
-                        </div>
-                    </h1>
-                    <p className="workspace-description">{t('rosterDescription')}</p>
-                </div>
+            <header className="flex flex-wrap items-center justify-between gap-3">
+                <h1 className="workspace-title">{t('rosterTitle')}</h1>
                 <Button
                     onClick={() => router.push('/dashboard/students/add')}
-                    className="gap-2 hover:scale-105 shadow-design-raised shadow-primary/20 transition-all py-6 px-8"
+                    size="sm"
+                    className="gap-2 shrink-0"
                 >
                     <Plus className="w-4 h-4" />
                     {t('addStudent')}
