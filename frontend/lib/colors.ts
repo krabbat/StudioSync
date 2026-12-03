@@ -69,6 +69,11 @@ export const colorSchemes = {
 
 export type ColorScheme = keyof typeof colorSchemes
 
+export function resolveColorScheme(value: unknown, fallback: ColorScheme = 'blue'): ColorScheme {
+  if (typeof value !== 'string' || value === '') return fallback
+  return Object.prototype.hasOwnProperty.call(colorSchemes, value) ? value as ColorScheme : 'blue'
+}
+
 export function applyColorScheme(scheme: ColorScheme) {
   const colors = colorSchemes[scheme] || colorSchemes.blue // Fallback to blue if undefined
   
@@ -87,12 +92,5 @@ export function applyColorScheme(scheme: ColorScheme) {
 
 export function getStoredColorScheme(): ColorScheme {
   if (typeof window === 'undefined') return 'blue'
-  const stored = localStorage.getItem('colorScheme') as ColorScheme
-  return stored && stored in colorSchemes ? stored : 'blue'
-}
-
-export function initializeColorScheme() {
-  if (typeof window === 'undefined') return
-  const scheme = getStoredColorScheme()
-  applyColorScheme(scheme)
+  return resolveColorScheme(localStorage.getItem('colorScheme'))
 }

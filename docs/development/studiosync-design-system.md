@@ -1,0 +1,28 @@
+# StudioSync MUSart – Ausgangslage des Designsystems
+
+Basis ist der lokal und auf GitHub geprüfte Stand `fedf52e4f8cb3ac43801f12bfc31738baffb5afe` auf `musart-development`. Der Ausgangsstand enthält die bereits abgestimmten Filter von „Unterricht und Planung“, die gleich hohen Dashboard-Kacheln und die kompakte Gestaltung der zuvor korrigierten Verwaltungsansichten.
+
+| Quelle am Ausgangsstand | Tatsächliche Verwendung |
+| --- | --- |
+| `ThemeProvider`, `themes.ts`, `useSettings` | Im angemeldeten Dashboard. Schreibt Studio-HSL-Werte inline auf `html`. Inline-Werte für Seite, Text, Rahmen und Auswahl verdrängen gleichnamige Variablen aus `globals.css`, auch im Dunkelmodus. |
+| `AppearanceContext`, `colors.ts` | Im Dashboard. Liest persönliche Präferenzen, schreibt die Klasse `dark`, Akzentvariablen, Schriftgröße und Kompaktklasse. Die alte Akzentwahl hat zusätzlich einen Browser-Speicherwert. Die Chat-Integration liest den Modus über den Kontext. |
+| `ColorSchemeProvider` | Im selben Dashboard. Schreibt dieselben vier Akzentvariablen wie `AppearanceContext`, mit abweichenden Farben und Standardwerten. Welcher Satz sichtbar ist, hängt von den ausgelösten Effekten ab. |
+| `StudioThemeContext`, `themes.ts` | Im öffentlichen Studio-Bereich `/[studio]`. Liefert den Studionamen und schreibt Studio-HSL-Werte auf `html`, die nach Navigation bestehen bleiben können. |
+| `globals.css`, Tailwind | Semantische HSL-Variablen, separate Akzentvariablen, feste Earth-/Olive-Paletten und zahlreiche pauschale Dunkelmodus-Überschreibungen. Header, Sidebar und Mail-Layout haben zusätzliche Token. |
+| `User.preferences.appearance` | Benutzerbezogene verschlüsselte Präferenzen mit vorhandenem PATCH-Endpunkt `/core/users/me/`. Auf oberster Ebene werden Präferenzbereiche zusammengeführt, innerhalb von `appearance` wird der Bereich ersetzt. |
+| `Studio.settings.theme` | Bestehende Studio-Vorgabe in der Studio-Konfiguration. Die öffentliche Studiopräsentation soll ihre Vorgabe behalten. |
+
+Die TSX-Inventur in `frontend/app` und `frontend/components` zählt am Ausgangsstand unter anderem 403 Vorkommen von `bg-white`, 339 von `text-gray-900` und 271 von `bg-gray-50`. Darunter sind auch bewusst feste Medienflächen, Druckfarben, Statuszustände und öffentliche Seiten. Die Umstellung muss den jeweiligen Verwendungszweck berücksichtigen.
+
+## Geschützte iPad-WebApp-Struktur
+
+- `app/layout.tsx` bildet die HTML-/Body-Struktur und den Viewport mit Gerätebreite, initialer und maximaler Skalierung 1 sowie deaktivierter Nutzerskalierung. Die bestehende PWA- und Safe-Area-Behandlung bleibt maßgeblich.
+- `app/dashboard/layout.tsx` verwendet eine `100dvh` hohe Shell mit verborgenem Außenüberlauf. Die Inhaltsspalte enthält den Header, das Update-Banner und den intern vertikal scrollenden Hauptbereich. Mail verwendet den vorhandenen abweichenden Scrollcontainer.
+- `DashboardHeader.tsx` verwendet `sticky top-0 z-40`, deckenden Hintergrund über `--dashboard-header-background` und die bestehenden inneren Abstände für beide Headerhöhen.
+- `Sidebar.tsx` und `globals.css` bilden die fixierte 60‑px‑Leiste mit `z-index: 101` und 254‑px‑Overlay. Die Inhaltsbreite und Scrollposition ändern sich beim Ausklappen nicht.
+- `AuthGuard.tsx` steuert den Ladebildschirm und die Sitzungsprüfung. `resources/useMaterialSurface.ts` und die bestehenden Viewer/Player verwalten Vollbild, Dokumentüberlauf und Safe-Area. Die Audioinstanz behält ihre eigene Lebensdauer.
+- Der obere Überblendstreifen wurde auf dem realen iPad als sporadisch beobachtet. Der Nutzer prüft jeden Paketstand nach der Entwicklung in der installierten WebApp, einschließlich Neustart, Navigation, Scrollen und PDF-Vollbild.
+
+## Paket 1
+
+`AppearanceProvider` übernimmt beide bisherigen Dashboard-Farbquellen als einziger Dashboard-Provider. Die Studio-HSL-Werte, die bestehenden persönlichen Farben und der Browser-Fallback bleiben bis zum Standardtemplate-Paket bestehen. Die bislang doppelt registrierten Akzent-Schreibvorgänge entfallen. Die entfernten Provider lieferten jeweils nur ein React-Fragment. Die HTML-Elemente der Shell und ihre CSS-Regeln entsprechen der Ausgangsbasis.

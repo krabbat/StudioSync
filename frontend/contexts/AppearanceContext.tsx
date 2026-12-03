@@ -2,11 +2,14 @@
 
 import { createContext, useContext, useEffect, ReactNode } from 'react'
 import { useUser } from './UserContext'
-import { applyColorScheme, getStoredColorScheme, colorSchemes } from '@/lib/colors'
+import { applyColorScheme, getStoredColorScheme, resolveColorScheme } from '@/lib/colors'
+import type { ColorScheme } from '@/lib/colors'
+import { useSettings } from '@/hooks/useSettings'
+import { THEMES } from '@/lib/themes'
 
 interface AppearanceContextType {
     theme: 'light' | 'dark' | 'auto'
-    colorScheme: keyof typeof colorSchemes
+    colorScheme: ColorScheme
     fontSize: 'small' | 'medium' | 'large'
     compactMode: boolean
 }
@@ -20,13 +23,22 @@ const AppearanceContext = createContext<AppearanceContextType>({
 
 export function AppearanceProvider({ children }: { children: ReactNode }) {
     const { currentUser } = useUser()
-
+    const { studio } = useSettings()
+    const studioTheme = THEMES[studio?.settings?.theme || 'default'] || THEMES.default
+    const saved = currentUser?.preferences?.appearance
     const appearance: AppearanceContextType = {
-        theme: currentUser?.preferences?.appearance?.theme || 'light',
-        colorScheme: currentUser?.preferences?.appearance?.color_scheme || getStoredColorScheme(),
-        fontSize: currentUser?.preferences?.appearance?.font_size || 'medium',
-        compactMode: currentUser?.preferences?.appearance?.compact_mode || false
+        theme: saved?.theme === 'dark' || saved?.theme === 'auto' ? saved.theme : 'light',
+        colorScheme: resolveColorScheme(saved?.color_scheme, getStoredColorScheme()),
+        fontSize: saved?.font_size === 'small' || saved?.font_size === 'large' ? saved.font_size : 'medium',
+        compactMode: saved?.compact_mode === true,
     }
+
+    useEffect(() => {
+        const root = document.documentElement
+        for (const [key, value] of Object.entries(studioTheme.colors)) {
+            root.style.setProperty(`--${key}`, value)
+        }
+    }, [studioTheme])
 
     useEffect(() => {
         // Only run on client-side
