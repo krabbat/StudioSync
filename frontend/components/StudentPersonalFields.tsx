@@ -38,7 +38,7 @@ function BirthDateField({ value, onChange }: { value: string; onChange: (date: s
     const [display, setDisplay] = useState(() => toGermanDate(value))
     useEffect(() => setDisplay(toGermanDate(value)), [value])
     return (
-        <label className="block space-y-1 text-sm font-medium text-gray-700">
+        <label className="block space-y-1 text-sm font-medium text-secondary-foreground">
             {t('birth_date')}
             <input type="text" inputMode="numeric" autoComplete="bday"
                 placeholder={t('birthDateHint')} title={t('birthDateHint')}
@@ -51,7 +51,7 @@ function BirthDateField({ value, onChange }: { value: string; onChange: (date: s
                     event.target.setCustomValidity(date === null ? t('invalidDate') : '')
                     if (date !== null) onChange(date)
                 }}
-                className="block w-full rounded-xl border border-gray-200 px-4 py-3 text-gray-900"
+                className="block w-full rounded-design-control border border-border px-4 py-3 text-foreground"
             />
         </label>
     )
@@ -77,7 +77,7 @@ export default function StudentPersonalFields({ value, onChange }: {
         key: Exclude<keyof StudentPersonalData, 'additional_guardians'>, type: 'text' | 'email' | 'tel' = 'text',
         required = false, autoComplete?: string
     ) => (
-        <label key={key} className="block space-y-1 text-sm font-medium text-gray-700">
+        <label key={key} className="block space-y-1 text-sm font-medium text-secondary-foreground">
             {key==='emergency_contact_first_name'?contactT('contactFirstName'):key==='emergency_contact_last_name'?contactT('contactLastName'):t(key)}
             <input type={type === 'email' ? 'text' : type} name={key} value={value[key] || ''} required={required}
                 inputMode={type === 'email' ? 'email' : undefined}
@@ -85,14 +85,14 @@ export default function StudentPersonalFields({ value, onChange }: {
                 title={type === 'email' ? common('internationalEmailHint') : undefined}
                 autoComplete={autoComplete}
                 onChange={event => onChange({ [key]: event.target.value })}
-                className="block w-full rounded-xl border border-gray-200 px-4 py-3 text-gray-900"
+                className="block w-full rounded-design-control border border-border px-4 py-3 text-foreground"
             />
         </label>
     )
     return (
         <div className="space-y-8">
             <section className="space-y-4">
-                <h2 className="text-lg font-bold text-gray-900">{t('personal')}</h2>
+                <h2 className="text-lg font-bold text-foreground">{t('personal')}</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {field('first_name', 'text', true, 'given-name')}
                     {field('last_name', 'text', true, 'family-name')}
@@ -102,7 +102,7 @@ export default function StudentPersonalFields({ value, onChange }: {
                 <BirthDateField value={value.birth_date} onChange={birth_date => onChange({ birth_date })} />
             </section>
             <section className="space-y-4">
-                <h2 className="text-lg font-bold text-gray-900">{t('address')}</h2>
+                <h2 className="text-lg font-bold text-foreground">{t('address')}</h2>
                 {field('address_line1', 'text', false, 'street-address')}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {field('postal_code', 'text', false, 'postal-code')}
@@ -110,7 +110,7 @@ export default function StudentPersonalFields({ value, onChange }: {
                 </div>
             </section>
             <section className="space-y-4">
-                <h2 className="text-lg font-bold text-gray-900">{t('emergency')}</h2>
+                <h2 className="text-lg font-bold text-foreground">{t('emergency')}</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {field('emergency_contact_first_name', 'text', isMinor)}
                     {field('emergency_contact_last_name', 'text', isMinor)}

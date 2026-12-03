@@ -98,11 +98,11 @@ export default function BoardEntryDetail({ id, profile, staff, changed, close }:
         }} />
 
     return <BoardDialog title={entry.title} close={close}>
-        <div className="space-y-2 text-sm text-gray-600">
+        <div className="space-y-2 text-sm text-secondary-foreground">
             <p className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="font-semibold">{entryCategory(t, entry)}</span>
                 {entry.archived && <span>{t('archived')}</span>}
-                {entry.is_private && <span className="inline-flex items-center gap-1 text-amber-900"><Lock size={15} />{t('privateEntry')}</span>}
+                {entry.is_private && <span className="inline-flex items-center gap-1 text-warning"><Lock size={15} />{t('privateEntry')}</span>}
             </p>
             <p>{entry.author_name && `${entry.author_name} · `}{format.dateTime(new Date(entry.created_at), { dateStyle: 'medium' })}</p>
             {entry.status && <p>{t('statusWithValue', { value: t(`statuses.${entry.status}`) })}</p>}
@@ -111,11 +111,11 @@ export default function BoardEntryDetail({ id, profile, staff, changed, close }:
             {entry.achieved_date && <p>{t('achievedWithValue', { value: format.dateTime(new Date(`${entry.achieved_date}T12:00:00`), { dateStyle: 'medium' }) })}</p>}
             {entry.progress_percentage !== null && <p>{t('progressWithValue', { value: format.number(entry.progress_percentage / 100, { style: 'percent' }) })}</p>}
         </div>
-        {entry.description && <p className="whitespace-pre-wrap break-words text-sm text-gray-900">{entry.description}</p>}
+        {entry.description && <p className="whitespace-pre-wrap break-words text-sm text-foreground">{entry.description}</p>}
         {entry.materials.length > 0 && <section>
             <h3 className="text-sm font-semibold">{t('categories.materials')}</h3>
             <ul>{entry.materials.map((item) => <li key={item.id}>
-                <Link className="inline-flex min-h-10 items-center gap-2 text-sm text-primary hover:underline" href={materialHref({ resource: item.id })}>
+                <Link className="inline-flex min-h-10 items-center gap-2 text-sm text-primary-text hover:underline" href={materialHref({ resource: item.id })}>
                     <FileText size={16} className="shrink-0" />{item.title}
                 </Link>
             </li>)}</ul>
@@ -127,7 +127,7 @@ export default function BoardEntryDetail({ id, profile, staff, changed, close }:
             </button>}
             {staff && <button type="button" className={button} disabled={busy} onClick={() => setConfirmDelete(true)}><Trash2 size={16} />{t('deleteEntry')}</button>}
         </div>}
-        {confirmDelete && <div className="space-y-2 rounded-lg border border-red-200 bg-red-50 p-3" role="alert">
+        {confirmDelete && <div className="space-y-2 rounded-design-control border border-error/30 bg-error-soft p-3" role="alert">
             <p className="text-sm">{t('confirmDeleteEntry')}</p>
             <div className="flex flex-wrap gap-2">
                 <button type="button" className={button} disabled={busy} onClick={() => setConfirmDelete(false)}>{t('cancel')}</button>
@@ -137,9 +137,9 @@ export default function BoardEntryDetail({ id, profile, staff, changed, close }:
         <section className="space-y-3 border-t pt-3">
             <h3 className="text-sm font-semibold">{t('comments')}</h3>
             <ul className="space-y-2">
-                {entry.comments.map((item) => <li key={item.id} className="rounded-lg bg-gray-50 px-3 py-2 text-sm">
+                {entry.comments.map((item) => <li key={item.id} className="rounded-design-control bg-muted px-3 py-2 text-sm">
                     <div className="flex flex-wrap items-center gap-2">
-                        <p className="grow text-xs font-medium text-gray-600">
+                        <p className="grow text-xs font-medium text-secondary-foreground">
                             {item.author_name && `${item.author_name} · `}{format.dateTime(new Date(item.created_at), { dateStyle: 'medium', timeStyle: 'short' })}
                         </p>
                         {item.editable && <button type="button" className={button} disabled={busy} onClick={() => {

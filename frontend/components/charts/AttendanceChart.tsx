@@ -8,7 +8,7 @@ interface AttendanceChartProps {
   data: Array<{ name: string; value: number }>
 }
 
-const COLORS = ['#10b981', '#f59e0b', '#ef4444', '#6b7280']
+const COLORS = ['hsl(var(--success))', 'hsl(var(--warning))', 'hsl(var(--destructive))', 'hsl(var(--muted-foreground))']
 
 export function AttendanceChart({ data }: AttendanceChartProps) {
   const t = useTranslations('Charts')
@@ -27,9 +27,9 @@ export function AttendanceChart({ data }: AttendanceChartProps) {
   const CustomTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-white px-4 py-2 rounded-lg shadow-lg border border-gray-200">
-          <p className="text-sm font-semibold text-gray-900">{payload[0].name}</p>
-          <p className="text-xs text-gray-600">{t('lessonCount', {count: payload[0].value})}</p>
+        <div className="bg-card px-4 py-2 rounded-design-control shadow-design-raised border border-border">
+          <p className="text-sm font-semibold text-foreground">{payload[0].name}</p>
+          <p className="text-xs text-secondary-foreground">{t('lessonCount', {count: payload[0].value})}</p>
         </div>
       )
     }
@@ -51,7 +51,7 @@ export function AttendanceChart({ data }: AttendanceChartProps) {
             cy="50%"
             innerRadius={60}
             outerRadius={90}
-            fill="#8884d8"
+            fill="hsl(var(--information, var(--primary)))"
             paddingAngle={5}
             dataKey="value"
             animationDuration={1000}

@@ -97,7 +97,14 @@ module.exports = {
                     dark: '#475569',    // Slate Gray
                 }
             },
+            boxShadow: {
+                design: "var(--design-shadow, 0 1px 3px rgb(0 0 0 / 0.09))",
+                "design-raised": "var(--design-shadow-raised, 0 8px 20px rgb(0 0 0 / 0.09))",
+            },
             borderRadius: {
+                "design-control": "var(--design-control-radius, 0.75rem)",
+                "design-group": "var(--design-group-radius, 1rem)",
+                "design-panel": "var(--design-panel-radius, 1.5rem)",
                 lg: "var(--radius)",
                 md: "calc(var(--radius) - 2px)",
                 sm: "calc(var(--radius) - 4px)",

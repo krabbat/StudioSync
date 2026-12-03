@@ -27,8 +27,8 @@ export default function StudentAccountTabs({
                 <button key={id} type="button" aria-pressed={section === id}
                     onClick={() => onChange(id)}
                     className={section === id
-                        ? 'inline-flex items-center gap-2 rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground'
-                        : 'inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-3 font-bold text-card-foreground'}>
+                        ? 'inline-flex items-center gap-2 rounded-design-control bg-primary px-5 py-3 font-bold text-primary-foreground'
+                        : 'inline-flex items-center gap-2 rounded-design-control border border-border bg-card px-5 py-3 font-bold text-card-foreground'}>
                     <Icon className="h-4 w-4" />{label}
                 </button>
             ))}

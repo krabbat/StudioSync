@@ -121,37 +121,37 @@ function MetricCard({
   className,
 }: MetricCardProps) {
   const colorClasses = {
-    blue: "from-blue-500 to-cyan-500",
-    green: "from-emerald-500 to-teal-500",
-    purple: "from-purple-500 to-indigo-500",
-    orange: "from-orange-500 to-amber-500",
-    red: "from-red-500 to-pink-500",
+    blue: "bg-information-soft text-information",
+    green: "bg-success-soft text-success",
+    purple: "bg-accent text-accent-foreground",
+    orange: "bg-warning-soft text-warning",
+    red: "bg-error-soft text-error",
   };
 
   return (
     <div
       onClick={onClick}
-      className={`flex flex-1 flex-col bg-white rounded-2xl border border-gray-100 p-6 shadow-sm hover:shadow-md transition-all ${onClick ? "cursor-pointer hover:scale-[1.02]" : ""} ${className || ""}`}
+      className={`flex flex-1 flex-col workspace-panel workspace-inset hover:shadow-design-raised transition-all ${onClick ? "cursor-pointer hover:scale-[1.02]" : ""} ${className || ""}`}
     >
       <div className="flex items-start justify-between gap-4 mb-4">
         <div className="flex-1 min-w-0">
-          <p className="text-xs font-black text-gray-400 uppercase tracking-widest mb-2 break-words">
+          <p className="text-xs font-black text-muted-foreground uppercase tracking-widest mb-2 break-words">
             {title}
           </p>
           <div className="flex items-baseline gap-2 flex-wrap">
-            <h3 className="text-3xl font-black text-gray-900">{value}</h3>
-            {subtitle && <span className="text-sm font-bold text-gray-400">{subtitle}</span>}
+            <h3 className="text-3xl font-black text-foreground">{value}</h3>
+            {subtitle && <span className="text-sm font-bold text-muted-foreground">{subtitle}</span>}
           </div>
         </div>
         <div
-          className={`shrink-0 w-12 h-12 rounded-xl bg-gradient-to-br ${colorClasses[color]} flex items-center justify-center text-white shadow-md`}
+          className={`shrink-0 w-12 h-12 rounded-design-control ${colorClasses[color]} flex items-center justify-center shadow-design`}
         >
           {icon}
         </div>
       </div>
       {trend && (
         <div
-          className={`mt-auto flex items-center gap-1.5 text-xs font-bold ${trend.positive ? "text-emerald-600" : "text-red-600"}`}
+          className={`mt-auto flex items-center gap-1.5 text-xs font-bold ${trend.positive ? "text-success" : "text-error"}`}
         >
           <span>{trend.positive ? "↑" : "↓"}</span>
           <span>{trend.value}</span>
@@ -200,19 +200,19 @@ function SortableWidget({ widget, children, isEditing, onToggleVisibility }: Sor
               e.stopPropagation();
               onToggleVisibility(widget.id);
             }}
-            className={`p-2 rounded-lg shadow-md border transition-all ${widget.visible ? "bg-white hover:bg-gray-50" : "bg-gray-100 hover:bg-gray-200"}`}
+            className={`p-2 rounded-design-control shadow-design border transition-all ${widget.visible ? "bg-card hover:bg-accent" : "bg-muted hover:bg-accent"}`}
             title={widget.visible ? t("hideWidget") : t("showWidget")}
           >
             {widget.visible ? (
-              <Eye className="w-4 h-4 text-gray-600" />
+              <Eye className="w-4 h-4 text-secondary-foreground" />
             ) : (
-              <EyeOff className="w-4 h-4 text-gray-400" />
+              <EyeOff className="w-4 h-4 text-muted-foreground" />
             )}
           </button>
           <div
             {...attributes}
             {...listeners}
-            className="p-2 bg-white rounded-lg shadow-md border hover:bg-gray-50 text-gray-600 cursor-grab active:cursor-grabbing"
+            className="p-2 bg-card rounded-design-control shadow-design border hover:bg-accent text-secondary-foreground cursor-grab active:cursor-grabbing"
           >
             <GripVertical className="w-4 h-4" />
           </div>
@@ -310,7 +310,7 @@ function StudioDashboardPage() {
   if (error || !stats) {
     return (
       <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pt-12">
-        <div className="p-6 bg-red-50 text-red-600 rounded-2xl border border-red-200">
+        <div className="p-6 bg-error-soft text-error rounded-design-group border border-error/30">
           <h3 className="font-bold text-lg mb-2">{t("loadErrorTitle")}</h3>
           <p>{t("loadErrorDescription")}</p>
         </div>
@@ -331,6 +331,8 @@ function StudioDashboardPage() {
       case 'scheduled': return t('trendScheduled')
       case 'this month': return t('trendThisMonth')
       case 'active': return t('trendActive')
+      case 'open invoices': return t('trendOpenInvoices')
+      case 'last 30 days': return t('trendLast30Days')
       default: return text
     }
   }
@@ -564,10 +566,10 @@ function StudioDashboardPage() {
       {/* Header */}
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 pt-4">
         <div className="space-y-2">
-          <h1 className="text-2xl md:text-4xl font-black text-gray-900 tracking-tight">
+          <h1 className="workspace-title">
             {t("dashboard")}
           </h1>
-          <p className="text-gray-500 font-medium max-w-lg">
+          <p className="workspace-description">
             {t("welcomeOverview", {name: currentUser?.first_name || t("user")})}
           </p>
         </div>
@@ -601,13 +603,13 @@ function StudioDashboardPage() {
                     setWidgets(roleDefaults);
                   }
                 }}
-                className="px-5 py-3 bg-white border-2 border-gray-200 text-gray-600 rounded-xl hover:bg-gray-50 transition-all font-bold text-sm active:scale-95"
+                className="px-5 py-3 bg-card border-2 border-border text-secondary-foreground rounded-design-control hover:bg-accent transition-all font-bold text-sm active:scale-95"
               >
                 {t("cancel")}
               </button>
               <button
                 onClick={handleSaveLayout}
-                className="px-5 py-3 bg-primary text-white rounded-xl hover:bg-primary-hover transition-all font-bold text-sm shadow-lg active:scale-95"
+                className="px-5 py-3 bg-primary text-primary-foreground rounded-design-control hover:bg-primary-hover transition-all font-bold text-sm shadow-design-raised active:scale-95"
               >
                 {t("saveLayout")}
               </button>
@@ -615,7 +617,7 @@ function StudioDashboardPage() {
           ) : (
             <button
               onClick={() => setIsEditing(true)}
-              className="flex items-center gap-2 px-5 py-3 bg-white border border-gray-200 text-gray-600 rounded-xl hover:bg-gray-50 transition-all font-bold text-sm shadow-sm active:scale-95"
+              className="flex items-center gap-2 px-5 py-3 bg-card border border-border text-secondary-foreground rounded-design-control hover:bg-accent transition-all font-bold text-sm shadow-design active:scale-95"
             >
               <Settings className="w-4 h-4" />
               {t("customize")}
@@ -626,11 +628,11 @@ function StudioDashboardPage() {
 
       {/* Editing Instructions */}
       {isEditing && (
-        <div className="bg-blue-50 border border-blue-100 p-4 rounded-xl flex items-center gap-3 animate-in fade-in duration-300">
-          <div className="w-10 h-10 rounded-xl bg-blue-100 flex items-center justify-center shrink-0">
-            <Settings className="w-5 h-5 text-blue-600" />
+        <div className="bg-information-soft border border-information/30 p-4 rounded-design-control flex items-center gap-3 animate-in fade-in duration-300">
+          <div className="w-10 h-10 rounded-design-control bg-information-soft flex items-center justify-center shrink-0">
+            <Settings className="w-5 h-5 text-information" />
           </div>
-          <p className="text-sm font-medium text-blue-800">
+          <p className="text-sm font-medium text-information">
             <strong>{t("customizationMode")}</strong> {t("customizationHelp")}
           </p>
         </div>
@@ -658,7 +660,7 @@ function StudioDashboardPage() {
       {currentUser?.role === "admin" && (
         <div className="space-y-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-2xl font-black text-gray-900 tracking-tight">{t("analyticsOverview")}</h2>
+            <h2 className="text-2xl font-black text-foreground tracking-tight">{t("analyticsOverview")}</h2>
           </div>
 
           {/* Charts Grid */}
@@ -668,14 +670,14 @@ function StudioDashboardPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.1 }}
-              className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-md transition-shadow"
+              className="bg-card rounded-design-group p-6 border border-border shadow-design hover:shadow-design transition-shadow"
             >
               <div className="flex items-center justify-between mb-6">
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900">{t("revenueTrend")}</h3>
-                  <p className="text-sm text-gray-500 font-medium">{t("lastSixMonths")}</p>
+                  <h3 className="text-lg font-bold text-foreground">{t("revenueTrend")}</h3>
+                  <p className="text-sm text-muted-foreground font-medium">{t("lastSixMonths")}</p>
                 </div>
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center shadow-md">
+                <div className="w-12 h-12 rounded-design-control bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center shadow-design">
                   <DollarSignIcon className="w-6 h-6 text-white" />
                 </div>
               </div>
@@ -689,14 +691,14 @@ function StudioDashboardPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.2 }}
-              className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-md transition-shadow"
+              className="bg-card rounded-design-group p-6 border border-border shadow-design hover:shadow-design transition-shadow"
             >
               <div className="flex items-center justify-between mb-6">
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900">{t("studentGrowth")}</h3>
-                  <p className="text-sm text-gray-500 font-medium">{t("monthlyEnrollment")}</p>
+                  <h3 className="text-lg font-bold text-foreground">{t("studentGrowth")}</h3>
+                  <p className="text-sm text-muted-foreground font-medium">{t("monthlyEnrollment")}</p>
                 </div>
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center shadow-md">
+                <div className="w-12 h-12 rounded-design-control bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center shadow-design">
                   <Users className="w-6 h-6 text-white" />
                 </div>
               </div>
@@ -710,14 +712,14 @@ function StudioDashboardPage() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5, delay: 0.3 }}
-              className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm hover:shadow-md transition-shadow lg:col-span-2"
+              className="bg-card rounded-design-group p-6 border border-border shadow-design hover:shadow-design transition-shadow lg:col-span-2"
             >
               <div className="flex items-center justify-between mb-6">
                 <div>
-                  <h3 className="text-lg font-bold text-gray-900">{t("lessonAttendance")}</h3>
-                  <p className="text-sm text-gray-500 font-medium">{t("thisMonth")}</p>
+                  <h3 className="text-lg font-bold text-foreground">{t("lessonAttendance")}</h3>
+                  <p className="text-sm text-muted-foreground font-medium">{t("thisMonth")}</p>
                 </div>
-                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center shadow-md">
+                <div className="w-12 h-12 rounded-design-control bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center shadow-design">
                   <TrendingUp className="w-6 h-6 text-white" />
                 </div>
               </div>
@@ -731,25 +733,25 @@ function StudioDashboardPage() {
 
       {/* Recent Activity */}
       {(currentUser?.role === "admin" || currentUser?.role === "teacher") && (
-        <div className="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm">
-          <h3 className="text-2xl font-black text-gray-900 mb-6">{t("recentActivity")}</h3>
+        <div className="bg-card p-8 rounded-design-group border border-border shadow-design">
+          <h3 className="text-2xl font-black text-foreground mb-6">{t("recentActivity")}</h3>
           <ActivityList activities={stats.recent_activity} />
         </div>
       )}
 
       {/* Student Specific Content */}
       {currentUser?.role === "student" && (
-        <div className="bg-white p-8 rounded-2xl border border-gray-100 shadow-sm">
-          <h3 className="text-2xl font-black text-gray-900 mb-6">{t("currentAssignments")}</h3>
+        <div className="bg-card p-8 rounded-design-group border border-border shadow-design">
+          <h3 className="text-2xl font-black text-foreground mb-6">{t("currentAssignments")}</h3>
           <div className="space-y-4">
-            <div className="p-6 bg-gray-50 rounded-xl border border-gray-100">
-              <h4 className="font-bold text-gray-900 mb-2">{t("recentLessons")}</h4>
-              <p className="text-sm text-gray-600 mb-4 font-medium">
+            <div className="p-6 bg-muted rounded-design-control border border-border">
+              <h4 className="font-bold text-foreground mb-2">{t("recentLessons")}</h4>
+              <p className="text-sm text-secondary-foreground mb-4 font-medium">
                 {t("lessonsInfo")}
               </p>
               <button
                 onClick={() => router.push("/dashboard/lessons")}
-                className="text-sm text-primary font-bold hover:text-primary-hover transition-colors flex items-center gap-1"
+                className="text-sm text-primary-text font-bold hover:text-primary-hover transition-colors flex items-center gap-1"
               >
                 {t("viewAllLessons")} →
               </button>
@@ -771,10 +773,10 @@ function ActivityList({ activities }: { activities: any[] }) {
   if (!activities || activities.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12">
-        <div className="w-16 h-16 bg-gray-50 rounded-2xl flex items-center justify-center border-2 border-dashed border-gray-200 mb-4">
+        <div className="w-16 h-16 bg-muted rounded-design-group flex items-center justify-center border-2 border-dashed border-border mb-4">
           <Calendar className="w-8 h-8 text-gray-300" />
         </div>
-        <p className="text-sm text-gray-400 font-semibold">{t("noRecentActivity")}</p>
+        <p className="text-sm text-muted-foreground font-semibold">{t("noRecentActivity")}</p>
       </div>
     );
   }
@@ -783,15 +785,15 @@ function ActivityList({ activities }: { activities: any[] }) {
       {activities.map((activity) => (
         <div
           key={activity.id}
-          className="flex items-center justify-between py-4 px-5 bg-gray-50 rounded-xl border border-gray-100 hover:bg-gray-100 transition-colors"
+          className="flex items-center justify-between py-4 px-5 bg-muted rounded-design-control border border-border hover:bg-accent transition-colors"
         >
           <div className="flex items-center gap-4">
             <div
-              className={`w-10 h-10 rounded-xl flex items-center justify-center ${activity.type === "success"
-                ? "bg-emerald-100 text-emerald-600"
+              className={`w-10 h-10 rounded-design-control flex items-center justify-center ${activity.type === "success"
+                ? "bg-success-soft text-success"
                 : activity.type === "warning"
-                  ? "bg-amber-100 text-amber-600"
-                  : "bg-blue-100 text-blue-600"
+                  ? "bg-warning-soft text-warning"
+                  : "bg-information-soft text-information"
                 }`}
             >
               <span className="text-lg font-bold">
@@ -799,15 +801,15 @@ function ActivityList({ activities }: { activities: any[] }) {
               </span>
             </div>
             <div className="min-w-0">
-              <span className="text-sm font-semibold text-gray-900">{activity.text}</span>
+              <span className="text-sm font-semibold text-foreground">{activity.text}</span>
               {activity.scheduled_start && (
-                <p className="text-xs text-gray-500 mt-1">
+                <p className="text-xs text-muted-foreground mt-1">
                   {t("scheduledActivityTime", { dateTime: new Date(activity.scheduled_start).toLocaleString(locale, { ...dateOptions, ...timeOptions }) })}
                 </p>
               )}
             </div>
           </div>
-          <time dateTime={activity.time} className="ml-3 shrink-0 text-right text-xs text-gray-500 font-bold tabular-nums">
+          <time dateTime={activity.time} className="ml-3 shrink-0 text-right text-xs text-muted-foreground font-bold tabular-nums">
             {new Date(activity.time).toLocaleDateString(locale, dateOptions)}
             <span className="block mt-1">{t("activityTime", { time: new Date(activity.time).toLocaleTimeString(locale, timeOptions) })}</span>
           </time>

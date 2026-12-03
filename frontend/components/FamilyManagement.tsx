@@ -27,7 +27,7 @@ type Family = {
 type Draft = Pick<Family, 'name' | 'address_line1' | 'postal_code' | 'city' | 'ha_zone_entity_id' | 'contacts' | 'billing_recipient_name' | 'billing_email' | 'payment_method' | 'individual_billing'>
 const empty: Draft = { name: '', address_line1: '', postal_code: '', city: '', ha_zone_entity_id: '', contacts: [], billing_recipient_name: '', billing_email: '', payment_method: 'bank_transfer', individual_billing: false }
 const toDraft = (f: Family): Draft => ({ name: f.name || f.display_name, address_line1: f.address_line1, postal_code: f.postal_code, city: f.city, ha_zone_entity_id: f.ha_zone_entity_id, contacts: (f.contacts || []).map(c=>({...c,first_name:c.first_name??(c.name.includes(' ')?c.name.split(' ')[0]:''),last_name:c.last_name??(c.name.includes(' ')?c.name.substring(c.name.indexOf(' ')+1):c.name)})), billing_recipient_name: f.billing_recipient_name, billing_email: f.billing_email, payment_method: f.payment_method, individual_billing: f.individual_billing ?? false })
-const inputClass = 'w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900'
+const inputClass = 'w-full rounded-design-control border border-border bg-card px-3 py-2 text-sm text-foreground'
 const err = (e: any) => {
     const data = e?.response?.data
     if (typeof data?.detail === 'string') return data.detail
@@ -178,23 +178,23 @@ export default function FamilyManagement() {
             setAvailable(data); toast.success(t('membersSaved'))
         } catch (e) { toast.error(err(e)) } finally { setSaving(false) }
     }
-    const field = (label: string, key: keyof Draft, type = 'text') => <label className="block space-y-1"><span className="text-sm font-semibold text-gray-700">{label}</span><input type={type==='email'?'text':type} inputMode={type==='email'?'email':undefined} className={inputClass} value={String(draft?.[key] ?? '')} onChange={e => change(key,e.target.value)} /></label>
+    const field = (label: string, key: keyof Draft, type = 'text') => <label className="block space-y-1"><span className="text-sm font-semibold text-secondary-foreground">{label}</span><input type={type==='email'?'text':type} inputMode={type==='email'?'email':undefined} className={inputClass} value={String(draft?.[key] ?? '')} onChange={e => change(key,e.target.value)} /></label>
 
-    if (loading) return <div className="p-8 flex gap-3 text-gray-500"><Loader2 className="animate-spin" /> {t('loading')}</div>
+    if (loading) return <div className="p-8 flex gap-3 text-muted-foreground"><Loader2 className="animate-spin" /> {t('loading')}</div>
     if (loadError) return <div className="p-8"><p>{studentT('familyLoadFailed')}</p><Button onClick={() => void load()}>{shellT('retry')}</Button></div>
     if (!draft) return <section className="space-y-5">
-        <div className="flex flex-wrap justify-between items-center gap-3"><div><h2 className="text-2xl font-bold">{groupsT('families')}</h2><p className="text-sm text-gray-500">{t('intro')}</p></div><Button onClick={create}><Plus className="w-4 h-4 mr-2"/>{t('addFamily')}</Button></div>
+        <div className="flex flex-wrap justify-between items-center gap-3"><div><h2 className="text-2xl font-bold">{groupsT('families')}</h2><p className="text-sm text-muted-foreground">{t('intro')}</p></div><Button onClick={create}><Plus className="w-4 h-4 mr-2"/>{t('addFamily')}</Button></div>
         <input className={inputClass} placeholder={t('searchFamilies')} value={search} onChange={e=>setSearch(e.target.value)}/>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {families.filter(f => (f.display_name + ' ' + f.students.map(s=>s.name).join(' ')).toLowerCase().includes(search.toLowerCase())).map(f =>
-                <button key={f.id} onClick={()=>open(f)} className="text-left rounded-2xl bg-white border border-gray-200 p-5 space-y-3 hover:border-primary">
-                    <div className="flex gap-3 items-center"><Users className="w-6 h-6 text-primary"/><div><strong>{f.display_name}</strong><p className="text-sm text-gray-500">{t('studentCount', { count: f.students.length })}</p></div></div>
-                    <p className="text-sm text-gray-600">{f.students.map(s=>s.name).join(', ') || t('noMembers')}</p>
+                <button key={f.id} onClick={()=>open(f)} className="text-left rounded-design-group bg-card border border-border p-5 space-y-3 hover:border-primary">
+                    <div className="flex gap-3 items-center"><Users className="w-6 h-6 text-primary-text"/><div><strong>{f.display_name}</strong><p className="text-sm text-muted-foreground">{t('studentCount', { count: f.students.length })}</p></div></div>
+                    <p className="text-sm text-secondary-foreground">{f.students.map(s=>s.name).join(', ') || t('noMembers')}</p>
                     <p className="text-sm">{f.ha_zone_entity_id || t('noZone')}</p>
                     <p className="font-semibold">{t('monthlyTotal', { amount: money(f.students.filter(s=>s.is_active).reduce((sum,s)=>sum+Number(s.monthly_amount||0),0)) })}</p>
                 </button>)}
         </div>
-        {!families.length && <p className="text-gray-500">{t('noFamilies')}</p>}
+        {!families.length && <p className="text-muted-foreground">{t('noFamilies')}</p>}
     </section>
     const tabs = [['overview',t('overview')],['members',t('familyMembers')],['contacts',accessT('contacts')],['billing',t('billingDetails')],['accounts',t('billing')],['communication',t('communication')],['access',accessT('title')]]
     const choices = [...new Map([...(selected?.students || []),...available].map(s=>[s.id,s])).values()]
@@ -210,18 +210,18 @@ export default function FamilyManagement() {
             </select>
             {kind==='contacts'?<Button variant="outline" disabled={saving||importLoading||!source?.person} onClick={()=>importContactData(true)}>{contactT('importPerson')}</Button>:<Button variant="outline" disabled={saving||importLoading||!billingSource?.billing} onClick={importBillingData}>{studentT('copyContactDetails')}</Button>}
         </div>
-        {importError&&<p className="text-sm text-red-600">{t('studentDetailsLoadFailed')}</p>}
-        {!importLoading&&!importError&&!importSources.length&&<p className="text-sm text-gray-500">{t('assignmentRequired')}</p>}
+        {importError&&<p className="text-sm text-error">{t('studentDetailsLoadFailed')}</p>}
+        {!importLoading&&!importError&&!importSources.length&&<p className="text-sm text-muted-foreground">{t('assignmentRequired')}</p>}
         {kind==='contacts'&&source&&source.contacts.length>0&&<Button variant="outline" disabled={saving||importLoading} onClick={()=>importContactData(false)}>{contactT('importEmergency')}</Button>}
-        {kind==='billing'&&billingSource&&!billingSource.billing&&<p className="text-sm text-gray-500">{t('billingDetailsMissing')}</p>}
-        {kind==='billing'&&billingSource?.guardian&&!billingSource.billing?.recipient_email&&<p className="text-sm text-gray-500">{t('recipientEmailMissing')}</p>}
-        <p className="text-xs text-gray-500">{kind==='contacts'?contactT('hint'):t('billingImportHint')}</p>
+        {kind==='billing'&&billingSource&&!billingSource.billing&&<p className="text-sm text-muted-foreground">{t('billingDetailsMissing')}</p>}
+        {kind==='billing'&&billingSource?.guardian&&!billingSource.billing?.recipient_email&&<p className="text-sm text-muted-foreground">{t('recipientEmailMissing')}</p>}
+        <p className="text-xs text-muted-foreground">{kind==='contacts'?contactT('hint'):t('billingImportHint')}</p>
     </div>
     return <section className="space-y-5">
-        <button className="flex items-center gap-2 text-sm text-gray-600" onClick={()=>{setDraft(null);setSelected(null)}}><ArrowLeft className="w-4 h-4"/>{t('backToFamilies')}</button>
+        <button className="flex items-center gap-2 text-sm text-secondary-foreground" onClick={()=>{setDraft(null);setSelected(null)}}><ArrowLeft className="w-4 h-4"/>{t('backToFamilies')}</button>
         <h2 className="text-2xl font-bold">{selected?.display_name || t('addFamily')}</h2>
-        <nav className="flex flex-wrap gap-2 border-b border-gray-200" aria-label={t('familyProfile')}>{tabs.map(([id,label])=><button key={id} disabled={!selected && id!=='overview'} onClick={()=>setTab(id)} className={'px-3 py-2 text-sm font-semibold border-b-2 '+(tab===id?'border-primary text-primary':'border-transparent text-gray-500')+' disabled:opacity-40'}>{label}</button>)}</nav>
-        <div className="bg-white rounded-2xl border border-gray-200 p-5 space-y-5">
+        <nav className="flex flex-wrap gap-2 border-b border-border" aria-label={t('familyProfile')}>{tabs.map(([id,label])=><button key={id} disabled={!selected && id!=='overview'} onClick={()=>setTab(id)} className={'px-3 py-2 text-sm font-semibold border-b-2 '+(tab===id?'border-primary text-primary-text':'border-transparent text-muted-foreground')+' disabled:opacity-40'}>{label}</button>)}</nav>
+        <div className="bg-card rounded-design-group border border-border p-5 space-y-5">
             {tab==='overview' && <>
                 <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start">
                     <div className="grid gap-4 sm:grid-cols-2">
@@ -229,7 +229,7 @@ export default function FamilyManagement() {
                         {field(studentT('streetAddress'),'address_line1')}
                     </div>
                     <div className="min-w-0 space-y-1">
-                        <label className="block text-sm font-semibold text-gray-700" htmlFor="family-address-source">{t('copyStudentAddress')}</label>
+                        <label className="block text-sm font-semibold text-secondary-foreground" htmlFor="family-address-source">{t('copyStudentAddress')}</label>
                         <div className="flex flex-wrap items-center gap-2">
                             <select id="family-address-source" className={inputClass+' min-w-0 flex-1'} value={addressSource} disabled={addressLoading||addressError} onChange={e=>setAddressSource(e.target.value)}>
                                 <option value="">{addressLoading?t('loadingStudents'):t('chooseStudent')}</option>
@@ -237,29 +237,29 @@ export default function FamilyManagement() {
                             </select>
                             <Button variant="outline" disabled={!addressSource||addressLoading||addressError} onClick={copyAddress}>{t('copy')}</Button>
                         </div>
-                        {addressError && <p className="text-sm text-red-600">{t('addressLoadFailed')}</p>}
+                        {addressError && <p className="text-sm text-error">{t('addressLoadFailed')}</p>}
                     </div>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,3fr)] items-start">
                     {field(studentT('postalCode'),'postal_code')}
                     {field(studentT('city'),'city')}
-                    <div className="sm:col-span-2 lg:col-span-1 lg:ml-6 lg:pl-6 lg:border-l lg:border-gray-200">
+                    <div className="sm:col-span-2 lg:col-span-1 lg:ml-6 lg:pl-6 lg:border-l lg:border-border">
                         {field(t('zoneName'),'ha_zone_entity_id')}
                     </div>
                 </div>
-                {selected?.address && <p className="text-sm text-gray-500">{t('previousAddress', { address: selected.address })}</p>}
-                <p className="text-sm text-gray-500">{t('zoneHint')}</p>
+                {selected?.address && <p className="text-sm text-muted-foreground">{t('previousAddress', { address: selected.address })}</p>}
+                <p className="text-sm text-muted-foreground">{t('zoneHint')}</p>
             </>}
             {tab==='members' && <><h3 className="text-base font-semibold">{t('assignedStudents', { count: memberIds.length })}</h3>
                 {memberLoading ? <Loader2 className="animate-spin"/> : memberError ? <p>{t('studentListLoadFailed')}</p> : <>
-                    <div className="space-y-2">{chosen.map(s=><div key={s.id} className="flex items-center justify-between gap-3 p-3 border rounded-lg"><span>{s.name} <small className="ml-3 text-gray-500">{s.instrument}</small></span><div className="flex items-center gap-4"><Link className="text-sm text-primary" href={'/dashboard/students/'+s.id}>{profileT('profileTab')}</Link><button aria-label={t('removeNamedStudent', { name: s.name })} onClick={()=>setMemberIds(old=>old.filter(x=>x!==s.id))}><X className="w-4 h-4"/></button></div></div>)}{!chosen.length&&<p className="text-sm text-gray-500">{t('noStudentsSelected')}</p>}</div>
-                    <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-gray-200">
+                    <div className="space-y-2">{chosen.map(s=><div key={s.id} className="flex items-center justify-between gap-3 p-3 border rounded-design-control"><span>{s.name} <small className="ml-3 text-muted-foreground">{s.instrument}</small></span><div className="flex items-center gap-4"><Link className="text-sm text-primary-text" href={'/dashboard/students/'+s.id}>{profileT('profileTab')}</Link><button aria-label={t('removeNamedStudent', { name: s.name })} onClick={()=>setMemberIds(old=>old.filter(x=>x!==s.id))}><X className="w-4 h-4"/></button></div></div>)}{!chosen.length&&<p className="text-sm text-muted-foreground">{t('noStudentsSelected')}</p>}</div>
+                    <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-border">
                     <div className="relative w-full sm:max-w-md">
                         <button type="button" aria-expanded={memberDropdown} onClick={()=>setMemberDropdown(v=>!v)} className={inputClass+' flex justify-between items-center text-left'}><span>{t('selectStudents', { count: memberIds.length })}</span><span aria-hidden="true">⌄</span></button>
-                        {memberDropdown&&<div className="absolute z-20 bottom-full mb-1 w-full rounded-xl border bg-white shadow-lg p-3 space-y-2">
+                        {memberDropdown&&<div className="absolute z-20 bottom-full mb-1 w-full rounded-design-control border bg-card shadow-design-raised p-3 space-y-2">
                             <input className={inputClass} placeholder={groupsT('search')} value={memberSearch} onChange={e=>setMemberSearch(e.target.value)}/>
                             <div className="max-h-64 overflow-y-auto space-y-1">
-                                {choices.filter(s=>s.name.toLowerCase().includes(memberSearch.toLowerCase())).map(s=><label key={s.id} className="flex items-center gap-3 p-2 hover:bg-gray-50 rounded-lg"><input type="checkbox" checked={memberIds.includes(s.id)} onChange={e=>setMemberIds(old=>e.target.checked?[...old,s.id]:old.filter(x=>x!==s.id))}/><span>{s.name} <small className="text-gray-500">{s.instrument}</small></span></label>)}
+                                {choices.filter(s=>s.name.toLowerCase().includes(memberSearch.toLowerCase())).map(s=><label key={s.id} className="flex items-center gap-3 p-2 hover:bg-accent rounded-design-control"><input type="checkbox" checked={memberIds.includes(s.id)} onChange={e=>setMemberIds(old=>e.target.checked?[...old,s.id]:old.filter(x=>x!==s.id))}/><span>{s.name} <small className="text-muted-foreground">{s.instrument}</small></span></label>)}
                             </div>
                             <Button variant="outline" onClick={()=>setMemberDropdown(false)}>{t('confirmStudentSelection')}</Button>
                         </div>}
@@ -268,8 +268,8 @@ export default function FamilyManagement() {
                     </div>
                 </>}
                 <div className="flex flex-wrap gap-3"><Button disabled={saving||memberLoading||memberError} onClick={()=>{setMemberDropdown(false);void saveMembers()}}>{t('saveAssignment')}</Button></div></>}
-            {tab==='contacts' && <>{!draft.contacts.length&&<p className="text-sm text-gray-500">{t('noContacts')}</p>}{draft.contacts.map((contact,i)=><div key={i} className="border rounded-lg p-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-6"><div className="flex justify-between sm:col-span-2 xl:col-span-6"><strong>{studentT('contactNumber', { number: i + 1 })}</strong><button aria-label={t('removeContact')} onClick={()=>change('contacts',draft.contacts.filter((_,j)=>i!==j))}><X className="w-4 h-4"/></button></div>{([['first_name',studentT('firstName')],['last_name',studentT('lastName')],['relation',t('contactRelationship')],['email',studentT('emailAddress')],['phone',studentT('contactPhone')]] as const).map(([k,label])=><label key={k} className={'space-y-1 text-sm min-w-0 '+(k==='email'?'xl:col-span-3':k==='phone'?'xl:col-span-3':'xl:col-span-2')}><span>{label}</span><input className={inputClass} type="text" inputMode={k==='email'?'email':undefined} value={contact[k]} onChange={e=>change('contacts',draft.contacts.map((x,j)=>i===j?{...x,[k]:e.target.value,...(k==='first_name'||k==='last_name'?{name:[k==='first_name'?e.target.value:x.first_name,k==='last_name'?e.target.value:x.last_name].filter(Boolean).join(' ')}:{})}:x))}/></label>)}</div>)}<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-end border-t border-gray-200 pt-4"><div><Button variant="outline" onClick={()=>change('contacts',[...draft.contacts,{name:'',first_name:'',last_name:'',relation:'',email:'',phone:''}])}><Plus className="w-4 h-4 mr-2"/>{t('addContact')}</Button></div>{importPanel('contacts')}</div></>}
-            {tab==='billing' && <><div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">{field(t('billingRecipient'),'billing_recipient_name')}{field(t('billingEmail'),'billing_email','email')}<label className="space-y-1 text-sm font-semibold">{t('paymentMethod')}<select className={inputClass} value={draft.payment_method} onChange={e=>change('payment_method',e.target.value)}><option value="bank_transfer">{t('bankTransfer')}</option><option value="paypal">PayPal</option><option value="cash">{t('cash')}</option></select></label></div><p className="text-sm text-gray-500">{billingT('addressHint')}</p><label className="flex gap-3 items-start text-sm"><input type="checkbox" className="mt-1" checked={draft.individual_billing} onChange={e=>change('individual_billing',e.target.checked)}/><span><strong>{billingT('individual')}</strong><span className="block text-gray-500">{billingT('individualHint')}</span></span></label><div className="border-t border-gray-200 pt-4 flex justify-end"><div className="w-full lg:max-w-xl">{importPanel('billing')}</div></div></>}
+            {tab==='contacts' && <>{!draft.contacts.length&&<p className="text-sm text-muted-foreground">{t('noContacts')}</p>}{draft.contacts.map((contact,i)=><div key={i} className="border rounded-design-control p-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-6"><div className="flex justify-between sm:col-span-2 xl:col-span-6"><strong>{studentT('contactNumber', { number: i + 1 })}</strong><button aria-label={t('removeContact')} onClick={()=>change('contacts',draft.contacts.filter((_,j)=>i!==j))}><X className="w-4 h-4"/></button></div>{([['first_name',studentT('firstName')],['last_name',studentT('lastName')],['relation',t('contactRelationship')],['email',studentT('emailAddress')],['phone',studentT('contactPhone')]] as const).map(([k,label])=><label key={k} className={'space-y-1 text-sm min-w-0 '+(k==='email'?'xl:col-span-3':k==='phone'?'xl:col-span-3':'xl:col-span-2')}><span>{label}</span><input className={inputClass} type="text" inputMode={k==='email'?'email':undefined} value={contact[k]} onChange={e=>change('contacts',draft.contacts.map((x,j)=>i===j?{...x,[k]:e.target.value,...(k==='first_name'||k==='last_name'?{name:[k==='first_name'?e.target.value:x.first_name,k==='last_name'?e.target.value:x.last_name].filter(Boolean).join(' ')}:{})}:x))}/></label>)}</div>)}<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-end border-t border-border pt-4"><div><Button variant="outline" onClick={()=>change('contacts',[...draft.contacts,{name:'',first_name:'',last_name:'',relation:'',email:'',phone:''}])}><Plus className="w-4 h-4 mr-2"/>{t('addContact')}</Button></div>{importPanel('contacts')}</div></>}
+            {tab==='billing' && <><div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">{field(t('billingRecipient'),'billing_recipient_name')}{field(t('billingEmail'),'billing_email','email')}<label className="space-y-1 text-sm font-semibold">{t('paymentMethod')}<select className={inputClass} value={draft.payment_method} onChange={e=>change('payment_method',e.target.value)}><option value="bank_transfer">{t('bankTransfer')}</option><option value="paypal">PayPal</option><option value="cash">{t('cash')}</option></select></label></div><p className="text-sm text-muted-foreground">{billingT('addressHint')}</p><label className="flex gap-3 items-start text-sm"><input type="checkbox" className="mt-1" checked={draft.individual_billing} onChange={e=>change('individual_billing',e.target.checked)}/><span><strong>{billingT('individual')}</strong><span className="block text-muted-foreground">{billingT('individualHint')}</span></span></label><div className="border-t border-border pt-4 flex justify-end"><div className="w-full lg:max-w-xl">{importPanel('billing')}</div></div></>}
             {tab==='accounts' && selected && <FamilyBillingPanel key={selected.id} familyId={selected.id} individualBilling={selected.individual_billing} members={selected.students}/>}
             {tab==='access' && selected && <FamilyAccessPanel key={selected.id} familyId={selected.id} members={selected.students} contacts={selected.contacts||[]}/>}
             {tab==='communication' && selected && <FamilyCommunicationPanel key={selected.id} familyId={selected.id} members={selected.students} contacts={selected.contacts || []}/>}

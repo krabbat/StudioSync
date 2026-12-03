@@ -9,7 +9,7 @@ interface StudentGrowthChartProps {
   data: Array<{ month: string; students: number }>
 }
 
-const COLORS = ['#8b5cf6', '#6366f1', '#3b82f6', '#0ea5e9', '#06b6d4', '#14b8a6']
+const COLORS = ['hsl(var(--design-primary-text, var(--primary)))', 'hsl(var(--information, var(--primary)))', 'hsl(var(--design-accent, var(--primary)))', 'hsl(var(--success))', 'hsl(var(--warning))', 'hsl(var(--destructive))']
 
 export function StudentGrowthChart({ data }: StudentGrowthChartProps) {
   const t = useTranslations('Charts')
@@ -18,9 +18,9 @@ export function StudentGrowthChart({ data }: StudentGrowthChartProps) {
   const CustomTooltip = ({ active, payload }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-white px-4 py-2 rounded-lg shadow-lg border border-gray-200">
-          <p className="text-sm font-semibold text-gray-900">{t('studentCount', {count: payload[0].value})}</p>
-          <p className="text-xs text-gray-600">{payload[0].payload.month}</p>
+        <div className="bg-card px-4 py-2 rounded-design-control shadow-design-raised border border-border">
+          <p className="text-sm font-semibold text-foreground">{t('studentCount', {count: payload[0].value})}</p>
+          <p className="text-xs text-secondary-foreground">{payload[0].payload.month}</p>
         </div>
       )
     }
@@ -36,14 +36,14 @@ export function StudentGrowthChart({ data }: StudentGrowthChartProps) {
     >
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={localizedData}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
+          <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
           <XAxis
             dataKey="month"
-            stroke="#999"
+            stroke="hsl(var(--muted-foreground))"
             style={{ fontSize: '12px', fontFamily: 'Manrope' }}
           />
           <YAxis
-            stroke="#999"
+            stroke="hsl(var(--muted-foreground))"
             style={{ fontSize: '12px', fontFamily: 'Manrope' }}
           />
           <Tooltip content={<CustomTooltip />} />

@@ -23,9 +23,9 @@ import {
 
 const icons = { folder: Folder, music: Music, book: BookOpen, list: List, target: Target, lock: Lock, clock: Clock, message: MessageSquare, archive: Archive }
 const colors = {
-    blue: 'bg-blue-50 text-blue-800', violet: 'bg-violet-50 text-violet-800', green: 'bg-green-50 text-green-800',
-    teal: 'bg-teal-50 text-teal-800', amber: 'bg-amber-50 text-amber-900', rose: 'bg-rose-50 text-rose-800',
-    gray: 'bg-gray-100 text-gray-800',
+    blue: 'bg-information-soft text-information', violet: 'bg-violet-50 text-violet-800', green: 'bg-success-soft text-success',
+    teal: 'bg-teal-50 text-teal-800', amber: 'bg-warning-soft text-warning', rose: 'bg-rose-50 text-rose-800',
+    gray: 'bg-muted text-foreground',
 }
 const tileHeights = ['min-h-28', 'min-h-48', 'min-h-72']
 
@@ -124,7 +124,7 @@ export default function BoardProfile({ profile, students, entries, staff, loadin
     }) : ''].filter(Boolean).join(' · ')
 
     return <section className="flex min-h-full w-full flex-col gap-3 p-3">
-        <header className="flex flex-wrap items-center gap-2 rounded-3xl border border-border bg-card p-3 shadow-xl">
+        <header className="flex flex-wrap items-center gap-2 rounded-design-panel border border-border bg-card p-3 shadow-design-raised">
             {staff && <Link href={boardHref()} className={`${button} max-[1439px]:size-10 max-[1439px]:shrink-0 max-[1439px]:!p-0`}
                 aria-label={t('overview')} title={t('overview')}>
                 <ArrowLeft size={16} className="hidden min-[1440px]:block" />
@@ -133,7 +133,7 @@ export default function BoardProfile({ profile, students, entries, staff, loadin
             </Link>}
             <div className={staff ? 'hidden min-w-0 flex-1 min-[1440px]:block' : 'min-w-0 flex-1'}>
                 <h1 className="break-words text-lg font-semibold leading-tight">{staff ? profile.name : t('notebook')}</h1>
-                <p className="text-sm text-gray-600">{profileInfo}</p>
+                <p className="text-sm text-secondary-foreground">{profileInfo}</p>
             </div>
             {staff && <select aria-label={t('switchStudent')} className={`${control} min-w-0 max-[1439px]:max-w-[12rem]`} value={profile.id}
                 onChange={(event) => changeStudent(event.target.value)}>
@@ -155,8 +155,8 @@ export default function BoardProfile({ profile, students, entries, staff, loadin
                 <button type="button" className={primary} disabled={saving} onClick={applyLayout}>{t('saveLayout')}</button>
             </>}
         </header>
-        {loadingEntries && <p role="status" className="text-sm text-gray-600">{t('loading')}</p>}
-        {entriesFailed && <p role="alert" className="text-sm text-red-700">{t('loadFailed')}</p>}
+        {loadingEntries && <p role="status" className="text-sm text-secondary-foreground">{t('loading')}</p>}
+        {entriesFailed && <p role="alert" className="text-sm text-error">{t('loadFailed')}</p>}
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={moveCategory} accessibility={{
             screenReaderInstructions: { draggable: t('dragInstructions') },
             announcements: {
@@ -192,7 +192,7 @@ export default function BoardProfile({ profile, students, entries, staff, loadin
                 refresh()
             }} />}
         {profileInfoOpen && <BoardDialog title={profile.name} close={() => setProfileInfoOpen(false)}>
-            <p className="text-sm text-gray-700">{profileInfo}</p>
+            <p className="text-sm text-secondary-foreground">{profileInfo}</p>
         </BoardDialog>}
         {templateOpen && <BoardDialog title={t('applyTemplate')} close={() => setTemplateOpen(false)}>
             <label className="grid gap-1 text-sm font-medium">
@@ -202,7 +202,7 @@ export default function BoardProfile({ profile, students, entries, staff, loadin
                     {students.filter((item) => item.id !== profile.id).map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
                 </select>
             </label>
-            <p className="text-sm text-gray-600">{t('templateDescription')}</p>
+            <p className="text-sm text-secondary-foreground">{t('templateDescription')}</p>
             <div className="flex justify-end gap-2">
                 <button type="button" className={button} onClick={() => setTemplateOpen(false)}>{t('cancel')}</button>
                 <button type="button" className={primary} disabled={!copyFrom || saving} onClick={applyTemplate}>{t('applyTemplate')}</button>
@@ -230,19 +230,19 @@ function Tile({ category, entries, profile, columns, staff, canManage, editing, 
     }
 
     return <article ref={setNodeRef} style={dragStyle}
-        className={`min-w-0 self-start rounded-3xl border border-border bg-card shadow-sm ${category.hidden ? 'opacity-65' : ''} ${isDragging ? 'relative z-10 shadow-xl' : ''} ${editingCollapsed ? '' : tileHeights[category.height - 1]}`}>
+        className={`min-w-0 self-start rounded-design-panel border border-border bg-card shadow-design ${category.hidden ? 'opacity-65' : ''} ${isDragging ? 'relative z-10 shadow-design-raised' : ''} ${editingCollapsed ? '' : tileHeights[category.height - 1]}`}>
         <header className={`flex min-h-11 items-center gap-1 rounded-t-3xl px-2 ${colors[category.color] ?? colors.gray}`}>
             {editing && <button type="button" ref={setActivatorNodeRef} {...attributes} {...listeners}
-                className="grid size-10 shrink-0 cursor-grab touch-none place-items-center rounded-lg hover:bg-white/60"
+                className="grid size-10 shrink-0 cursor-grab touch-none place-items-center rounded-design-control hover:bg-accent/60"
                 aria-label={t('moveCategory', { name: display })}><GripVertical size={18} /></button>}
             <Icon size={16} className="shrink-0" />
             <h2 className="min-w-0 flex-1 break-words text-[clamp(.85rem,1.3vw,1rem)] font-semibold">{display}</h2>
             {category.is_private && category.key !== 'privateNotes' && <Lock size={14} aria-label={t('privateCategory')} />}
-            {!editing && canAdd && <button type="button" className="grid size-10 shrink-0 place-items-center rounded-lg hover:bg-white/60"
+            {!editing && canAdd && <button type="button" className="grid size-10 shrink-0 place-items-center rounded-design-control hover:bg-accent/60"
                 onClick={add} aria-label={t('newInCategory', { name: display })} title={t('newInCategory', { name: display })}><Plus size={17} /></button>}
-            {!editing && canManage && <button type="button" className="grid size-10 shrink-0 place-items-center rounded-lg hover:bg-white/60"
+            {!editing && canManage && <button type="button" className="grid size-10 shrink-0 place-items-center rounded-design-control hover:bg-accent/60"
                 onClick={edit} aria-label={t('editNamedCategory', { name: display })} title={t('editNamedCategory', { name: display })}><Pencil size={15} /></button>}
-            <button type="button" className="grid size-10 shrink-0 place-items-center rounded-lg hover:bg-white/60"
+            <button type="button" className="grid size-10 shrink-0 place-items-center rounded-design-control hover:bg-accent/60"
                 aria-expanded={!editingCollapsed} aria-label={t(editingCollapsed ? 'expand' : 'collapse', { name: display })} onClick={toggle}>
                 {editingCollapsed ? <ChevronDown size={17} /> : <ChevronUp size={17} />}
             </button>
@@ -261,21 +261,21 @@ function Tile({ category, entries, profile, columns, staff, canManage, editing, 
         </div>}
         {!editingCollapsed && !editing && <div className="space-y-1 px-2 py-1">
             {category.key === 'materials' && profile.material_folder && <Link
-                href={materialHref({ folder: profile.material_folder })} className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-primary hover:underline">
+                href={materialHref({ folder: profile.material_folder })} className="inline-flex min-h-10 items-center gap-2 text-sm font-medium text-primary-text hover:underline">
                 <Folder size={16} />{t('openPersonalFolder')}
             </Link>}
-            {entries.length === 0 && <p className="px-1 py-2 text-sm text-gray-500">{t('noEntries')}</p>}
-            <ul className="divide-y divide-gray-100">
+            {entries.length === 0 && <p className="px-1 py-2 text-sm text-muted-foreground">{t('noEntries')}</p>}
+            <ul className="divide-y divide-border">
                 {entries.map((entry) => <li key={entry.id}>
-                    <Link href={boardHref(staff ? profile.id : undefined, entry.id)} className="group flex min-h-10 items-center gap-1 rounded px-1 text-sm hover:bg-gray-50">
-                        {entry.is_private && <Lock size={13} className="shrink-0 text-amber-800" />}
+                    <Link href={boardHref(staff ? profile.id : undefined, entry.id)} className="group flex min-h-10 items-center gap-1 rounded px-1 text-sm hover:bg-accent">
+                        {entry.is_private && <Lock size={13} className="shrink-0 text-warning" />}
                         <span className="min-w-0 flex-1 break-words">{entry.title}
-                            {category.key === 'history' && <time className="block text-xs text-gray-500" dateTime={entry.created_at}>
+                            {category.key === 'history' && <time className="block text-xs text-muted-foreground" dateTime={entry.created_at}>
                                 {format.dateTime(new Date(entry.created_at), { dateStyle: 'medium' })}
                             </time>}
                         </span>
-                        {entry.status && <span className="shrink-0 text-xs text-gray-500">{t(`statuses.${entry.status}`)}</span>}
-                        <ArrowRight size={14} className="shrink-0 text-gray-400" />
+                        {entry.status && <span className="shrink-0 text-xs text-muted-foreground">{t(`statuses.${entry.status}`)}</span>}
+                        <ArrowRight size={14} className="shrink-0 text-muted-foreground" />
                     </Link>
                 </li>)}
             </ul>

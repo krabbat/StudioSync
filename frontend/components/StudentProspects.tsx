@@ -15,7 +15,7 @@ const empty = (status: Prospect['status']): Prospect => ({
     id: '', status, first_name: '', last_name: '', email: '', phone: '', instrument: '',
     address_line1: '', postal_code: '', city: '', notes: '', trial_date: null,
 })
-const field = 'w-full rounded-xl border border-gray-200 px-3 py-2 text-sm bg-white min-h-10'
+const field = 'w-full rounded-design-control border border-border px-3 py-2 text-sm bg-card min-h-10'
 
 export default function StudentProspects({ initial }: { initial?: Prospect['status'] }) {
     const t = useTranslations('Prospects')
@@ -59,10 +59,10 @@ export default function StudentProspects({ initial }: { initial?: Prospect['stat
     }
     return <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-            <h1 className="text-2xl font-black text-gray-900">{t('title')}</h1>
+            <h1 className="text-2xl font-black text-foreground">{t('title')}</h1>
             <div className="flex gap-2"><Button onClick={() => setDraft(empty('inquiry'))}>{t('newInquiry')}</Button><Button variant="secondary" onClick={() => setDraft(empty('trial'))}>{t('newTrial')}</Button></div>
         </div>
-        {draft && <form onSubmit={save} className="bg-white rounded-3xl border border-gray-100 p-5 space-y-4">
+        {draft && <form onSubmit={save} className="bg-card rounded-design-panel border border-border p-5 space-y-4">
             <div className="grid grid-cols-2 gap-3">
                 <label className="text-sm">{t('status')}<select className={field} value={draft.status} onChange={e => setDraft({...draft, status: e.target.value as Prospect['status']})}><option value="inquiry">{t('inquiry')}</option><option value="trial">{t('trial')}</option></select></label>
                 {(['first_name','last_name','email','phone','instrument','address_line1','postal_code','city'] as const).map(key => <label key={key} className="text-sm">{t(key)}<input className={field} required={key === 'first_name' || key === 'last_name'} maxLength={key === 'phone' || key === 'postal_code' ? 20 : key === 'email' ? 254 : key === 'address_line1' ? 200 : 100} type={key === 'phone' ? 'tel' : 'text'} value={draft[key]} onChange={e => setDraft({...draft, [key]: e.target.value})}/></label>)}
@@ -71,16 +71,16 @@ export default function StudentProspects({ initial }: { initial?: Prospect['stat
             <label className="block text-sm">{t('notes')}<textarea className={field} rows={3} value={draft.notes} onChange={e => setDraft({...draft, notes: e.target.value})}/></label>
             <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setDraft(null)}>{t('cancel')}</Button><Button type="submit" disabled={busy}>{t('save')}</Button></div>
         </form>}
-        {failure && <p role="alert" className="text-red-700 text-sm">{failure}</p>}
-        <div className="bg-white rounded-3xl border border-gray-100 overflow-hidden">
-            {rows.map(row => <div key={row.id} className="flex flex-wrap items-center gap-3 p-4 border-b border-gray-100">
-                <div className="min-w-0 flex-1"><div className="font-bold">{row.first_name} {row.last_name}</div><div className="text-sm text-gray-500">{[row.instrument, row.email, row.phone].filter(Boolean).join(' · ')}</div></div>
-                <span className="rounded-full bg-gray-50 px-3 py-1 text-xs font-bold">{t(row.status)}</span>
+        {failure && <p role="alert" className="text-error text-sm">{failure}</p>}
+        <div className="bg-card rounded-design-panel border border-border overflow-hidden">
+            {rows.map(row => <div key={row.id} className="flex flex-wrap items-center gap-3 p-4 border-b border-border">
+                <div className="min-w-0 flex-1"><div className="font-bold">{row.first_name} {row.last_name}</div><div className="text-sm text-muted-foreground">{[row.instrument, row.email, row.phone].filter(Boolean).join(' · ')}</div></div>
+                <span className="rounded-full bg-muted px-3 py-1 text-xs font-bold">{t(row.status)}</span>
                 <Button size="sm" variant="secondary" disabled={busy} onClick={() => setDraft(row)}>{t('edit')}</Button>
                 {row.status === 'inquiry' ? <Button size="sm" disabled={busy} onClick={() => action(row, 'trial')}>{t('toTrial')}</Button> : <Button size="sm" disabled={busy} onClick={() => action(row, 'convert')}>{t('convert')}</Button>}
                 <Button size="sm" variant="ghost" disabled={busy} onClick={() => action(row, 'delete')}>{t('delete')}</Button>
             </div>)}
-            {!rows.length && <p className="p-5 text-gray-500 text-sm">{t('empty')}</p>}
+            {!rows.length && <p className="p-5 text-muted-foreground text-sm">{t('empty')}</p>}
         </div>
     </section>
 }

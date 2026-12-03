@@ -1,5 +1,6 @@
 'use client'
 
+import { StatTile } from '@/components/ui/workspace'
 import PrivateImage from '@/components/PrivateImage'
 import { useTranslations } from 'next-intl'
 import { useStudioFormatting } from '@/lib/useStudioFormatting'
@@ -218,8 +219,8 @@ export default function InstructorsPage() {
     if (loading) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4 animate-in fade-in duration-500">
-                <Loader2 className="w-10 h-10 text-primary animate-spin" />
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">{tr('scanningFacultyRecords')}</p>
+                <Loader2 className="w-10 h-10 text-primary-text animate-spin" />
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{tr('scanningFacultyRecords')}</p>
             </div>
         )
     }
@@ -229,13 +230,13 @@ export default function InstructorsPage() {
             {/* Header */}
             <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 pt-4">
                 <div className="space-y-2">
-                    <h1 className="text-2xl md:text-4xl font-black text-gray-900 tracking-tight">{tr('facultyMentors')}</h1>
-                    <p className="text-gray-500 font-medium max-w-lg">{tr('overseePedagogicalImpactInstructionalQualityAndFacultyGrowth')}</p>
+                    <h1 className="text-2xl md:text-4xl font-black text-foreground tracking-tight">{tr('facultyMentors')}</h1>
+                    <p className="text-muted-foreground font-medium max-w-lg">{tr('overseePedagogicalImpactInstructionalQualityAndFacultyGrowth')}</p>
                 </div>
                 {currentUser?.role === 'admin' && (
                     <Button
                         onClick={() => router.push('/dashboard/users')}
-                        className="gap-2 hover:scale-105 shadow-lg shadow-primary/20 transition-all font-black uppercase tracking-widest text-[10px] py-6 px-8"
+                        className="gap-2 hover:scale-105 shadow-design-raised shadow-primary/20 transition-all font-black uppercase tracking-widest text-[10px] py-6 px-8"
                     >
                         <UserPlus className="w-4 h-4" />
                         {tr('onboardFaculty')}
@@ -244,10 +245,10 @@ export default function InstructorsPage() {
             </header>
 
             {currentUser?.role === 'admin' && (
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl border border-gray-200 bg-white p-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-design-group border border-border bg-card p-5">
                     <div>
-                        <h2 className="font-semibold text-gray-900">{tr('soloModeTitle')}</h2>
-                        <p className="text-sm text-gray-600">
+                        <h2 className="font-semibold text-foreground">{tr('soloModeTitle')}</h2>
+                        <p className="text-sm text-secondary-foreground">
                             {soloMode ? tr('soloModeActiveDescription') : tr('soloModeDescription')}
                         </p>
                     </div>
@@ -263,42 +264,33 @@ export default function InstructorsPage() {
             )}
 
             {/* Stats Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
                 {[
                     { label: tr('totalFaculty'), value: teachers.length, icon: Users, color: 'purple' },
                     { label: tr('activeStatus'), value: activeInstructors, icon: CheckCircle, color: 'emerald' },
                     { label: tr('mentorshipCount'), value: totalStudents, icon: GraduationCap, color: 'blue' },
                     { label: tr('marketAverage'), value: money(avgRate), icon: Music, color: 'orange' }
-                ].map((stat, i) => (
-                    <div key={i} className="bg-white rounded-3xl border border-gray-100 p-8 shadow-sm group hover:shadow-md transition-shadow">
-                        <div className="flex items-center justify-between mb-4">
-                            <div className={`w-12 h-12 rounded-2xl bg-${stat.color}-50 flex items-center justify-center text-${stat.color}-600 group-hover:scale-110 transition-transform`}>
-                                <stat.icon className="w-6 h-6" />
-                            </div>
-                            <div className="text-[10px] font-black text-gray-300 uppercase tracking-widest">{tr('insights')}</div>
-                        </div>
-                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{stat.label}</p>
-                        <h3 className="text-3xl font-black text-gray-900 tracking-tight uppercase tracking-tighter">{stat.value}</h3>
-                    </div>
+                ].map(stat => (
+                    <StatTile key={stat.label} label={stat.label} value={stat.value} icon={<stat.icon className="h-4 w-4" aria-hidden="true" />} />
                 ))}
             </div>
 
             {/* Search & Export */}
-            <div className="bg-white p-4 rounded-3xl border border-gray-100 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="bg-card p-4 rounded-design-panel border border-border shadow-design-raised flex flex-col md:flex-row items-center justify-between gap-4">
                 <div className="relative flex-1 w-full max-w-xl">
-                    <Search className="absolute left-4 top-1/2 -track-y-1/2 w-4 h-4 text-gray-400" />
+                    <Search className="absolute left-4 top-1/2 -track-y-1/2 w-4 h-4 text-muted-foreground" />
                     <input
                         type="text"
                         placeholder={tr('searchFacultyIdentityInstrumentOrExpertise')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-12 pr-4 py-3.5 bg-gray-50 border-transparent focus:bg-white border-2 focus:border-primary rounded-2xl font-bold text-sm text-gray-700 outline-none transition-all"
+                        className="w-full pl-12 pr-4 py-3.5 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all"
                     />
                 </div>
                 <Button
                     variant="ghost"
                     onClick={handleExport}
-                    className="gap-2 px-6 rounded-2xl text-[10px] font-black uppercase tracking-widest text-gray-500 hover:text-primary transition-colors"
+                    className="gap-2 px-6 rounded-design-group text-[10px] font-black uppercase tracking-widest text-muted-foreground hover:text-primary-text transition-colors"
                 >
                     <Download className="w-4 h-4" />
                     {tr('generateDirectoryReport')}
@@ -306,25 +298,25 @@ export default function InstructorsPage() {
             </div>
 
             {/* Instructors List */}
-            <div className="bg-white rounded-[2rem] border border-gray-100 shadow-2xl overflow-hidden">
+            <div className="bg-card rounded-design-panel border border-border shadow-design-raised overflow-hidden">
                 <div className="overflow-x-auto custom-scrollbar">
                     <table className="w-full border-separate border-spacing-0">
-                        <thead className="bg-gray-50/50">
+                        <thead className="bg-muted/50">
                             <tr>
-                                <th className="px-8 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('instructorIdentity')}</th>
-                                <th className="px-8 py-5 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('expertiseArea')}</th>
-                                <th className="px-8 py-5 text-center text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('mentorships')}</th>
-                                <th className="px-8 py-5 text-center text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('marketRate')}</th>
-                                <th className="px-8 py-5 text-center text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('operations')}</th>
-                                <th className="px-8 py-5 text-right text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('actions')}</th>
+                                <th className="px-8 py-5 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('instructorIdentity')}</th>
+                                <th className="px-8 py-5 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('expertiseArea')}</th>
+                                <th className="px-8 py-5 text-center text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('mentorships')}</th>
+                                <th className="px-8 py-5 text-center text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('marketRate')}</th>
+                                <th className="px-8 py-5 text-center text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('operations')}</th>
+                                <th className="px-8 py-5 text-right text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('actions')}</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-50">
+                        <tbody className="divide-y divide-border">
                             {filteredTeachers.map((teacher) => (
-                                <tr key={teacher.id} className="group hover:bg-gray-50/30 transition-all">
+                                <tr key={teacher.id} className="group hover:bg-accent/30 transition-all">
                                     <td className="px-8 py-6">
                                         <div className="flex items-center gap-4">
-                                            <div className="w-14 h-14 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-900 font-black text-lg border-2 border-white shadow-sm overflow-hidden group-hover:scale-105 transition-all">
+                                            <div className="w-14 h-14 rounded-design-group bg-muted flex items-center justify-center text-foreground font-black text-lg border-2 border-white shadow-design overflow-hidden group-hover:scale-105 transition-all">
                                                 {teacher.avatar ? (
                                                     <PrivateImage src={teacher.avatar} alt="" className="w-full h-full object-cover" />
                                                 ) : (
@@ -332,10 +324,10 @@ export default function InstructorsPage() {
                                                 )}
                                             </div>
                                             <div className="flex flex-col">
-                                                <span className="font-black text-gray-900 uppercase tracking-tighter leading-tight">
+                                                <span className="font-black text-foreground uppercase tracking-tighter leading-tight">
                                                     {teacher.first_name} {teacher.last_name}
                                                 </span>
-                                                <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{teacher.email}</span>
+                                                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{teacher.email}</span>
                                             </div>
                                         </div>
                                     </td>
@@ -345,7 +337,7 @@ export default function InstructorsPage() {
                                                 ...(Array.isArray(teacher.specialties) ? teacher.specialties : []),
                                                 ...(Array.isArray(teacher.instruments) ? teacher.instruments : [])
                                             ])).slice(0, 3).map((spec: string) => (
-                                                <span key={spec} className="inline-flex items-center px-3 py-1 rounded-lg text-[10px] font-black tracking-widest uppercase bg-primary/5 text-primary border border-primary/10">
+                                                <span key={spec} className="inline-flex items-center px-3 py-1 rounded-design-control text-[10px] font-black tracking-widest uppercase bg-primary/5 text-primary-text border border-primary/10">
                                                     {spec}
                                                 </span>
                                             ))}
@@ -353,7 +345,7 @@ export default function InstructorsPage() {
                                                 ...(Array.isArray(teacher.specialties) ? teacher.specialties : []),
                                                 ...(Array.isArray(teacher.instruments) ? teacher.instruments : [])
                                             ])).length > 3 && (
-                                                <span className="inline-flex items-center px-2 py-1 rounded-lg text-[10px] font-black text-gray-400 uppercase">
+                                                <span className="inline-flex items-center px-2 py-1 rounded-design-control text-[10px] font-black text-muted-foreground uppercase">
                                                     +{Array.from(new Set([
                                                         ...(Array.isArray(teacher.specialties) ? teacher.specialties : []),
                                                         ...(Array.isArray(teacher.instruments) ? teacher.instruments : [])
@@ -363,18 +355,18 @@ export default function InstructorsPage() {
                                         </div>
                                     </td>
                                     <td className="px-8 py-6 text-center">
-                                        <span className="text-sm font-black text-gray-900">{teacher.students_count || 0}</span>
+                                        <span className="text-sm font-black text-foreground">{teacher.students_count || 0}</span>
                                     </td>
                                     <td className="px-8 py-6 text-center">
-                                        <span className="text-sm font-black text-gray-900">
+                                        <span className="text-sm font-black text-foreground">
                                             {teacher.hourly_rate ? money(teacher.hourly_rate) : '-'}
                                         </span>
                                     </td>
                                     <td className="px-8 py-6 text-center">
                                          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${
-                                            teacher.is_active ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-gray-50 text-gray-400 border-gray-100'
+                                            teacher.is_active ? 'bg-success-soft text-success border-success/30' : 'bg-muted text-muted-foreground border-border'
                                          }`}>
-                                            <div className={`w-1.5 h-1.5 rounded-full ${teacher.is_active ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.4)]' : 'bg-gray-300'}`} />
+                                            <div className={`w-1.5 h-1.5 rounded-full ${teacher.is_active ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.4)]' : 'bg-accent'}`} />
                                             {teacher.is_active ? tr('statusActive') : tr('statusInactive')}
                                         </span>
                                     </td>
@@ -394,7 +386,7 @@ export default function InstructorsPage() {
                                             variant="ghost"
                                             size="icon"
                                             onClick={() => handleOpenEdit(teacher)}
-                                            className="text-gray-300 hover:text-primary rounded-xl opacity-0 group-hover:opacity-100 transition-all"
+                                            className="text-gray-300 hover:text-primary-text rounded-design-control touch-visible opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-all"
                                         >
                                             <Edit className="w-4 h-4" />
                                         </Button>
@@ -418,84 +410,84 @@ export default function InstructorsPage() {
                 <DialogContent>
                     <form id="edit-faculty-form" onSubmit={handleSubmit} className="space-y-8">
                         <div className="flex flex-wrap items-center gap-4">
-                            <div className="w-20 h-20 rounded-full bg-gray-100 border border-gray-200 overflow-hidden flex items-center justify-center">
+                            <div className="w-20 h-20 rounded-full bg-muted border border-border overflow-hidden flex items-center justify-center">
                                 {avatarPreview || selectedTeacher?.avatar ? (
                                     <PrivateImage src={avatarPreview || selectedTeacher?.avatar} alt={tr('photoPreview')} className="w-full h-full object-cover" />
                                 ) : (
-                                    <Camera className="w-8 h-8 text-gray-400" />
+                                    <Camera className="w-8 h-8 text-muted-foreground" />
                                 )}
                             </div>
                             <div className="flex-1 space-y-2">
-                                <label className="block text-sm font-semibold text-gray-800">{tr('profilePhoto')}</label>
+                                <label className="block text-sm font-semibold text-foreground">{tr('profilePhoto')}</label>
                                 <div className="flex flex-wrap items-center gap-3">
-                                    <label htmlFor="teacher-avatar" className="inline-flex cursor-pointer items-center gap-2 px-4 py-2 bg-white rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                    <label htmlFor="teacher-avatar" className="inline-flex cursor-pointer items-center gap-2 px-4 py-2 bg-card rounded-design-control border border-input text-sm font-medium text-secondary-foreground hover:bg-accent">
                                         <Camera className="w-4 h-4" /> {tr('choosePhoto')}
                                     </label>
                                     <input id="teacher-avatar" type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePhotoSelection} className="hidden" />
                                     {avatarFile && (
-                                        <button type="button" onClick={() => { setAvatarFile(null); setAvatarPreview(null) }} className="text-sm text-red-600 hover:underline">{tr('discardNewPhoto')}</button>
+                                        <button type="button" onClick={() => { setAvatarFile(null); setAvatarPreview(null) }} className="text-sm text-error hover:underline">{tr('discardNewPhoto')}</button>
                                     )}
                                 </div>
-                                <p className="text-xs text-gray-500">{tr('photoInfo')}</p>
+                                <p className="text-xs text-muted-foreground">{tr('photoInfo')}</p>
                             </div>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('publicFirstName')}</label>
+                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('publicFirstName')}</label>
                                 <input
                                     type="text"
                                     required
                                     value={formData.first_name}
                                     onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
-                                    className="w-full px-5 py-3.5 bg-gray-50 border-transparent focus:bg-white border-2 focus:border-primary rounded-2xl font-bold text-gray-700 outline-none transition-all"
+                                    className="w-full px-5 py-3.5 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-secondary-foreground outline-none transition-all"
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('publicLastName')}</label>
+                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('publicLastName')}</label>
                                 <input
                                     type="text"
                                     required
                                     value={formData.last_name}
                                     onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
-                                    className="w-full px-5 py-3.5 bg-gray-50 border-transparent focus:bg-white border-2 focus:border-primary rounded-2xl font-bold text-gray-700 outline-none transition-all"
+                                    className="w-full px-5 py-3.5 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-secondary-foreground outline-none transition-all"
                                 />
                             </div>
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('facultyEmailCommunication')}</label>
+                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('facultyEmailCommunication')}</label>
                             <input
                                 type="text" inputMode="email"
                                 required
                                 value={formData.email}
                                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                className="w-full px-5 py-3.5 bg-gray-50 border-transparent focus:bg-white border-2 focus:border-primary rounded-2xl font-bold text-gray-700 outline-none transition-all"
+                                className="w-full px-5 py-3.5 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-secondary-foreground outline-none transition-all"
                             />
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('phoneNumber')}</label>
+                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('phoneNumber')}</label>
                             <input
                                 type="tel"
                                 value={formData.phone}
                                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                                 placeholder={tr('phoneExample')}
-                                className="w-full px-5 py-3.5 bg-gray-50 border-transparent focus:bg-white border-2 focus:border-primary rounded-2xl font-bold text-gray-700 outline-none transition-all"
+                                className="w-full px-5 py-3.5 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-secondary-foreground outline-none transition-all"
                             />
                         </div>
 
-                        <div className="space-y-4 p-8 bg-primary/5 rounded-3xl border border-primary/10">
+                        <div className="space-y-4 p-8 bg-primary/5 rounded-design-panel border border-primary/10">
                             <div className="flex items-center justify-between mb-2">
-                                <label className="text-[10px] font-black text-primary uppercase tracking-[0.2em] flex items-center gap-2">
+                                <label className="text-[10px] font-black text-primary-text uppercase tracking-[0.2em] flex items-center gap-2">
                                     <Award className="w-4 h-4" />
                                     {tr('pedagogicalSpecializations')}
                                 </label>
-                                <span className="text-[10px] font-black text-gray-400">{tr('specialtyCount', {count: formData.specialties.length})}</span>
+                                <span className="text-[10px] font-black text-muted-foreground">{tr('specialtyCount', {count: formData.specialties.length})}</span>
                             </div>
                             
                             <div className="flex flex-wrap gap-2">
                                 {formData.specialties.map((spec) => (
-                                    <span key={spec} className="inline-flex items-center gap-2 px-4 py-2 bg-white text-primary rounded-xl text-[10px] font-black uppercase tracking-widest border border-primary/10 shadow-sm hover:border-primary/30 transition-all">
+                                    <span key={spec} className="inline-flex items-center gap-2 px-4 py-2 bg-card text-primary-text rounded-design-control text-[10px] font-black uppercase tracking-widest border border-primary/10 shadow-design hover:border-primary/30 transition-all">
                                         {spec}
                                         <button
                                             type="button"
@@ -503,7 +495,7 @@ export default function InstructorsPage() {
                                                 ...formData,
                                                 specialties: formData.specialties.filter(i => i !== spec)
                                             })}
-                                            className="hover:text-red-500 transition-colors"
+                                            className="hover:text-error transition-colors"
                                         >
                                             <X className="w-3.5 h-3.5" />
                                         </button>
@@ -534,7 +526,7 @@ export default function InstructorsPage() {
                                         }
                                     }}
                                     placeholder={tr('addSkillEGMasterclassPerformance')}
-                                    className="flex-1 px-5 py-3.5 bg-white border-transparent focus:border-primary border-2 rounded-2xl font-bold text-sm text-gray-700 outline-none transition-all shadow-sm"
+                                    className="flex-1 px-5 py-3.5 bg-card border-transparent focus:border-primary border-2 rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all shadow-design"
                                 />
                                 <Button
                                     type="button"
@@ -557,8 +549,8 @@ export default function InstructorsPage() {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-2">
-                                    <DollarSign className="w-3 h-3 text-emerald-500" />
+                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                                    <DollarSign className="w-3 h-3 text-success" />
                                     {tr('hourlyCompensation')}
                                 </label>
                                 <input
@@ -566,23 +558,23 @@ export default function InstructorsPage() {
                                     step="0.01"
                                     value={formData.hourly_rate}
                                     onChange={(e) => setFormData({ ...formData, hourly_rate: e.target.value })}
-                                    className="w-full px-5 py-3.5 bg-gray-50 border-transparent focus:bg-white border-2 focus:border-primary rounded-2xl font-bold text-gray-700 outline-none transition-all"
+                                    className="w-full px-5 py-3.5 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-secondary-foreground outline-none transition-all"
                                     placeholder="0.00"
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{tr('teachingStatus')}</label>
+                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('teachingStatus')}</label>
                                 <div 
                                     onClick={() => setFormData({ ...formData, is_active: !formData.is_active })}
-                                    className={`flex items-center justify-between px-5 py-3.5 rounded-2xl border-2 transition-all cursor-pointer h-[54px] ${
-                                        formData.is_active ? 'bg-emerald-50 border-emerald-200' : 'bg-gray-50 border-gray-200'
+                                    className={`flex items-center justify-between px-5 py-3.5 rounded-design-group border-2 transition-all cursor-pointer h-[54px] ${
+                                        formData.is_active ? 'bg-success-soft border-success/30' : 'bg-muted border-border'
                                     }`}
                                 >
-                                    <span className={`text-[10px] font-black uppercase tracking-widest ${formData.is_active ? 'text-emerald-600' : 'text-gray-400'}`}>
+                                    <span className={`text-[10px] font-black uppercase tracking-widest ${formData.is_active ? 'text-success' : 'text-muted-foreground'}`}>
                                         {formData.is_active ? tr('authorizedFaculty') : tr('statusInactive')}
                                     </span>
                                     <div className={`w-10 h-6 rounded-full p-1 transition-colors ${formData.is_active ? 'bg-emerald-500' : 'bg-gray-400'}`}>
-                                        <div className={`w-4 h-4 bg-white rounded-full transition-transform ${formData.is_active ? 'translate-x-4' : 'translate-x-0'}`} />
+                                        <div className={`w-4 h-4 bg-card rounded-full transition-transform ${formData.is_active ? 'translate-x-4' : 'translate-x-0'}`} />
                                     </div>
                                 </div>
                             </div>

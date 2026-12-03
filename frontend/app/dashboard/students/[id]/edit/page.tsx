@@ -206,22 +206,22 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
     }
 
     if (currentUser && currentUser.role !== 'admin' && currentUser.role !== 'teacher') {
-        return <p className="p-8 text-red-600">{te('unauthorized')}</p>
+        return <p className="p-8 text-error">{te('unauthorized')}</p>
     }
 
     if (loading) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4">
-                <Music className="w-10 h-10 text-primary animate-bounce" />
-                <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">{te('loading')}</p>
+                <Music className="w-10 h-10 text-primary-text animate-bounce" />
+                <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">{te('loading')}</p>
             </div>
         )
     }
 
-    const inputClass = 'w-full px-4 py-3 bg-gray-50 border-2 border-transparent focus:bg-white focus:border-primary rounded-2xl font-bold text-gray-700 outline-none transition-all'
+    const inputClass = 'w-full px-4 py-3 bg-muted border-2 border-transparent focus:bg-card focus:border-primary rounded-design-group font-bold text-secondary-foreground outline-none transition-all'
 
     return (
-        <div className="min-h-screen bg-gray-50/50 p-6 md:p-12">
+        <div className="min-h-screen bg-muted/50 p-6 md:p-12">
             <div className="max-w-5xl mx-auto space-y-8">
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
@@ -230,17 +230,17 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                             onClick={() => router.back()}
                             className="flex items-center gap-2 group mb-4"
                         >
-                            <div className="w-8 h-8 rounded-full bg-white border border-gray-200 flex items-center justify-center group-hover:bg-primary group-hover:border-primary transition-all duration-300">
-                                <ArrowLeft className="w-4 h-4 text-gray-400 group-hover:text-white" />
+                            <div className="w-8 h-8 rounded-full bg-card border border-border flex items-center justify-center group-hover:bg-primary group-hover:border-primary transition-all duration-300">
+                                <ArrowLeft className="w-4 h-4 text-muted-foreground group-hover:text-white" />
                             </div>
-                            <span className="text-[10px] font-black text-gray-400 group-hover:text-gray-900 uppercase tracking-[0.2em]">{te('back')}</span>
+                            <span className="text-[10px] font-black text-muted-foreground group-hover:text-foreground uppercase tracking-[0.2em]">{te('back')}</span>
                         </button>
-                        <h1 className="text-3xl font-black text-gray-900 tracking-tight uppercase">{te('title')}</h1>
-                        <p className="text-gray-500 font-medium">{te('subtitle')}</p>
+                        <h1 className="workspace-title">{te('title')}</h1>
+                        <p className="text-muted-foreground font-medium">{te('subtitle')}</p>
                     </div>
                     {currentUser?.role === 'admin' && <button
                         onClick={handleDelete}
-                        className="text-red-600 hover:text-red-700 p-3 hover:bg-red-50 rounded-2xl flex items-center gap-2 font-bold text-xs uppercase tracking-widest border border-transparent hover:border-red-100 transition-all"
+                        className="text-error hover:text-error p-3 hover:bg-error-soft rounded-design-group flex items-center gap-2 font-bold text-xs uppercase tracking-widest border border-transparent hover:border-error/30 transition-all"
                     >
                         <Trash2 className="w-4 h-4" />
                         {te('remove')}
@@ -252,20 +252,20 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                         ? ['personal', 'contract', 'lessons', 'billing', 'communication']
                         : ['personal']} />
                 {section === 'personal' ? (
-                <div className="bg-card text-card-foreground rounded-[2.5rem] shadow-xl border border-border p-6 sm:p-10">
+                <div className="bg-card text-card-foreground rounded-[2.5rem] shadow-design-raised border border-border p-6 sm:p-10">
                     <div className="flex flex-wrap items-center gap-5 mb-8">
-                        <div className="h-20 w-20 overflow-hidden rounded-2xl border border-gray-200 bg-gray-100 flex items-center justify-center">
+                        <div className="h-20 w-20 overflow-hidden rounded-design-group border border-border bg-muted flex items-center justify-center">
                             {avatarPreview || avatarUrl ? (
                                 <PrivateImage src={avatarPreview || proxyFileUrl(avatarUrl) || undefined} alt={te('profilePhoto')} className="h-full w-full object-cover" />
-                            ) : <User className="h-9 w-9 text-gray-400" />}
+                            ) : <User className="h-9 w-9 text-muted-foreground" />}
                         </div>
                         <div className="space-y-2">
-                            <label htmlFor="edit-student-avatar" className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-gray-300 px-4 py-2 font-medium text-gray-700">
+                            <label htmlFor="edit-student-avatar" className="inline-flex cursor-pointer items-center gap-2 rounded-design-control border border-input px-4 py-2 font-medium text-secondary-foreground">
                                 <Camera className="h-4 w-4" /> {te('changePhoto')}
                             </label>
                             <input id="edit-student-avatar" type="file" accept="image/png,image/jpeg,image/webp" onChange={handlePhotoSelection} className="hidden" />
                             {avatarBlob && (
-                                <button type="button" className="block text-sm text-gray-500 underline" onClick={() => { setAvatarBlob(null); setAvatarPreview(null) }}>
+                                <button type="button" className="block text-sm text-muted-foreground underline" onClick={() => { setAvatarBlob(null); setAvatarPreview(null) }}>
                                     {te('discardPhotoChange')}
                                 </button>
                             )}
@@ -277,17 +277,17 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
 
                         {/* ── Musical Details ── */}
                         <section className="space-y-6">
-                            <h2 className="text-xs font-black text-gray-400 uppercase tracking-[0.3em] flex items-center gap-3">
-                                <div className="w-8 h-8 bg-indigo-50 rounded-xl flex items-center justify-center text-indigo-600">
+                            <h2 className="text-xs font-black text-muted-foreground uppercase tracking-[0.3em] flex items-center gap-3">
+                                <div className="w-8 h-8 bg-information-soft rounded-design-control flex items-center justify-center text-information">
                                     <Music className="w-4 h-4" />
                                 </div>
                                 {te('curriculum')}
                             </h2>
-                            <div className="p-8 bg-indigo-50/50 rounded-3xl border border-indigo-100/50 space-y-6">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{te('focus')}</label>
+                            <div className="p-8 bg-information-soft/50 rounded-design-panel border border-information/30 space-y-6">
+                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{te('focus')}</label>
                                 <div className="flex flex-wrap gap-2 mb-3">
                                     {formData.instruments.map(inst => (
-                                        <div key={inst} className="flex items-center gap-2 px-4 py-2 bg-white border-2 border-primary/10 rounded-2xl text-xs font-black text-primary uppercase tracking-widest cursor-pointer hover:bg-red-50 hover:text-red-500 hover:border-red-200 transition-all group scale-in" onClick={() => {
+                                        <div key={inst} className="flex items-center gap-2 px-4 py-2 bg-card border-2 border-primary/10 rounded-design-group text-xs font-black text-primary-text uppercase tracking-widest cursor-pointer hover:bg-error-soft hover:text-error hover:border-error/30 transition-all group scale-in" onClick={() => {
                                             setFormData({ ...formData, instruments: formData.instruments.filter(i => i !== inst) })
                                         }}>
                                             {inst}
@@ -309,10 +309,10 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                                                 }
                                             }
                                         }}
-                                        className="w-full px-6 py-4 bg-white border-2 border-transparent focus:border-primary rounded-2xl font-bold text-gray-700 outline-none transition-all shadow-inner"
+                                        className="w-full px-6 py-4 bg-card border-2 border-transparent focus:border-primary rounded-design-group font-bold text-secondary-foreground outline-none transition-all shadow-inner"
                                         placeholder={te('addFocus')}
                                     />
-                                    <p className="text-[10px] font-black text-indigo-400 uppercase tracking-widest mt-3 flex items-center gap-2">
+                                    <p className="text-[10px] font-black text-information uppercase tracking-widest mt-3 flex items-center gap-2">
                                         <Info className="w-3 h-3" />
                                         {te('pressEnter')}
                                     </p>
@@ -322,10 +322,10 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
 
                         {/* Enrollment data and teacher assignment were previously editable only in the list modal. */}
                         <section className="space-y-6">
-                            <h2 className="text-xs font-black text-gray-400 uppercase tracking-[0.3em]">{ts('enrollment')}</h2>
+                            <h2 className="text-xs font-black text-muted-foreground uppercase tracking-[0.3em]">{ts('enrollment')}</h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-2">
-                                    <label htmlFor="edit-student-enrollment-date" className="text-xs font-bold text-gray-500">{ts('enrollmentDate')}</label>
+                                    <label htmlFor="edit-student-enrollment-date" className="text-xs font-bold text-muted-foreground">{ts('enrollmentDate')}</label>
                                     <input
                                         id="edit-student-enrollment-date"
                                         type="date"
@@ -336,7 +336,7 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label htmlFor="edit-student-teacher" className="text-xs font-bold text-gray-500">{ts('teacherColumn')}</label>
+                                    <label htmlFor="edit-student-teacher" className="text-xs font-bold text-muted-foreground">{ts('teacherColumn')}</label>
                                     <select
                                         id="edit-student-teacher"
                                         name="primary_teacher"
@@ -350,7 +350,7 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                                         ))}
                                     </select>
                                 </div>
-                                <label className="flex items-center gap-3 text-sm font-bold text-gray-700">
+                                <label className="flex items-center gap-3 text-sm font-bold text-secondary-foreground">
                                     <input
                                         type="checkbox"
                                         checked={formData.is_active}
@@ -362,18 +362,18 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                         </section>
 
                         {/* ── Actions ── */}
-                        <div className="flex flex-col sm:flex-row gap-4 pt-8 border-t border-gray-100">
+                        <div className="flex flex-col sm:flex-row gap-4 pt-8 border-t border-border">
                             <button
                                 type="button"
                                 onClick={() => router.back()}
-                                className="px-10 py-4 bg-white border-2 border-gray-100 text-gray-500 rounded-2xl hover:bg-gray-50 font-black text-[10px] uppercase tracking-[0.2em] transition-all"
+                                className="px-10 py-4 bg-card border-2 border-border text-muted-foreground rounded-design-group hover:bg-accent font-black text-[10px] uppercase tracking-[0.2em] transition-all"
                             >
                                 {te('cancel')}
                             </button>
                             <button
                                 type="submit"
                                 disabled={saving}
-                                className="flex-1 px-10 py-4 bg-primary text-white rounded-2xl hover:scale-105 shadow-xl shadow-primary/20 font-black text-[10px] uppercase tracking-[0.2em] transition-all disabled:opacity-50 disabled:scale-100"
+                                className="flex-1 px-10 py-4 bg-primary text-primary-foreground rounded-design-group hover:scale-105 shadow-design-raised shadow-primary/20 font-black text-[10px] uppercase tracking-[0.2em] transition-all disabled:opacity-50 disabled:scale-100"
                             >
                                 {saving ? te('saving') : te('save')}
                             </button>

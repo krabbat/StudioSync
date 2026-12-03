@@ -52,19 +52,19 @@ export default function LessonAttendancePanel({ lessonId }: { lessonId: string }
         ['scheduled', 'in_progress'].includes(detail.status) && !!detail.scheduled_start &&
         Date.now() >= new Date(detail.scheduled_start).getTime() - 1800000
     return (
-        <section className="space-y-2 rounded-lg bg-gray-50 p-3 text-sm">
-            <h4 className="font-semibold text-gray-800">Home Assistant – Anwesenheit</h4>
+        <section className="space-y-2 rounded-design-control bg-muted p-3 text-sm">
+            <h4 className="font-semibold text-foreground">Home Assistant – Anwesenheit</h4>
             {detail && <p className="font-semibold">Aktueller Status: {labels[detail.status] || detail.status}</p>}
             {data.checked_at ? <>
                 <p>{data.zone_name || 'Schülerzone'} · {data.present ? 'Tracker in Zone' : 'Tracker nicht in Zone'}</p>
                 <p>Anwesenheit: {duration(data.attendance_seconds)} · Ankunft: {clock(data.arrival)} · Abfahrt: {clock(data.departure)}</p>
-                <p className="text-xs text-gray-500">Letzte Prüfung: {new Date(data.checked_at).toLocaleString('de-DE', { timeZone: 'Europe/Berlin' })}</p>
-            </> : <p className="text-gray-500">Noch keine Anwesenheitsdaten erfasst.</p>}
-            {data.review_required && <p className="font-semibold text-amber-800">{groupT("reviewRequired")}</p>}
-            {data.error && <p className="text-amber-800">{data.error}</p>}
+                <p className="text-xs text-muted-foreground">Letzte Prüfung: {new Date(data.checked_at).toLocaleString('de-DE', { timeZone: 'Europe/Berlin' })}</p>
+            </> : <p className="text-muted-foreground">Noch keine Anwesenheitsdaten erfasst.</p>}
+            {data.review_required && <p className="font-semibold text-warning">{groupT("reviewRequired")}</p>}
+            {data.error && <p className="text-warning">{data.error}</p>}
             {data.statistics_day && <p>Gesamtaufenthalt: {duration(data.total_seconds)} · {clock(data.total_arrival)}–{clock(data.total_departure)}</p>}
-            {detail?.ha_manual_override && <p className="text-gray-500">Status manuell festgelegt.</p>}
-            {canCheck && <button type="button" disabled={busy} onClick={check} className="rounded-lg bg-indigo-50 px-3 py-2 font-semibold text-indigo-600 disabled:opacity-50">{busy ? 'Prüfung läuft …' : 'Anwesenheit prüfen'}</button>}
+            {detail?.ha_manual_override && <p className="text-muted-foreground">Status manuell festgelegt.</p>}
+            {canCheck && <button type="button" disabled={busy} onClick={check} className="rounded-design-control bg-information-soft px-3 py-2 font-semibold text-information disabled:opacity-50">{busy ? 'Prüfung läuft …' : 'Anwesenheit prüfen'}</button>}
         </section>
     )
 }

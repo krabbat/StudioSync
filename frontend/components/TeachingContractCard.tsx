@@ -141,7 +141,7 @@ export default function TeachingContractCard({ studentId, readOnly }: {
         }
     }
 
-    const inputClass = 'block w-full rounded-xl border border-input px-4 py-3 text-foreground outline-none ' +
+    const inputClass = 'block w-full rounded-design-control border border-input px-4 py-3 text-foreground outline-none ' +
         (readOnly
             ? 'bg-muted/40 cursor-default'
             : 'bg-background focus:border-primary focus:ring-1 focus:ring-primary')
@@ -149,7 +149,7 @@ export default function TeachingContractCard({ studentId, readOnly }: {
     const editable = !readOnly
 
     return (
-        <section className="rounded-2xl border border-border bg-card text-card-foreground p-6 sm:p-8 space-y-5">
+        <section className="rounded-design-group border border-border bg-card text-card-foreground p-6 sm:p-8 space-y-5">
             <header className="space-y-1">
                 <h2 className="text-xl font-bold text-card-foreground">{t('heading')}</h2>
                 <p className="text-sm text-muted-foreground">{readOnly ? t('studentHint') : t('adminHint')}</p>
@@ -158,7 +158,7 @@ export default function TeachingContractCard({ studentId, readOnly }: {
             {loading ? (
                 <p className="text-sm text-muted-foreground">{t('loading')}</p>
             ) : error ? (
-                <p role="alert" className="text-sm text-red-600">{t('loadFailed')}</p>
+                <p role="alert" className="text-sm text-error">{t('loadFailed')}</p>
             ) : readOnly && !contract ? (
                 <p className="text-sm text-muted-foreground">{t('noContract')}</p>
             ) : (
@@ -250,7 +250,7 @@ export default function TeachingContractCard({ studentId, readOnly }: {
                     {editable && (
                         <div className="flex flex-col items-start gap-3">
                             <button type="submit" disabled={saving}
-                                className="rounded-xl bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">
+                                className="rounded-design-control bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">
                                 {saving ? t('saving') : t('save')}
                             </button>
                             {feedback && (

@@ -56,9 +56,9 @@ const germanDate = (date: string) =>
 function invoiceState(invoice: StudentInvoice) {
     if (invoice.status === 'cancelled') return { label: 'Storniert', color: 'text-muted-foreground' }
     if (invoice.status === 'paid' || Number(invoice.balance_due) <= 0)
-        return { label: 'Bezahlt', color: 'text-emerald-700' }
-    if (invoice.is_overdue) return { label: 'Überfällig', color: 'text-red-600' }
-    if (invoice.status === 'partial') return { label: 'Teilbezahlt', color: 'text-amber-700' }
+        return { label: 'Bezahlt', color: 'text-success' }
+    if (invoice.is_overdue) return { label: 'Überfällig', color: 'text-error' }
+    if (invoice.status === 'partial') return { label: 'Teilbezahlt', color: 'text-warning' }
     if (invoice.status === 'draft') return { label: 'Entwurf', color: 'text-muted-foreground' }
     return { label: 'Offen', color: 'text-foreground' }
 }
@@ -179,12 +179,12 @@ export default function StudentBillingDetailsCard({
         }
     }
 
-    const inputClass = 'block w-full rounded-xl border border-input bg-background px-4 py-3 text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary'
+    const inputClass = 'block w-full rounded-design-control border border-input bg-background px-4 py-3 text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary'
     const labelClass = 'block space-y-1.5 text-sm font-medium text-foreground'
-    const groupClass = 'rounded-xl border border-border bg-muted/20 p-4 sm:p-6 space-y-4'
+    const groupClass = 'rounded-design-control border border-border bg-muted/20 p-4 sm:p-6 space-y-4'
 
     return (
-        <section className="rounded-2xl border border-border bg-card text-card-foreground p-6 sm:p-8 space-y-6">
+        <section className="rounded-design-group border border-border bg-card text-card-foreground p-6 sm:p-8 space-y-6">
             <header className="space-y-1">
                 <h2 className="text-xl font-bold text-card-foreground">Rechnungsdaten</h2>
                 <p className="text-sm text-muted-foreground">
@@ -195,7 +195,7 @@ export default function StudentBillingDetailsCard({
             {loading ? (
                 <p className="text-sm text-muted-foreground">Rechnungsdaten werden geladen …</p>
             ) : loadError ? (
-                <p role="alert" className="text-sm text-red-600">
+                <p role="alert" className="text-sm text-error">
                     Rechnungsdaten konnten nicht geladen werden. Bitte die Seite erneut öffnen.
                 </p>
             ) : (
@@ -235,7 +235,7 @@ export default function StudentBillingDetailsCard({
                                             type="button"
                                             disabled={!studentEmail}
                                             onClick={() => setField('recipient_email', studentEmail)}
-                                            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+                                            className="inline-flex items-center gap-1.5 text-sm font-medium text-primary-text hover:underline disabled:cursor-not-allowed disabled:opacity-50"
                                         >
                                             <Mail className="w-4 h-4" />
                                             Schüler-E-Mail übernehmen
@@ -269,7 +269,7 @@ export default function StudentBillingDetailsCard({
                                 Schüleranschrift verwenden
                             </label>
                             {useStudentAddress ? (
-                                <div className="rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground space-y-1">
+                                <div className="rounded-design-control border border-border bg-background px-4 py-3 text-sm text-foreground space-y-1">
                                     <p>{studentAddress.address_line1 || 'Straße und Hausnummer fehlen im Schülerprofil'}</p>
                                     <p>{[studentAddress.postal_code, studentAddress.city].filter(Boolean).join(' ') || 'PLZ und Ort fehlen im Schülerprofil'}</p>
                                     <p className="pt-1 text-xs text-muted-foreground">
@@ -315,7 +315,7 @@ export default function StudentBillingDetailsCard({
                             </p>
                             <button
                                 type="submit" disabled={saving}
-                                className="rounded-xl bg-primary px-6 py-3 text-sm font-bold text-primary-foreground disabled:opacity-50"
+                                className="rounded-design-control bg-primary px-6 py-3 text-sm font-bold text-primary-foreground disabled:opacity-50"
                             >
                                 {saving ? 'Speichert …' : 'Rechnungsdaten speichern'}
                             </button>
@@ -331,12 +331,12 @@ export default function StudentBillingDetailsCard({
                             </p>
                         </div>
                         {invoices.length === 0 ? (
-                            <p className="rounded-xl border border-border p-5 text-sm text-muted-foreground">
+                            <p className="rounded-design-control border border-border p-5 text-sm text-muted-foreground">
                                 Noch keine Rechnungen vorhanden. Automatische Monatsrechnungen sind ab Januar 2027 vorgesehen.
                             </p>
                         ) : (
                             <>
-                                <div className="overflow-x-auto rounded-xl border border-border">
+                                <div className="overflow-x-auto rounded-design-control border border-border">
                                     <table className="w-full text-left text-sm">
                                         <thead className="bg-muted/40 text-xs text-muted-foreground">
                                             <tr>
@@ -356,7 +356,7 @@ export default function StudentBillingDetailsCard({
                                                 const state = invoiceState(shown)
                                                 return (
                                                     <tr key={invoice.id} className="border-t border-border">
-                                                        <td className="p-3 whitespace-nowrap font-medium">{invoice.invoice_number}{invoice.family&&<small className="block text-gray-500">{t('familyInvoice')}</small>}</td>
+                                                        <td className="p-3 whitespace-nowrap font-medium">{invoice.invoice_number}{invoice.family&&<small className="block text-muted-foreground">{t('familyInvoice')}</small>}</td>
                                                         <td className="p-3 whitespace-nowrap">{germanDate(invoice.due_date)}</td>
                                                         <td className="p-3 whitespace-nowrap text-right">{euro(shown.total_amount)}</td>
                                                         <td className="p-3 whitespace-nowrap text-right">{euro(shown.balance_due)}</td>
@@ -370,7 +370,7 @@ export default function StudentBillingDetailsCard({
                                 {nextPage && (
                                     <button
                                         type="button" onClick={loadMore} disabled={loadingMore}
-                                        className="rounded-xl border border-border px-4 py-2 text-sm font-semibold disabled:opacity-50"
+                                        className="rounded-design-control border border-border px-4 py-2 text-sm font-semibold disabled:opacity-50"
                                     >
                                         {loadingMore ? 'Lädt …' : 'Weitere Rechnungen anzeigen'}
                                     </button>

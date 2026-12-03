@@ -733,6 +733,8 @@
     "newThisMonth": "{count} new this month",
     "trendScheduled": "Scheduled",
     "trendThisMonth": "This month",
+    "trendOpenInvoices": "Open invoices",
+    "trendLast30Days": "Last 30 days",
     "trendActive": "Active"
   },
   "StudentAdd": {

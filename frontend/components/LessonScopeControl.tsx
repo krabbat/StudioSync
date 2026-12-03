@@ -32,7 +32,7 @@ export default function LessonScopeControl({ value, onChange }: { value: LessonS
         if (clickTimer.current !== null) window.clearTimeout(clickTimer.current)
     }, [])
 
-    return <div className="flex flex-col bg-gray-50 rounded-2xl p-1 border border-gray-100 flex-1 sm:flex-none min-w-0">
+    return <div className="flex flex-col bg-muted rounded-design-group p-1 border border-border flex-1 sm:flex-none min-w-0">
         <Button type="button" variant={value === 'all' ? 'secondary' : 'ghost'} size="sm"
             aria-expanded={showSecondRow} aria-pressed={value === 'all'} aria-description={t('scopeHint')} title={t('scopeHint')}
             onPointerDown={event => {
@@ -63,13 +63,13 @@ export default function LessonScopeControl({ value, onChange }: { value: LessonS
                 if (event.key === 'Escape') { cancelClick(); setExpanded(false) }
             }}
             style={{ WebkitTouchCallout: 'none' }}
-            className={`w-full sm:px-4 rounded-xl text-[10px] font-black uppercase tracking-widest touch-manipulation select-none ${value === 'all' ? 'bg-white shadow-sm' : 'text-gray-400'}`}>
+            className={`w-full sm:px-4 rounded-design-control text-[10px] font-black uppercase tracking-widest touch-manipulation select-none ${value === 'all' ? 'bg-card shadow-design' : 'text-muted-foreground'}`}>
             {t('all')}
         </Button>
         {showSecondRow && <Button type="button" variant={value === 'my_lessons' ? 'secondary' : 'ghost'} size="sm"
             aria-pressed={value === 'my_lessons'}
             onClick={() => { cancelClick(); onChange('my_lessons'); setExpanded(true) }}
-            className={`w-full sm:px-4 rounded-xl text-[10px] font-black uppercase tracking-widest ${value === 'my_lessons' ? 'bg-white shadow-sm' : 'text-gray-400'}`}>
+            className={`w-full sm:px-4 rounded-design-control text-[10px] font-black uppercase tracking-widest ${value === 'my_lessons' ? 'bg-card shadow-design' : 'text-muted-foreground'}`}>
             {t('myLessons')}
         </Button>}
     </div>

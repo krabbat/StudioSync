@@ -186,44 +186,44 @@ export default function AddStudentPage() {
     const family = families.find(f=>f.id===familyId)
     const person = family?.contacts?.[Number(personIndex)]
     const personNames = (p:NonNullable<typeof person>) => ({first_name:p.first_name??(p.name.includes(' ')?p.name.split(' ')[0]:''),last_name:p.last_name??(p.name.includes(' ')?p.name.substring(p.name.indexOf(' ')+1):p.name)})
-    const inputClass = 'w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[var(--color-primary)] focus:border-transparent outline-none transition'
+    const inputClass = 'w-full px-3 py-2 border border-input rounded-design-control focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition'
 
     return (
-        <div className="min-h-screen bg-gray-50 p-6">
+        <div className="min-h-screen bg-muted p-6">
             <div className="max-w-3xl mx-auto">
                 {/* Header */}
                 <div className="mb-6">
                     <button
                         onClick={() => router.back()}
-                        className="flex items-center gap-2 text-gray-600 hover:text-gray-900 mb-4"
+                        className="flex items-center gap-2 text-secondary-foreground hover:text-foreground mb-4"
                     >
                         <ArrowLeft className="w-4 h-4" />
                         {tr('backToStudents')}
                     </button>
-                    <h1 className="text-3xl font-bold text-gray-900">{tr('welcomeANewStudent')}</h1>
-                    <p className="text-gray-500 mt-1">{tr('startANewChapterWithAFreshStudentProfile')}</p>
+                    <h1 className="workspace-title">{tr('welcomeANewStudent')}</h1>
+                    <p className="text-muted-foreground mt-1">{tr('startANewChapterWithAFreshStudentProfile')}</p>
                 </div>
 
-                {currentUser?.role === 'admin' && <div className="flex gap-2 mb-4 rounded-2xl bg-gray-100 p-1">{(['student','inquiry','trial'] as const).map(key => <button key={key} type="button" onClick={() => setMode(key)} className={'rounded-xl px-4 py-2 text-sm font-bold '+(mode===key?'bg-white shadow-sm':'text-gray-500')}>{pt(key)}</button>)}</div>}
-                {mode !== 'student' && currentUser?.role === 'admin' ? <StudentProspects key={mode} initial={mode}/> : <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
+                {currentUser?.role === 'admin' && <div className="flex gap-2 mb-4 rounded-design-group bg-muted p-1">{(['student','inquiry','trial'] as const).map(key => <button key={key} type="button" onClick={() => setMode(key)} className={'rounded-design-control px-4 py-2 text-sm font-bold '+(mode===key?'bg-card shadow-design':'text-muted-foreground')}>{pt(key)}</button>)}</div>}
+                {mode !== 'student' && currentUser?.role === 'admin' ? <StudentProspects key={mode} initial={mode}/> : <div className="bg-card rounded-design-control shadow-design border border-border p-8">
                     <form method="post" onSubmit={handleSubmit} className="space-y-8">
 
                         {/* ── Personal Information ── */}
                         <section>
-                            <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                                <User className="w-5 h-5 text-[var(--color-primary)]" />
+                            <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+                                <User className="w-5 h-5 text-primary-text" />
                                 {tr('theBasics')}
                             </h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        {tr('firstName')} <span className="text-red-500">*</span>
+                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">
+                                        {tr('firstName')} <span className="text-error">*</span>
                                     </label>
                                     <input type="text" name="first_name" required value={formData.first_name} onChange={handleChange} className={inputClass} placeholder={tr('john')} />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
-                                        {tr('lastName')} <span className="text-red-500">*</span>
+                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">
+                                        {tr('lastName')} <span className="text-error">*</span>
                                     </label>
                                     <input type="text" name="last_name" required value={formData.last_name} onChange={handleChange} className={inputClass} placeholder={tr('doe')} />
                                 </div>
@@ -232,62 +232,62 @@ export default function AddStudentPage() {
 
                         {/* ── Optional profile photo ── */}
                         <section>
-                            <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                                <Camera className="w-5 h-5 text-[var(--color-primary)]" />
+                            <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+                                <Camera className="w-5 h-5 text-primary-text" />
                                 {tr('profilePhoto')}
                             </h2>
                             <div className="flex flex-wrap items-center gap-4">
-                                <div className="h-20 w-20 overflow-hidden rounded-full border border-gray-200 bg-gray-100 flex items-center justify-center">
+                                <div className="h-20 w-20 overflow-hidden rounded-full border border-border bg-muted flex items-center justify-center">
                                     {avatarPreview ? (
                                         <img src={avatarPreview} alt={tr('photoPreview')} className="w-full h-full object-cover" />
                                     ) : (
-                                        <User className="w-8 h-8 text-gray-400" />
+                                        <User className="w-8 h-8 text-muted-foreground" />
                                     )}
                                 </div>
                                 <div className="flex flex-wrap items-center gap-3">
-                                    <label htmlFor="student-avatar" className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
+                                    <label htmlFor="student-avatar" className="inline-flex cursor-pointer items-center gap-2 rounded-design-control border border-input px-4 py-2.5 text-sm font-medium text-secondary-foreground hover:bg-accent">
                                         <Camera className="w-4 h-4" /> {tr('choosePhoto')}
                                     </label>
                                     <input id="student-avatar" type="file" accept="image/png,image/jpeg,image/webp" onChange={handlePhotoSelection} className="hidden" />
                                     {avatar && (
-                                        <button type="button" onClick={() => { setAvatar(null); setAvatarPreview(null) }} className="inline-flex items-center gap-1 text-sm text-red-600 hover:underline">
+                                        <button type="button" onClick={() => { setAvatar(null); setAvatarPreview(null) }} className="inline-flex items-center gap-1 text-sm text-error hover:underline">
                                             <X className="w-4 h-4" /> {tr('removePhoto')}
                                         </button>
                                     )}
-                                    <p className="w-full text-xs text-gray-500">{tr('photoInfo')}</p>
+                                    <p className="w-full text-xs text-muted-foreground">{tr('photoInfo')}</p>
                                 </div>
                             </div>
                         </section>
 
                         {/* ── Contact & Login ── */}
                         <section>
-                            <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                                <Mail className="w-5 h-5 text-[var(--color-primary)]" />
+                            <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+                                <Mail className="w-5 h-5 text-primary-text" />
                                 {tr('contactDetails')}
                             </h2>
                             <div className="space-y-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">
                                         Kontakt-E-Mail
                                     </label>
                                     <input type="text" inputMode="email" autoComplete="email" name="email" pattern={INTERNATIONAL_EMAIL_PATTERN} title={common('internationalEmailHint')} value={formData.email} onChange={handleChange} className={inputClass} placeholder={tr('exampleEmail')} />
-                                    <p className="text-xs text-gray-500 mt-1">{tr('minorEmailHint')}</p>
+                                    <p className="text-xs text-muted-foreground mt-1">{tr('minorEmailHint')}</p>
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        <label className="block text-sm font-medium text-secondary-foreground mb-1">
                                             {tr('studentPhoneNumber')}
                                         </label>
                                         <input type="tel" name="phone" value={formData.phone} onChange={handleChange} className={inputClass} placeholder={tr('examplePhone')} />
-                                        <p className="text-xs text-gray-500 mt-1">{tr('directLineForTheStudent')}</p>
+                                        <p className="text-xs text-muted-foreground mt-1">{tr('directLineForTheStudent')}</p>
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        <label className="block text-sm font-medium text-secondary-foreground mb-1">
                                             {tr('birthDate')}
                                         </label>
                                         <input type="date" name="birth_date" value={formData.birth_date} onChange={handleChange} className={inputClass} />
                                         {age !== null && (
-                                            <p className="text-xs mt-1 font-medium" style={{ color: isMinor ? '#d97706' : '#16a34a' }}>
+                                            <p className="text-xs mt-1 font-medium" style={{ color: isMinor ? 'hsl(var(--warning))' : 'hsl(var(--success))' }}>
                                                 {isMinor ? tr('minorAge', {age}) : tr('adultAge', {age})}
                                             </p>
                                         )}
@@ -298,18 +298,18 @@ export default function AddStudentPage() {
 
                         {/* ── Student login ── */}
                         <section className="space-y-4">
-                            <h2 className="text-lg font-semibold text-gray-900">{tr('studentLogin')}</h2>
+                            <h2 className="text-lg font-semibold text-foreground">{tr('studentLogin')}</h2>
                             <select className={inputClass} value={accessMode} onChange={e=>setAccessMode(e.target.value as 'none'|'own')}><option value="none">{tr('noPersonalLogin')}</option><option value="own">{tr('personalLogin')}</option></select>
                             {accessMode==='own' && <><label className="block text-sm">{tr('alternateLoginEmail')}<input type="text" inputMode="email" className={inputClass} value={loginEmail} onChange={e=>setLoginEmail(e.target.value)}/></label>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label htmlFor="new-student-password" className="block text-sm font-medium text-gray-700 mb-1">{tr('newPassword')}</label>
+                                    <label htmlFor="new-student-password" className="block text-sm font-medium text-secondary-foreground mb-1">{tr('newPassword')}</label>
                                     <input id="new-student-password" type="password" autoComplete="new-password"
                                         required value={password} onChange={e => setPassword(e.target.value)}
                                         className={inputClass} />
                                 </div>
                                 <div>
-                                    <label htmlFor="new-student-confirm-password" className="block text-sm font-medium text-gray-700 mb-1">{tr('confirmPassword')}</label>
+                                    <label htmlFor="new-student-confirm-password" className="block text-sm font-medium text-secondary-foreground mb-1">{tr('confirmPassword')}</label>
                                     <input id="new-student-confirm-password" type="password" autoComplete="new-password"
                                         required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}
                                         className={inputClass} />
@@ -320,15 +320,15 @@ export default function AddStudentPage() {
 
                         {/* ── Musical Details ── */}
                         <section>
-                            <h2 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
-                                <Music className="w-5 h-5 text-[var(--color-primary)]" />
+                            <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+                                <Music className="w-5 h-5 text-primary-text" />
                                 {tr('learningFocus')}
                             </h2>
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">{tr('focusAreas')}</label>
+                                <label className="block text-sm font-medium text-secondary-foreground mb-1">{tr('focusAreas')}</label>
                                 <div className="flex flex-wrap gap-2 mb-3">
                                     {formData.instruments.map(inst => (
-                                        <div key={inst} className="flex items-center gap-2 px-3 py-1.5 bg-blue-50 border border-blue-200 rounded-lg text-xs font-bold text-blue-600 cursor-pointer hover:bg-red-50 hover:text-red-500 hover:border-red-200" onClick={() => {
+                                        <div key={inst} className="flex items-center gap-2 px-3 py-1.5 bg-information-soft border border-information/30 rounded-design-control text-xs font-bold text-information cursor-pointer hover:bg-error-soft hover:text-error hover:border-error/30" onClick={() => {
                                             setFormData({ ...formData, instruments: formData.instruments.filter(i => i !== inst) })
                                         }}>
                                             {inst}
@@ -357,18 +357,18 @@ export default function AddStudentPage() {
 
                         {/* ── Home teaching address ── */}
                         <section className="space-y-4">
-                            <h2 className="text-lg font-semibold text-gray-900">{tr('teachingAddress')}</h2>
+                            <h2 className="text-lg font-semibold text-foreground">{tr('teachingAddress')}</h2>
                             <div>
-                                <label htmlFor="student-street" className="block text-sm font-medium text-gray-700 mb-1">{tr('streetAddress')}</label>
+                                <label htmlFor="student-street" className="block text-sm font-medium text-secondary-foreground mb-1">{tr('streetAddress')}</label>
                                 <input id="student-street" type="text" name="address_line1" value={formData.address_line1} onChange={handleChange} className={inputClass} autoComplete="street-address" />
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label htmlFor="student-postal" className="block text-sm font-medium text-gray-700 mb-1">{tr('postalCode')}</label>
+                                    <label htmlFor="student-postal" className="block text-sm font-medium text-secondary-foreground mb-1">{tr('postalCode')}</label>
                                     <input id="student-postal" type="text" name="postal_code" value={formData.postal_code} onChange={handleChange} className={inputClass} autoComplete="postal-code" />
                                 </div>
                                 <div>
-                                    <label htmlFor="student-city" className="block text-sm font-medium text-gray-700 mb-1">{tr('city')}</label>
+                                    <label htmlFor="student-city" className="block text-sm font-medium text-secondary-foreground mb-1">{tr('city')}</label>
                                     <input id="student-city" type="text" name="city" value={formData.city} onChange={handleChange} className={inputClass} autoComplete="address-level2" />
                                 </div>
                             </div>
@@ -381,17 +381,17 @@ export default function AddStudentPage() {
                                 {families.map(f=><option key={f.id} value={f.id}>{f.display_name}</option>)}
                             </select>
                             {family && <div className="space-y-3 mt-3">
-                                <button type="button" className="border rounded-lg p-2" onClick={()=>setFormData(o=>({...o,address_line1:family.address_line1,postal_code:family.postal_code,city:family.city}))}>{tr('useFamilyAddress')}</button>
+                                <button type="button" className="border rounded-design-control p-2" onClick={()=>setFormData(o=>({...o,address_line1:family.address_line1,postal_code:family.postal_code,city:family.city}))}>{tr('useFamilyAddress')}</button>
                                 <select className={inputClass} value={personIndex} onChange={e=>setPersonIndex(e.target.value)}><option value="">{tr('chooseFamilyPerson')}</option>{(family.contacts||[]).map((p,i)=><option key={i} value={i}>{p.name}</option>)}</select>
                                 {personIndex!=='' && person && <div className="flex flex-wrap gap-2">
-                                    <button type="button" className="border rounded-lg p-2" onClick={()=>setFormData(o=>({...o,...personNames(person),email:person.email,phone:person.phone,address_line1:family.address_line1,postal_code:family.postal_code,city:family.city}))}>{tr('useAsStudent')}</button>
-                                    <button type="button" className="border rounded-lg p-2" onClick={()=>{const n=personNames(person);setFormData(o=>({...o,emergency_contact_first_name:n.first_name,emergency_contact_last_name:n.last_name,emergency_contact_phone:person.phone,email:person.email||o.email}))}}>{tr('useAsContact')}</button>
+                                    <button type="button" className="border rounded-design-control p-2" onClick={()=>setFormData(o=>({...o,...personNames(person),email:person.email,phone:person.phone,address_line1:family.address_line1,postal_code:family.postal_code,city:family.city}))}>{tr('useAsStudent')}</button>
+                                    <button type="button" className="border rounded-design-control p-2" onClick={()=>{const n=personNames(person);setFormData(o=>({...o,emergency_contact_first_name:n.first_name,emergency_contact_last_name:n.last_name,emergency_contact_phone:person.phone,email:person.email||o.email}))}}>{tr('useAsContact')}</button>
                                 </div>}
                             </div>}
                         </section>}
                         {/* ── Teacher assignment ── */}
                         <section>
-                            <label htmlFor="new-student-teacher" className="block text-sm font-medium text-gray-700 mb-2">
+                            <label htmlFor="new-student-teacher" className="block text-sm font-medium text-secondary-foreground mb-2">
                                 {tr('assignedTeacher')}
                             </label>
                             <select
@@ -411,32 +411,32 @@ export default function AddStudentPage() {
                                 ))}
                             </select>
                             {currentUser?.studio?.settings?.solo_teacher_mode && (
-                                <p className="mt-2 text-xs text-gray-500">{tr('soloTeacherHint')}</p>
+                                <p className="mt-2 text-xs text-muted-foreground">{tr('soloTeacherHint')}</p>
                             )}
                         </section>
 
                         {/* ── Parent / Guardian — conditional ── */}
                         {showParentSection && (
-                            <section className={`rounded-xl border p-6 space-y-4 ${isMinor ? 'bg-amber-50 border-amber-200' : 'bg-gray-50 border-gray-200'}`}>
-                                <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
-                                    <Users className={`w-5 h-5 ${isMinor ? 'text-amber-600' : 'text-gray-500'}`} />
+                            <section className={`rounded-design-control border p-6 space-y-4 ${isMinor ? 'bg-warning-soft border-warning/30' : 'bg-muted border-border'}`}>
+                                <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
+                                    <Users className={`w-5 h-5 ${isMinor ? 'text-warning' : 'text-muted-foreground'}`} />
                                     {tr('guardianContact')}
                                     {isMinor && (
-                                        <span className="ml-2 text-xs font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full border border-amber-200">
+                                        <span className="ml-2 text-xs font-bold bg-warning-soft text-warning px-2 py-0.5 rounded-full border border-warning/30">
                                             {tr('requiredForMinors')}
                                         </span>
                                     )}
                                 </h2>
 
                                 {family && (family.contacts || []).length > 0 && (
-                                    <div className="rounded-lg border border-gray-200 bg-white p-3 space-y-2">
+                                    <div className="rounded-design-control border border-border bg-card p-3 space-y-2">
                                         <label htmlFor="guardian-family-source" className="block text-sm font-medium">{tr('copyFamilyContact')}</label>
                                         <div className="flex flex-wrap items-center gap-2">
                                             <select id="guardian-family-source" className={inputClass+' flex-1'} value={personIndex} onChange={e=>setPersonIndex(e.target.value)}>
                                                 <option value="">{tr('chooseContact')}</option>
                                                 {(family.contacts||[]).map((p,i)=><option key={i} value={i}>{[p.first_name,p.last_name].filter(Boolean).join(' ')||p.name}{p.phone?' – '+p.phone:''}</option>)}
                                             </select>
-                                            <button type="button" disabled={personIndex===''||!person} className="border rounded-lg px-4 py-2 disabled:opacity-50" onClick={()=>{
+                                            <button type="button" disabled={personIndex===''||!person} className="border rounded-design-control px-4 py-2 disabled:opacity-50" onClick={()=>{
                                                 if(!person||personIndex==='')return
                                                 const n=personNames(person)
                                                 setFormData(o=>({...o,emergency_contact_first_name:n.first_name,emergency_contact_last_name:n.last_name,emergency_contact_phone:person.phone||''}))
@@ -445,7 +445,7 @@ export default function AddStudentPage() {
                                     </div>
                                 )}
                                 {ageUnknown && (
-                                    <div className="flex items-start gap-2 p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs text-blue-700">
+                                    <div className="flex items-start gap-2 p-3 bg-information-soft border border-information/30 rounded-design-control text-xs text-information">
                                         <Info className="w-4 h-4 flex-shrink-0 mt-0.5" />
                                         <span>{tr('enterABirthDateAboveToAutomaticallyShowOrHideThisSectionBasedOnTheStudentSA')}</span>
                                     </div>
@@ -455,9 +455,9 @@ export default function AddStudentPage() {
                                     <label className="block text-sm">{tr('contactFirstName')}<input className={inputClass} name="emergency_contact_first_name" value={formData.emergency_contact_first_name} onChange={handleChange} required={isMinor}/></label>
                                     <label className="block text-sm">{tr('contactLastName')}<input className={inputClass} name="emergency_contact_last_name" value={formData.emergency_contact_last_name} onChange={handleChange} required={isMinor}/></label>
                                     <div>
-                                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                                        <label className="block text-sm font-medium text-secondary-foreground mb-1">
                                             {tr('guardianPhone')}
-                                            {isMinor && <span className="text-red-500 ml-1">*</span>}
+                                            {isMinor && <span className="text-error ml-1">*</span>}
                                         </label>
                                         <input
                                             type="tel"
@@ -479,14 +479,14 @@ export default function AddStudentPage() {
                             <button
                                 type="button"
                                 onClick={() => router.back()}
-                                className="px-6 py-2.5 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 font-medium"
+                                className="px-6 py-2.5 border border-input text-secondary-foreground rounded-design-control hover:bg-accent font-medium"
                             >
                                 {tr('cancel')}
                             </button>
                             <button
                                 type="submit"
                                 disabled={!isHydrated || loading}
-                                className="flex-1 px-6 py-2.5 bg-[var(--color-primary)] text-white rounded-lg hover:bg-[var(--color-primary-hover)] font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="flex-1 px-6 py-2.5 bg-primary text-primary-foreground rounded-design-control hover:bg-primary-hover font-medium disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 {loading ? tr('creating') : tr('submit')}
                             </button>

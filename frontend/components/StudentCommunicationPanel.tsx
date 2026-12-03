@@ -151,97 +151,97 @@ export default function StudentCommunicationPanel({ studentId, familyId, contact
     }
 
     return (
-        <section className="bg-white rounded-3xl border border-gray-100 p-5 md:p-8 shadow-sm">
+        <section className="bg-card rounded-design-panel border border-border p-5 md:p-8 shadow-design">
             <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
                 <div>
-                    <h2 className="text-xl font-bold text-gray-900">{t('title')}</h2>
-                    <p className="text-sm text-gray-500 mt-1">
+                    <h2 className="text-xl font-bold text-foreground">{t('title')}</h2>
+                    <p className="text-sm text-muted-foreground mt-1">
                         {t('description')}
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                     <button type="button" onClick={() => setRevision(value => value + 1)}
-                        className="inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm"
+                        className="inline-flex items-center gap-2 rounded-design-control border px-3 py-2 text-sm"
                         aria-label={t('refresh')}>
                         <RefreshCw size={16} /> {t('refresh')}
                     </button>
                     <Link href={composeUrl || filterUrl + '&compose=1'}
-                        className="inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-sm">
+                        className="inline-flex items-center gap-2 rounded-design-control border px-3 py-2 text-sm">
                         <Send size={16} /> {t('compose')}
                     </Link>
                     <Link href={filterUrl}
-                        className="inline-flex items-center gap-2 rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+                        className="inline-flex items-center gap-2 rounded-design-control bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
                         {t('openMail')} <ArrowUpRight size={16} />
                     </Link>
                 </div>
             </div>
 
             {studentId && <StudentMailGrant studentId={studentId}/>}
-            <div className="flex flex-wrap gap-x-5 gap-y-2 border-b border-gray-100 pb-4 mb-2 text-sm"
+            <div className="flex flex-wrap gap-x-5 gap-y-2 border-b border-border pb-4 mb-2 text-sm"
                 aria-label={t('counts')}>
-                <span className="font-semibold text-gray-800">{t('total',{count:total})}</span>
-                <span className="text-gray-600">{t('receivedCount',{count:counts.received})}</span>
-                <span className="text-gray-600">{t('sentCount',{count:counts.sent})}</span>
-                <span className="text-gray-600">{t('draftCount',{count:counts.draft})}</span>
+                <span className="font-semibold text-foreground">{t('total',{count:total})}</span>
+                <span className="text-secondary-foreground">{t('receivedCount',{count:counts.received})}</span>
+                <span className="text-secondary-foreground">{t('sentCount',{count:counts.sent})}</span>
+                <span className="text-secondary-foreground">{t('draftCount',{count:counts.draft})}</span>
             </div>
 
-            {loading && <p className="py-5 text-sm text-gray-500">{t('loading')}</p>}
-            {syncing && <p className="py-2 text-xs text-gray-500" role="status">
+            {loading && <p className="py-5 text-sm text-muted-foreground">{t('loading')}</p>}
+            {syncing && <p className="py-2 text-xs text-muted-foreground" role="status">
                 {t('syncing')}
             </p>}
-            {error && <p className="py-4 text-sm text-red-700" role="alert">{error}</p>}
+            {error && <p className="py-4 text-sm text-error" role="alert">{error}</p>}
             {!loading && !error && messages.length === 0 && (
-                <p className="rounded-xl bg-gray-50 p-5 text-sm text-gray-500">
+                <p className="rounded-design-control bg-muted p-5 text-sm text-muted-foreground">
                     {t('empty')}
                 </p>
             )}
             {!loading && !error && messages.length > 0 && (
                 <>
-                    <div className="divide-y divide-gray-100">
+                    <div className="divide-y divide-border">
                         {messages.map(item => (
                             <Link key={item.folder + '-' + item.uid}
                                 href={messageUrl(item)}
-                                className="flex items-start gap-3 py-4 hover:bg-gray-50 rounded-xl px-2">
-                                <div className="mt-1 text-gray-400 shrink-0">
+                                className="flex items-start gap-3 py-4 hover:bg-accent rounded-design-control px-2">
+                                <div className="mt-1 text-muted-foreground shrink-0">
                                     {item.category === 'draft' ? <FilePenLine size={18} /> :
                                         item.unread ? <Mail size={18} /> : <MailOpen size={18} />}
                                 </div>
                                 <div className="min-w-0 flex-1">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <strong className="truncate text-sm text-gray-900">
+                                        <strong className="truncate text-sm text-foreground">
                                             {item.subject || t('noSubject')}
                                         </strong>
                                         {item.has_attachment && <Paperclip size={14}
-                                            className="text-gray-400" aria-label={t('attachment')} />}
-                                        <span className="rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
+                                            className="text-muted-foreground" aria-label={t('attachment')} />}
+                                        <span className="rounded bg-muted px-2 py-0.5 text-xs text-secondary-foreground">
                                             {t(item.category)}
                                         </span>
                                         {item.folder !== 'inbox' && item.folder !== 'sent' &&
                                             item.folder !== 'drafts' && (
-                                            <span className="text-xs text-gray-500">
+                                            <span className="text-xs text-muted-foreground">
                                                 {item.folder === 'archive' ? t('archive') : item.folder}
                                             </span>
                                         )}
                                     </div>
-                                    <div className="truncate text-xs text-gray-500 mt-1">
+                                    <div className="truncate text-xs text-muted-foreground mt-1">
                                         {item.from || item.email}
                                     </div>
                                     {item.preview && (
-                                        <p className="mt-1 truncate text-sm text-gray-500">{item.preview}</p>
+                                        <p className="mt-1 truncate text-sm text-muted-foreground">{item.preview}</p>
                                     )}
                                 </div>
-                                <span className="shrink-0 text-xs text-gray-400">
+                                <span className="shrink-0 text-xs text-muted-foreground">
                                     {dateText(item.date,locale)}
                                 </span>
-                                <ArrowUpRight size={15} className="mt-1 shrink-0 text-gray-400" />
+                                <ArrowUpRight size={15} className="mt-1 shrink-0 text-muted-foreground" />
                             </Link>
                         ))}
                     </div>
-                    {pageError && <p className="py-3 text-sm text-red-700" role="alert">{pageError}</p>}
+                    {pageError && <p className="py-3 text-sm text-error" role="alert">{pageError}</p>}
                     {hasMore && (
                         <button type="button" onClick={() => void loadMore()}
                             disabled={loadingMore}
-                            className="mt-5 flex w-full justify-center items-center gap-2 rounded-xl border border-gray-200 px-4 py-3 text-sm font-semibold text-gray-700 disabled:opacity-50">
+                            className="mt-5 flex w-full justify-center items-center gap-2 rounded-design-control border border-border px-4 py-3 text-sm font-semibold text-secondary-foreground disabled:opacity-50">
                             <ArrowDown size={16} />
                             {loadingMore ? t('loadingMore')
                                 : t('more',{shown:messages.length,total})}

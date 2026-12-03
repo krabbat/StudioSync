@@ -773,3 +773,9 @@ button {
     font-size: calc(0.75rem * var(--design-type-scale, 1));
   }
 }
+
+@media (hover: none) {
+  .touch-visible {
+    opacity: 1;
+  }
+}

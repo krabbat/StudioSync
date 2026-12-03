@@ -133,17 +133,17 @@ export default function BandDetailPage() {
     const getIcon = (type: ResourceType, size: string = 'w-6 h-6') => {
         switch (type) {
             case 'audio':
-                return <Music className={`${size} text-blue-500`} />
+                return <Music className={`${size} text-information`} />
             case 'video':
-                return <Video className={`${size} text-red-500`} />
+                return <Video className={`${size} text-error`} />
             case 'image':
                 return <ImageIcon className={`${size} text-purple-500`} />
             case 'link':
-                return <LinkIcon className={`${size} text-green-500`} />
+                return <LinkIcon className={`${size} text-success`} />
             case 'pdf':
                 return <FileText className={`${size} text-orange-500`} />
             default:
-                return <File className={`${size} text-gray-500`} />
+                return <File className={`${size} text-muted-foreground`} />
         }
     }
 
@@ -298,8 +298,8 @@ export default function BandDetailPage() {
     if (loading) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4 animate-in fade-in duration-500">
-                <Loader2 className="w-10 h-10 text-primary animate-spin" />
-                <p className="text-xs font-black text-gray-400 uppercase tracking-widest">{t('loadingBand')}</p>
+                <Loader2 className="w-10 h-10 text-primary-text animate-spin" />
+                <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">{t('loadingBand')}</p>
             </div>
         )
     }
@@ -314,23 +314,23 @@ export default function BandDetailPage() {
             <Button
                 variant="ghost"
                 onClick={() => router.push('/dashboard/bands')}
-                className="gap-2 text-gray-600 hover:text-gray-900 -ml-2"
+                className="gap-2 text-secondary-foreground hover:text-foreground -ml-2"
             >
                 <ChevronLeft className="w-4 h-4" />
                 {t('backToBands')}
             </Button>
 
             {/* Band Header */}
-            <div className="bg-white rounded-[2.5rem] border border-gray-100 p-8 md:p-12 shadow-sm">
+            <div className="bg-card rounded-[2.5rem] border border-border p-8 md:p-12 shadow-design">
                 <div className="flex flex-col md:flex-row gap-8 items-start">
                     {/* Band Photo */}
                     <div className="relative">
                         {band.photo ? (
-                            <div className="w-32 h-32 rounded-3xl overflow-hidden border-4 border-white shadow-xl bg-gray-50">
+                            <div className="w-32 h-32 rounded-design-panel overflow-hidden border-4 border-white shadow-design-raised bg-muted">
                                 <PrivateImage src={band.photo} alt={band.name} className="w-full h-full object-cover" />
                             </div>
                         ) : (
-                            <div className="w-32 h-32 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-3xl flex items-center justify-center shadow-xl border-4 border-white">
+                            <div className="w-32 h-32 bg-primary rounded-design-panel flex items-center justify-center shadow-design-raised border-4 border-white">
                                 <Music className="w-16 h-16 text-white" />
                             </div>
                         )}
@@ -340,16 +340,16 @@ export default function BandDetailPage() {
                     <div className="flex-1 space-y-4">
                         <div className="space-y-2">
                             <div className="flex items-center gap-3 flex-wrap">
-                                <h1 className="text-3xl md:text-5xl font-black text-gray-900 tracking-tight uppercase">
+                                <h1 className="workspace-title">
                                     {band.name}
                                 </h1>
                                 {band.genre && (
-                                    <span className="px-4 py-2 bg-primary/10 text-primary text-xs font-black uppercase tracking-widest rounded-xl border border-primary/20">
+                                    <span className="px-4 py-2 bg-primary/10 text-primary-text text-xs font-black uppercase tracking-widest rounded-design-control border border-primary/20">
                                         {band.genre}
                                     </span>
                                 )}
                             </div>
-                            <div className="flex items-center gap-6 text-sm font-bold text-gray-500">
+                            <div className="flex items-center gap-6 text-sm font-bold text-muted-foreground">
                                 <div className="flex items-center gap-2">
                                     <Mail className="w-4 h-4" />
                                     {band.billing_email}
@@ -362,8 +362,8 @@ export default function BandDetailPage() {
                         </div>
 
                         {band.notes && (
-                            <div className="bg-gray-50/50 rounded-2xl p-6 border border-gray-100">
-                                <p className="text-sm font-medium text-gray-700 italic leading-relaxed">
+                            <div className="bg-muted/50 rounded-design-group p-6 border border-border">
+                                <p className="text-sm font-medium text-secondary-foreground italic leading-relaxed">
                                     "{band.notes}"
                                 </p>
                             </div>
@@ -374,22 +374,22 @@ export default function BandDetailPage() {
 
             {/* Band Members */}
             {band.member_details && band.member_details.length > 0 && (
-                <div className="bg-white rounded-[2.5rem] border border-gray-100 p-8 shadow-sm">
-                    <h2 className="text-xl font-black text-gray-900 uppercase tracking-tight mb-6 flex items-center gap-3">
-                        <UsersIcon className="w-6 h-6 text-primary" />
+                <div className="bg-card rounded-[2.5rem] border border-border p-8 shadow-design">
+                    <h2 className="text-xl font-black text-foreground uppercase tracking-tight mb-6 flex items-center gap-3">
+                        <UsersIcon className="w-6 h-6 text-primary-text" />
                         {t('bandMembers')}
                     </h2>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         {band.member_details.map((member) => (
-                            <div key={member.id} className="flex items-center gap-4 p-4 bg-gray-50/50 rounded-2xl border border-gray-100 hover:bg-gray-50 transition-colors">
-                                <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center text-white font-black text-sm">
+                            <div key={member.id} className="flex items-center gap-4 p-4 bg-muted/50 rounded-design-group border border-border hover:bg-accent transition-colors">
+                                <div className="w-12 h-12 bg-primary rounded-design-control flex items-center justify-center text-primary-foreground font-black text-sm">
                                     {member.full_name.split(' ').map(n => n[0]).join('')}
                                 </div>
                                 <div className="flex-1">
-                                    <div className="text-sm font-black text-gray-900 uppercase tracking-tight">
+                                    <div className="text-sm font-black text-foreground uppercase tracking-tight">
                                         {member.full_name}
                                     </div>
-                                    <div className="text-xs font-bold text-gray-500 uppercase tracking-wider">
+                                    <div className="text-xs font-bold text-muted-foreground uppercase tracking-wider">
                                         {member.instrument || 'Unassigned'}
                                     </div>
                                 </div>
@@ -400,19 +400,19 @@ export default function BandDetailPage() {
             )}
 
             {/* 317booking Calendar */}
-            <div className="bg-white rounded-[2.5rem] border border-gray-100 p-8 shadow-sm space-y-6">
+            <div className="bg-card rounded-[2.5rem] border border-border p-8 shadow-design space-y-6">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h2 className="text-xl font-black text-gray-900 uppercase tracking-tight flex items-center gap-3">
-                            <CalendarDays className="w-6 h-6 text-primary" />
+                        <h2 className="text-xl font-black text-foreground uppercase tracking-tight flex items-center gap-3">
+                            <CalendarDays className="w-6 h-6 text-primary-text" />
                             Confirmed Gigs
                             {externalEvents.length > 0 && (
-                                <span className="bg-primary/10 text-primary text-xs font-black px-3 py-1 rounded-full uppercase tracking-widest">
+                                <span className="bg-primary/10 text-primary-text text-xs font-black px-3 py-1 rounded-full uppercase tracking-widest">
                                     {externalEvents.length}
                                 </span>
                             )}
                         </h2>
-                        <p className="text-xs text-gray-400 mt-1 font-medium">
+                        <p className="text-xs text-muted-foreground mt-1 font-medium">
                             Synced from 317booking
                             {band?.last_calendar_sync && (
                                 <> · Last synced {new Date(band.last_calendar_sync).toLocaleString()}</>
@@ -424,7 +424,7 @@ export default function BandDetailPage() {
                             variant="ghost"
                             onClick={handleSync}
                             disabled={syncing}
-                            className="gap-2 text-gray-500 hover:text-primary text-xs font-bold uppercase tracking-widest"
+                            className="gap-2 text-muted-foreground hover:text-primary-text text-xs font-bold uppercase tracking-widest"
                         >
                             <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
                             {t('syncNow')}
@@ -433,13 +433,13 @@ export default function BandDetailPage() {
                 </div>
 
                 {!band?.ical_feed_url ? (
-                    <div className="text-center py-10 text-gray-400">
+                    <div className="text-center py-10 text-muted-foreground">
                         <CalendarDays className="w-10 h-10 mx-auto mb-3 opacity-20" />
                         <p className="text-sm font-bold uppercase tracking-widest">{t('notConnectedTo317booking')}</p>
                         <p className="text-xs mt-1">{t('createThisBandIn317bookingToStartSyncingConfirmedGigs')}</p>
                     </div>
                 ) : externalEvents.length === 0 ? (
-                    <div className="text-center py-10 text-gray-400">
+                    <div className="text-center py-10 text-muted-foreground">
                         <CalendarDays className="w-10 h-10 mx-auto mb-3 opacity-20" />
                         <p className="text-sm font-bold uppercase tracking-widest">{t('noConfirmedGigs')}</p>
                         <p className="text-xs mt-1">{t('confirmedGigsFrom317bookingWillAppearHere')}</p>
@@ -453,31 +453,31 @@ export default function BandDetailPage() {
                             return (
                                 <div
                                     key={evt.id}
-                                    className={`flex items-start gap-4 p-4 rounded-2xl border transition-colors ${
+                                    className={`flex items-start gap-4 p-4 rounded-design-group border transition-colors ${
                                         isPast
-                                            ? 'bg-gray-50 border-gray-100 opacity-60'
+                                            ? 'bg-muted border-border opacity-60'
                                             : 'bg-primary/[0.02] border-primary/10 hover:bg-primary/[0.04]'
                                     }`}
                                 >
                                     {/* Date block */}
                                     <div className="shrink-0 w-12 text-center">
-                                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">
                                             {start.toLocaleString('default', { month: 'short' })}
                                         </p>
-                                        <p className="text-2xl font-black text-gray-900 leading-none">
+                                        <p className="text-2xl font-black text-foreground leading-none">
                                             {start.getDate()}
                                         </p>
-                                        <p className="text-[10px] font-bold text-gray-400">
+                                        <p className="text-[10px] font-bold text-muted-foreground">
                                             {start.getFullYear()}
                                         </p>
                                     </div>
 
                                     <div className="flex-1 min-w-0">
-                                        <p className="font-black text-sm text-gray-900 uppercase tracking-tight">{evt.title}</p>
+                                        <p className="font-black text-sm text-foreground uppercase tracking-tight">{evt.title}</p>
                                         {evt.description && (
-                                            <p className="text-xs text-gray-500 mt-0.5 line-clamp-1">{evt.description}</p>
+                                            <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{evt.description}</p>
                                         )}
-                                        <div className="flex items-center gap-3 mt-1.5 text-[11px] text-gray-400 font-semibold">
+                                        <div className="flex items-center gap-3 mt-1.5 text-[11px] text-muted-foreground font-semibold">
                                             <span className="flex items-center gap-1">
                                                 <Clock className="w-3 h-3" />
                                                 {start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -489,8 +489,8 @@ export default function BandDetailPage() {
 
                                     <span className={`shrink-0 text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full ${
                                         isPast
-                                            ? 'bg-gray-100 text-gray-400'
-                                            : 'bg-primary/10 text-primary'
+                                            ? 'bg-muted text-muted-foreground'
+                                            : 'bg-primary/10 text-primary-text'
                                     }`}>
                                         {isPast ? 'Past' : 'Upcoming'}
                                     </span>
@@ -505,17 +505,17 @@ export default function BandDetailPage() {
             <div className="space-y-6">
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                     <div className="space-y-2">
-                        <h2 className="text-2xl md:text-3xl font-black text-gray-900 tracking-tight flex items-center gap-3">
+                        <h2 className="text-2xl md:text-3xl font-black text-foreground tracking-tight flex items-center gap-3">
                             {t('bandResources')}
-                            <div className="bg-primary/10 px-3 py-1 rounded-full text-xs font-black text-primary uppercase tracking-widest">
+                            <div className="bg-primary/10 px-3 py-1 rounded-full text-xs font-black text-primary-text uppercase tracking-widest">
                                 {resources.length} Assets
                             </div>
                         </h2>
-                        <p className="text-gray-500 font-medium">Dedicated resource repository for {band.name}</p>
+                        <p className="text-muted-foreground font-medium">Dedicated resource repository for {band.name}</p>
                     </div>
                     <Button
                         onClick={() => setShowUploadModal(true)}
-                        className="gap-2 hover:scale-105 shadow-xl shadow-primary/20 transition-all py-6 px-10 font-black uppercase tracking-widest text-[10px]"
+                        className="gap-2 hover:scale-105 shadow-design-raised shadow-primary/20 transition-all py-6 px-10 font-black uppercase tracking-widest text-[10px]"
                     >
                         <Upload className="w-4 h-4" />
                         {t('addResource')}
@@ -523,26 +523,26 @@ export default function BandDetailPage() {
                 </div>
 
                 {/* Search and Filter */}
-                <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-white p-4 rounded-3xl border border-gray-100 shadow-xl">
+                <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-card p-4 rounded-design-panel border border-border shadow-design-raised">
                     <div className="relative flex-1 w-full max-w-xl">
-                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                         <input
                             type="text"
                             placeholder={t('searchResources')}
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-12 pr-4 py-3.5 bg-gray-50 border-transparent focus:bg-white border-2 focus:border-primary rounded-2xl font-bold text-sm text-gray-700 outline-none transition-all"
+                            className="w-full pl-12 pr-4 py-3.5 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all"
                         />
                     </div>
-                    <div className="flex p-1 bg-gray-50 rounded-2xl border border-gray-100 overflow-x-auto w-full md:w-auto no-scrollbar">
+                    <div className="flex p-1 bg-muted rounded-design-group border border-border overflow-x-auto w-full md:w-auto no-scrollbar">
                         {resourceTypes.slice(0, 4).map(type => (
                             <button
                                 key={type.value}
                                 onClick={() => setFilterType(type.value)}
-                                className={`px-6 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${
+                                className={`px-6 py-2 rounded-design-control text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${
                                     filterType === type.value
-                                        ? 'bg-white text-primary shadow-sm'
-                                        : 'text-gray-400 hover:text-gray-600'
+                                        ? 'bg-card text-primary-text shadow-design'
+                                        : 'text-muted-foreground hover:text-secondary-foreground'
                                 }`}
                             >
                                 {type.label}
@@ -557,29 +557,29 @@ export default function BandDetailPage() {
                         {filteredResources.map((resource: Resource) => (
                             <div
                                 key={resource.id}
-                                className="bg-white rounded-[2.5rem] border border-gray-100 p-8 shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all group relative overflow-hidden flex flex-col"
+                                className="bg-card rounded-[2.5rem] border border-border p-8 shadow-design hover:shadow-design-raised hover:-translate-y-2 transition-all group relative overflow-hidden flex flex-col"
                             >
-                                <div className="absolute top-0 right-0 w-24 h-24 bg-gray-50 rounded-full translate-x-1/2 -translate-y-1/2 group-hover:bg-primary/5 transition-colors" />
+                                <div className="absolute top-0 right-0 w-24 h-24 bg-muted rounded-full translate-x-1/2 -translate-y-1/2 group-hover:bg-primary/5 transition-colors" />
                                 
                                 <div className="flex items-start justify-between mb-8 relative z-10">
-                                    <div className="w-14 h-14 bg-gray-50 rounded-2xl flex items-center justify-center border-2 border-white shadow-sm group-hover:scale-110 transition-transform">
+                                    <div className="w-14 h-14 bg-muted rounded-design-group flex items-center justify-center border-2 border-white shadow-design group-hover:scale-110 transition-transform">
                                         {getIcon(resource.resource_type, 'w-6 h-6')}
                                     </div>
-                                    <div className="text-[10px] font-black text-gray-300 uppercase tracking-widest group-hover:text-primary transition-colors">
+                                    <div className="text-[10px] font-black text-gray-300 uppercase tracking-widest group-hover:text-primary-text transition-colors">
                                         {resource.resource_type}
                                     </div>
                                 </div>
 
                                 <div className="flex-1 space-y-2 relative z-10">
-                                    <h3 className="text-base font-black text-gray-900 uppercase tracking-tighter leading-tight line-clamp-2">
+                                    <h3 className="text-base font-black text-foreground uppercase tracking-tighter leading-tight line-clamp-2">
                                         {resource.title}
                                     </h3>
-                                    <p className="text-xs font-medium text-gray-500 line-clamp-3 leading-relaxed">
+                                    <p className="text-xs font-medium text-muted-foreground line-clamp-3 leading-relaxed">
                                         {resource.description || 'No description provided.'}
                                     </p>
                                 </div>
 
-                                <div className="mt-8 pt-6 border-t border-gray-50 flex items-center justify-between text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                <div className="mt-8 pt-6 border-t border-border flex items-center justify-between text-[10px] font-black text-muted-foreground uppercase tracking-widest">
                                     <span>{resource.uploaded_by_name?.split(' ')[0]}</span>
                                     <span>{new Date(resource.created_at).toLocaleDateString()}</span>
                                 </div>
@@ -587,7 +587,7 @@ export default function BandDetailPage() {
                                 <div className="mt-6 flex gap-2 relative z-10">
                                     <Button
                                         onClick={() => handleDownload(resource)}
-                                        className="flex-1 px-4 rounded-[1.25rem] text-[10px] font-black uppercase tracking-widest gap-2 py-6 shadow-lg shadow-primary/10"
+                                        className="flex-1 px-4 rounded-[1.25rem] text-[10px] font-black uppercase tracking-widest gap-2 py-6 shadow-design-raised shadow-primary/10"
                                     >
                                         {resource.resource_type === 'link' ? <ExternalLink className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5" />}
                                         {resource.resource_type === 'link' ? 'Open' : 'Download'}
@@ -597,7 +597,7 @@ export default function BandDetailPage() {
                                         size="icon"
                                         onClick={() => handleDelete(resource.id)}
                                         disabled={deleting === resource.id}
-                                        className="p-4 rounded-[1.25rem] text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all py-6 h-auto"
+                                        className="p-4 rounded-[1.25rem] text-muted-foreground hover:text-error hover:bg-error-soft transition-all py-6 h-auto"
                                     >
                                         {deleting === resource.id ? (
                                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -610,20 +610,20 @@ export default function BandDetailPage() {
                         ))}
                     </div>
                 ) : (
-                    <div className="bg-white rounded-[3rem] border border-gray-100 shadow-xl p-24 text-center">
+                    <div className="bg-card rounded-[3rem] border border-border shadow-design-raised p-24 text-center">
                         <div className="flex flex-col items-center gap-6">
-                            <div className="w-24 h-24 bg-gray-50 rounded-[2rem] flex items-center justify-center border-2 border-dashed border-gray-200">
+                            <div className="w-24 h-24 bg-muted rounded-design-panel flex items-center justify-center border-2 border-dashed border-border">
                                 <BookOpen className="w-12 h-12 text-gray-200" />
                             </div>
                             <div className="space-y-2">
-                                <h3 className="text-2xl font-black text-gray-900 uppercase tracking-tighter">{t('noResourcesYet')}</h3>
-                                <p className="text-sm font-medium text-gray-500 max-w-sm mx-auto leading-relaxed">
+                                <h3 className="text-2xl font-black text-foreground uppercase tracking-tighter">{t('noResourcesYet')}</h3>
+                                <p className="text-sm font-medium text-muted-foreground max-w-sm mx-auto leading-relaxed">
                                     {t('thisBandDoesnTHaveAnyResourcesYetUploadFilesSheetMusicOrLinksToGetStarted')}
                                 </p>
                             </div>
                             <Button
                                 onClick={() => setShowUploadModal(true)}
-                                className="px-10 py-6 rounded-2xl shadow-lg shadow-primary/10"
+                                className="px-10 py-6 rounded-design-group shadow-design-raised shadow-primary/10"
                             >
                                 <Plus className="w-4 h-4 mr-1" />
                                 {t('addFirstResource')}
@@ -644,19 +644,19 @@ export default function BandDetailPage() {
                     <div className="space-y-8">
                         {/* Resource Type */}
                         <div className="space-y-4">
-                            <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{t('resourceType')}</label>
+                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('resourceType')}</label>
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                                 {(['pdf', 'audio', 'video', 'image', 'link', 'other'] as ResourceType[]).map(type => (
                                     <button
                                         key={type}
                                         onClick={() => setUploadForm(prev => ({ ...prev, resource_type: type }))}
-                                        className={`p-5 rounded-2xl border-2 transition-all group flex flex-col items-center gap-3 ${
+                                        className={`p-5 rounded-design-group border-2 transition-all group flex flex-col items-center gap-3 ${
                                             uploadForm.resource_type === type
-                                                ? 'border-primary bg-primary/[0.03] text-primary'
-                                                : 'border-gray-50 bg-gray-50/30 hover:bg-gray-50 hover:border-gray-200'
+                                                ? 'border-primary bg-primary/[0.03] text-primary-text'
+                                                : 'border-border bg-muted/30 hover:bg-accent hover:border-border'
                                         }`}
                                     >
-                                        <div className="w-10 h-10 bg-white rounded-xl shadow-sm flex items-center justify-center group-hover:scale-110 transition-transform">
+                                        <div className="w-10 h-10 bg-card rounded-design-control shadow-design flex items-center justify-center group-hover:scale-110 transition-transform">
                                             {getIcon(type, 'w-5 h-5')}
                                         </div>
                                         <span className="text-[10px] font-black uppercase tracking-widest">{type}</span>
@@ -668,28 +668,28 @@ export default function BandDetailPage() {
                         {/* File/Link Upload */}
                         {uploadForm.resource_type === 'link' ? (
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{t('externalURL')}</label>
+                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('externalURL')}</label>
                                 <div className="relative">
-                                    <LinkIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                                    <LinkIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                                     <input
                                         type="url"
                                         value={uploadForm.external_url}
                                         onChange={(e) => setUploadForm(prev => ({ ...prev, external_url: e.target.value }))}
                                         placeholder="https://example.com/resource"
-                                        className="w-full pl-12 pr-6 py-4 bg-gray-50 border-transparent border-2 focus:border-primary focus:bg-white rounded-2xl outline-none font-bold text-gray-900 transition-all placeholder:text-gray-300"
+                                        className="w-full pl-12 pr-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-foreground transition-all placeholder:text-muted-foreground"
                                     />
                                 </div>
                             </div>
                         ) : (
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{t('fileUpload')}</label>
+                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('fileUpload')}</label>
                                 <div
                                     onDragOver={handleDragOver}
                                     onDragLeave={handleDragLeave}
                                     onDrop={handleDrop}
                                     onClick={() => !uploadForm.file && fileInputRef.current?.click()}
-                                    className={`border-2 border-dashed rounded-3xl p-12 text-center transition-all cursor-pointer group ${
-                                        isDragging ? 'border-primary bg-primary/[0.02]' : 'border-gray-100 bg-gray-50/30 hover:border-gray-200 hover:bg-gray-50'
+                                    className={`border-2 border-dashed rounded-design-panel p-12 text-center transition-all cursor-pointer group ${
+                                        isDragging ? 'border-primary bg-primary/[0.02]' : 'border-border bg-muted/30 hover:border-border hover:bg-accent'
                                     }`}
                                 >
                                     <input
@@ -700,12 +700,12 @@ export default function BandDetailPage() {
                                     />
                                     {uploadForm.file ? (
                                         <div className="flex items-center justify-center gap-6 animate-in zoom-in-95">
-                                            <div className="w-16 h-16 bg-white rounded-2xl shadow-xl flex items-center justify-center group-hover:rotate-6 transition-transform">
+                                            <div className="w-16 h-16 bg-card rounded-design-group shadow-design-raised flex items-center justify-center group-hover:rotate-6 transition-transform">
                                                 {getIcon(uploadForm.resource_type, 'w-8 h-8')}
                                             </div>
                                             <div className="text-left space-y-1">
-                                                <p className="text-sm font-black text-gray-900 uppercase tracking-tighter line-clamp-1">{uploadForm.file.name}</p>
-                                                <p className="text-[10px] font-black text-primary uppercase tracking-widest">
+                                                <p className="text-sm font-black text-foreground uppercase tracking-tighter line-clamp-1">{uploadForm.file.name}</p>
+                                                <p className="text-[10px] font-black text-primary-text uppercase tracking-widest">
                                                     {(uploadForm.file.size / 1024 / 1024).toFixed(2)} MB
                                                 </p>
                                             </div>
@@ -715,19 +715,19 @@ export default function BandDetailPage() {
                                                     e.stopPropagation()
                                                     setUploadForm(prev => ({ ...prev, file: null }))
                                                 }}
-                                                className="p-3 hover:bg-red-50 hover:text-red-500 rounded-xl"
+                                                className="p-3 hover:bg-error-soft hover:text-error rounded-design-control"
                                             >
                                                 <X className="w-5 h-5" />
                                             </Button>
                                         </div>
                                     ) : (
                                         <div className="space-y-4">
-                                            <div className="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center mx-auto group-hover:-translate-y-2 transition-transform">
-                                                <Upload className="w-6 h-6 text-gray-300 group-hover:text-primary transition-colors" />
+                                            <div className="w-16 h-16 bg-card rounded-design-group shadow-design flex items-center justify-center mx-auto group-hover:-translate-y-2 transition-transform">
+                                                <Upload className="w-6 h-6 text-gray-300 group-hover:text-primary-text transition-colors" />
                                             </div>
                                             <div className="space-y-1">
-                                                <p className="text-xs font-black text-gray-900 uppercase tracking-widest">{t('dropFileHere')}</p>
-                                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{t('orClickToBrowse')}</p>
+                                                <p className="text-xs font-black text-foreground uppercase tracking-widest">{t('dropFileHere')}</p>
+                                                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{t('orClickToBrowse')}</p>
                                             </div>
                                         </div>
                                     )}
@@ -738,24 +738,24 @@ export default function BandDetailPage() {
                         {/* Metadata */}
                         <div className="grid grid-cols-1 gap-6">
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{t('title')}</label>
+                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('title')}</label>
                                 <input
                                     type="text"
                                     required
                                     value={uploadForm.title}
                                     onChange={(e) => setUploadForm(prev => ({ ...prev, title: e.target.value }))}
                                     placeholder={t('enterResourceTitle')}
-                                    className="w-full px-6 py-4 bg-gray-50 border-transparent border-2 focus:border-primary focus:bg-white rounded-2xl outline-none font-bold text-gray-900 transition-all"
+                                    className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-foreground transition-all"
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{t('description')}</label>
+                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('description')}</label>
                                 <textarea
                                     value={uploadForm.description}
                                     onChange={(e) => setUploadForm(prev => ({ ...prev, description: e.target.value }))}
                                     placeholder={t('addDescription')}
                                     rows={3}
-                                    className="w-full px-6 py-4 bg-gray-50 border-transparent border-2 focus:border-primary focus:bg-white rounded-2xl outline-none font-bold text-gray-900 transition-all resize-none"
+                                    className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-foreground transition-all resize-none"
                                 />
                             </div>
                         </div>

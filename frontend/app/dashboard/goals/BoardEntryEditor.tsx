@@ -117,8 +117,8 @@ export default function BoardEntryEditor({ detail, profile, students, initialStu
                 {canManage && pieceCategory && detail && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={structured} onChange={e=>setStructured(e.target.checked)}/>{rt('structured')}</label>}
                 {useStructured && selectedProfile ? <RepertoireFields student={selectedProfile.id} value={repertoire} changed={setRepertoire} materials={materials} addMaterial={m=>setMaterials(old=>old.some(item=>item.id===m.id)?old:[...old,m])}/> :
                     <label className="grid gap-1 text-sm font-medium">{t('entryTitle')}<input className={control} required maxLength={200} value={title} onChange={event=>setTitle(event.target.value)}/></label>}
-                {staff && !detail && selectedProfile && !canManage && <p role="status" className="text-sm text-gray-600">{t('accessDenied')}</p>}
-                {(detail?.is_private || selected?.is_private) && <p className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-900">{t('privateEntry')}</p>}
+                {staff && !detail && selectedProfile && !canManage && <p role="status" className="text-sm text-secondary-foreground">{t('accessDenied')}</p>}
+                {(detail?.is_private || selected?.is_private) && <p className="rounded-design-control bg-warning-soft px-3 py-2 text-sm text-warning">{t('privateEntry')}</p>}
                 <label className="grid gap-1 text-sm font-medium">
                     {t('description')}
                     <textarea rows={4} className={control} value={description} onChange={(event) => setDescription(event.target.value)} />
@@ -152,7 +152,7 @@ export default function BoardEntryEditor({ detail, profile, students, initialStu
                     {t('archived')}
                 </label>}
                 {canManage && selectedProfile && <MaterialPicker student={selectedProfile.id} selected={materials} changed={setMaterials} />}
-                {failure && <p role="alert" className="text-sm text-red-700">{failure}</p>}
+                {failure && <p role="alert" className="text-sm text-error">{failure}</p>}
                 <div className="flex flex-wrap justify-end gap-2">
                     <button className={button} type="button" onClick={close}>{t('cancel')}</button>
                     <button className={primary} type="submit" disabled={!canSubmit || saving}>{t('save')}</button>
@@ -197,21 +197,21 @@ function MaterialPicker({ student, selected, changed }: {
             <Plus size={16} />{t('linkMaterial')}
         </button>
         {selected.length > 0 && <ul className="space-y-1">
-            {selected.map((item) => <li key={item.id} className="flex min-h-10 items-center gap-2 rounded-lg bg-gray-50 px-2 text-sm">
+            {selected.map((item) => <li key={item.id} className="flex min-h-10 items-center gap-2 rounded-design-control bg-muted px-2 text-sm">
                 <span className="min-w-0 flex-1 break-words">{item.title}</span>
                 <button type="button" className="grid size-10 shrink-0 place-items-center" aria-label={t('unlinkMaterial', { title: item.title })}
                     onClick={() => changed(selected.filter((old) => old.id !== item.id))}><X size={17} /></button>
             </li>)}
         </ul>}
-        {open && <div className="space-y-2 rounded-lg border p-2">
+        {open && <div className="space-y-2 rounded-design-control border p-2">
             <input type="search" className={`${control} w-full`} aria-label={t('searchMaterial')} placeholder={t('searchMaterial')}
                 value={query} onChange={(event) => setQuery(event.target.value)} />
             {loading ? <p className="text-sm">{t('loading')}</p>
-                : failed ? <p role="alert" className="text-sm text-red-700">{t('loadFailed')}</p>
+                : failed ? <p role="alert" className="text-sm text-error">{t('loadFailed')}</p>
                     : result.length === 0 ? <p className="text-sm">{t('noMaterials')}</p>
                         : <ul className="max-h-44 overflow-y-auto">
                             {result.map((item) => <li key={item.id}>
-                                <button type="button" className="flex min-h-10 w-full items-center gap-2 px-2 text-left text-sm hover:bg-gray-50 disabled:opacity-50"
+                                <button type="button" className="flex min-h-10 w-full items-center gap-2 px-2 text-left text-sm hover:bg-accent disabled:opacity-50"
                                     disabled={selected.some((old) => old.id === item.id)} onClick={() => changed([...selected, item])}>
                                     <Plus size={16} className="shrink-0" /><span className="break-all">{item.title}</span>
                                 </button>

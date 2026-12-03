@@ -8,10 +8,10 @@ interface AlertBannerProps {
 
 export default function AlertBanner({ type, message, actionLabel, onAction, onDismiss }: AlertBannerProps) {
     const styles = {
-        info: 'bg-blue-50 border-blue-500 text-blue-900',
-        warning: 'bg-yellow-50 border-yellow-500 text-yellow-900',
-        error: 'bg-red-50 border-red-500 text-red-900',
-        success: 'bg-green-50 border-green-500 text-green-900',
+        info: 'bg-information-soft border-blue-500 text-information',
+        warning: 'bg-warning-soft border-yellow-500 text-warning',
+        error: 'bg-error-soft border-red-500 text-error',
+        success: 'bg-success-soft border-green-500 text-success',
     }
 
     const icons = {
@@ -31,7 +31,7 @@ export default function AlertBanner({ type, message, actionLabel, onAction, onDi
                 {actionLabel && onAction && (
                     <button
                         onClick={onAction}
-                        className="px-4 py-1 bg-white/80 hover:bg-white rounded font-medium text-sm transition-colors"
+                        className="px-4 py-1 bg-card/80 hover:bg-accent rounded font-medium text-sm transition-colors"
                     >
                         {actionLabel}
                     </button>
@@ -39,7 +39,7 @@ export default function AlertBanner({ type, message, actionLabel, onAction, onDi
                 {onDismiss && (
                     <button
                         onClick={onDismiss}
-                        className="p-1 hover:bg-white/50 rounded transition-colors"
+                        className="p-1 hover:bg-accent/50 rounded transition-colors"
                     >
                         ✕
                     </button>

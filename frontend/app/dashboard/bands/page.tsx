@@ -1,6 +1,7 @@
 'use client'
 
 import PrivateImage from '@/components/PrivateImage'
+import { StatTile } from '@/components/ui/workspace'
 import { useTranslations } from 'next-intl'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
@@ -151,8 +152,8 @@ export default function BandsPage() {
     if (loading) {
         return (
             <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4 animate-in fade-in duration-500">
-                <Loader2 className="w-10 h-10 text-primary animate-spin" />
-                <p className="text-xs font-black text-gray-400 uppercase tracking-widest">{t('loadingBands')}</p>
+                <Loader2 className="w-10 h-10 text-primary-text animate-spin" />
+                <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">{t('loadingBands')}</p>
             </div>
         )
     }
@@ -162,17 +163,17 @@ export default function BandsPage() {
             {/* Header */}
             <header className="flex flex-col md:flex-row md:items-end justify-between gap-6 pt-4">
                 <div className="space-y-2">
-                    <h1 className="text-2xl md:text-4xl font-black text-gray-900 tracking-tight flex items-center gap-3">
+                    <h1 className="workspace-title">
                         {t('bandsGroups')}
-                        <div className="bg-primary/10 px-3 py-1 rounded-full text-xs font-black text-primary uppercase tracking-widest">
+                        <div className="bg-primary/10 px-3 py-1 rounded-full text-xs font-black text-primary-text uppercase tracking-widest">
                             {t('activeCount', {count: bands.length})}
                         </div>
                     </h1>
-                    <p className="text-gray-500 font-medium max-w-lg">{t('manageYourBandsRehearsalSchedulesAndStudentGroups')}</p>
+                    <p className="workspace-description">{t('manageYourBandsRehearsalSchedulesAndStudentGroups')}</p>
                 </div>
                 <Button
                     onClick={handleOpenCreate}
-                    className="gap-2 hover:scale-105 shadow-xl shadow-primary/20 transition-all py-6 px-10 font-black uppercase tracking-widest text-[10px]"
+                    className="gap-2 hover:scale-105 shadow-design-raised shadow-primary/20 transition-all py-6 px-10 font-black uppercase tracking-widest text-[10px]"
                 >
                     <Plus className="w-4 h-4" />
                     {t('createNewBand')}
@@ -180,50 +181,41 @@ export default function BandsPage() {
             </header>
 
              {/* Stats */}
-             <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
+             <div className="grid grid-cols-4 gap-2">
                  {[
-                    { label: t('totalBands'), value: bands.length, icon: Music, color: 'blue' },
-                    { label: t('activeMusicians'), value: bands.reduce((acc, b) => acc + (b.members_count || 0), 0), icon: UsersIcon, color: 'emerald' },
+                    { label: t('totalBands'), value: bands.length, icon: Music },
+                    { label: t('activeMusicians'), value: bands.reduce((acc, b) => acc + (b.members_count || 0), 0), icon: UsersIcon },
                     { 
                         label: t('averageGroupSize'), 
                         value: bands.length > 0 ? (bands.reduce((acc, b) => acc + (b.members_count || 0), 0) / bands.length).toFixed(1) : '0', 
-                        icon: Target, 
-                        color: 'purple' 
+                        icon: Target
                     },
-                    { label: t('averageReadiness'), value: '0%', icon: Trophy, color: 'orange' }
-                ].map((stat, i) => (
-                    <div key={i} className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm hover:shadow-md transition-shadow group">
-                         <div className="flex items-center justify-between mb-4">
-                            <div className={`w-10 h-10 bg-${stat.color}-50 rounded-xl flex items-center justify-center text-${stat.color}-600 group-hover:scale-110 transition-transform`}>
-                                <stat.icon className="w-5 h-5" />
-                            </div>
-                        </div>
-                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-1">{stat.label}</p>
-                        <h3 className="text-2xl font-black text-gray-900 tracking-tight uppercase tracking-tighter">{stat.value}</h3>
-                    </div>
+                    { label: t('averageReadiness'), value: '0%', icon: Trophy }
+                ].map(stat => (
+                    <StatTile key={stat.label} label={stat.label} value={stat.value} icon={<stat.icon className="h-4 w-4" aria-hidden="true" />} />
                 ))}
             </div>
 
             {/* Controls */}
-            <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-white p-4 rounded-3xl border border-gray-100 shadow-xl">
+            <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-card p-4 rounded-design-panel border border-border shadow-design-raised">
                  <div className="relative flex-1 w-full max-w-xl">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                     <input
                         type="text"
                         placeholder={t('searchCollectiveIdentityOrAdministration')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-12 pr-4 py-3.5 bg-gray-50 border-transparent focus:bg-white border-2 focus:border-primary rounded-2xl font-bold text-sm text-gray-700 outline-none transition-all"
+                        className="w-full pl-12 pr-4 py-3.5 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all"
                     />
                 </div>
                 <div className="flex items-center gap-3 overflow-x-auto w-full md:w-auto no-scrollbar">
-                     <div className="flex p-1 bg-gray-50 rounded-2xl border border-gray-100">
+                     <div className="flex p-1 bg-muted rounded-design-group border border-border">
                          <Button
                             variant="ghost"
                             size="sm"
                             onClick={() => setViewMode('consolidated')}
-                            className={`px-6 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
-                                viewMode === 'consolidated' ? 'bg-white text-primary shadow-sm' : 'text-gray-400 hover:text-gray-600'
+                            className={`px-6 rounded-design-control text-[10px] font-black uppercase tracking-widest transition-all ${
+                                viewMode === 'consolidated' ? 'bg-card text-primary-text shadow-design' : 'text-muted-foreground hover:text-secondary-foreground'
                             }`}
                         >
                             {t('consolidated')}
@@ -232,8 +224,8 @@ export default function BandsPage() {
                             variant="ghost"
                             size="sm"
                             onClick={() => setViewMode('performance')}
-                            className={`px-6 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${
-                                viewMode === 'performance' ? 'bg-white text-primary shadow-sm' : 'text-gray-400 hover:text-gray-600'
+                            className={`px-6 rounded-design-control text-[10px] font-black uppercase tracking-widest transition-all ${
+                                viewMode === 'performance' ? 'bg-card text-primary-text shadow-design' : 'text-muted-foreground hover:text-secondary-foreground'
                             }`}
                         >
                             {t('performanceMode')}
@@ -247,7 +239,7 @@ export default function BandsPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
                     {filteredBands.length > 0 ? (
                         filteredBands.map((band) => (
-                            <div key={band.id} className="group relative bg-white rounded-[2.5rem] border border-gray-100 p-8 shadow-sm hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 overflow-hidden flex flex-col">
+                            <div key={band.id} className="group relative bg-card rounded-[2.5rem] border border-border p-8 shadow-design hover:shadow-design-raised transition-all duration-500 hover:-translate-y-2 overflow-hidden flex flex-col">
                                 {/* Decorative Elements */}
                                 <div className="absolute top-0 right-0 w-48 h-48 bg-primary/[0.03] rounded-full translate-x-1/2 -translate-y-1/2 group-hover:scale-110 transition-transform duration-1000" />
                                 
@@ -255,22 +247,22 @@ export default function BandsPage() {
                                     <div className="flex items-start justify-between">
                                         <div className="relative">
                                             {band.photo ? (
-                                                <div className="w-20 h-20 rounded-2xl overflow-hidden border-4 border-white shadow-xl group-hover:scale-110 transition-transform duration-500 bg-gray-50">
+                                                <div className="w-20 h-20 rounded-design-group overflow-hidden border-4 border-white shadow-design-raised group-hover:scale-110 transition-transform duration-500 bg-muted">
                                                     <PrivateImage src={band.photo} alt={band.name} className="w-full h-full object-cover" />
                                                 </div>
                                             ) : (
-                                                <div className="w-20 h-20 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-xl group-hover:rotate-6 transition-transform border-4 border-white">
+                                                <div className="w-20 h-20 bg-primary rounded-design-group flex items-center justify-center shadow-design-raised group-hover:rotate-6 transition-transform border-4 border-white">
                                                     <Music className="w-10 h-10 text-white" />
                                                 </div>
                                             )}
                                         </div>
                                         <div className="flex flex-col items-end gap-2">
-                                            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-50 rounded-full border border-gray-100 group-hover:bg-primary/5 group-hover:border-primary/20 transition-colors">
-                                                <UsersIcon className="w-3.5 h-3.5 text-gray-400 group-hover:text-primary transition-colors" />
-                                                <span className="text-[10px] font-black text-gray-600 group-hover:text-primary transition-colors">{t('membersCount', {count: band.members_count || 0})}</span>
+                                            <div className="flex items-center gap-1.5 px-3 py-1.5 bg-muted rounded-full border border-border group-hover:bg-primary/5 group-hover:border-primary/20 transition-colors">
+                                                <UsersIcon className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary-text transition-colors" />
+                                                <span className="text-[10px] font-black text-secondary-foreground group-hover:text-primary-text transition-colors">{t('membersCount', {count: band.members_count || 0})}</span>
                                             </div>
                                             {band.genre && (
-                                                <span className="px-3 py-1 bg-white shadow-sm text-primary text-[10px] font-black uppercase tracking-widest rounded-lg border border-primary/20">
+                                                <span className="px-3 py-1 bg-card shadow-design text-primary-text text-[10px] font-black uppercase tracking-widest rounded-design-control border border-primary/20">
                                                     {band.genre}
                                                 </span>
                                             )}
@@ -278,18 +270,18 @@ export default function BandsPage() {
                                     </div>
 
                                     <div className="space-y-1">
-                                        <h3 className="text-2xl font-black text-gray-900 tracking-tight uppercase group-hover:text-primary transition-colors leading-tight">
+                                        <h3 className="text-2xl font-black text-foreground tracking-tight uppercase group-hover:text-primary-text transition-colors leading-tight">
                                             {band.name}
                                         </h3>
-                                        <p className="flex items-center gap-2 text-[10px] font-black text-gray-400 uppercase tracking-widest">
+                                        <p className="flex items-center gap-2 text-[10px] font-black text-muted-foreground uppercase tracking-widest">
                                             <Mail className="w-3.5 h-3.5" />
                                             {band.billing_email}
                                         </p>
                                     </div>
 
-                                    <div className="bg-gray-50/50 rounded-2xl p-5 border border-gray-100 min-h-[90px] flex flex-col justify-center">
+                                    <div className="bg-muted/50 rounded-design-group p-5 border border-border min-h-[90px] flex flex-col justify-center">
                                         {band.notes ? (
-                                            <p className="text-xs font-bold text-gray-500 italic leading-relaxed line-clamp-3">
+                                            <p className="text-xs font-bold text-muted-foreground italic leading-relaxed line-clamp-3">
                                                 "{band.notes}"
                                             </p>
                                         ) : (
@@ -301,24 +293,24 @@ export default function BandsPage() {
                                     </div>
                                 </div>
 
-                                <div className="flex items-center gap-3 pt-8 mt-4 border-t border-gray-50 relative z-10">
+                                <div className="flex items-center gap-3 pt-8 mt-4 border-t border-border relative z-10">
                                     <Button
                                         onClick={() => router.push(`/dashboard/bands/${band.id}`)}
-                                        className="flex-1 rounded-2xl font-black uppercase tracking-widest text-[10px] py-6 shadow-lg shadow-primary/10"
+                                        className="flex-1 rounded-design-group font-black uppercase tracking-widest text-[10px] py-6 shadow-design-raised shadow-primary/10"
                                     >
                                         <ChevronRight className="w-4 h-4 mr-2" />
                                         {t('viewDetails')}
                                     </Button>
                                     <Button
                                         onClick={() => handleOpenEdit(band)}
-                                        className="p-4 rounded-2xl text-gray-600 hover:text-primary hover:bg-primary/5 transition-all py-6 h-auto"
+                                        className="p-4 rounded-design-group text-secondary-foreground hover:text-primary-text hover:bg-primary/5 transition-all py-6 h-auto"
                                     >
                                         <Edit className="w-5 h-5" />
                                     </Button>
                                     <Button
                                         variant="ghost"
                                         onClick={() => handleDeleteBand(band)}
-                                        className="p-4 rounded-2xl text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all py-6 h-auto"
+                                        className="p-4 rounded-design-group text-muted-foreground hover:text-error hover:bg-error-soft transition-all py-6 h-auto"
                                     >
                                         <Trash2 className="w-5 h-5" />
                                     </Button>
@@ -328,16 +320,16 @@ export default function BandsPage() {
                     ) : (
                         <div className="col-span-full py-24 text-center">
                             <div className="flex flex-col items-center gap-8">
-                                <div className="w-32 h-32 bg-gray-50 rounded-[3rem] flex items-center justify-center border-2 border-dashed border-gray-200 shadow-inner">
+                                <div className="w-32 h-32 bg-muted rounded-[3rem] flex items-center justify-center border-2 border-dashed border-border shadow-inner">
                                     <Music className="w-16 h-16 text-gray-200" />
                                 </div>
                                 <div className="space-y-2">
-                                    <h3 className="text-3xl font-black text-gray-900 uppercase tracking-tighter">{t('noBandsFound')}</h3>
-                                    <p className="text-gray-400 font-medium max-w-sm mx-auto leading-relaxed">{t('noBandsMatchYourSearchOrExistInTheStudioYet')}</p>
+                                    <h3 className="text-3xl font-black text-foreground uppercase tracking-tighter">{t('noBandsFound')}</h3>
+                                    <p className="text-muted-foreground font-medium max-w-sm mx-auto leading-relaxed">{t('noBandsMatchYourSearchOrExistInTheStudioYet')}</p>
                                 </div>
                                 <Button
                                     onClick={handleOpenCreate}
-                                    className="px-10 py-7 rounded-2xl shadow-xl shadow-primary/20 transition-all font-black uppercase tracking-widest text-[10px]"
+                                    className="px-10 py-7 rounded-design-group shadow-design-raised shadow-primary/20 transition-all font-black uppercase tracking-widest text-[10px]"
                                 >
                                     <Plus className="w-5 h-5 mr-1" />
                                     {t('createFirstBand')}
@@ -347,38 +339,38 @@ export default function BandsPage() {
                     )}
                 </div>
             ) : (
-                <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-2xl overflow-hidden">
+                <div className="bg-card rounded-[2.5rem] border border-border shadow-design-raised overflow-hidden">
                     <div className="overflow-x-auto custom-scrollbar">
                         <table className="w-full border-separate border-spacing-0">
-                            <thead className="bg-gray-50/50">
+                            <thead className="bg-muted/50">
                                 <tr>
-                                    <th className="px-8 py-6 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">{t('collectiveIdentity')}</th>
-                                    <th className="px-8 py-6 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">{t('ensembleSize')}</th>
-                                    <th className="px-8 py-6 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">{t('administrativeContact')}</th>
-                                    <th className="px-8 py-6 text-left text-[10px] font-black text-gray-400 uppercase tracking-widest">{t('readiness')}</th>
-                                    <th className="px-8 py-6 text-right text-[10px] font-black text-gray-400 uppercase tracking-widest">{t('management')}</th>
+                                    <th className="px-8 py-6 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('collectiveIdentity')}</th>
+                                    <th className="px-8 py-6 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('ensembleSize')}</th>
+                                    <th className="px-8 py-6 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('administrativeContact')}</th>
+                                    <th className="px-8 py-6 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('readiness')}</th>
+                                    <th className="px-8 py-6 text-right text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('management')}</th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-gray-50">
+                            <tbody className="divide-y divide-border">
                                 {filteredBands.length > 0 ? (
                                     filteredBands.map((band) => (
-                                        <tr key={band.id} className="hover:bg-gray-50/50 transition-all group">
+                                        <tr key={band.id} className="hover:bg-accent/50 transition-all group">
                                             <td className="px-8 py-6">
                                                 <div className="flex items-center gap-5">
                                                     <div className="relative">
                                                         {band.photo ? (
-                                                            <div className="w-14 h-14 rounded-xl overflow-hidden border-2 border-white shadow-md bg-gray-50">
+                                                            <div className="w-14 h-14 rounded-design-control overflow-hidden border-2 border-white shadow-design bg-muted">
                                                                 <PrivateImage src={band.photo} alt={band.name} className="w-full h-full object-cover" />
                                                             </div>
                                                         ) : (
-                                                            <div className="w-14 h-14 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center shadow-md border-2 border-white">
+                                                            <div className="w-14 h-14 bg-primary rounded-design-control flex items-center justify-center shadow-design border-2 border-white">
                                                                 <Music className="w-6 h-6 text-white" />
                                                             </div>
                                                         )}
                                                     </div>
                                                     <div>
-                                                        <div className="text-sm font-black text-gray-900 tracking-tight uppercase tracking-tighter group-hover:text-primary transition-colors">{band.name}</div>
-                                                        <div className="text-[10px] text-gray-400 font-black uppercase tracking-widest">{band.genre || t('variousGenres')}</div>
+                                                        <div className="text-sm font-black text-foreground tracking-tight uppercase tracking-tighter group-hover:text-primary-text transition-colors">{band.name}</div>
+                                                        <div className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">{band.genre || t('variousGenres')}</div>
                                                     </div>
                                                 </div>
                                             </td>
@@ -387,22 +379,22 @@ export default function BandsPage() {
                                                     <div className="w-2.5 h-2.5 rounded-full bg-primary/20 flex items-center justify-center">
                                                         <div className="w-1 h-1 rounded-full bg-primary" />
                                                     </div>
-                                                    <span className="text-xs font-black text-gray-600 uppercase tracking-widest">{t('activeMembersCount', {count: band.members_count || 0})}</span>
+                                                    <span className="text-xs font-black text-secondary-foreground uppercase tracking-widest">{t('activeMembersCount', {count: band.members_count || 0})}</span>
                                                 </div>
                                             </td>
                                             <td className="px-8 py-6">
                                                 <div className="flex flex-col gap-1">
-                                                    <span className="text-sm font-bold text-gray-600">{band.billing_email}</span>
+                                                    <span className="text-sm font-bold text-secondary-foreground">{band.billing_email}</span>
                                                     <span className="text-[9px] font-black text-gray-300 uppercase tracking-widest">{t('electronicBillingEnabled')}</span>
                                                 </div>
                                             </td>
                                             <td className="px-8 py-6">
                                                 <div className="flex flex-col gap-2 max-w-[120px]">
                                                     <div className="flex justify-between items-end">
-                                                        <span className="text-[9px] font-black text-gray-400 uppercase tracking-widest">{t('ready')}</span>
-                                                        <span className="text-[10px] font-black text-primary">0%</span>
+                                                        <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">{t('ready')}</span>
+                                                        <span className="text-[10px] font-black text-primary-text">0%</span>
                                                     </div>
-                                                    <div className="h-1.5 w-full bg-gray-100 rounded-full overflow-hidden">
+                                                    <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
                                                         <div className="h-full bg-primary rounded-full w-[0%]" />
                                                     </div>
                                                 </div>
@@ -413,7 +405,7 @@ export default function BandsPage() {
                                                         variant="ghost"
                                                         size="sm"
                                                         onClick={() => router.push(`/dashboard/bands/${band.id}`)}
-                                                        className="px-4 rounded-xl text-[10px] font-black uppercase tracking-widest text-gray-400 hover:text-primary hover:bg-primary/5 transition-all"
+                                                        className="px-4 rounded-design-control text-[10px] font-black uppercase tracking-widest text-muted-foreground hover:text-primary-text hover:bg-primary/5 transition-all"
                                                     >
                                                         {t('details')}
                                                     </Button>
@@ -421,7 +413,7 @@ export default function BandsPage() {
                                                         variant="ghost"
                                                         size="sm"
                                                         onClick={() => handleOpenEdit(band)}
-                                                        className="p-2 rounded-lg text-gray-300 hover:text-gray-600 hover:bg-gray-100"
+                                                        className="p-2 rounded-design-control text-gray-300 hover:text-secondary-foreground hover:bg-accent"
                                                     >
                                                         <Edit className="w-4 h-4" />
                                                     </Button>
@@ -432,7 +424,7 @@ export default function BandsPage() {
                                 ) : (
                                     <tr>
                                         <td colSpan={5} className="px-8 py-20 text-center">
-                                            <p className="text-xs font-black text-gray-400 uppercase tracking-widest">{t('noMatchingEnsemblesFound')}</p>
+                                            <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">{t('noMatchingEnsemblesFound')}</p>
                                         </td>
                                     </tr>
                                 )}
@@ -453,45 +445,45 @@ export default function BandsPage() {
                     <form id="band-configuration-form" onSubmit={handleSubmit} className="space-y-10">
                          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                              <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{t('bandName')}</label>
+                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('bandName')}</label>
                                 <input
                                     type="text"
                                     required
                                     value={formData.name}
                                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                    className="w-full px-6 py-4 bg-gray-50 border-transparent border-2 focus:border-primary focus:bg-white rounded-2xl outline-none font-bold text-gray-900 transition-all"
+                                    className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-foreground transition-all"
                                     placeholder={t('eGSkylineJazzCollective')}
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{t('genre')}</label>
+                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('genre')}</label>
                                 <input
                                     type="text"
                                     value={formData.genre}
                                     onChange={(e) => setFormData({ ...formData, genre: e.target.value })}
-                                    className="w-full px-6 py-4 bg-gray-50 border-transparent border-2 focus:border-primary focus:bg-white rounded-2xl outline-none font-bold text-gray-900 transition-all"
+                                    className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-foreground transition-all"
                                     placeholder={t('eGContemporaryFusion')}
                                 />
                             </div>
                         </div>
 
                         <div className="space-y-4">
-                            <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest flex items-center gap-2">
+                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
                                 <Camera className="w-3.5 h-3.5" />
                                 {t('visualIdentityPhoto')}
                             </label>
-                            <div className="group relative w-full h-48 bg-gray-50 border-2 border-dashed border-gray-200 rounded-[2rem] overflow-hidden hover:border-primary hover:bg-gray-100 transition-all cursor-pointer">
+                            <div className="group relative w-full h-48 bg-muted border-2 border-dashed border-border rounded-design-panel overflow-hidden hover:border-primary hover:bg-accent transition-all cursor-pointer">
                                 {formData.photoPreview ? (
                                     <>
                                         <PrivateImage src={formData.photoPreview} className="w-full h-full object-cover" alt="Band Preview" />
-                                        <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-500">
+                                        <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center touch-visible opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-all duration-500">
                                             <Camera className="w-10 h-10 text-white mb-2" />
                                             <span className="text-[10px] font-black text-white uppercase tracking-widest">{t('changePhoto')}</span>
                                         </div>
                                     </>
                                 ) : (
-                                    <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-400 gap-3">
-                                        <div className="w-16 h-16 bg-white rounded-2xl shadow-sm flex items-center justify-center group-hover:scale-110 group-hover:text-primary transition-all">
+                                    <div className="absolute inset-0 flex flex-col items-center justify-center text-muted-foreground gap-3">
+                                        <div className="w-16 h-16 bg-card rounded-design-group shadow-design flex items-center justify-center group-hover:scale-110 group-hover:text-primary-text transition-all">
                                             <Plus className="w-8 h-8" />
                                         </div>
                                         <span className="text-[10px] font-black uppercase tracking-widest">{t('uploadPhoto')}</span>
@@ -517,23 +509,23 @@ export default function BandsPage() {
 
                         <div className="p-8 bg-primary/[0.03] rounded-[2.5rem] border border-primary/10 space-y-6">
                             <div className="flex items-center justify-between">
-                                <h3 className="text-xs font-black text-primary uppercase tracking-[0.2em] flex items-center gap-2">
+                                <h3 className="text-xs font-black text-primary-text uppercase tracking-[0.2em] flex items-center gap-2">
                                     <Target className="w-4 h-4" />
                                     {t('bandMembers')}
                                 </h3>
-                                <span className="px-3 py-1 bg-white shadow-sm text-primary text-[10px] font-black uppercase tracking-widest rounded-full border border-primary/20">
+                                <span className="px-3 py-1 bg-card shadow-design text-primary-text text-[10px] font-black uppercase tracking-widest rounded-full border border-primary/20">
                                     {formData.member_ids.length} MEMBERS
                                 </span>
                             </div>
 
                             <div className="relative">
-                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                                 <input
                                     type="text"
                                     placeholder={t('searchStudents')}
                                     value={studentSearchTerm}
                                     onChange={(e) => setStudentSearchTerm(e.target.value)}
-                                    className="w-full pl-12 pr-6 py-4 bg-white border-transparent focus:border-primary border-2 rounded-2xl font-bold text-gray-700 outline-none transition-all"
+                                    className="w-full pl-12 pr-6 py-4 bg-card border-transparent focus:border-primary border-2 rounded-design-group font-bold text-secondary-foreground outline-none transition-all"
                                 />
                             </div>
 
@@ -557,22 +549,22 @@ export default function BandsPage() {
                                                         : [...formData.member_ids, studentId]
                                                     setFormData({ ...formData, member_ids: newMembers })
                                                 }}
-                                                className={`flex items-center justify-between p-4 rounded-2xl transition-all group ${isSelected
-                                                    ? 'bg-primary text-white shadow-xl scale-[1.02]'
-                                                    : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-100 shadow-sm'
+                                                className={`flex items-center justify-between p-4 rounded-design-group transition-all group ${isSelected
+                                                    ? 'bg-primary text-primary-foreground shadow-design-raised scale-[1.02]'
+                                                    : 'bg-card text-secondary-foreground hover:bg-accent border border-border shadow-design'
                                                     }`}
                                             >
                                                 <div className="flex items-center gap-4">
-                                                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center font-black text-xs ${isSelected ? 'bg-white/20' : 'bg-gray-50'}`}>
+                                                    <div className={`w-12 h-12 rounded-design-control flex items-center justify-center font-black text-xs ${isSelected ? 'bg-card/20' : 'bg-muted'}`}>
                                                         {student.first_name?.[0]}{student.last_name?.[0]}
                                                     </div>
                                                     <div className="text-left">
                                                         <div className="text-xs font-black uppercase tracking-tighter leading-none mb-1">{student.first_name} {student.last_name}</div>
-                                                        <div className={`text-[10px] font-bold uppercase tracking-widest ${isSelected ? 'text-white/70' : 'text-gray-400'}`}>{student.student_profile?.instrument || t('unassigned')}</div>
+                                                        <div className={`text-[10px] font-bold uppercase tracking-widest ${isSelected ? 'text-white/70' : 'text-muted-foreground'}`}>{student.student_profile?.instrument || t('unassigned')}</div>
                                                     </div>
                                                 </div>
-                                                <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${isSelected ? 'bg-white/20' : 'bg-gray-50 group-hover:bg-primary/10'}`}>
-                                                    {isSelected ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4 text-gray-400 group-hover:text-primary" />}
+                                                <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${isSelected ? 'bg-card/20' : 'bg-muted group-hover:bg-primary/10'}`}>
+                                                    {isSelected ? <Check className="w-4 h-4" /> : <Plus className="w-4 h-4 text-muted-foreground group-hover:text-primary-text" />}
                                                 </div>
                                             </button>
                                         )
@@ -582,23 +574,23 @@ export default function BandsPage() {
 
                         <div className="grid grid-cols-1 gap-8">
                              <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{t('billingEmail')}</label>
+                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('billingEmail')}</label>
                                 <input
                                     type="email"
                                     required
                                     value={formData.billing_email}
                                     onChange={(e) => setFormData({ ...formData, billing_email: e.target.value })}
-                                    className="w-full px-6 py-4 bg-gray-50 border-transparent border-2 focus:border-primary focus:bg-white rounded-2xl outline-none font-bold text-gray-900 transition-all"
+                                    className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-foreground transition-all"
                                     placeholder="billing@band.com"
                                 />
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-gray-400 uppercase tracking-widest">{t('notes')}</label>
+                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('notes')}</label>
                                 <textarea
                                     value={formData.notes}
                                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                                    className="w-full px-6 py-4 bg-gray-50 border-transparent border-2 focus:border-primary focus:bg-white rounded-2xl outline-none font-bold text-gray-900 transition-all min-h-[120px] resize-none"
+                                    className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-foreground transition-all min-h-[120px] resize-none"
                                     placeholder={t('addRehearsalNotesGoalsOrMission')}
                                 />
                             </div>

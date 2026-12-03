@@ -189,6 +189,7 @@ export function designVariables(palette: DesignPalette, mode: DesignMode, primar
         '--dashboard-sidebar-muted': mix(palette.navigationText, palette.navigation, 0.23),
         '--dashboard-sidebar-hover': mix(palette.navigation, palette.navigationText, 0.11),
         '--dashboard-sidebar-badge': mix(palette.navigation, palette.navigationActive, 0.2),
+        '--design-calendar-chrome': mode === 'light' && palette.raised === light.raised ? '#e2e8f0' : palette.raised,
         '--dashboard-shell-background': palette.page,
     }
 }

@@ -84,8 +84,8 @@ export default function BoardCategoryEditor({ student, category, saved, close }:
                     <option value="shared">{t('sharedCategory')}</option><option value="staff">{t('privateCategory')}</option>
                 </select>
             </label>
-            {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
-            {confirm && <p role="alert" className="rounded-lg bg-amber-50 p-2 text-sm text-amber-900">{t('confirmDeleteCategory')}</p>}
+            {error && <p role="alert" className="text-sm text-error">{error}</p>}
+            {confirm && <p role="alert" className="rounded-design-control bg-warning-soft p-2 text-sm text-warning">{t('confirmDeleteCategory')}</p>}
             <div className="flex flex-wrap justify-end gap-2">
                 {category && !category.key && <button type="button" className={`${button} mr-auto`} disabled={busy}
                     onClick={remove}>{t(confirm ? 'archiveAndDeleteCategory' : 'deleteCategory')}</button>}

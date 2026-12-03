@@ -4,14 +4,14 @@ import { motion } from 'framer-motion'
 
 export function MetricCardSkeleton() {
   return (
-    <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+    <div className="bg-card rounded-design-group p-6 border border-border shadow-design">
       <div className="animate-pulse space-y-4">
         <div className="flex items-center justify-between">
-          <div className="h-4 bg-gray-200 rounded w-24"></div>
-          <div className="h-8 w-8 bg-gray-200 rounded-lg"></div>
+          <div className="h-4 bg-accent rounded w-24"></div>
+          <div className="h-8 w-8 bg-accent rounded-design-control"></div>
         </div>
-        <div className="h-8 bg-gray-200 rounded w-20"></div>
-        <div className="h-3 bg-gray-200 rounded w-16"></div>
+        <div className="h-8 bg-accent rounded w-20"></div>
+        <div className="h-3 bg-accent rounded w-16"></div>
       </div>
     </div>
   )
@@ -19,10 +19,10 @@ export function MetricCardSkeleton() {
 
 export function ChartCardSkeleton() {
   return (
-    <div className="bg-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+    <div className="bg-card rounded-design-group p-6 border border-border shadow-design">
       <div className="animate-pulse space-y-4">
-        <div className="h-6 bg-gray-200 rounded w-32"></div>
-        <div className="h-64 bg-gray-100 rounded-xl"></div>
+        <div className="h-6 bg-accent rounded w-32"></div>
+        <div className="h-64 bg-muted rounded-design-control"></div>
       </div>
     </div>
   )
@@ -63,10 +63,10 @@ export function Skeleton({
   height,
   animation = 'pulse'
 }: SkeletonProps) {
-  const baseClasses = 'bg-gray-200'
+  const baseClasses = 'bg-accent'
   const variantClasses = {
     text: 'rounded h-4',
-    rectangular: 'rounded-lg',
+    rectangular: 'rounded-design-control',
     circular: 'rounded-full'
   }
 

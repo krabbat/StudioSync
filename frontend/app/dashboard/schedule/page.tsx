@@ -80,7 +80,7 @@ interface ExternalEvent {
 // One hour always occupies exactly 84px in the weekly timetable.
 // The labels and appointment offsets must use this same scale.
 const WEEK_HOUR_HEIGHT = 84;
-const WEEK_CHROME_COLOR = "#e2e8f0";
+const WEEK_CHROME_COLOR = "var(--design-calendar-chrome, #e2e8f0)";
 const participantNames = (lesson:any) => (lesson.group_participants||[]).map((p:{first_name?:string;name:string})=>p.first_name||p.name).filter(Boolean).join(", ");
 
 export default function SchedulePage() {
@@ -478,18 +478,17 @@ export default function SchedulePage() {
 
   // Color Helpers
   const getColorForString = (str: string) => {
-    if (!str) return { bg: '#f3f4f6', border: '#9ca3af', text: '#374151', textDark: '#111827', textLight: '#4b5563' };
     let hash = 0;
     for (let i = 0; i < str.length; i++) {
       hash = str.charCodeAt(i) + ((hash << 5) - hash);
     }
     const hue = Math.abs(hash % 360);
     return {
-      bg: `hsl(${hue}, 85%, 95%)`,
+      bg: `color-mix(in srgb, hsl(${hue}, 85%, 55%) 13%, hsl(var(--card)))`,
       border: `hsl(${hue}, 80%, 45%)`,
-      text: `hsl(${hue}, 85%, 25%)`,
-      textDark: `hsl(${hue}, 85%, 20%)`,
-      textLight: `hsl(${hue}, 80%, 35%)`,
+      text: "hsl(var(--card-foreground))",
+      textDark: "hsl(var(--card-foreground))",
+      textLight: "hsl(var(--muted-foreground))",
     };
   };
 
@@ -780,8 +779,8 @@ export default function SchedulePage() {
   if (lessonsLoading) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] space-y-4 animate-in fade-in duration-500">
-        <Loader2 className="w-10 h-10 text-primary animate-spin" />
-        <p className="text-xs font-bold text-gray-400 uppercase tracking-widest">
+        <Loader2 className="w-10 h-10 text-primary-text animate-spin" />
+        <p className="text-xs font-bold text-muted-foreground uppercase tracking-widest">
           {tr('synchronizingSchedule')}
         </p>
       </div>
@@ -900,61 +899,61 @@ export default function SchedulePage() {
 
       <section className="schedule-viewport flex flex-col gap-3 min-w-0">
       {/* Period Navigation */}
-      <div className="grid grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 bg-white px-2 sm:px-4 py-1 rounded-2xl border border-gray-100 shadow-sm no-print shrink-0">
+      <div className="grid grid-cols-2 lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1 bg-card px-2 sm:px-4 py-1 rounded-design-group border border-border shadow-design no-print shrink-0">
         <div className="flex items-center gap-2 col-start-1 row-start-2 lg:row-start-1">
-          <Button variant="ghost" size="icon" onClick={previousPeriod} className="text-gray-600">
+          <Button variant="ghost" size="icon" onClick={previousPeriod} className="text-secondary-foreground">
           <ChevronLeft className="w-6 h-6" />
         </Button>
-          <div className="flex bg-gray-100 p-1 rounded-xl w-fit shrink-0">
+          <div className="flex bg-muted p-1 rounded-design-control w-fit shrink-0">
           <button
             onClick={() => setViewMode("week")}
-            className={`px-3 sm:px-4 py-1.5 rounded-lg text-sm font-bold transition-all ${viewMode === "week" ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"}`}
+            className={`px-3 sm:px-4 py-1.5 rounded-design-control text-sm font-bold transition-all ${viewMode === "week" ? "bg-card text-foreground shadow-design" : "text-muted-foreground hover:text-secondary-foreground"}`}
           >
             {tr('week')}
           </button>
           <button
             onClick={() => setViewMode("month")}
-            className={`px-3 sm:px-4 py-1.5 rounded-lg text-sm font-bold transition-all ${viewMode === "month" ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"}`}
+            className={`px-3 sm:px-4 py-1.5 rounded-design-control text-sm font-bold transition-all ${viewMode === "month" ? "bg-card text-foreground shadow-design" : "text-muted-foreground hover:text-secondary-foreground"}`}
           >
             {tr('month')}
           </button>
         </div>
         </div>
         <div className="col-span-2 lg:col-span-1 col-start-1 lg:col-start-2 row-start-1 justify-self-center"><div className="text-center">
-          <h2 className="text-lg sm:text-xl leading-tight font-black text-gray-900 tracking-tight">
+          <h2 className="text-lg sm:text-xl leading-tight font-black text-foreground tracking-tight">
             {new Intl.DateTimeFormat(locale, {month: "long", year: "numeric"}).format(viewMode === "week" ? weekStart : monthStart)}
           </h2>
           {viewMode === "week" && (
-            <p className="text-xs leading-tight font-bold text-gray-400 uppercase tracking-widest">
+            <p className="text-xs leading-tight font-bold text-muted-foreground uppercase tracking-widest">
               {new Intl.DateTimeFormat(locale, {day: "numeric", month: "short"}).format(weekStart)} — {new Intl.DateTimeFormat(locale, {day: "numeric", month: "short"}).format(addDays(weekStart, 6))}
             </p>
           )}
         </div></div>
         <div className="flex items-center justify-end gap-2 col-start-2 lg:col-start-3 row-start-2 lg:row-start-1">
           <div className="flex justify-end items-center gap-2 min-w-0">
-          <span className="text-xs font-bold text-gray-400 uppercase tracking-widest hidden lg:inline">{tr('colorBy')}</span>
-          <div className="flex bg-gray-100 p-1 rounded-xl w-fit">
+          <span className="text-xs font-bold text-muted-foreground uppercase tracking-widest hidden lg:inline">{tr('colorBy')}</span>
+          <div className="flex bg-muted p-1 rounded-design-control w-fit">
             <button
               onClick={() => setColorMode("status")}
-              className={`px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${colorMode === "status" ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"}`}
+              className={`px-2 sm:px-3 py-1.5 rounded-design-control text-xs font-bold transition-all ${colorMode === "status" ? "bg-card text-foreground shadow-design" : "text-muted-foreground hover:text-secondary-foreground"}`}
             >
               {tr('status')}
             </button>
             <button
               onClick={() => setColorMode("student")}
-              className={`px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${colorMode === "student" ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"}`}
+              className={`px-2 sm:px-3 py-1.5 rounded-design-control text-xs font-bold transition-all ${colorMode === "student" ? "bg-card text-foreground shadow-design" : "text-muted-foreground hover:text-secondary-foreground"}`}
             >
               {tr('student')}
             </button>
             <button
               onClick={() => setColorMode("instrument")}
-              className={`px-2 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${colorMode === "instrument" ? "bg-white text-gray-900 shadow-sm" : "text-gray-500 hover:text-gray-700"}`}
+              className={`px-2 sm:px-3 py-1.5 rounded-design-control text-xs font-bold transition-all ${colorMode === "instrument" ? "bg-card text-foreground shadow-design" : "text-muted-foreground hover:text-secondary-foreground"}`}
             >
               {tr('instrument')}
             </button>
           </div>
         </div>
-          <Button variant="ghost" size="icon" onClick={nextPeriod} className="text-gray-600">
+          <Button variant="ghost" size="icon" onClick={nextPeriod} className="text-secondary-foreground">
           <ChevronRight className="w-6 h-6" />
         </Button>
         </div>
@@ -962,7 +961,7 @@ export default function SchedulePage() {
 
       {/* Print Header */}
       <div className="hidden print:block text-center mb-6">
-        <h2 className="text-2xl font-bold text-gray-900">
+        <h2 className="text-2xl font-bold text-foreground">
           {viewMode === "week"
             ? tr("printWeekTitle", {from: new Intl.DateTimeFormat(locale, {day: "numeric", month: "long"}).format(weekStart), to: new Intl.DateTimeFormat(locale, {day: "numeric", month: "long", year: "numeric"}).format(addDays(weekStart, 6))})
             : tr("printMonthTitle", {month: new Intl.DateTimeFormat(locale, {month: "long", year: "numeric"}).format(monthStart)})}
@@ -970,7 +969,7 @@ export default function SchedulePage() {
       </div>
 
       {/* Schedule Grid */}
-      <div className="bg-white rounded-[2rem] border border-gray-100 shadow-xl overflow-hidden print-full-width flex flex-col w-full min-w-0 flex-1 min-h-[180px]">
+      <div className="bg-card rounded-design-panel border border-border shadow-design-raised overflow-hidden print-full-width flex flex-col w-full min-w-0 flex-1 min-h-[180px]">
         <div key={viewMode}
           ref={calendarScrollRef}
           onScroll={handleCalendarScroll}
@@ -986,24 +985,24 @@ export default function SchedulePage() {
                  <col className="w-[52px] sm:w-[72px]" />
                  {weekDays.map((day) => <col key={day.toISOString()} />)}
                </colgroup>
-              <thead className="bg-slate-200 sticky top-0 z-40" style={{ backgroundColor: WEEK_CHROME_COLOR }}>
+              <thead className="bg-accent sticky top-0 z-40" style={{ backgroundColor: WEEK_CHROME_COLOR }}>
                 <tr>
-                  <th className="px-1 h-14 py-1 align-middle text-center text-[9px] sm:text-[10px] font-black text-gray-500 uppercase tracking-widest z-30 bg-slate-200 border-r border-b border-slate-300/60" style={{ backgroundColor: WEEK_CHROME_COLOR }}>
+                  <th className="px-1 h-14 py-1 align-middle text-center text-[9px] sm:text-[10px] font-black text-muted-foreground uppercase tracking-widest z-30 bg-accent border-r border-b border-input/60" style={{ backgroundColor: WEEK_CHROME_COLOR }}>
                     {tr('time')}
                   </th>
                   {weekDays.map((day, idx) => (
                     <th
                       key={idx}
-                      className={`px-1 h-14 py-1 align-middle text-center bg-slate-200 border-b border-slate-300/60 ${idx < 6 ? "border-r border-slate-300/60" : ""}`}
+                      className={`px-1 h-14 py-1 align-middle text-center bg-accent border-b border-input/60 ${idx < 6 ? "border-r border-input/60" : ""}`}
                       style={{ backgroundColor: WEEK_CHROME_COLOR }}
                     >
                       <div
-                        className={`text-[9px] sm:text-[10px] font-black uppercase tracking-widest leading-tight ${isSameDay(day, new Date()) ? "text-primary" : "text-gray-400"}`}
+                        className={`text-[9px] sm:text-[10px] font-black uppercase tracking-widest leading-tight ${isSameDay(day, new Date()) ? "text-primary-text" : "text-muted-foreground"}`}
                       >
                         {new Intl.DateTimeFormat(locale, {weekday: "short"}).format(day)}
                       </div>
                       <div
-                        className={`text-lg sm:text-xl leading-tight font-black ${isSameDay(day, new Date()) ? "text-primary" : "text-gray-900"}`}
+                        className={`text-lg sm:text-xl leading-tight font-black ${isSameDay(day, new Date()) ? "text-primary-text" : "text-foreground"}`}
                       >
                         {format(day, "d")}
                       </div>
@@ -1011,16 +1010,16 @@ export default function SchedulePage() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-50">
+              <tbody className="divide-y divide-border">
                 {timeSlots.map((hour) => (
-                  <tr key={hour} className={`group h-[84px] ${hour % 2 === 0 ? "bg-slate-100/80" : "bg-white"}`}>
-                    <td className="h-[84px] p-0 text-xs font-bold text-gray-500 border-r border-slate-300/60 bg-slate-200 z-10 text-center align-top" style={{ backgroundColor: WEEK_CHROME_COLOR }}>
+                  <tr key={hour} className={`group h-[84px] ${hour % 2 === 0 ? "bg-muted/80" : "bg-card"}`}>
+                    <td className="h-[84px] p-0 text-xs font-bold text-muted-foreground border-r border-input/60 bg-accent z-10 text-center align-top" style={{ backgroundColor: WEEK_CHROME_COLOR }}>
                       <div className="relative h-[84px]">
                         <span className={`absolute inset-x-0 top-1 ${showNowLine && ((hour === nowHour && nowOffset < 22) || (hour === nowHour + 1 && nowOffset > WEEK_HOUR_HEIGHT - 12)) ? "invisible" : ""}`}>{formatGridHour(hour)}</span>
                         {showNowLine && hour === nowHour && (
                           <>
-                            <div ref={nowLineRef} aria-hidden="true" className="no-print pointer-events-none absolute left-0 -right-px z-30 h-px bg-red-600/35" style={{ top: nowOffset }} />
-                            <span className="no-print pointer-events-none absolute left-1 z-30 -translate-y-1/2 px-0.5 text-[10px] font-normal leading-none tabular-nums text-[#b75a5a]" style={{ backgroundColor: WEEK_CHROME_COLOR, top: hour === businessStart ? Math.max(8, nowOffset) : nowOffset }}>{nowLabel}</span>
+                            <div ref={nowLineRef} aria-hidden="true" className="no-print pointer-events-none absolute left-0 -right-px z-30 h-px bg-error/40" style={{ top: nowOffset }} />
+                            <span className="no-print pointer-events-none absolute left-1 z-30 -translate-y-1/2 px-0.5 text-[10px] font-normal leading-none tabular-nums text-error" style={{ backgroundColor: WEEK_CHROME_COLOR, top: hour === businessStart ? Math.max(8, nowOffset) : nowOffset }}>{nowLabel}</span>
                           </>
                         )}
                       </div>
@@ -1045,11 +1044,11 @@ export default function SchedulePage() {
                               setShowBookingModal(true);
                             }
                           }}
-                          className={`h-[84px] p-0 align-top border-b border-slate-200/70 transition-colors hover:bg-indigo-50/40 ${dayIdx < 6 ? "border-r border-slate-200/70" : ""} ${hour % 2 === 0 ? "bg-slate-100/80" : "bg-white"}`}
+                          className={`h-[84px] p-0 align-top border-b border-border/70 transition-colors hover:bg-information-soft/40 ${dayIdx < 6 ? "border-r border-border/70" : ""} ${hour % 2 === 0 ? "bg-muted/80" : "bg-card"}`}
                         >
                           <div className="relative h-[84px] overflow-visible">
                               {showNowLine && hour === nowHour && (
-                                <div aria-hidden="true" className="no-print pointer-events-none absolute left-0 -right-px z-30 h-px bg-red-600/35" style={{ top: nowOffset }} />
+                                <div aria-hidden="true" className="no-print pointer-events-none absolute left-0 -right-px z-30 h-px bg-error/40" style={{ top: nowOffset }} />
                               )}
                               {slotLessons.map((lesson: any) => (
                                 <div
@@ -1065,17 +1064,17 @@ export default function SchedulePage() {
                                   }}
                                   title={`${format(parseISO(lesson.scheduled_start), "HH:mm")} – ${format(parseISO(lesson.scheduled_end), "HH:mm")} · ${lesson.student_name || lesson.band_name || actionsT('lesson')}${participantNames(lesson)?" · "+participantNames(lesson):""}${lesson.student_instrument?" · "+lesson.student_instrument:""}`}
                                   className={`
-                                    absolute inset-x-1 z-10 overflow-hidden px-1 py-0.5 rounded-lg border-l-[3px] shadow-sm hover:shadow-md transition-all cursor-pointer group/card
+                                    absolute inset-x-1 z-10 overflow-hidden px-1 py-0.5 rounded-design-control border-l-[3px] shadow-design hover:shadow-design transition-all cursor-pointer group/card
                                     ${(colorMode === "status" || lesson.status === "scheduled" || lesson.status === "cancelled" || lesson.status === "completed" || lesson.status === "in_progress" || lesson.status === "no_show") ? (
-                                      lesson.status === "scheduled" ? "bg-blue-50 border-blue-200 text-blue-700 cursor-pointer hover:bg-blue-100" :
-                                        lesson.status === "completed" ? "bg-emerald-50 border-emerald-400" :
-                                          lesson.status === "in_progress" ? "bg-purple-50 border-purple-400 text-purple-800" : lesson.status === "no_show" ? "bg-red-50 border-red-500 text-red-800" : lesson.status === "cancelled" ? "bg-red-50 border-red-400" : ""
+                                      lesson.status === "scheduled" ? "bg-information-soft border-information/30 text-information cursor-pointer hover:bg-information-soft" :
+                                        lesson.status === "completed" ? "bg-success-soft border-success" :
+                                          lesson.status === "in_progress" ? "bg-accent border-highlight text-accent-foreground" : lesson.status === "no_show" ? "bg-error-soft border-error text-error" : lesson.status === "cancelled" ? "bg-error-soft border-error" : ""
                                     ) : ""}
                                   `}
                                 >
                                   <div className="flex justify-between items-start gap-0.5 sm:gap-1">
                                     <div
-                                      className={`font-bold text-[10px] sm:text-xs truncate leading-tight ${colorMode !== "status" ? "" : "text-gray-900"}`}
+                                      className={`font-bold text-[10px] sm:text-xs truncate leading-tight ${colorMode !== "status" ? "" : "text-foreground"}`}
                                       style={colorMode !== "status" ? { color: "var(--dynamic-text-dark)" } : {}}
                                     >
                                       {lesson.band_name ||
@@ -1087,20 +1086,20 @@ export default function SchedulePage() {
                                     </div>
                                     <div className="flex items-center gap-0.5 sm:gap-1">
                                       {hasExternalConflict(lesson) && (
-                                        <span title={tr('overlapsWithAnExternalCalendarEvent')} className="w-2 h-2 rounded-full bg-amber-400 shrink-0" />
+                                        <span title={tr('overlapsWithAnExternalCalendarEvent')} className="w-2 h-2 rounded-full bg-warning shrink-0" />
                                       )}
                                       {lesson.duration_minutes !== 60 && (
                                         <span
-                                          className={`text-[8px] sm:text-[9px] font-black uppercase px-0.5 sm:px-1 rounded ${colorMode !== "status" ? "" : "bg-white/50 text-gray-500"}`}
-                                          style={colorMode !== "status" ? { backgroundColor: "rgba(255,255,255,0.7)", color: "var(--dynamic-text)" } : {}}
+                                          className={`text-[8px] sm:text-[9px] font-black uppercase px-0.5 sm:px-1 rounded ${colorMode !== "status" ? "" : "bg-card/50 text-muted-foreground"}`}
+                                          style={colorMode !== "status" ? { backgroundColor: "hsl(var(--card))", color: "var(--dynamic-text)" } : {}}
                                         >
                                           {lesson.duration_minutes}m
                                         </span>
                                       )}
                                       {lesson.is_online ? (
                                         <span
-                                          className={`text-[8px] sm:text-[9px] font-black uppercase px-0.5 sm:px-1 rounded truncate max-w-[35px] sm:max-w-[50px] ${colorMode !== "status" ? "" : "bg-purple-50 text-purple-500"}`}
-                                          style={colorMode !== "status" ? { backgroundColor: "rgba(255,255,255,0.7)", color: "var(--dynamic-text)" } : {}}
+                                          className={`text-[8px] sm:text-[9px] font-black uppercase px-0.5 sm:px-1 rounded truncate max-w-[35px] sm:max-w-[50px] ${colorMode !== "status" ? "" : "bg-accent text-accent-foreground"}`}
+                                          style={colorMode !== "status" ? { backgroundColor: "hsl(var(--card))", color: "var(--dynamic-text)" } : {}}
                                         >
                                           {tr('online')}
                                         </span>
@@ -1108,14 +1107,14 @@ export default function SchedulePage() {
                                     </div>
                                   </div>
                                   <p
-                                    className={`text-[9px] sm:text-[10px] leading-tight font-medium truncate ${colorMode !== "status" ? "" : "text-gray-500 group-hover/card:text-gray-700"}`}
+                                    className={`text-[9px] sm:text-[10px] leading-tight font-medium truncate ${colorMode !== "status" ? "" : "text-muted-foreground group-hover/card:text-secondary-foreground"}`}
                                     style={colorMode !== "status" ? { color: "var(--dynamic-text-light)" } : {}}
                                   >
                                     {lesson.student_instrument}
                                   </p>
                                   {participantNames(lesson)&&<p className="text-[9px] sm:text-[10px] leading-tight truncate" title={participantNames(lesson)}>{participantNames(lesson)}</p>}
                                   {!lesson.is_online && lesson.student_address && (
-                                    <p className="text-[9px] sm:text-[10px] leading-tight truncate text-gray-600"
+                                    <p className="text-[9px] sm:text-[10px] leading-tight truncate text-secondary-foreground"
                                        title={lesson.student_address}>
                                       {lesson.student_address}
                                     </p>
@@ -1127,13 +1126,13 @@ export default function SchedulePage() {
                                 <div
                                   key={evt.id}
                                   title={`${evt.feed_name}: ${evt.title}${evt.location ? ` @ ${evt.location}` : ""}`}
-                                  className="absolute inset-x-1 z-20 overflow-hidden p-1 rounded-lg border border-dashed shadow-sm text-[10px] truncate"
+                                  className="absolute inset-x-1 z-20 overflow-hidden p-1 rounded-design-control border border-dashed shadow-design text-[10px] truncate"
                                   style={{
                                     top: (getMinutes(parseISO(evt.start_dt)) / 60) * WEEK_HOUR_HEIGHT,
                                     height: Math.max(24, ((parseISO(evt.end_dt).getTime() - parseISO(evt.start_dt).getTime()) / 3600000) * WEEK_HOUR_HEIGHT),
                                     borderColor: evt.feed_color,
-                                    color: evt.feed_color,
-                                    backgroundColor: evt.feed_color + "18",
+                                    color: "hsl(var(--foreground))",
+                                    backgroundColor: `color-mix(in srgb, ${evt.feed_color} 14%, hsl(var(--card)))`,
                                   }}
                                 >
                                   <Globe className="inline w-2.5 h-2.5 mr-0.5 shrink-0" />
@@ -1148,18 +1147,18 @@ export default function SchedulePage() {
                 ))}
                 {/* The lower boundary is 22:00, not another bookable 22:00–23:00 slot. */}
                 <tr aria-hidden="true">
-                  <td className="px-2 py-2 text-xs font-bold text-gray-500 border-r border-slate-300/60 bg-slate-200 sticky left-0 text-center" style={{ backgroundColor: WEEK_CHROME_COLOR }}>
+                  <td className="px-2 py-2 text-xs font-bold text-muted-foreground border-r border-input/60 bg-accent sticky left-0 text-center" style={{ backgroundColor: WEEK_CHROME_COLOR }}>
                     {formatGridHour(businessEnd)}
                   </td>
-                  <td colSpan={7} className="border-t border-gray-100" />
+                  <td colSpan={7} className="border-t border-border" />
                 </tr>
               </tbody>
             </table>
           ) : (
             <div className="schedule-month flex flex-col h-full w-full min-h-0 min-w-0">
-              <div className="grid grid-cols-7 bg-gray-50/80 backdrop-blur-sm sticky top-0 z-20 border-b border-gray-100 shrink-0">
+              <div className="grid grid-cols-7 bg-muted/80 backdrop-blur-sm sticky top-0 z-20 border-b border-border shrink-0">
                 {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((dayName) => (
-                  <div key={dayName} className="schedule-month-weekday py-3 px-2 text-center text-[10px] sm:text-xs font-black text-gray-400 uppercase tracking-widest border-r border-gray-100 last:border-0">
+                  <div key={dayName} className="schedule-month-weekday py-3 px-2 text-center text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest border-r border-border last:border-0">
                     {dayName}
                   </div>
                 ))}
@@ -1186,10 +1185,10 @@ export default function SchedulePage() {
                         setBookingMode("individual");
                         setShowBookingModal(true);
                       }}
-                      className={`schedule-month-day min-h-0 min-w-0 overflow-hidden border-b border-r border-gray-100 p-1 sm:p-2 hover:bg-gray-50/50 transition-colors ${!isCurrentMonth ? "bg-gray-50/40" : ""} flex flex-col`}
+                      className={`schedule-month-day min-h-0 min-w-0 overflow-hidden border-b border-r border-border p-1 sm:p-2 hover:bg-accent/50 transition-colors ${!isCurrentMonth ? "bg-muted/40" : ""} flex flex-col`}
                     >
                       <div className="schedule-month-date flex justify-end mb-1 shrink-0">
-                        <span className={`text-xs sm:text-sm font-bold w-6 h-6 flex items-center justify-center rounded-full ${isToday ? "bg-primary text-white" : isCurrentMonth ? "text-gray-900" : "text-gray-400"}`}>
+                        <span className={`text-xs sm:text-sm font-bold w-6 h-6 flex items-center justify-center rounded-full ${isToday ? "bg-primary text-primary-foreground" : isCurrentMonth ? "text-foreground" : "text-muted-foreground"}`}>
                           {format(day, "d")}
                         </span>
                       </div>
@@ -1204,16 +1203,16 @@ export default function SchedulePage() {
                             }}
                             style={getLessonColorStyles(lesson)}
                             className={`
-                              schedule-month-event px-1.5 py-1 rounded w-full truncate border-l-2 shadow-sm hover:shadow-md cursor-pointer text-left relative
+                              schedule-month-event px-1.5 py-1 rounded w-full truncate border-l-2 shadow-design hover:shadow-design cursor-pointer text-left relative
                               ${(colorMode === "status" || lesson.status === "scheduled" || lesson.status === "cancelled" || lesson.status === "completed" || lesson.status === "in_progress" || lesson.status === "no_show") ? (
-                                lesson.status === "scheduled" ? "bg-blue-50 border-blue-200 text-blue-700" :
-                                  lesson.status === "completed" ? "bg-emerald-50 border-emerald-400 text-emerald-800" :
-                                    lesson.status === "in_progress" ? "bg-purple-50 border-purple-400 text-purple-800" : lesson.status === "no_show" ? "bg-red-50 border-red-500 text-red-800" : lesson.status === "cancelled" ? "bg-red-50 border-red-400 text-red-700" : ""
+                                lesson.status === "scheduled" ? "bg-information-soft border-information/30 text-information" :
+                                  lesson.status === "completed" ? "bg-success-soft border-success text-success" :
+                                    lesson.status === "in_progress" ? "bg-accent border-highlight text-accent-foreground" : lesson.status === "no_show" ? "bg-error-soft border-error text-error" : lesson.status === "cancelled" ? "bg-error-soft border-error text-error" : ""
                               ) : ""}
                             `}
                           >
                             {hasExternalConflict(lesson) && (
-                              <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-amber-400" title={tr('conflictsWithExternalCalendarEvent')} />
+                              <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-warning" title={tr('conflictsWithExternalCalendarEvent')} />
                             )}
                             <span
                               className={`text-[9px] sm:text-[10px] font-bold ${colorMode !== "status" ? "" : ""}`}
@@ -1238,8 +1237,8 @@ export default function SchedulePage() {
                             className="schedule-month-event px-1.5 py-1 rounded w-full truncate border border-dashed text-[9px] sm:text-[10px]"
                             style={{
                               borderColor: evt.feed_color,
-                              color: evt.feed_color,
-                              backgroundColor: evt.feed_color + "18",
+                              color: "hsl(var(--foreground))",
+                              backgroundColor: `color-mix(in srgb, ${evt.feed_color} 14%, hsl(var(--card)))`,
                             }}
                           >
                             <Globe className="inline w-2 h-2 mr-0.5" />
@@ -1289,7 +1288,7 @@ export default function SchedulePage() {
           >
             <Clock className="w-4 h-4" />
             <span className="inline">
-              {use24Hour ? "24h" : "12h"} <span className="text-[9px] text-gray-400 font-bold ml-1">{shortTimeZone}</span>
+              {use24Hour ? "24h" : "12h"} <span className="text-[9px] text-muted-foreground font-bold ml-1">{shortTimeZone}</span>
             </span>
           </Button>
           <Button
@@ -1325,16 +1324,16 @@ export default function SchedulePage() {
       </section>
 
       {icloudIssues.length > 0 && (
-        <section role="alert" className="no-print rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-950">
+        <section role="alert" className="no-print rounded-design-control border border-amber-300 bg-warning-soft p-4 text-sm text-amber-950">
           <div className="mb-2 flex items-center justify-between gap-3">
             <h2 className="font-bold">{tr('icloudIssues')}</h2>
             <button type="button" onClick={() => setIcloudIssues([])}
-              className="rounded-lg border border-amber-300 px-2 py-1 text-xs font-semibold">
+              className="rounded-design-control border border-amber-300 px-2 py-1 text-xs font-semibold">
               {common('close')}
             </button>
           </div>
           {icloudIssues.map((item, index) => (
-            <div key={index} className="mt-2 rounded-lg bg-white/75 p-3">
+            <div key={index} className="mt-2 rounded-design-control bg-card/75 p-3">
               <strong>{item.title}</strong>
               <p className="mt-1 whitespace-pre-line">{item.error}</p>
             </div>
@@ -1343,33 +1342,33 @@ export default function SchedulePage() {
       )}
 
       {/* ── External Calendars Panel ─────────────────────────────────────── */}
-      <div className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden no-print">
+      <div className="bg-card rounded-design-group border border-border shadow-design overflow-hidden no-print">
         <button
           onClick={() => setShowExternalPanel(!showExternalPanel)}
-          className="w-full flex items-center justify-between px-6 py-4 hover:bg-gray-50 transition-colors text-left"
+          className="w-full flex items-center justify-between px-6 py-4 hover:bg-accent transition-colors text-left"
         >
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center">
-              <Globe className="w-4 h-4 text-indigo-500" />
+            <div className="w-8 h-8 rounded-design-control bg-information-soft flex items-center justify-center">
+              <Globe className="w-4 h-4 text-information" />
             </div>
             <div>
-              <h3 className="font-bold text-gray-900 text-sm">{tr('externalCalendars')}</h3>
-              <p className="text-xs text-gray-400">
+              <h3 className="font-bold text-foreground text-sm">{tr('externalCalendars')}</h3>
+              <p className="text-xs text-muted-foreground">
                 {externalFeeds.length === 0
                   ? tr("importFeedsInfo")
                   : tr("activeFeedsCount", {active: externalFeeds.filter(f => f.is_enabled).length, total: externalFeeds.length})}
               </p>
             </div>
           </div>
-          <ChevronRight className={`w-4 h-4 text-gray-400 transition-transform ${showExternalPanel ? "rotate-90" : ""}`} />
+          <ChevronRight className={`w-4 h-4 text-muted-foreground transition-transform ${showExternalPanel ? "rotate-90" : ""}`} />
         </button>
 
         {showExternalPanel && (
-          <div className="border-t border-gray-100 p-6 space-y-6">
+          <div className="border-t border-border p-6 space-y-6">
 
             {/* Feed List */}
             {feedsLoading ? (
-              <div className="flex items-center gap-2 text-sm text-gray-400">
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <Loader2 className="w-4 h-4 animate-spin" />
                 {tr('loadingCalendars')}
               </div>
@@ -1378,7 +1377,7 @@ export default function SchedulePage() {
                 {externalFeeds.map((feed) => (
                   <div
                     key={feed.id}
-                    className="flex items-center gap-3 p-3 rounded-xl border border-gray-100 hover:border-gray-200 transition-colors bg-gray-50/50"
+                    className="flex items-center gap-3 p-3 rounded-design-control border border-border hover:border-border transition-colors bg-muted/50"
                   >
                     {/* Color swatch */}
                     <div
@@ -1386,15 +1385,15 @@ export default function SchedulePage() {
                       style={{ backgroundColor: feed.color, borderColor: feed.color }}
                     />
                     <div className="flex-1 min-w-0">
-                      <p className={`text-sm font-semibold truncate ${!feed.is_enabled ? "text-gray-400" : "text-gray-800"}`}>
+                      <p className={`text-sm font-semibold truncate ${!feed.is_enabled ? "text-muted-foreground" : "text-foreground"}`}>
                         {feed.name}
                       </p>
-                      <p className="text-[10px] text-gray-400 truncate">
+                      <p className="text-[10px] text-muted-foreground truncate">
                         {feed.last_synced_at
                           ? tr("feedSyncInfo", {count: feed.event_count, date: new Intl.DateTimeFormat(locale, {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}).format(parseISO(feed.last_synced_at))})
                           : tr("notYetSynced")}
                         {feed.last_error && (
-                          <span className="ml-1 text-red-400">· {tr("feedError")}: {feed.last_error.slice(0, 40)}</span>
+                          <span className="ml-1 text-error">· {tr("feedError")}: {feed.last_error.slice(0, 40)}</span>
                         )}
                       </p>
                     </div>
@@ -1404,23 +1403,23 @@ export default function SchedulePage() {
                         onClick={() => handleRefreshFeed(feed.id)}
                         disabled={refreshingFeedId === feed.id}
                         title={tr('syncNow')}
-                        className="p-1.5 rounded-lg hover:bg-gray-200 text-gray-400 hover:text-gray-600 transition-colors disabled:opacity-50"
+                        className="p-1.5 rounded-design-control hover:bg-accent text-muted-foreground hover:text-secondary-foreground transition-colors disabled:opacity-50"
                       >
                         <RefreshCw className={`w-3.5 h-3.5 ${refreshingFeedId === feed.id ? "animate-spin" : ""}`} />
                       </button>
                       <button
                         onClick={() => handleToggleFeed(feed)}
                         title={feed.is_enabled ? tr("hideEvents") : tr("showEvents")}
-                        className="p-1.5 rounded-lg hover:bg-gray-200 transition-colors"
+                        className="p-1.5 rounded-design-control hover:bg-accent transition-colors"
                       >
                         {feed.is_enabled
-                          ? <ToggleRight className="w-4 h-4 text-indigo-500" />
-                          : <ToggleLeft className="w-4 h-4 text-gray-400" />}
+                          ? <ToggleRight className="w-4 h-4 text-information" />
+                          : <ToggleLeft className="w-4 h-4 text-muted-foreground" />}
                       </button>
                       <button
                         onClick={() => handleDeleteFeed(feed.id)}
                         title={tr('removeCalendar')}
-                        className="p-1.5 rounded-lg hover:bg-red-50 text-gray-400 hover:text-red-500 transition-colors"
+                        className="p-1.5 rounded-design-control hover:bg-error-soft text-muted-foreground hover:text-error transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1429,36 +1428,36 @@ export default function SchedulePage() {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-gray-400 italic">
+              <p className="text-sm text-muted-foreground italic">
                 {tr('noExternalCalendarsYetAddOneBelow')}
               </p>
             )}
 
             {/* Add feed form */}
             <form onSubmit={handleAddFeed} className="space-y-3">
-              <p className="text-xs font-black text-gray-400 uppercase tracking-widest">{tr('addCalendar')}</p>
+              <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">{tr('addCalendar')}</p>
               <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto_auto] gap-2">
                 <input
                   type="text"
                   placeholder={tr('nameEGMyGoogleCalendar')}
                   value={newFeedName}
                   onChange={(e) => setNewFeedName(e.target.value)}
-                  className="px-3 py-2 text-sm border border-gray-200 rounded-xl bg-gray-50 outline-none focus:border-indigo-300 focus:bg-white transition-colors"
+                  className="px-3 py-2 text-sm border border-border rounded-design-control bg-muted outline-none focus:border-indigo-300 focus:bg-card transition-colors"
                 />
                 <input
                   type="text"
                   placeholder={tr('icalURLHttpsOrWebcal')}
                   value={newFeedUrl}
                   onChange={(e) => setNewFeedUrl(e.target.value)}
-                  className="px-3 py-2 text-sm border border-gray-200 rounded-xl bg-gray-50 font-mono outline-none focus:border-indigo-300 focus:bg-white transition-colors"
+                  className="px-3 py-2 text-sm border border-border rounded-design-control bg-muted font-mono outline-none focus:border-indigo-300 focus:bg-card transition-colors"
                 />
                 <div className="flex items-center gap-2">
-                  <label className="text-xs text-gray-400 shrink-0">{tr('color')}</label>
+                  <label className="text-xs text-muted-foreground shrink-0">{tr('color')}</label>
                   <input
                     type="color"
                     value={newFeedColor}
                     onChange={(e) => setNewFeedColor(e.target.value)}
-                    className="w-9 h-9 rounded-lg border border-gray-200 cursor-pointer p-0.5 bg-white"
+                    className="w-9 h-9 rounded-design-control border border-border cursor-pointer p-0.5 bg-card"
                   />
                 </div>
                 <Button type="submit" disabled={addingFeed} className="gap-2 whitespace-nowrap">
@@ -1466,9 +1465,9 @@ export default function SchedulePage() {
                   Add
                 </Button>
               </div>
-              <div className="bg-blue-50 border border-blue-100 rounded-xl px-3 py-2 flex gap-2 items-start">
-                <Info className="w-4 h-4 text-blue-400 mt-0.5 shrink-0" />
-                <p className="text-xs text-blue-700">
+              <div className="bg-information-soft border border-information/30 rounded-design-control px-3 py-2 flex gap-2 items-start">
+                <Info className="w-4 h-4 text-information mt-0.5 shrink-0" />
+                <p className="text-xs text-information">
                   {tr('worksWith')} <strong>{tr('googleCalendar')}</strong>, <strong>{tr('appleICal')}</strong>, <strong>{tr('outlook')}</strong>, and any
                   service that offers a public <code>.ics</code> feed URL. Events appear as overlays on your schedule.
                 </p>
@@ -1509,21 +1508,21 @@ export default function SchedulePage() {
         <DialogHeader title={tr('subscribe')} />
         <DialogContent>
           <div className="space-y-6">
-            <div className="bg-blue-50 border border-blue-100 p-4 rounded-xl flex gap-3">
-              <Info className="w-5 h-5 text-blue-600 shrink-0" />
-              <p className="text-sm text-blue-800 font-medium">
+            <div className="bg-information-soft border border-information/30 p-4 rounded-design-control flex gap-3">
+              <Info className="w-5 h-5 text-information shrink-0" />
+              <p className="text-sm text-information font-medium">
                 {tr('useThisLinkToSubscribeInYourCalendarAppGoogleCalendarICalEtc')}
               </p>
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-black text-gray-400 uppercase tracking-widest">
+              <label className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                 {tr('feedURL')}
               </label>
               <div className="flex gap-2">
                 <input
                   readOnly
                   value={`${typeof window !== 'undefined' ? window.location.origin : ''}/api/calendar/my/lessons.ics`}
-                  className="flex-1 px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-mono text-gray-600 outline-none"
+                  className="flex-1 px-4 py-3 bg-muted border border-border rounded-design-control text-sm font-mono text-secondary-foreground outline-none"
                 />
                 <Button
                   variant="outline"
