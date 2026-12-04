@@ -833,6 +833,19 @@ button {
     min-inline-size: 0;
     max-inline-size: 100%;
   }
+  .technical-field[type="date"],
+  .technical-field[type="month"],
+  .technical-field[type="datetime-local"],
+  .technical-field[type="time"] {
+    -webkit-appearance: none;
+    appearance: none;
+    text-align: start;
+  }
+  .technical-field::-webkit-date-and-time-value {
+    min-width: 0;
+    margin: 0;
+    text-align: start;
+  }
   .technical-field:read-only:not(select) {
     @apply text-secondary-foreground;
   }

@@ -631,12 +631,12 @@ function GeneralSettingsContents() {
                 <div className="flex-1 bg-card rounded-design-group border border-border p-6 sm:p-8 shadow-design">
                     {/* Profile Tab */}
                     {activeTab === 'profile' && currentUser?.role !== 'student' && (
-                        <div className="max-w-2xl">
-                            <h2 className="text-2xl font-black text-foreground mb-6">{t('profileSettings')}</h2>
+                        <div className="min-w-0 space-y-4">
+                            <h2 className="text-lg font-semibold text-foreground mb-6">{t('profileSettings')}</h2>
 
                             {/* Avatar Section */}
-                            <div className="flex flex-col sm:flex-row sm:items-center gap-4 mb-6 pb-6 border-b border-border">
-                                <div className="relative group">
+                            <div className="technical-form-group flex flex-col sm:flex-row sm:items-center gap-4 !space-y-0">
+                                <div className="relative group self-start shrink-0">
                                     <div className="w-20 h-20 rounded-full overflow-hidden bg-muted border-2 border-border">
                                         {currentUser?.avatar ? (
                                             <PrivateImage src={currentUser.avatar} alt={t('avatarAlt')} className="w-full h-full object-cover" />
@@ -663,26 +663,26 @@ function GeneralSettingsContents() {
                                 <div className="flex-1">
                                     <h3 className="font-medium text-foreground text-sm">{t('profilePicture')}</h3>
                                     <p className="text-xs text-muted-foreground mb-2">{t('pngJPGUpTo5MB')}</p>
-                                    <div className="flex flex-wrap gap-2 text-xs">
+                                    <div className="flex flex-wrap gap-2">
                                         <button
                                             onClick={() => fileInputRef.current?.click()}
-                                            className="text-primary-text hover:text-primary-hover font-medium"
+                                            className="technical-action technical-action-primary"
                                         >
                                             {t('upload')}
                                         </button>
-                                        <span className="text-muted-foreground">|</span>
+                                        
                                         <button
                                             onClick={handleAutoSelectAvatar}
-                                            className="text-secondary-foreground hover:text-foreground flex items-center gap-1"
+                                            className="technical-action technical-action-secondary"
                                         >
                                             <Wand2 className="w-3 h-3" /> {t('auto')}
                                         </button>
                                         {currentUser?.avatar && (
                                             <>
-                                                <span className="text-muted-foreground">|</span>
+                                                
                                                 <button
                                                     onClick={handleRemoveAvatar}
-                                                    className="text-error hover:text-error"
+                                                    className="technical-action bg-error-soft text-error hover:bg-accent"
                                                 >
                                                     {t('remove')}
                                                 </button>
@@ -693,69 +693,69 @@ function GeneralSettingsContents() {
                             </div>
 
                             {/* Form */}
-                            <form onSubmit={handleSubmit} className="space-y-4">
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <form onSubmit={handleSubmit} className="technical-form-group">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
                                     <div>
-                                        <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('firstName')}</label>
+                                        <label className="technical-field-label mb-1">{t('firstName')}</label>
                                         <input
                                             type="text"
                                             value={formData.first_name}
                                             onChange={e => setFormData({ ...formData, first_name: e.target.value })}
-                                            className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                                            className="technical-field"
                                         />
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('lastName')}</label>
+                                        <label className="technical-field-label mb-1">{t('lastName')}</label>
                                         <input
                                             type="text"
                                             value={formData.last_name}
                                             onChange={e => setFormData({ ...formData, last_name: e.target.value })}
-                                            className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                                            className="technical-field"
                                         />
                                     </div>
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('email')}</label>
+                                    <label className="technical-field-label mb-1">{t('email')}</label>
                                     <input
                                         type="text" inputMode="email"
                                         value={formData.email}
                                         disabled
-                                        className="w-full px-3 py-2 border border-border rounded-design-control bg-muted text-muted-foreground"
+                                        className="technical-field text-muted-foreground"
                                     />
                                     <p className="text-xs text-muted-foreground mt-1">{t('emailCannotBeChanged')}</p>
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('phone')}</label>
+                                    <label className="technical-field-label mb-1">{t('phone')}</label>
                                     <input
                                         type="tel"
                                         value={formData.phone}
                                         onChange={e => setFormData({ ...formData, phone: formatPhoneNumber(e.target.value) })}
-                                        className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                                        className="technical-field"
                                         placeholder={t('examplePhone')}
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('bio')}</label>
+                                    <label className="technical-field-label mb-1">{t('bio')}</label>
                                     <textarea
                                         rows={3}
                                         value={formData.bio}
                                         onChange={e => setFormData({ ...formData, bio: e.target.value })}
-                                        className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                                        className="technical-field"
                                         placeholder={t('detailTellUsAboutYourself')}
                                     />
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('primaryInstrument')}</label>
+                                    <label className="technical-field-label mb-1">{t('primaryInstrument')}</label>
                                     <input
                                         type="text"
                                         value={formData.instrument}
                                         onChange={e => setFormData({ ...formData, instrument: e.target.value })}
                                         placeholder={t('detailEGPianoViolinVoice')}
-                                        className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary"
+                                        className="technical-field"
                                     />
                                     <p className="text-xs text-muted-foreground mt-1">{t('usedForPersonalization')}</p>
                                 </div>
@@ -764,10 +764,7 @@ function GeneralSettingsContents() {
                                     <button
                                         type="submit"
                                         disabled={loading || !hasChanges()}
-                                        className={`flex items-center justify-center gap-2 px-6 py-2 rounded-design-control font-medium transition-colors ${!hasChanges()
-                                            ? 'bg-accent text-muted-foreground cursor-not-allowed'
-                                            : 'bg-primary text-primary-foreground hover:bg-primary-hover'
-                                            } disabled:opacity-50`}
+                                        className="technical-action technical-action-primary disabled:cursor-not-allowed"
                                     >
                                         {loading ? (
                                             <><Loader2 className="w-4 h-4 animate-spin" />{t('saving')}</>
@@ -787,8 +784,8 @@ function GeneralSettingsContents() {
 
                     {/* Security Tab */}
                     {activeTab === 'security' && (
-                        <div className="max-w-2xl">
-                            <h2 className="text-2xl font-black text-foreground mb-6">{t('securitySettings')}</h2>
+                        <div className="min-w-0 space-y-4">
+                            <h2 className="text-lg font-semibold text-foreground mb-6">{t('securitySettings')}</h2>
                             <TwoFactorSettings/>
                             <form onSubmit={async (e) => {
                                 e.preventDefault()
@@ -815,25 +812,26 @@ function GeneralSettingsContents() {
                                 } finally {
                                     setLoading(false)
                                 }
-                            }} className="space-y-4">
+                            }} className="technical-form-group">
+                                <h3 className="text-base font-semibold text-foreground">{t('changePassword')}</h3>
                                 <div>
-                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('currentPassword')}</label>
-                                    <input type="password" name="current_password" required className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                    <label className="technical-field-label mb-1">{t('currentPassword')}</label>
+                                    <input type="password" name="current_password" required className="technical-field" />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('newPassword')}</label>
-                                    <input type="password" name="new_password" required minLength={8} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                    <label className="technical-field-label mb-1">{t('newPassword')}</label>
+                                    <input type="password" name="new_password" required minLength={8} className="technical-field" />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('confirmNewPassword')}</label>
-                                    <input type="password" name="confirm_password" required minLength={8} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                    <label className="technical-field-label mb-1">{t('confirmNewPassword')}</label>
+                                    <input type="password" name="confirm_password" required minLength={8} className="technical-field" />
                                 </div>
-                                <label className="block text-sm">Sicherheitscode (bei aktivierter 2FA)<input name="otp" autoComplete="one-time-code" className="w-full px-3 py-2 border rounded-design-control"/></label>
+                                <label className="technical-field-label">{t('passwordOtp')}<input name="otp" autoComplete="one-time-code" className="technical-field"/></label>
                                 <div className="pt-4 border-t border-border">
                                     <button
                                         type="submit"
                                         disabled={loading}
-                                        className="flex items-center justify-center gap-2 px-6 py-2 bg-primary text-primary-foreground rounded-design-control font-medium hover:bg-primary-hover transition-colors disabled:opacity-50"
+                                        className="technical-action technical-action-primary"
                                     >
                                         {loading ? (
                                             <><Loader2 className="w-4 h-4 animate-spin" />{t('updating')}</>
@@ -848,45 +846,46 @@ function GeneralSettingsContents() {
 
                     {/* Studio Tab */}
                     {activeTab === 'studio' && (
-                        <div className="max-w-2xl">
+                        <div className="min-w-0 space-y-4">
                             <h2 className="text-lg font-semibold text-foreground mb-6">{t('studioSettings')}</h2>
                             <div className="space-y-4">
+                                <div className="technical-form-group">
                                 <div>
-                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('studioName')}</label>
-                                    <input type="text" value={studioSettings.studio_name} onChange={e => setStudioSettings({ ...studioSettings, studio_name: e.target.value })} placeholder={t('detailMyMusicStudio')} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                    <label className="technical-field-label mb-1">{t('studioName')}</label>
+                                    <input type="text" value={studioSettings.studio_name} onChange={e => setStudioSettings({ ...studioSettings, studio_name: e.target.value })} placeholder={t('detailMyMusicStudio')} className="technical-field" />
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
                                     <div>
-                                        <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('studioEmail')}</label>
-                                        <input type="text" inputMode="email" value={studioSettings.studio_email} onChange={e => setStudioSettings({ ...studioSettings, studio_email: e.target.value })} placeholder="contact@studio.com" className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                        <label className="technical-field-label mb-1">{t('studioEmail')}</label>
+                                        <input type="text" inputMode="email" value={studioSettings.studio_email} onChange={e => setStudioSettings({ ...studioSettings, studio_email: e.target.value })} placeholder="contact@studio.com" className="technical-field" />
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('studioPhone')}</label>
-                                        <input type="tel" value={studioSettings.studio_phone} onChange={e => setStudioSettings({ ...studioSettings, studio_phone: formatPhoneNumber(e.target.value) })} placeholder={t('exampleStudioPhone')} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                        <label className="technical-field-label mb-1">{t('studioPhone')}</label>
+                                        <input type="tel" value={studioSettings.studio_phone} onChange={e => setStudioSettings({ ...studioSettings, studio_phone: formatPhoneNumber(e.target.value) })} placeholder={t('exampleStudioPhone')} className="technical-field" />
                                     </div>
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('website')}</label>
-                                    <input type="url" value={studioSettings.studio_website} onChange={e => setStudioSettings({ ...studioSettings, studio_website: e.target.value })} placeholder="https://mystudio.com" className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                    <label className="technical-field-label mb-1">{t('website')}</label>
+                                    <input type="url" value={studioSettings.studio_website} onChange={e => setStudioSettings({ ...studioSettings, studio_website: e.target.value })} placeholder="https://mystudio.com" className="technical-field" />
                                 </div>
 
                                 <div className="space-y-3">
-                                    <label className="block text-sm font-medium text-secondary-foreground">{t('address')}</label>
-                                    <input type="text" value={studioSettings.address_line1} onChange={e => setStudioSettings({ ...studioSettings, address_line1: e.target.value })} placeholder={t('detailAddressLine1')} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
-                                    <input type="text" value={studioSettings.address_line2} onChange={e => setStudioSettings({ ...studioSettings, address_line2: e.target.value })} placeholder={t('detailAddressLine2Optional')} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <input type="text" value={studioSettings.city} onChange={e => setStudioSettings({ ...studioSettings, city: e.target.value })} placeholder={t('detailCity')} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
-                                        <input type="text" value={studioSettings.state} onChange={e => setStudioSettings({ ...studioSettings, state: e.target.value })} placeholder={t('detailState')} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                    <label className="technical-field-label">{t('address')}</label>
+                                    <input type="text" value={studioSettings.address_line1} onChange={e => setStudioSettings({ ...studioSettings, address_line1: e.target.value })} placeholder={t('detailAddressLine1')} className="technical-field" />
+                                    <input type="text" value={studioSettings.address_line2} onChange={e => setStudioSettings({ ...studioSettings, address_line2: e.target.value })} placeholder={t('detailAddressLine2Optional')} className="technical-field" />
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+                                        <input type="text" value={studioSettings.city} onChange={e => setStudioSettings({ ...studioSettings, city: e.target.value })} placeholder={t('detailCity')} className="technical-field" />
+                                        <input type="text" value={studioSettings.state} onChange={e => setStudioSettings({ ...studioSettings, state: e.target.value })} placeholder={t('detailState')} className="technical-field" />
                                     </div>
-                                    <div className="grid grid-cols-2 gap-4">
-                                        <input type="text" value={studioSettings.postal_code} onChange={e => setStudioSettings({ ...studioSettings, postal_code: e.target.value })} placeholder={t('detailPostalCode')} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
-                                        <input type="text" value={studioSettings.country} onChange={e => setStudioSettings({ ...studioSettings, country: e.target.value })} placeholder={t('detailCountryISO')} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+                                        <input type="text" value={studioSettings.postal_code} onChange={e => setStudioSettings({ ...studioSettings, postal_code: e.target.value })} placeholder={t('detailPostalCode')} className="technical-field" />
+                                        <input type="text" value={studioSettings.country} onChange={e => setStudioSettings({ ...studioSettings, country: e.target.value })} placeholder={t('detailCountryISO')} className="technical-field" />
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
                                     <div>
                                         <div className="flex items-center justify-between mb-1">
                                             <label className="block text-sm font-medium text-secondary-foreground flex items-center gap-2">
@@ -896,7 +895,7 @@ function GeneralSettingsContents() {
                                                 {geoDetecting ? <><Loader2 className="w-3 h-3 animate-spin" /> {t('detecting')}</> : <><MapPin className="w-3 h-3" /> {t('detect')}</>}
                                             </button>
                                         </div>
-                                        <select value={studioSettings.timezone} onChange={e => setStudioSettings({ ...studioSettings, timezone: e.target.value })} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                        <select value={studioSettings.timezone} onChange={e => setStudioSettings({ ...studioSettings, timezone: e.target.value })} className="technical-field">
                                             {!TIMEZONES.some(t => t.value === studioSettings.timezone) && (
                                                 <option value={studioSettings.timezone}>{studioSettings.timezone}</option>
                                             )}
@@ -906,10 +905,10 @@ function GeneralSettingsContents() {
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-secondary-foreground mb-1 flex items-center gap-2">
+                                        <label className="technical-field-label mb-1 flex items-center gap-2">
                                             <DollarSign className="w-3.5 h-3.5" /> {t('currency')}
                                         </label>
-                                        <select value={studioSettings.currency} onChange={e => setStudioSettings({ ...studioSettings, currency: e.target.value })} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                        <select value={studioSettings.currency} onChange={e => setStudioSettings({ ...studioSettings, currency: e.target.value })} className="technical-field">
                                             {CURRENCIES.map(c => (
                                                 <option key={c.value} value={c.value}>{c.label}</option>
                                             ))}
@@ -917,10 +916,10 @@ function GeneralSettingsContents() {
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
                                     <div>
-                                        <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('defaultLessonDuration')}</label>
-                                        <select value={studioSettings.default_lesson_duration} onChange={e => setStudioSettings({ ...studioSettings, default_lesson_duration: e.target.value })} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                        <label className="technical-field-label mb-1">{t('defaultLessonDuration')}</label>
+                                        <select value={studioSettings.default_lesson_duration} onChange={e => setStudioSettings({ ...studioSettings, default_lesson_duration: e.target.value })} className="technical-field">
                                             <option value="30">{t('durationMinutes', {count: 30})}</option>
                                             <option value="45">{t('durationMinutes', {count: 45})}</option>
                                             <option value="60">{t('durationMinutes', {count: 60})}</option>
@@ -928,8 +927,8 @@ function GeneralSettingsContents() {
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('cancellationNotice')}</label>
-                                        <select value={studioSettings.cancellation_notice} onChange={e => setStudioSettings({ ...studioSettings, cancellation_notice: e.target.value })} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                        <label className="technical-field-label mb-1">{t('cancellationNotice')}</label>
+                                        <select value={studioSettings.cancellation_notice} onChange={e => setStudioSettings({ ...studioSettings, cancellation_notice: e.target.value })} className="technical-field">
                                             <option value="12">{t('durationHours', {count: 12})}</option>
                                             <option value="24">{t('durationHours', {count: 24})}</option>
                                             <option value="48">{t('durationHours', {count: 48})}</option>
@@ -939,12 +938,13 @@ function GeneralSettingsContents() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('studioDescription')}</label>
-                                    <textarea rows={4} value={studioSettings.studio_description} onChange={e => setStudioSettings({ ...studioSettings, studio_description: e.target.value })} placeholder={t('detailTellStudentsAboutYourStudio')} className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                    <label className="technical-field-label mb-1">{t('studioDescription')}</label>
+                                    <textarea rows={4} value={studioSettings.studio_description} onChange={e => setStudioSettings({ ...studioSettings, studio_description: e.target.value })} placeholder={t('detailTellStudentsAboutYourStudio')} className="technical-field" />
                                 </div>
 
+                                </div>
                                 {/* Instrument List */}
-                                <div className="pt-6 border-t border-border">
+                                <div className="technical-form-group">
                                     <div className="flex items-center gap-2 mb-1">
                                         <Music className="w-4 h-4 text-primary-text" />
                                         <h3 className="text-sm font-semibold text-foreground">{t('instrumentCourseList')}</h3>
@@ -962,13 +962,13 @@ function GeneralSettingsContents() {
                                         ))}
                                     </div>
                                     <div className="flex gap-2">
-                                        <input type="text" value={newInstrument} onChange={e => setNewInstrument(e.target.value)} onKeyDown={handleInstrumentKeyDown} placeholder={t('detailEGDrumsCelloVoice')} className="flex-1 px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary text-sm" />
-                                        <button type="button" onClick={handleAddInstrument} className="flex items-center gap-1.5 px-4 py-2 bg-information-soft hover:bg-information-soft text-information font-semibold text-sm rounded-design-control border border-information/30 transition-colors">
+                                        <input type="text" value={newInstrument} onChange={e => setNewInstrument(e.target.value)} onKeyDown={handleInstrumentKeyDown} placeholder={t('detailEGDrumsCelloVoice')} className="technical-field flex-1" />
+                                        <button type="button" onClick={handleAddInstrument} className="technical-action technical-action-secondary shrink-0">
                                             <Plus className="w-4 h-4" /> {t('add')}
                                         </button>
                                     </div>
                                     <div className="mt-3">
-                                        <button type="button" onClick={handleSaveInstruments} disabled={instrumentLoading} className="flex items-center gap-2 px-5 py-2 bg-primary text-primary-foreground rounded-design-control hover:bg-primary-hover transition-colors font-medium text-sm disabled:opacity-50">
+                                        <button type="button" onClick={handleSaveInstruments} disabled={instrumentLoading} className="technical-action technical-action-primary">
                                             {instrumentLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                                             {instrumentLoading ? t('instrumentSaving') : t('instrumentSave')}
                                         </button>
@@ -976,7 +976,7 @@ function GeneralSettingsContents() {
                                 </div>
 
                                 <div className="pt-4 border-t border-border">
-                                    <button onClick={() => handleSaveSettings('Studio', studioSettings)} disabled={loading} className="flex items-center gap-2 px-6 py-2 bg-primary text-primary-foreground rounded-design-control hover:bg-primary-hover transition-colors font-medium disabled:opacity-50">
+                                    <button onClick={() => handleSaveSettings('Studio', studioSettings)} disabled={loading} className="technical-action technical-action-primary">
                                         {loading ? <><Loader2 className="w-4 h-4 animate-spin" />{t('saving')}</> : <><Save className="w-4 h-4" />{t('saveChanges')}</>}
                                     </button>
                                 </div>
@@ -1065,7 +1065,7 @@ function GeneralSettingsContents() {
                                         <Mail className="w-5 h-5 text-secondary-foreground" />
                                         <h3 className="font-semibold text-foreground">{t('smtpConfiguration')}</h3>
                                     </div>
-                                    <div className="space-y-4 bg-muted p-4 rounded-design-control">
+                                    <div className="technical-form-group">
                                         {smtpCanBeRestored && (
                                             <p className="text-xs text-warning bg-warning-soft rounded-design-control p-3">
                                                 Die fehlenden SMTP-Angaben wurden aus dem vorhandenen Manitu-Postfach ergänzt.
@@ -1075,11 +1075,11 @@ function GeneralSettingsContents() {
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                             <div>
                                                 <label className="block text-xs font-medium text-secondary-foreground mb-1">{t('smtpHost')}</label>
-                                                <input type="text" value={technicalSettings.smtp_host} onChange={e => setTechnicalSettings({ ...technicalSettings, smtp_host: e.target.value })} placeholder="mail.manitu.de" className="w-full px-3 py-2 text-sm border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                                <input type="text" value={technicalSettings.smtp_host} onChange={e => setTechnicalSettings({ ...technicalSettings, smtp_host: e.target.value })} placeholder="mail.manitu.de" className="technical-field" />
                                             </div>
                                             <div>
                                                 <label className="block text-xs font-medium text-secondary-foreground mb-1">{t('port')}</label>
-                                                <select value={technicalSettings.smtp_port} onChange={e => setTechnicalSettings({ ...technicalSettings, smtp_port: e.target.value, smtp_use_tls: e.target.value === '465' ? false : e.target.value === '587' ? true : technicalSettings.smtp_use_tls })} className="w-full px-3 py-2 text-sm border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary">
+                                                <select value={technicalSettings.smtp_port} onChange={e => setTechnicalSettings({ ...technicalSettings, smtp_port: e.target.value, smtp_use_tls: e.target.value === '465' ? false : e.target.value === '587' ? true : technicalSettings.smtp_use_tls })} className="technical-field">
                                                     <option value="25">25 (Standard)</option>
                                                     <option value="465">465 (SSL)</option>
                                                     <option value="587">587 (TLS)</option>
@@ -1089,12 +1089,12 @@ function GeneralSettingsContents() {
                                         </div>
                                         <div>
                                             <label className="block text-xs font-medium text-secondary-foreground mb-1">{t('usernameEmail')}</label>
-                                            <input type="text" value={technicalSettings.smtp_username} onChange={e => setTechnicalSettings({ ...technicalSettings, smtp_username: e.target.value })} placeholder="musikunterricht@musart.de" className="w-full px-3 py-2 text-sm border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                            <input type="text" value={technicalSettings.smtp_username} onChange={e => setTechnicalSettings({ ...technicalSettings, smtp_username: e.target.value })} placeholder="musikunterricht@musart.de" className="technical-field" />
                                         </div>
                                         <div>
                                             <label className="block text-xs font-medium text-secondary-foreground mb-1">{t('password')}</label>
                                             <div className="relative">
-                                                <input type={showSmtpPassword ? 'text' : 'password'} value={smtpPasswordEditing || technicalSettings.smtp_password ? technicalSettings.smtp_password : currentUser?.preferences?.technical?.smtp_password_set ? '••••••••' : ''} onFocus={() => setSmtpPasswordEditing(true)} onBlur={() => { if (!technicalSettings.smtp_password) setSmtpPasswordEditing(false) }} onChange={e => setTechnicalSettings({ ...technicalSettings, smtp_password: e.target.value })} autoComplete="new-password" placeholder={currentUser?.preferences?.technical?.smtp_password_set ? '' : t('password')} className="w-full px-3 py-2 pr-10 text-sm border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                                <input type={showSmtpPassword ? 'text' : 'password'} value={smtpPasswordEditing || technicalSettings.smtp_password ? technicalSettings.smtp_password : currentUser?.preferences?.technical?.smtp_password_set ? '••••••••' : ''} onFocus={() => setSmtpPasswordEditing(true)} onBlur={() => { if (!technicalSettings.smtp_password) setSmtpPasswordEditing(false) }} onChange={e => setTechnicalSettings({ ...technicalSettings, smtp_password: e.target.value })} autoComplete="new-password" placeholder={currentUser?.preferences?.technical?.smtp_password_set ? '' : t('password')} className="technical-field pr-10" />
                                                 <p className="text-xs text-muted-foreground mt-1">{t('leaveBlankToKeepTheSavedPasswordItIsNotSentBackByTheAPI')}</p>
                                                 <button type="button" onClick={() => setShowSmtpPassword(!showSmtpPassword)} disabled={!technicalSettings.smtp_password} title={technicalSettings.smtp_password ? undefined : 'Gespeicherte Passwörter werden nicht ausgelesen'} className="absolute right-3 top-2.5 text-muted-foreground disabled:opacity-40">
                                                     {showSmtpPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -1104,7 +1104,7 @@ function GeneralSettingsContents() {
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                             <div>
                                                 <label className="block text-xs font-medium text-secondary-foreground mb-1">{t('detailFromEmail')}</label>
-                                                <input type="text" inputMode="email" value={technicalSettings.smtp_from_email} onChange={e => setTechnicalSettings({ ...technicalSettings, smtp_from_email: e.target.value })} placeholder="musikunterricht@musart.de" className="w-full px-3 py-2 text-sm border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary" />
+                                                <input type="text" inputMode="email" value={technicalSettings.smtp_from_email} onChange={e => setTechnicalSettings({ ...technicalSettings, smtp_from_email: e.target.value })} placeholder="musikunterricht@musart.de" className="technical-field" />
                                             </div>
                                             <div>
                                                 <label className="block text-xs font-medium text-secondary-foreground mb-1">{t('detailFromName')}</label>
@@ -1117,11 +1117,11 @@ function GeneralSettingsContents() {
                                         </label>
                                         <div className="pt-2 flex flex-col sm:flex-row gap-2">
                                             <button type="button" onClick={() => handleSaveMailSettings('smtp')} disabled={loading || testingEmail}
-                                                className="flex-1 flex justify-center items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-design-control hover:bg-primary-hover transition-colors font-semibold disabled:opacity-50">
+                                                className="technical-action technical-action-primary flex-1">
                                                 {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                                                 SMTP-Einstellungen speichern
                                             </button>
-                                            <button type="button" onClick={handleTestEmail} disabled={testingEmail} className="flex-1 flex justify-center items-center gap-2 px-4 py-2 bg-information-soft text-information rounded-design-control hover:bg-information-soft transition-colors font-semibold disabled:opacity-50">
+                                            <button type="button" onClick={handleTestEmail} disabled={testingEmail} className="technical-action technical-action-secondary flex-1">
                                                 {testingEmail ? <><Loader2 className="w-4 h-4 animate-spin" />{t('detailSendingTestEmail')}</> : <><Mail className="w-4 h-4" />{t('detailTestConnection')}</>}
                                             </button>
                                         </div>
@@ -1133,7 +1133,7 @@ function GeneralSettingsContents() {
                                         <Mail className="w-5 h-5 text-secondary-foreground" />
                                         <h3 className="font-semibold text-foreground">IMAP – E-Mail-Empfang</h3>
                                     </div>
-                                    <div className="space-y-4 bg-muted p-4 rounded-design-control">
+                                    <div className="technical-form-group">
                                         <p className="text-xs text-muted-foreground">
                                             Postfach für den späteren Nachrichten-Client. Der Verbindungstest meldet sich nur an; keine E-Mail wird geöffnet oder verändert.
                                         </p>

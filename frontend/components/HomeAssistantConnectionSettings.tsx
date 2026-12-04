@@ -24,8 +24,8 @@ type HASettings = {
 }
 const defaultUrl = 'https://musart.myds.me:8123'
 const defaultTracker = 'device_tracker.peters_iphone'
-const field = 'w-full rounded-design-control border border-border bg-card px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
-const action = 'inline-flex items-center justify-center gap-2 rounded-design-control px-4 py-2 text-sm font-semibold disabled:opacity-50'
+const field = 'technical-field'
+const action = 'technical-action'
 
 export default function HomeAssistantConnectionSettings() {
     const { currentUser, setCurrentUser } = useUser()
@@ -97,7 +97,7 @@ export default function HomeAssistantConnectionSettings() {
                 <h3 className="text-base font-semibold text-foreground">Home Assistant API</h3>
                 <p className="mt-1 text-sm text-secondary-foreground">Verbindung zum GPS-Tracker und zu den Unterrichtszonen. StudioSync liest ausschließlich Daten.</p>
             </div>
-            <div className="space-y-4 rounded-design-control bg-muted p-4">
+            <div className="technical-form-group">
                 <div>
                     <label htmlFor="ha-url" className="block text-xs font-medium text-secondary-foreground mb-1">Serveradresse (HTTPS)</label>
                     <input id="ha-url" type="url" value={url} onChange={e => { setUrl(e.target.value); setResult(null) }} disabled={!!busy} className={field} />
@@ -118,10 +118,10 @@ export default function HomeAssistantConnectionSettings() {
                     <p className="mt-1 text-xs text-muted-foreground">Der Verbindungstest lädt die verfügbaren GPS-Tracker und Zonen.</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                    <button type="button" onClick={save} disabled={!!busy || !url.trim()} className={action + ' bg-primary text-primary-foreground'}>
+                    <button type="button" onClick={save} disabled={!!busy || !url.trim()} className={action + ' technical-action-primary'}>
                         {busy === 'save' ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} Einstellungen speichern
                     </button>
-                    <button type="button" onClick={checkConnection} disabled={!!busy || dirty} className={action + ' bg-information-soft text-information'}>
+                    <button type="button" onClick={checkConnection} disabled={!!busy || dirty} className={action + ' technical-action-secondary'}>
                         {busy === 'test' ? <Loader2 size={16} className="animate-spin" /> : <RefreshCw size={16} />} Verbindung testen / Zonen abrufen
                     </button>
                 </div>

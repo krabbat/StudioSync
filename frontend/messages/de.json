@@ -1992,6 +1992,7 @@
     "confirmNewPassword": "Neues Passwort bestätigen",
     "updating": "Wird aktualisiert…",
     "changePassword": "Passwort ändern",
+    "passwordOtp": "Sicherheitscode (bei aktivierter 2FA)",
     "studioSettings": "Studioeinstellungen",
     "studioName": "Studioname",
     "studioEmail": "Studio-E-Mail",

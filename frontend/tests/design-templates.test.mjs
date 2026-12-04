@@ -189,3 +189,20 @@ test('billing and both payment reconciliation subtabs use consistent technical f
     assert.match(styles, /\.technical-action-primary \{[^}]*bg-primary text-primary-foreground/)
     assert.match(styles, /\.technical-action-secondary \{[^}]*bg-information-soft text-information/)
 })
+
+
+test('profile, security and studio settings share technical form styles', () => {
+    const source = readFileSync(new URL('../app/dashboard/settings/general/page.tsx', import.meta.url), 'utf8')
+    for (const [start, end] of [['Profile Tab', 'Security Tab'], ['Security Tab', 'Studio Tab'], ['Studio Tab', 'Communication Tab']]) {
+        const tab = source.slice(source.indexOf('{/* ' + start + ' */}'), source.indexOf('{/* ' + end + ' */}'))
+        assert.match(tab, /technical-form-group/)
+        assert.match(tab, /technical-field/)
+        assert.match(tab, /technical-action-primary/)
+        assert.doesNotMatch(tab, /w-full px-3 py-2 border border-border rounded-design-control/)
+    }
+    for (const name of ['TwoFactorSettings', 'HomeAssistantConnectionSettings', 'ICloudCalendarSettings']) {
+        const component = readFileSync(new URL('../components/' + name + '.tsx', import.meta.url), 'utf8')
+        assert.match(component, /technical-form-group/)
+        assert.match(component, /technical-field/)
+    }
+})

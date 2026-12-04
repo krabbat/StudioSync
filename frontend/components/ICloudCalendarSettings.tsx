@@ -10,8 +10,8 @@ import ICloudSyncPanel from '@/components/ICloudSyncPanel'
 type CalendarChoice = { name: string; url: string }
 type ICloudState = { icloud_username?: string; icloud_calendar_url?: string; icloud_app_password_set?: boolean }
 
-const field = 'w-full rounded-design-control border border-border bg-card px-3 py-2 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20'
-const action = 'inline-flex items-center justify-center gap-2 rounded-design-control px-4 py-2 text-sm font-semibold disabled:opacity-50'
+const field = 'technical-field'
+const action = 'technical-action'
 
 export default function ICloudCalendarSettings() {
     const { currentUser, setCurrentUser } = useUser()
@@ -91,7 +91,7 @@ export default function ICloudCalendarSettings() {
                 <CalendarDays className="h-5 w-5 text-secondary-foreground" />
                 <h3 className="font-semibold text-foreground">Apple-Kalender (iCloud / CalDAV)</h3>
             </div>
-            <div className="space-y-4 rounded-design-control bg-muted p-4">
+            <div className="technical-form-group">
                 <p className="text-xs text-secondary-foreground">
                     Verbindung zum iCloud-Kalender „MUSart Unterricht“. Die Einrichtung prüft
                     Lese- und Schreibzugriff, ohne bestehende Unterrichtstermine zu verändern.
@@ -123,12 +123,12 @@ export default function ICloudCalendarSettings() {
 
                 <div className="flex flex-wrap gap-2">
                     <button type="button" onClick={save} disabled={working || !username.trim()}
-                        className={action + ' bg-primary text-primary-foreground hover:bg-primary-hover'}>
+                        className={action + ' technical-action-primary'}>
                         {loading === 'save' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                         Zugang speichern
                     </button>
                     <button type="button" onClick={discover} disabled={working || !saved.icloud_app_password_set}
-                        className={action + ' border border-information/30 bg-information-soft text-information hover:bg-information-soft'}>
+                        className={action + ' technical-action-secondary'}>
                         {loading === 'list' ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
                         iCloud-Kalender laden
                     </button>
@@ -158,12 +158,12 @@ export default function ICloudCalendarSettings() {
                 <div className="flex flex-wrap items-center gap-2">
                     <button type="button" onClick={save}
                         disabled={working || !calendarUrl || !username.trim()}
-                        className={action + ' bg-primary text-primary-foreground hover:bg-primary-hover'}>
+                        className={action + ' technical-action-primary'}>
                         <Save className="h-4 w-4" /> Kalenderauswahl speichern
                     </button>
                     <button type="button" onClick={testReadWrite}
                         disabled={working || !calendarUrl || calendarUrl !== saved.icloud_calendar_url || !saved.icloud_app_password_set}
-                        className={action + ' border border-information/30 bg-information-soft text-information hover:bg-information-soft'}>
+                        className={action + ' technical-action-secondary'}>
                         {loading === 'test' ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
                         Lesen und Schreiben testen
                     </button>
