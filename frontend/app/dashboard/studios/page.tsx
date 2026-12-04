@@ -13,9 +13,9 @@ import { toast } from 'react-hot-toast'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogHeader, DialogContent, DialogFooter } from '@/components/ui/dialog'
 import { useRouter } from 'next/navigation'
-import { formatPhoneNumber } from '@/lib/utils'
+import { formatPhoneNumber, proxyFileUrl } from '@/lib/utils'
 import PrivateImage from '@/components/PrivateImage'
-import { chooseLogoVariant, logoSourceRect } from '@/lib/studioLogoContrast.mjs'
+import { chooseLogoVariant, logoSourceRect, recolorNeutralInk, CUSTOM_DARK_INK, CUSTOM_LIGHT_INK } from '@/lib/studioLogoContrast.mjs'
 
 export default function StudiosPage() {
   const t = useTranslations('Studios')
@@ -33,15 +33,70 @@ export default function StudiosPage() {
     const [lastUpdated, setLastUpdated] = useState(Date.now())
     const activeStudio = studios && studios.length > 0 ? studios[0] : null
     const isMusart = /^musart\b/i.test(activeStudio?.name || '')
-    const autoLogo = isMusart && !activeStudio?.settings?.hero_logo_url
+    const autoLogo = isMusart
+    const customLogo = proxyFileUrl(activeStudio?.settings?.hero_logo_url || null)
+    const [customVariants, setCustomVariants] = useState<{ source: string; normal: string; inverted: string } | null>(null)
+    const variants = customVariants?.source === customLogo ? customVariants : null
     const [logoVariant, setLogoVariant] = useState<'normal' | 'inverted'>('inverted')
     const heroRef = useRef<HTMLDivElement>(null)
     const heroLogoRef = useRef<HTMLImageElement>(null)
     const sharedCover = activeStudio?.cover_image || activeStudio?.settings?.cover_image
     const sharedCoverUrl = sharedCover ? `${sharedCover}${sharedCover.includes('?') ? '&' : '?'}t=${lastUpdated}` : null
-    const heroLogo = activeStudio?.settings?.hero_logo_url || (isMusart
-        ? (logoVariant === 'normal' ? '/branding/musart-logo.svg' : '/branding/musart-logo-dark.svg')
-        : activeStudio?.logo || activeStudio?.settings?.logo_url)
+    const heroLogo = customLogo
+        ? (autoLogo && variants ? variants[logoVariant] : customLogo)
+        : (isMusart
+            ? (logoVariant === 'normal' ? '/branding/musart-logo.svg' : '/branding/musart-logo-dark.svg')
+            : activeStudio?.logo || activeStudio?.settings?.logo_url)
+
+    useEffect(() => {
+        if (!autoLogo || !customLogo) return
+        // The original upload remains untouched. Derive two native-resolution
+        // PNG variants only from our own public studio logo, not arbitrary URLs.
+        if (!customLogo.startsWith('/media/studio_logos/')) return
+        let active = true
+        const urls: string[] = []
+        const image = new Image()
+        const build = async () => {
+            try {
+                if (!active || !image.naturalWidth || !image.naturalHeight) return
+                // Avoid excessive canvas allocation; the existing artwork stays
+                // visible when a browser cannot process it at native resolution.
+                if (image.naturalWidth * image.naturalHeight > 12_000_000) return
+                const canvas = document.createElement('canvas')
+                canvas.width = image.naturalWidth
+                canvas.height = image.naturalHeight
+                const context = canvas.getContext('2d', { willReadFrequently: true })
+                if (!context) return
+                context.drawImage(image, 0, 0)
+                const original = context.getImageData(0, 0, canvas.width, canvas.height)
+                const make = async (target: number) => {
+                    const pixels = recolorNeutralInk(original.data, target)
+                    if (!pixels || !active) return null
+                    const data = context.createImageData(canvas.width, canvas.height)
+                    data.data.set(pixels)
+                    context.putImageData(data, 0, 0)
+                    const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'))
+                    if (!blob || !active) return null
+                    const url = URL.createObjectURL(blob)
+                    urls.push(url)
+                    return url
+                }
+                const normal = await make(CUSTOM_DARK_INK)
+                const inverted = await make(CUSTOM_LIGHT_INK)
+                if (active && normal && inverted) setCustomVariants({ source: customLogo, normal, inverted })
+            } catch {
+                // Preserve the uploaded artwork on decode or canvas failure.
+            }
+        }
+        image.onload = () => { void build() }
+        image.src = customLogo
+        return () => {
+            active = false
+            image.onload = null
+            urls.forEach(url => URL.revokeObjectURL(url))
+            setCustomVariants(previous => previous?.source === customLogo ? null : previous)
+        }
+    }, [autoLogo, customLogo])
 
     const updateLogoContrast = useCallback(() => {
         if (!autoLogo) return
@@ -72,12 +127,15 @@ export default function StudiosPage() {
             context.fillStyle = '#6366f1'
             context.fillRect(0, 0, canvas.width, canvas.height)
             context.drawImage(image, source.x, source.y, source.width, source.height, 0, 0, canvas.width, canvas.height)
-            setLogoVariant(chooseLogoVariant(context.getImageData(0, 0, canvas.width, canvas.height).data))
+            const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data
+            setLogoVariant(variants
+                ? chooseLogoVariant(pixels, 0.3, CUSTOM_DARK_INK, CUSTOM_LIGHT_INK)
+                : chooseLogoVariant(pixels))
         } catch {
             // External images without CORS or canvas restrictions: retain safe default.
             setLogoVariant('inverted')
         }
-    }, [autoLogo])
+    }, [autoLogo, variants])
 
     useEffect(() => {
         if (!autoLogo || studiosLoading || !heroRef.current) return
@@ -501,7 +559,7 @@ export default function StudiosPage() {
                     <div className="flex items-start justify-between gap-4">
                         <div className="w-48 sm:w-64 md:w-72 max-w-[65%]">
                             {heroLogo ? (
-                                <img ref={heroLogoRef} onLoad={updateLogoContrast} src={heroLogo.startsWith('/branding/') ? heroLogo : `${heroLogo}${heroLogo.includes('?') ? '&' : '?'}t=${lastUpdated}`}
+                                <img ref={heroLogoRef} onLoad={updateLogoContrast} src={(heroLogo.startsWith('/branding/') || heroLogo.startsWith('blob:')) ? heroLogo : `${heroLogo}${heroLogo.includes('?') ? '&' : '?'}t=${lastUpdated}`}
                                     alt={activeStudio.name} className="block max-w-full max-h-24 w-auto h-auto object-contain object-left" />
                             ) : <Building2 className="w-12 h-12 text-white" />}
                         </div>

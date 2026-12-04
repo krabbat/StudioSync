@@ -76,7 +76,10 @@ test('student studio covers use an independent authenticated upload and private 
 test('studio selects bundled normal or inverted artwork from the actual cover crop', () => {
     const studio = read('app/dashboard/studios/page.tsx')
     assert.match(studio, /logoVariant === 'normal' \? '\/branding\/musart-logo.svg' : '\/branding\/musart-logo-dark.svg'/)
-    assert.match(studio, /!activeStudio\?\.settings\?\.hero_logo_url/)
+    assert.match(studio, /const autoLogo = isMusart\b/)
+    assert.match(studio, /autoLogo && variants \? variants\[logoVariant\] : customLogo/)
+    assert.match(studio, /recolorNeutralInk\(original.data, target\)/)
+    assert.match(studio, /heroLogo.startsWith\('blob:'\)/)
     assert.match(studio, /logoSourceRect\(image.naturalWidth, image.naturalHeight/)
     assert.match(studio, /getImageData\(/)
     assert.match(studio, /new ResizeObserver\(updateLogoContrast\)/)
