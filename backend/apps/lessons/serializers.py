@@ -391,10 +391,14 @@ class LessonCreateSerializer(serializers.ModelSerializer):
 
     @transaction.atomic
     def update(self, instance, validated_data):
+        from .shift_mail import queue_shift_mails
+        instance = Lesson.objects.select_for_update().get(pk=instance.pk)
+        old_times = (instance.scheduled_start, instance.scheduled_end, instance.status)
         ids=validated_data.pop("participant_ids",None)
         statuses=validated_data.pop("participant_statuses",{})
         instance=super().update(instance,validated_data)
         self._save_participants(instance,ids,statuses)
+        queue_shift_mails(instance, old_times)
         return instance
 
 

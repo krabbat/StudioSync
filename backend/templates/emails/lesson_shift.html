@@ -1,0 +1,10 @@
+{% extends "emails/base.html" %}
+{% block subheader %}<p>{% if lesson_language == "de" %}Unterrichtstermin verschoben{% else %}Lesson rescheduled{% endif %}</p>{% endblock %}
+{% block content %}
+<div class="greeting">{% if lesson_language == "de" %}Hallo{% else %}Hello{% endif %} {{ recipient_name }},</div>
+<p>{{ intro }}</p>
+<div class="info-box">
+    <p><strong>{{ old_label }}:</strong> {{ old_time }}</p>
+    <p><strong>{{ new_label }}:</strong> {{ new_time }}</p>
+</div>
+{% endblock %}

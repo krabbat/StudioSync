@@ -22,6 +22,7 @@ from django.core.exceptions import ValidationError
 from django.core.mail import EmailMultiAlternatives, get_connection
 
 from apps.core.international_email import validate_international_email
+from apps.core.email_policy import is_placeholder_address
 
 from apps.core.mail_folders import MailFolderError, resolve_folder
 from apps.core.mail_signature import (
@@ -48,7 +49,7 @@ class MailSendError(Exception):
 
 def _valid_email(value):
     address = (value or "").strip()
-    if not address or address.casefold().endswith(".invalid"):
+    if not address or is_placeholder_address(address):
         return ""
     try:
         return validate_international_email(address)

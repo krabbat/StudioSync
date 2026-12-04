@@ -5,6 +5,7 @@ from __future__ import annotations
 from email.utils import formataddr, make_msgid
 
 from django.core.mail import EmailMultiAlternatives, get_connection
+from apps.core.email_policy import is_placeholder_address
 from django.db import transaction
 from django.utils import timezone
 
@@ -94,7 +95,7 @@ def send_invoice(invoice_id, *, resend=False):
         from django.core.exceptions import ValidationError
         try:
             recipient_email = validate_international_email(snapshot["recipient_email"])
-            if snapshot["recipient_email"].casefold().endswith(".invalid"):
+            if is_placeholder_address(snapshot["recipient_email"]):
                 raise ValidationError("invalid recipient")
             sender_email = validate_international_email(sender_email)
             reply_to = snapshot.get('sender_email') or ''

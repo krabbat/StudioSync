@@ -116,6 +116,26 @@ function GeneralSettingsContents() {
         auto_confirm_lessons: currentUser?.preferences?.communication?.auto_confirm_lessons ?? false
     })
 
+    const [shiftMailEnabled, setShiftMailEnabled] = useState(false)
+    const [shiftMailSaving, setShiftMailSaving] = useState(false)
+    useEffect(() => {
+        setShiftMailEnabled(currentUser?.studio?.settings?.lesson_shift_email_enabled === true)
+    }, [currentUser?.studio?.settings?.lesson_shift_email_enabled])
+
+    const saveShiftMailSetting = async () => {
+        setShiftMailSaving(true)
+        try {
+            await api.patch('/core/studios/current/', { settings: { lesson_shift_email_enabled: shiftMailEnabled } })
+            const me = await api.get('/core/users/me/')
+            updateCurrentUserSafe(me.data)
+            toast.success(t('msgStudioSettingsSavedSuccessfully'))
+        } catch {
+            toast.error(t('shiftMailSaveFailed'))
+        } finally {
+            setShiftMailSaving(false)
+        }
+    }
+
     // Studio settings
     const [studioSettings, setStudioSettings] = useState({
         studio_name: '',
@@ -969,6 +989,24 @@ function GeneralSettingsContents() {
                         <div className="max-w-2xl">
                             <h2 className="text-lg font-semibold text-foreground mb-6">{t('communicationSettings')}</h2>
                             <div className="space-y-6">
+                                {currentUser?.role === 'admin' && currentUser.studio && (
+                                    <section className="workspace-panel workspace-inset space-y-3">
+                                        <h3 className="text-sm font-semibold text-foreground">{t('shiftMailStudioTitle')}</h3>
+                                        <label className="flex items-start justify-between gap-4 p-3 bg-muted rounded-design-control cursor-pointer">
+                                            <div>
+                                                <span className="text-sm text-secondary-foreground block">{t('shiftMailEnabled')}</span>
+                                                <span className="text-xs text-muted-foreground">{t('shiftMailDescription')}</span>
+                                            </div>
+                                            <input type="checkbox" className="w-4 h-4 mt-1 shrink-0" checked={shiftMailEnabled} disabled={shiftMailSaving}
+                                                onChange={e => setShiftMailEnabled(e.target.checked)} />
+                                        </label>
+                                        <button type="button" disabled={shiftMailSaving} onClick={saveShiftMailSetting}
+                                            className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-design-control disabled:opacity-50">
+                                            {shiftMailSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                                            {t('saveChanges')}
+                                        </button>
+                                    </section>
+                                )}
                                 <div>
                                     <h3 className="text-sm font-semibold text-foreground mb-3">{t('emailNotifications')}</h3>
                                     <div className="space-y-2">

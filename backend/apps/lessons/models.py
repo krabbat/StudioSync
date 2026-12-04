@@ -206,6 +206,18 @@ class Lesson(models.Model):
         return int(delta.total_seconds() / 60)
 
 
+class LessonShiftMail(models.Model):
+    """Durable, at-most-once SMTP attempt for a committed lesson change."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name="shift_mails")
+    recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    address = models.CharField(max_length=254)
+    subject = models.CharField(max_length=220)
+    context = models.JSONField(default=dict)
+    state = models.CharField(max_length=12, default="pending", db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
 class LessonParticipant(models.Model):
     """Snapshot of pupils booked for one shared appointment."""
     STATUS_CHOICES = [

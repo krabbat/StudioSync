@@ -1,8 +1,8 @@
 """Bidirectional iCloud CalDAV synchronization for MUSart teaching lessons.
 
 One iCloud VEVENT UID maps to a series and one RECURRENCE-ID maps to one
-lesson. This module never sends lesson notification emails on import, since
-bulk_create/QuerySet.update bypass the standard post_save signal.
+lesson. Initial imports never send email; only committed changes to an
+existing scheduled occurrence can generate optional shift mail.
 """
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone as utc_timezone
@@ -451,6 +451,17 @@ def _import_series(user, studio, calendar_url, remote_event, stats):
         return series
 
     expected = _expand(raw)
+    # A standalone VEVENT retains its UID when DTSTART changes.
+    if not made and not master.get("RRULE") and not master.get("RDATE") and len(expected) == 1:
+        target = expected[0]
+        if not target["cancelled"]:
+            links = list(series.occurrences.select_for_update().all())
+            if len(links) == 1 and links[0].lesson_id and links[0].recurrence_id != target["rid"]:
+                original = links[0]
+                old_lesson = Lesson.objects.select_for_update().get(pk=original.lesson_id)
+                if old_lesson.status == "scheduled" and not old_lesson.is_paid and not locally_changed:
+                    original.recurrence_id = target["rid"]
+                    original.save(update_fields=["recurrence_id", "updated_at"])
     present = set()
     collisions = []
     for entry in expected:
@@ -461,7 +472,7 @@ def _import_series(user, studio, calendar_url, remote_event, stats):
         link, created = ICloudCalendarOccurrence.objects.get_or_create(
             series=series, recurrence_id=rid
         )
-        lesson = link.lesson
+        lesson = Lesson.objects.select_for_update().get(pk=link.lesson_id) if link.lesson_id else None
         if entry["cancelled"]:
             # EXDATE / cancelled VEVENT: remove it from Apple, but retain the
             # StudioSync lesson, unchanged identity, and red cancelled status.
@@ -575,10 +586,13 @@ def _import_series(user, studio, calendar_url, remote_event, stats):
                         stats["unassigned"] += 1
                         continue
                     changes["group_ha_zone"] = entry_fields["group_ha_zone"]
+                old_times = (lesson.scheduled_start, lesson.scheduled_end, lesson.status)
                 Lesson.objects.filter(pk=lesson.pk).update(**changes)
                 for key, value in changes.items():
                     setattr(lesson, key, value)
                 link.synced_signature = _lesson_signature(lesson)
+                from apps.lessons.shift_mail import queue_shift_mails
+                queue_shift_mails(lesson, old_times)
         link.save()
 
     for link in series.occurrences.select_related("lesson"):

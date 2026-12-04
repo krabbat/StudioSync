@@ -349,6 +349,9 @@ class UserViewSet(viewsets.ModelViewSet):
         import traceback
 
         from django.core.mail import get_connection
+        from apps.core.email_policy import is_placeholder_address
+        if is_placeholder_address(request.user.email):
+            return Response({"detail": "Internal placeholder email address."}, status=status.HTTP_400_BAD_REQUEST)
 
         print("=" * 60)
         print("Send Test Email Request Started")
@@ -506,7 +509,8 @@ The {smtp_from_name} Team
                 connection=connection,
             )
             email.attach_alternative(html_content, "text/html")
-            email.send()
+            if email.send() != 1:
+                raise RuntimeError("SMTP did not accept the message")
 
             print(f"✅ Test email sent successfully to {request.user.email}")
             print("=" * 60)

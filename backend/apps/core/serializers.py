@@ -496,6 +496,13 @@ class StudioSerializer(serializers.ModelSerializer):
 
         return super().to_internal_value(data)
 
+    def validate_settings(self, value):
+        if not isinstance(value, dict):
+            raise serializers.ValidationError("Studio settings must be an object.")
+        if "lesson_shift_email_enabled" in value and type(value["lesson_shift_email_enabled"]) is not bool:
+            raise serializers.ValidationError("lesson_shift_email_enabled must be a boolean.")
+        return value
+
     def validate_hero_logo(self, image):
         if self.instance is None:
             raise serializers.ValidationError("Create the studio before uploading its header logo.")

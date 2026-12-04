@@ -198,7 +198,7 @@ def send_email_async(subject, to_email, template_name, context, from_email=None,
         # Render HTML body
         html_content = render_to_string(template_name, context)
         text_content = context.get("plain_text") if template_name in (
-            "emails/lesson_scheduled.html", "emails/lesson_reminder.html"
+            "emails/lesson_scheduled.html", "emails/lesson_reminder.html", "emails/lesson_shift.html"
         ) else None
         if text_content is None:
             text_content = strip_tags(html_content)
