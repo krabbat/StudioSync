@@ -1908,6 +1908,8 @@
     "postalCode": "Postleitzahl",
     "isoUS": "Ländercode (ISO)",
     "changeCoverImage": "Titelbild ändern",
+    "changePersonalCover": "Persönliches Titelbild ändern",
+    "msgInvalidPersonalCover": "Bitte wähle ein gültiges JPG-, PNG-, WebP- oder GIF-Bild (max. 20 MB, 40 Megapixel).",
     "changeHeroLogo": "Logo ändern",
     "clickToUploadStudioLogo": "Klicken, um das Studio-Logo hochzuladen",
     "msgUploadingCoverImage": "Titelbild wird hochgeladen…",

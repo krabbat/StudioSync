@@ -1908,6 +1908,8 @@
     "postalCode": "Postal Code",
     "isoUS": "ISO (US)",
     "changeCoverImage": "Change Cover Image",
+    "changePersonalCover": "Change personal cover image",
+    "msgInvalidPersonalCover": "Please choose a valid JPG, PNG, WebP or GIF image (max. 20 MB, 40 megapixels).",
     "changeHeroLogo": "Change logo",
     "clickToUploadStudioLogo": "Click to upload studio logo",
     "msgUploadingCoverImage": "Uploading cover image...",

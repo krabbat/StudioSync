@@ -65,6 +65,9 @@ class User(AbstractBaseUser, PermissionsMixin):
         help_text="Profile picture (max 5MB, JPG/PNG/GIF/WebP)",
     )
 
+    # Private, per-account studio header; never changes the studio's shared image.
+    personal_studio_cover = models.FileField(upload_to="personal_studio_covers/", blank=True)
+
     # Preferences stored as JSON
     preferences = EncryptedPreferencesField(default=dict, blank=True)
 

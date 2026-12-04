@@ -16,6 +16,7 @@ export interface User {
     initials: string
     role: UserRole
     avatar: string | null
+    personal_studio_cover?: string | null
     timezone: string
     is_staff: boolean
     preferences?: Record<string, any>

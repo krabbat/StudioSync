@@ -63,3 +63,12 @@ test('overview loads without the legacy fixed dashboard skeleton', () => {
     assert.doesNotMatch(overview, /slide-in-from-bottom-4/)
     for (const language of ['de', 'en']) assert.ok(JSON.parse(read('messages/' + language + '.json')).Dashboard.loadingDashboard)
 })
+
+test('student studio covers use an independent authenticated upload and private image', () => {
+    const studio = read('app/dashboard/studios/page.tsx')
+    assert.match(studio, /currentUser\?\.role === 'student' \? currentUser.personal_studio_cover/)
+    assert.match(studio, /api.patch\('\/core\/users\/personal-studio-cover\/'/)
+    assert.match(studio, /<PrivateImage key=\{personalCover\} src=\{personalCover\}/)
+    assert.match(studio, /api.patch\('\/core\/studios\/current\/'/)
+    for (const language of ['de', 'en']) assert.ok(JSON.parse(read('messages/' + language + '.json')).Studios.changePersonalCover)
+})

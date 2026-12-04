@@ -14,12 +14,16 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogHeader, DialogContent, DialogFooter } from '@/components/ui/dialog'
 import { useRouter } from 'next/navigation'
 import { formatPhoneNumber } from '@/lib/utils'
+import PrivateImage from '@/components/PrivateImage'
 
 export default function StudiosPage() {
   const t = useTranslations('Studios')
     const { studios, loading: studiosLoading, refetch } = useStudios()
     const router = useRouter()
-    const { currentUser } = useUser()
+    const { currentUser, setCurrentUser } = useUser()
+    const personalCover = currentUser?.role === 'student' ? currentUser.personal_studio_cover : null
+    const canChangeCover = currentUser?.role === 'student' || currentUser?.role === 'admin'
+    const [coverUploading, setCoverUploading] = useState(false)
     const canChangeLogo = currentUser?.role === 'admin'
     const [logoUploading, setLogoUploading] = useState(false)
     const fileInputRef = useRef<HTMLInputElement>(null)
@@ -51,21 +55,29 @@ export default function StudiosPage() {
 
     const handleCoverUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
-        if (!file || !activeStudio) return
-
+        e.target.value = ''
+        if (!file || !activeStudio || !canChangeCover || coverUploading) return
+        setCoverUploading(true)
         const uploadData = new FormData()
         uploadData.append('cover_image', file)
-
         const toastId = toast.loading(t('msgUploadingCoverImage'))
 
         try {
-            await api.patch('/core/studios/current/', uploadData)
-            toast.success(t('msgCoverImageUpdated'), { id: toastId })
+            if (currentUser?.role === 'student') {
+                const { data } = await api.patch('/core/users/personal-studio-cover/', uploadData)
+                setCurrentUser(data)
+            } else {
+                await api.patch('/core/studios/current/', uploadData)
+                await refetch()
+            }
             setLastUpdated(Date.now())
-            refetch()
+            toast.success(t('msgCoverImageUpdated'), { id: toastId })
         } catch (error: any) {
             console.error('Upload failed:', error)
-            toast.error(t('msgFailedToUploadCoverImage'), { id: toastId })
+            toast.error(currentUser?.role === 'student' && error.response?.status === 400
+                ? t('msgInvalidPersonalCover') : t('msgFailedToUploadCoverImage'), { id: toastId })
+        } finally {
+            setCoverUploading(false)
         }
     }
 
@@ -401,7 +413,7 @@ export default function StudiosPage() {
                     type="file"
                     ref={fileInputRef}
                     className="hidden"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp,image/gif"
                     onChange={handleCoverUpload}
                 />
                 <input
@@ -424,6 +436,10 @@ export default function StudiosPage() {
                             : '#6366f1'
                     }}
                 />
+                {personalCover && (
+                    <PrivateImage key={personalCover} src={personalCover} alt=""
+                        className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-1000 group-hover:scale-105" />
+                )}
                 <div className="absolute inset-0 bg-black/30 group-hover:bg-black/20 transition-colors duration-500" />
 
                 {/* A single 24px inset defines all four corner alignments. */}
@@ -435,11 +451,12 @@ export default function StudiosPage() {
                                     alt={activeStudio.name} className="block max-w-full max-h-24 w-auto h-auto object-contain object-left" />
                             ) : <Building2 className="w-12 h-12 text-white" />}
                         </div>
-                        <button type="button" onClick={() => fileInputRef.current?.click()}
-                            className="shrink-0 bg-black/30 hover:bg-black/50 text-white p-3 rounded-full backdrop-blur-md transition-all"
-                            title={t('changeCoverImage')} aria-label={t('changeCoverImage')}>
-                            <Camera className="w-5 h-5" />
-                        </button>
+                        {canChangeCover && <button type="button" onClick={() => fileInputRef.current?.click()} disabled={coverUploading}
+                            className="shrink-0 bg-black/30 hover:bg-black/50 text-white p-3 rounded-full backdrop-blur-md transition-all disabled:opacity-50"
+                            title={t(personalCover || currentUser?.role === 'student' ? 'changePersonalCover' : 'changeCoverImage')}
+                            aria-label={t(currentUser?.role === 'student' ? 'changePersonalCover' : 'changeCoverImage')}>
+                            {coverUploading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Camera className="w-5 h-5" />}
+                        </button>}
                     </div>
                     <div className="min-w-0 text-white">
                         <h1 className="workspace-title !text-white break-words">{activeStudio.name}</h1>

@@ -147,6 +147,7 @@ class UserSerializer(serializers.ModelSerializer):
     teacher_profile = serializers.SerializerMethodField()
     studio = serializers.SerializerMethodField()
     avatar = serializers.SerializerMethodField()
+    personal_studio_cover = serializers.SerializerMethodField()
     bio = serializers.SerializerMethodField()
     instrument = serializers.SerializerMethodField()
 
@@ -163,6 +164,7 @@ class UserSerializer(serializers.ModelSerializer):
             "role",
             "timezone",
             "avatar",
+            "personal_studio_cover",
             "preferences",
             "student_profile",
             "family_access",
@@ -185,6 +187,12 @@ class UserSerializer(serializers.ModelSerializer):
         """Return relative URL for avatar to work with frontend proxy"""
         if obj.avatar:
             return obj.avatar.url
+        return None
+
+    def get_personal_studio_cover(self, obj):
+        actor = getattr(self.context.get("request"), "user", None)
+        if actor is not None and actor.pk == obj.pk and obj.personal_studio_cover:
+            return obj.personal_studio_cover.url
         return None
 
     def get_bio(self, obj):

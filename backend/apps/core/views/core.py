@@ -212,6 +212,29 @@ class UserViewSet(viewsets.ModelViewSet):
             serializer.save()
             return Response(serializer.data)
 
+    @action(detail=False, methods=["patch"], url_path="personal-studio-cover")
+    def personal_studio_cover(self, request):
+        """Upload only the authenticated pupil's own cover; never the Studio."""
+        from apps.core.personal_cover import normalize_cover
+
+        if request.user.role != "student" or not hasattr(request.user, "student_profile"):
+            raise PermissionDenied("Only students can change their personal studio cover.")
+        image = normalize_cover(request.FILES.get("cover_image"))
+        with transaction.atomic():
+            user = User.objects.select_for_update().get(pk=request.user.pk)
+            old_name = user.personal_studio_cover.name
+            storage = user.personal_studio_cover.storage
+            from uuid import uuid4
+            user.personal_studio_cover.save(f"{user.pk}/{uuid4().hex}.jpg", image, save=False)
+            try:
+                user.save(update_fields=["personal_studio_cover"])
+            except Exception:
+                storage.delete(user.personal_studio_cover.name)
+                raise
+            if old_name and old_name.startswith(f"personal_studio_covers/{user.pk}/"):
+                transaction.on_commit(lambda: storage.delete(old_name), robust=True)
+        return Response(self.get_serializer(user).data)
+
     @action(detail=False, methods=["post"])
     def remove_avatar(self, request):
         """Dedicated action to clear user avatar"""

@@ -43,7 +43,9 @@ class ProtectedMediaView(APIView):
             return JsonResponse({"detail": "Authentication required."}, status=401)
         studios = studios_for_request(request)
         allowed = False
-        if relative.startswith("avatars/"):
+        if relative.startswith("personal_studio_covers/"):
+            allowed = User.objects.filter(pk=user.pk, personal_studio_cover=relative).exists()
+        elif relative.startswith("avatars/"):
             owners = User.objects.filter(avatar=relative)
             allowed = owners.filter(pk=user.pk).exists()
             if not allowed and user.role == "admin":
@@ -89,7 +91,7 @@ class ProtectedMediaView(APIView):
                 allowed = docs.filter(student__user=user, signer_user=user).exists()
         if not allowed:
             raise Http404
-        if relative.startswith(("avatars/", "bands/")):
+        if relative.startswith(("avatars/", "bands/", "personal_studio_covers/")):
             if full.suffix.lower() not in IMAGE_TYPES:
                 raise Http404
             response = FileResponse(full.open("rb"), content_type=IMAGE_TYPES[full.suffix.lower()])
