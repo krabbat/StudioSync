@@ -25,8 +25,8 @@ interface Venue {
     gigs_count: number;
 }
 
-const inp = 'w-full px-4 py-2.5 rounded-design-control border border-border bg-muted text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary focus:bg-card transition-all';
-const lbl = 'block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5';
+const inp = 'technical-field';
+const lbl = 'technical-field-label';
 
 export default function GigVenuesPage() {
   const t = useTranslations('GigVenues')

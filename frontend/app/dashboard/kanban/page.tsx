@@ -387,7 +387,7 @@ export default function KanbanPage() {
             >
                 <DialogHeader title={t('addNewTask')} />
                 <DialogContent>
-                    <form id="add-task-form" onSubmit={handleAddCard} className="space-y-4">
+                    <form id="add-task-form" onSubmit={handleAddCard} className="technical-form-group">
                         <div>
                             <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest block mb-1">{t('taskTitle')}</label>
                             <input
@@ -395,7 +395,7 @@ export default function KanbanPage() {
                                 type="text"
                                 value={newTask.title}
                                 onChange={(e) => setNewTask({ ...newTask, title: e.target.value })}
-                                className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all"
+                                className="technical-field"
                                 placeholder={t('eGScheduleStudioCleaning')}
                             />
                         </div>
@@ -404,7 +404,7 @@ export default function KanbanPage() {
                             <textarea
                                 value={newTask.description}
                                 onChange={(e) => setNewTask({ ...newTask, description: e.target.value })}
-                                className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all min-h-[100px] resize-none"
+                                className="technical-field min-h-[100px] resize-none"
                                 placeholder={t('detailedTaskDescription')}
                             />
                         </div>
@@ -414,7 +414,7 @@ export default function KanbanPage() {
                                 <select
                                     value={newTask.priority}
                                     onChange={(e) => setNewTask({ ...newTask, priority: e.target.value as any })}
-                                    className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
+                                    className="technical-field appearance-none"
                                 >
                                     <option value="low">{t('low')}</option>
                                     <option value="medium">{t('medium')}</option>
@@ -427,7 +427,7 @@ export default function KanbanPage() {
                                     type="text"
                                     value={newTask.dueDate}
                                     onChange={(e) => setNewTask({ ...newTask, dueDate: e.target.value })}
-                                    className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all"
+                                    className="technical-field"
                                     placeholder={t('eGMarch1')}
                                 />
                             </div>
@@ -438,7 +438,7 @@ export default function KanbanPage() {
                                 type="text"
                                 value={newTask.assignee}
                                 onChange={(e) => setNewTask({ ...newTask, assignee: e.target.value })}
-                                className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all"
+                                className="technical-field"
                                 placeholder={t('enterName')}
                             />
                         </div>

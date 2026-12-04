@@ -641,10 +641,10 @@ export default function BandDetailPage() {
             >
                 <DialogHeader title={t('addBandResource')} />
                 <DialogContent>
-                    <div className="space-y-8">
+                    <div className="technical-form-group">
                         {/* Resource Type */}
                         <div className="space-y-4">
-                            <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('resourceType')}</label>
+                            <label className="technical-field-label">{t('resourceType')}</label>
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                                 {(['pdf', 'audio', 'video', 'image', 'link', 'other'] as ResourceType[]).map(type => (
                                     <button
@@ -668,7 +668,7 @@ export default function BandDetailPage() {
                         {/* File/Link Upload */}
                         {uploadForm.resource_type === 'link' ? (
                             <div className="space-y-2">
-                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('externalURL')}</label>
+                                <label className="technical-field-label">{t('externalURL')}</label>
                                 <div className="relative">
                                     <LinkIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                                     <input
@@ -682,7 +682,7 @@ export default function BandDetailPage() {
                             </div>
                         ) : (
                             <div className="space-y-2">
-                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('fileUpload')}</label>
+                                <label className="technical-field-label">{t('fileUpload')}</label>
                                 <div
                                     onDragOver={handleDragOver}
                                     onDragLeave={handleDragLeave}
@@ -738,24 +738,24 @@ export default function BandDetailPage() {
                         {/* Metadata */}
                         <div className="grid grid-cols-1 gap-6">
                             <div className="space-y-2">
-                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('title')}</label>
+                                <label className="technical-field-label">{t('title')}</label>
                                 <input
                                     type="text"
                                     required
                                     value={uploadForm.title}
                                     onChange={(e) => setUploadForm(prev => ({ ...prev, title: e.target.value }))}
                                     placeholder={t('enterResourceTitle')}
-                                    className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-foreground transition-all"
+                                    className="technical-field"
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('description')}</label>
+                                <label className="technical-field-label">{t('description')}</label>
                                 <textarea
                                     value={uploadForm.description}
                                     onChange={(e) => setUploadForm(prev => ({ ...prev, description: e.target.value }))}
                                     placeholder={t('addDescription')}
                                     rows={3}
-                                    className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-foreground transition-all resize-none"
+                                    className="technical-field resize-none"
                                 />
                             </div>
                         </div>

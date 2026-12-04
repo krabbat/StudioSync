@@ -81,7 +81,7 @@ export type Detail = Entry & {
 
 export type EntryPage = { count: number; next: string | null; results: Entry[] }
 
-export const control = 'workspace-control min-h-10'
+export const control = 'technical-field'
 export const button = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-design-control border border-input bg-card px-3 py-2 text-sm font-medium text-card-foreground shadow-design hover:bg-muted disabled:opacity-50'
 export const primary = 'inline-flex min-h-10 items-center justify-center gap-2 rounded-design-control bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground shadow-design hover:bg-primary-hover disabled:opacity-50'
 

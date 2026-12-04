@@ -93,8 +93,8 @@ export default function BoardEntryEditor({ detail, profile, students, initialStu
 
     return (
         <BoardDialog title={detail ? t('editEntry') : t('newEntry')} close={close}>
-            <form onSubmit={submit} className="space-y-4">
-                {!detail && staff && !profile && <label className="grid gap-1 text-sm font-medium">
+            <form onSubmit={submit} className="technical-form-group">
+                {!detail && staff && !profile && <label className="technical-field-label">
                     {t('student')}
                     <select className={control} required value={student} onChange={(event) => {
                         setStudent(event.target.value)
@@ -107,7 +107,7 @@ export default function BoardEntryEditor({ detail, profile, students, initialStu
                         {students.map((item) => <option value={item.id} key={item.id}>{item.name}</option>)}
                     </select>
                 </label>}
-                {(canManage || !detail) && <label className="grid gap-1 text-sm font-medium">
+                {(canManage || !detail) && <label className="technical-field-label">
                     {t('category')}
                     <select className={control} required={!detail} value={selected ? category : ''} onChange={(event) => setCategory(event.target.value)}>
                         <option value="">{detail ? t('keepCategory') : t('chooseCategory')}</option>
@@ -116,22 +116,22 @@ export default function BoardEntryEditor({ detail, profile, students, initialStu
                 </label>}
                 {canManage && pieceCategory && detail && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={structured} onChange={e=>setStructured(e.target.checked)}/>{rt('structured')}</label>}
                 {useStructured && selectedProfile ? <RepertoireFields student={selectedProfile.id} value={repertoire} changed={setRepertoire} materials={materials} addMaterial={m=>setMaterials(old=>old.some(item=>item.id===m.id)?old:[...old,m])}/> :
-                    <label className="grid gap-1 text-sm font-medium">{t('entryTitle')}<input className={control} required maxLength={200} value={title} onChange={event=>setTitle(event.target.value)}/></label>}
+                    <label className="technical-field-label">{t('entryTitle')}<input className={control} required maxLength={200} value={title} onChange={event=>setTitle(event.target.value)}/></label>}
                 {staff && !detail && selectedProfile && !canManage && <p role="status" className="text-sm text-secondary-foreground">{t('accessDenied')}</p>}
                 {(detail?.is_private || selected?.is_private) && <p className="rounded-design-control bg-warning-soft px-3 py-2 text-sm text-warning">{t('privateEntry')}</p>}
-                <label className="grid gap-1 text-sm font-medium">
+                <label className="technical-field-label">
                     {t('description')}
                     <textarea rows={4} className={control} value={description} onChange={(event) => setDescription(event.target.value)} />
                 </label>
                 {staff && <div className="grid grid-cols-2 gap-3">
-                    <label className="grid gap-1 text-sm font-medium">
+                    <label className="technical-field-label">
                         {t('status')}
                         <select className={control} value={status} onChange={(event) => setStatus(event.target.value as typeof status)}>
                             <option value="">{t('unset')}</option>
                             {STATUSES.map((item) => <option value={item} key={item}>{t(`statuses.${item}`)}</option>)}
                         </select>
                     </label>
-                    <label className="grid gap-1 text-sm font-medium">
+                    <label className="technical-field-label">
                         {t('priority')}
                         <select className={control} value={priority} onChange={(event) => setPriority(event.target.value as typeof priority)}>
                             <option value="">{t('unset')}</option>
@@ -142,7 +142,7 @@ export default function BoardEntryEditor({ detail, profile, students, initialStu
                         {t('targetDate')}
                         <input type="date" className={control} value={due} onChange={(event) => setDue(event.target.value)} />
                     </label>
-                    <label className="grid gap-1 text-sm font-medium">
+                    <label className="technical-field-label">
                         {t('progress')}
                         <input type="number" className={control} min={0} max={100} value={progress} onChange={(event) => setProgress(event.target.value)} />
                     </label>

@@ -375,13 +375,13 @@ export default function ProjectsPage() {
                             </button>
                         </div>
 
-                        <form onSubmit={handleAddTask} className="p-6 space-y-4">
+                        <form onSubmit={handleAddTask} className="technical-form-group">
                             <div>
                                 <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('taskTitle')}</label>
                                 <input
                                     type="text"
                                     required
-                                    className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-ring"
+                                    className="technical-field"
                                     value={newTask.title}
                                     onChange={e => setNewTask({ ...newTask, title: e.target.value })}
                                     placeholder={t('taskTitle')}
@@ -392,7 +392,7 @@ export default function ProjectsPage() {
                                 <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('description')}</label>
                                 <textarea
                                     rows={3}
-                                    className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-ring"
+                                    className="technical-field"
                                     value={newTask.description}
                                     onChange={e => setNewTask({ ...newTask, description: e.target.value })}
                                     placeholder={t('taskDescription')}
@@ -403,7 +403,7 @@ export default function ProjectsPage() {
                                 <div>
                                     <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('priority')}</label>
                                     <select
-                                        className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-ring"
+                                        className="technical-field"
                                         value={newTask.priority}
                                         onChange={e => setNewTask({ ...newTask, priority: e.target.value })}
                                     >
@@ -417,7 +417,7 @@ export default function ProjectsPage() {
                                     <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('dueDate')}</label>
                                     <input
                                         type="date"
-                                        className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-ring"
+                                        className="technical-field"
                                         value={newTask.dueDate}
                                         onChange={e => setNewTask({ ...newTask, dueDate: e.target.value })}
                                     />
@@ -427,7 +427,7 @@ export default function ProjectsPage() {
                             <div>
                                 <label className="block text-sm font-medium text-secondary-foreground mb-1">{t('assignee')}</label>
                                 <select
-                                    className="w-full px-3 py-2 border border-border rounded-design-control focus:outline-none focus:ring-2 focus:ring-ring/20 focus:border-ring"
+                                    className="technical-field"
                                     value={newTask.assignee}
                                     onChange={e => setNewTask({ ...newTask, assignee: e.target.value })}
                                 >
