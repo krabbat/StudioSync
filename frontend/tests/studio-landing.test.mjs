@@ -72,3 +72,13 @@ test('student studio covers use an independent authenticated upload and private 
     assert.match(studio, /api.patch\('\/core\/studios\/current\/'/)
     for (const language of ['de', 'en']) assert.ok(JSON.parse(read('messages/' + language + '.json')).Studios.changePersonalCover)
 })
+
+test('studio selects bundled normal or inverted artwork from the actual cover crop', () => {
+    const studio = read('app/dashboard/studios/page.tsx')
+    assert.match(studio, /logoVariant === 'normal' \? '\/branding\/musart-logo.svg' : '\/branding\/musart-logo-dark.svg'/)
+    assert.match(studio, /!activeStudio\?\.settings\?\.hero_logo_url/)
+    assert.match(studio, /logoSourceRect\(image.naturalWidth, image.naturalHeight/)
+    assert.match(studio, /getImageData\(/)
+    assert.match(studio, /new ResizeObserver\(updateLogoContrast\)/)
+    assert.match(studio, /data-hero-cover="personal"/)
+})

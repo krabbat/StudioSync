@@ -1,7 +1,7 @@
 'use client'
 
 import { useTranslations } from 'next-intl'
-import { useState, useRef } from 'react'
+import { useState, useRef, useCallback, useEffect } from 'react'
 import { useStudios } from '@/hooks/useDashboardData'
 import { useUser } from '@/contexts/UserContext'
 import {
@@ -15,6 +15,7 @@ import { Dialog, DialogHeader, DialogContent, DialogFooter } from '@/components/
 import { useRouter } from 'next/navigation'
 import { formatPhoneNumber } from '@/lib/utils'
 import PrivateImage from '@/components/PrivateImage'
+import { chooseLogoVariant, logoSourceRect } from '@/lib/studioLogoContrast.mjs'
 
 export default function StudiosPage() {
   const t = useTranslations('Studios')
@@ -32,7 +33,64 @@ export default function StudiosPage() {
     const [lastUpdated, setLastUpdated] = useState(Date.now())
     const activeStudio = studios && studios.length > 0 ? studios[0] : null
     const isMusart = /^musart\b/i.test(activeStudio?.name || '')
-    const heroLogo = activeStudio?.settings?.hero_logo_url || (isMusart ? '/branding/musart-logo-dark.svg' : activeStudio?.logo || activeStudio?.settings?.logo_url)
+    const autoLogo = isMusart && !activeStudio?.settings?.hero_logo_url
+    const [logoVariant, setLogoVariant] = useState<'normal' | 'inverted'>('inverted')
+    const heroRef = useRef<HTMLDivElement>(null)
+    const heroLogoRef = useRef<HTMLImageElement>(null)
+    const sharedCover = activeStudio?.cover_image || activeStudio?.settings?.cover_image
+    const sharedCoverUrl = sharedCover ? `${sharedCover}${sharedCover.includes('?') ? '&' : '?'}t=${lastUpdated}` : null
+    const heroLogo = activeStudio?.settings?.hero_logo_url || (isMusart
+        ? (logoVariant === 'normal' ? '/branding/musart-logo.svg' : '/branding/musart-logo-dark.svg')
+        : activeStudio?.logo || activeStudio?.settings?.logo_url)
+
+    const updateLogoContrast = useCallback(() => {
+        if (!autoLogo) return
+        const hero = heroRef.current
+        const logo = heroLogoRef.current
+        if (!hero || !logo) return
+        const images = Array.from(hero.querySelectorAll<HTMLImageElement>('img[data-hero-cover]'))
+        // A decoded private cover takes precedence over the shared fallback.
+        const image = images.reverse().find(img => img.complete && img.naturalWidth > 0)
+        if (!image) {
+            setLogoVariant('inverted')
+            return
+        }
+        const heroBox = hero.getBoundingClientRect()
+        const logoBox = logo.getBoundingClientRect()
+        const source = logoSourceRect(image.naturalWidth, image.naturalHeight, heroBox, {
+            x: logoBox.left - heroBox.left, y: logoBox.top - heroBox.top,
+            width: logoBox.width, height: logoBox.height,
+        })
+        if (!source) return
+        try {
+            // Only already displayed pixels; no additional fetch, upload or token URL.
+            const canvas = document.createElement('canvas')
+            canvas.width = 48
+            canvas.height = 20
+            const context = canvas.getContext('2d', { willReadFrequently: true })
+            if (!context) return
+            context.fillStyle = '#6366f1'
+            context.fillRect(0, 0, canvas.width, canvas.height)
+            context.drawImage(image, source.x, source.y, source.width, source.height, 0, 0, canvas.width, canvas.height)
+            setLogoVariant(chooseLogoVariant(context.getImageData(0, 0, canvas.width, canvas.height).data))
+        } catch {
+            // External images without CORS or canvas restrictions: retain safe default.
+            setLogoVariant('inverted')
+        }
+    }, [autoLogo])
+
+    useEffect(() => {
+        if (!autoLogo || studiosLoading || !heroRef.current) return
+        updateLogoContrast()
+        if (typeof ResizeObserver === 'undefined') {
+            window.addEventListener('resize', updateLogoContrast)
+            return () => window.removeEventListener('resize', updateLogoContrast)
+        }
+        const observer = new ResizeObserver(updateLogoContrast)
+        observer.observe(heroRef.current)
+        if (heroLogoRef.current) observer.observe(heroLogoRef.current)
+        return () => observer.disconnect()
+    }, [autoLogo, studiosLoading, personalCover, sharedCoverUrl, updateLogoContrast])
 
     // --- Creation Modal State ---
     const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -407,7 +465,7 @@ export default function StudiosPage() {
     return (
         <div className="max-w-[1600px] w-full min-h-full mx-auto flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-4 duration-700" style={{ padding: '32px 24px' }}>
             {/* Hero Section */}
-            <div className="relative w-full h-64 md:h-80 shrink-0 rounded-[2.5rem] overflow-hidden group shadow-design-raised">
+            <div ref={heroRef} className="relative w-full h-64 md:h-80 shrink-0 rounded-[2.5rem] overflow-hidden group shadow-design-raised">
                 {/* File Inputs */}
                 <input
                     type="file"
@@ -424,20 +482,16 @@ export default function StudiosPage() {
                     onChange={handleLogoUpload}
                 />
 
-                {/* Background Image / Gradient */}
-                <div
-                    className="absolute inset-0 bg-cover bg-center transition-transform duration-1000 group-hover:scale-105"
-                    style={{
-                        backgroundImage: (activeStudio.cover_image || activeStudio.settings?.cover_image)
-                            ? `url(${activeStudio.cover_image || activeStudio.settings.cover_image}${(activeStudio.cover_image || activeStudio.settings.cover_image).includes('?') ? '&' : '?'}t=${lastUpdated})`
-                            : 'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)',
-                        backgroundColor: (activeStudio.cover_image || activeStudio.settings?.cover_image)
-                            ? undefined
-                            : '#6366f1'
-                    }}
-                />
+                {/* Shared cover remains the fallback while a private cover loads. */}
+                <div className="absolute inset-0" style={{ backgroundImage: 'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)' }} />
+                {sharedCoverUrl && (
+                    <PrivateImage key={sharedCoverUrl} src={sharedCoverUrl} alt="" data-hero-cover="shared"
+                        onLoad={updateLogoContrast} onError={updateLogoContrast}
+                        className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-1000 group-hover:scale-105" />
+                )}
                 {personalCover && (
-                    <PrivateImage key={personalCover} src={personalCover} alt=""
+                    <PrivateImage key={personalCover} src={personalCover} alt="" data-hero-cover="personal"
+                        onLoad={updateLogoContrast} onError={updateLogoContrast}
                         className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-1000 group-hover:scale-105" />
                 )}
                 <div className="absolute inset-0 bg-black/30 group-hover:bg-black/20 transition-colors duration-500" />
@@ -447,7 +501,7 @@ export default function StudiosPage() {
                     <div className="flex items-start justify-between gap-4">
                         <div className="w-48 sm:w-64 md:w-72 max-w-[65%]">
                             {heroLogo ? (
-                                <img src={heroLogo.startsWith('/branding/') ? heroLogo : `${heroLogo}${heroLogo.includes('?') ? '&' : '?'}t=${lastUpdated}`}
+                                <img ref={heroLogoRef} onLoad={updateLogoContrast} src={heroLogo.startsWith('/branding/') ? heroLogo : `${heroLogo}${heroLogo.includes('?') ? '&' : '?'}t=${lastUpdated}`}
                                     alt={activeStudio.name} className="block max-w-full max-h-24 w-auto h-auto object-contain object-left" />
                             ) : <Building2 className="w-12 h-12 text-white" />}
                         </div>
