@@ -53,3 +53,13 @@ test('studio actions sit outside the hero and use standard buttons and the panel
     assert.equal(JSON.parse(read('messages/de.json')).Studios.lessonDefault, 'Unterrichtsdauer')
     assert.equal(JSON.parse(read('messages/en.json')).Studios.lessonDefault, 'Lesson Duration')
 })
+
+test('overview loads without the legacy fixed dashboard skeleton', () => {
+    const overview = read('app/dashboard/overview/page.tsx')
+    assert.doesNotMatch(overview, /DashboardSkeleton/)
+    assert.match(overview, /if \(loading \|\| \(!error && stats && currentUser\?\.role === "admin" && analyticsLoading\)\)/)
+    assert.match(overview, /role="status" aria-busy="true"/)
+    assert.match(overview, /t\("loadingDashboard"\)/)
+    assert.doesNotMatch(overview, /slide-in-from-bottom-4/)
+    for (const language of ['de', 'en']) assert.ok(JSON.parse(read('messages/' + language + '.json')).Dashboard.loadingDashboard)
+})

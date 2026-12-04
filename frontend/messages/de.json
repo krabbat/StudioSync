@@ -680,6 +680,7 @@
     "activityTime": "{time} Uhr",
     "hideWidget": "Widget ausblenden",
     "showWidget": "Widget anzeigen",
+    "loadingDashboard": "Dashboard wird geladen…",
     "loadErrorTitle": "Dashboard konnte nicht geladen werden",
     "loadErrorDescription": "Die Dashboard-Daten konnten nicht geladen werden. Bitte aktualisiere die Seite.",
     "totalStudents": "Schüler insgesamt",

@@ -43,7 +43,6 @@ import {
 import { RevenueChart } from "@/components/charts/RevenueChart";
 import { StudentGrowthChart } from "@/components/charts/StudentGrowthChart";
 import { AttendanceChart } from "@/components/charts/AttendanceChart";
-import { DashboardSkeleton } from "@/components/SkeletonLoader";
 import { useLocale, useTranslations } from "next-intl";
 import FamilyPortalPage from "../family/page";
 import { useStudioFormatting } from "@/lib/useStudioFormatting";
@@ -304,8 +303,13 @@ function StudioDashboardPage() {
   };
 
   // --- Loading / Error States ---
-  if (loading) {
-    return <DashboardSkeleton />;
+  if (loading || (!error && stats && currentUser?.role === "admin" && analyticsLoading)) {
+    return (
+      <div className="flex min-h-[50vh] items-center justify-center" role="status" aria-busy="true">
+        <Loader2 className="h-8 w-8 animate-spin motion-reduce:animate-none text-primary-text" aria-hidden="true" />
+        <span className="sr-only">{t("loadingDashboard")}</span>
+      </div>
+    );
   }
 
   if (error || !stats) {
@@ -563,7 +567,7 @@ function StudioDashboardPage() {
   };
 
   return (
-    <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+    <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-8">
       {/* Header */}
       <PageHeading className="pt-4" title={t("dashboard")} description={t("welcomeOverview", {name: currentUser?.first_name || t("user")})} actions={<>{isEditing ? (
             <>

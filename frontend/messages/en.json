@@ -680,6 +680,7 @@
     "activityTime": "{time}",
     "hideWidget": "Hide Widget",
     "showWidget": "Show Widget",
+    "loadingDashboard": "Loading dashboard…",
     "loadErrorTitle": "Error Loading Dashboard",
     "loadErrorDescription": "Unable to load dashboard data. Please try refreshing the page.",
     "totalStudents": "Total Students",
