@@ -131,7 +131,7 @@ function LessonBoard() {
                 </div>
                 <div className="flex items-center gap-1 p-1 bg-muted rounded-design-group border border-border" aria-label={t('status')}>
                     {['', ...STATUSES].map((item) => <button key={item} type="button" aria-pressed={status === item}
-                        className={`px-3 py-2 rounded-design-control text-[10px] font-black uppercase tracking-wide whitespace-nowrap transition-colors ${status === item ? 'bg-card text-primary-text shadow-design' : 'text-muted-foreground hover:text-foreground'}`} onClick={() => { setStatus(item); setPage(1) }}>
+                        className={`px-3 py-2 rounded-design-control text-design-10 font-black uppercase tracking-wide whitespace-nowrap transition-colors ${status === item ? 'bg-card text-primary-text shadow-design' : 'text-muted-foreground hover:text-foreground'}`} onClick={() => { setStatus(item); setPage(1) }}>
                         {item ? t(`statuses.${item}`) : t('allStatuses')}
                     </button>)}
                 </div>

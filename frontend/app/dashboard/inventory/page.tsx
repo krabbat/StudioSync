@@ -129,7 +129,7 @@ export default function InventoryPage() {
             <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-2">
                 <div>
                     <h1 className="workspace-title">{t('inventory')}</h1>
-                    <p className="text-[10px] sm:text-xs md:text-sm text-muted-foreground mt-0.5 font-medium uppercase tracking-wide">{t('manageYourStudioEquipment')}</p>
+                    <p className="text-design-10 sm:text-xs md:text-sm text-muted-foreground mt-0.5 font-medium uppercase tracking-wide">{t('manageYourStudioEquipment')}</p>
                 </div>
                 <div className="flex flex-wrap gap-2">
                     <button
@@ -148,22 +148,22 @@ export default function InventoryPage() {
             {/* Stats Cards - Responsive Grid */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
                 <div className="bg-card p-2 sm:p-3 md:p-4 rounded-design-control sm:rounded-design-control border border-border shadow-design flex flex-col justify-between">
-                    <div className="text-[8px] sm:text-[9px] font-black text-muted-foreground uppercase tracking-wide mb-0.5 sm:mb-1">{t('items')}</div>
+                    <div className="text-design-8 sm:text-design-9 font-black text-muted-foreground uppercase tracking-wide mb-0.5 sm:mb-1">{t('items')}</div>
                     <div className="text-lg sm:text-xl md:text-2xl font-black text-foreground">{items.length}</div>
                 </div>
 
                 <div className="bg-card p-2 sm:p-3 md:p-4 rounded-design-control sm:rounded-design-control border border-border shadow-design flex flex-col justify-between">
-                    <div className="text-[8px] sm:text-[9px] font-black text-muted-foreground uppercase tracking-wide mb-0.5 sm:mb-1">{t('value', {currency})}</div>
+                    <div className="text-design-8 sm:text-design-9 font-black text-muted-foreground uppercase tracking-wide mb-0.5 sm:mb-1">{t('value', {currency})}</div>
                     <div className="text-lg sm:text-xl md:text-2xl font-black text-foreground">{money(totalValue)}</div>
                 </div>
 
                 <div className="bg-card p-2 sm:p-3 md:p-4 rounded-design-control sm:rounded-design-control border border-border shadow-design flex flex-col justify-between">
-                    <div className="text-[8px] sm:text-[9px] font-black text-muted-foreground uppercase tracking-wide mb-0.5 sm:mb-1">{t('lowStock')}</div>
-                    <div className="text-lg sm:text-xl md:text-2xl font-black text-orange-600">{lowStock}</div>
+                    <div className="text-design-8 sm:text-design-9 font-black text-muted-foreground uppercase tracking-wide mb-0.5 sm:mb-1">{t('lowStock')}</div>
+                    <div className="text-lg sm:text-xl md:text-2xl font-black text-warning">{lowStock}</div>
                 </div>
 
                 <div className="bg-card p-2 sm:p-3 md:p-4 rounded-design-control sm:rounded-design-control border border-border shadow-design flex flex-col justify-between">
-                    <div className="text-[8px] sm:text-[9px] font-black text-muted-foreground uppercase tracking-wide mb-0.5 sm:mb-1">{t('repairs')}</div>
+                    <div className="text-design-8 sm:text-design-9 font-black text-muted-foreground uppercase tracking-wide mb-0.5 sm:mb-1">{t('repairs')}</div>
                     <div className="text-lg sm:text-xl md:text-2xl font-black text-error">{needsRepair}</div>
                 </div>
             </div>
@@ -232,7 +232,7 @@ export default function InventoryPage() {
                                 <tr key={item.id} className="hover:bg-accent transition-colors">
                                     <td className="px-6 py-4 whitespace-nowrap">
                                         <div className="flex items-center gap-3">
-                                            <div className="w-10 h-10 bg-orange-100 rounded-design-control flex items-center justify-center text-primary-text font-bold">
+                                            <div className="w-10 h-10 bg-warning-soft rounded-design-control flex items-center justify-center text-primary-text font-bold">
                                                 {item.name[0]}
                                             </div>
                                             <div className="font-medium text-foreground">{item.name}</div>
@@ -269,7 +269,7 @@ export default function InventoryPage() {
                                 <tr>
                                     <td colSpan={7} className="px-6 py-12 text-center">
                                         <div className="flex flex-col items-center gap-2">
-                                            <Package className="w-12 h-12 text-gray-300" />
+                                            <Package className="w-12 h-12 text-muted-foreground" />
                                             <p className="text-muted-foreground font-medium">{t('noItemsFound')}</p>
                                         </div>
                                     </td>
@@ -285,7 +285,7 @@ export default function InventoryPage() {
                         <div key={item.id} className="p-4 space-y-3">
                             <div className="flex items-start justify-between">
                                 <div className="flex items-center gap-3 flex-1">
-                                    <div className="w-12 h-12 bg-orange-100 rounded-design-control flex items-center justify-center text-primary-text font-bold text-lg shrink-0">
+                                    <div className="w-12 h-12 bg-warning-soft rounded-design-control flex items-center justify-center text-primary-text font-bold text-lg shrink-0">
                                         {item.name[0]}
                                     </div>
                                     <div className="min-w-0">
@@ -325,7 +325,7 @@ export default function InventoryPage() {
                         </div>
                     )) : (
                         <div className="p-12 text-center">
-                            <Package className="w-12 h-12 text-gray-300 mx-auto mb-2" />
+                            <Package className="w-12 h-12 text-muted-foreground mx-auto mb-2" />
                             <p className="text-muted-foreground font-medium">{t('noItemsFound')}</p>
                         </div>
                     )}

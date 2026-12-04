@@ -171,9 +171,22 @@ export function designVariables(palette: DesignPalette, mode: DesignMode) {
             `--design-${name}-soft`, hslChannels(mix(palette.surface, palette[name], mode === 'dark' ? 0.13 : 0.09)),
         ]),
     )
+    // Stable category identity, with tint and ink contrast derived from the
+    // selected template instead of light-only Tailwind colors in each page.
+    const categoryColors = Object.fromEntries(
+        Object.entries({ violet: '#7c3aed', teal: '#0f766e', rose: '#be123c', pink: '#be185d', cyan: '#0e7490' }).flatMap(([name, hue]) => {
+            const color = mix(hue, palette.primary, 0.18)
+            const surface = mix(palette.surface, color, mode === 'dark' ? 0.16 : 0.09)
+            return [
+                [`--design-category-${name}`, hslChannels(readableColor(color, surface, 4.5))],
+                [`--design-category-${name}-soft`, hslChannels(surface)],
+            ]
+        }),
+    )
     return {
         ...semantic,
         ...statusTints,
+        ...categoryColors,
         '--color-primary': palette.primary,
         '--color-primary-hover': hover,
         '--color-primary-light': mix(palette.surface, palette.primary, 0.15),

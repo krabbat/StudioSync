@@ -197,7 +197,7 @@ export default function BandsPage() {
                             variant="ghost"
                             size="sm"
                             onClick={() => setViewMode('consolidated')}
-                            className={`px-6 rounded-design-control text-[10px] font-black uppercase tracking-widest transition-all ${
+                            className={`px-6 rounded-design-control text-design-10 font-black uppercase tracking-widest transition-all ${
                                 viewMode === 'consolidated' ? 'bg-card text-primary-text shadow-design' : 'text-muted-foreground hover:text-secondary-foreground'
                             }`}
                         >
@@ -207,7 +207,7 @@ export default function BandsPage() {
                             variant="ghost"
                             size="sm"
                             onClick={() => setViewMode('performance')}
-                            className={`px-6 rounded-design-control text-[10px] font-black uppercase tracking-widest transition-all ${
+                            className={`px-6 rounded-design-control text-design-10 font-black uppercase tracking-widest transition-all ${
                                 viewMode === 'performance' ? 'bg-card text-primary-text shadow-design' : 'text-muted-foreground hover:text-secondary-foreground'
                             }`}
                         >
@@ -222,7 +222,7 @@ export default function BandsPage() {
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
                     {filteredBands.length > 0 ? (
                         filteredBands.map((band) => (
-                            <div key={band.id} className="group relative bg-card rounded-[2.5rem] border border-border p-8 shadow-design hover:shadow-design-raised transition-all duration-500 hover:-translate-y-2 overflow-hidden flex flex-col">
+                            <div key={band.id} className="group relative bg-card rounded-design-panel border border-border p-8 shadow-design hover:shadow-design-raised transition-all duration-500 hover:-translate-y-2 overflow-hidden flex flex-col">
                                 {/* Decorative Elements */}
                                 <div className="absolute top-0 right-0 w-48 h-48 bg-primary/[0.03] rounded-full translate-x-1/2 -translate-y-1/2 group-hover:scale-110 transition-transform duration-1000" />
                                 
@@ -242,10 +242,10 @@ export default function BandsPage() {
                                         <div className="flex flex-col items-end gap-2">
                                             <div className="flex items-center gap-1.5 px-3 py-1.5 bg-muted rounded-full border border-border group-hover:bg-primary/5 group-hover:border-primary/20 transition-colors">
                                                 <UsersIcon className="w-3.5 h-3.5 text-muted-foreground group-hover:text-primary-text transition-colors" />
-                                                <span className="text-[10px] font-black text-secondary-foreground group-hover:text-primary-text transition-colors">{t('membersCount', {count: band.members_count || 0})}</span>
+                                                <span className="text-design-10 font-black text-secondary-foreground group-hover:text-primary-text transition-colors">{t('membersCount', {count: band.members_count || 0})}</span>
                                             </div>
                                             {band.genre && (
-                                                <span className="px-3 py-1 bg-card shadow-design text-primary-text text-[10px] font-black uppercase tracking-widest rounded-design-control border border-primary/20">
+                                                <span className="px-3 py-1 bg-card shadow-design text-primary-text text-design-10 font-black uppercase tracking-widest rounded-design-control border border-primary/20">
                                                     {band.genre}
                                                 </span>
                                             )}
@@ -256,7 +256,7 @@ export default function BandsPage() {
                                         <h3 className="text-2xl font-black text-foreground tracking-tight uppercase group-hover:text-primary-text transition-colors leading-tight">
                                             {band.name}
                                         </h3>
-                                        <p className="flex items-center gap-2 text-[10px] font-black text-muted-foreground uppercase tracking-widest">
+                                        <p className="flex items-center gap-2 text-design-10 font-black text-muted-foreground uppercase tracking-widest">
                                             <Mail className="w-3.5 h-3.5" />
                                             {band.billing_email}
                                         </p>
@@ -270,7 +270,7 @@ export default function BandsPage() {
                                         ) : (
                                             <div className="text-center opacity-30">
                                                  <BookOpen className="w-5 h-5 mx-auto mb-1" />
-                                                 <span className="text-[9px] uppercase font-black tracking-widest">{t('noManifest')}</span>
+                                                 <span className="text-design-9 uppercase font-black tracking-widest">{t('noManifest')}</span>
                                             </div>
                                         )}
                                     </div>
@@ -279,7 +279,7 @@ export default function BandsPage() {
                                 <div className="flex items-center gap-3 pt-8 mt-4 border-t border-border relative z-10">
                                     <Button
                                         onClick={() => router.push(`/dashboard/bands/${band.id}`)}
-                                        className="flex-1 rounded-design-group font-black uppercase tracking-widest text-[10px] py-6 shadow-design-raised shadow-primary/10"
+                                        className="flex-1 rounded-design-group font-black uppercase tracking-widest text-design-10 py-6 shadow-design-raised shadow-primary/10"
                                     >
                                         <ChevronRight className="w-4 h-4 mr-2" />
                                         {t('viewDetails')}
@@ -303,8 +303,8 @@ export default function BandsPage() {
                     ) : (
                         <div className="col-span-full py-24 text-center">
                             <div className="flex flex-col items-center gap-8">
-                                <div className="w-32 h-32 bg-muted rounded-[3rem] flex items-center justify-center border-2 border-dashed border-border shadow-inner">
-                                    <Music className="w-16 h-16 text-gray-200" />
+                                <div className="w-32 h-32 bg-muted rounded-design-panel flex items-center justify-center border-2 border-dashed border-border shadow-design-inset">
+                                    <Music className="w-16 h-16 text-muted-foreground" />
                                 </div>
                                 <div className="space-y-2">
                                     <h3 className="text-3xl font-black text-foreground uppercase tracking-tighter">{t('noBandsFound')}</h3>
@@ -312,7 +312,7 @@ export default function BandsPage() {
                                 </div>
                                 <Button
                                     onClick={handleOpenCreate}
-                                    className="px-10 py-7 rounded-design-group shadow-design-raised shadow-primary/20 transition-all font-black uppercase tracking-widest text-[10px]"
+                                    className="px-10 py-7 rounded-design-group shadow-design-raised shadow-primary/20 transition-all font-black uppercase tracking-widest text-design-10"
                                 >
                                     <Plus className="w-5 h-5 mr-1" />
                                     {t('createFirstBand')}
@@ -322,16 +322,16 @@ export default function BandsPage() {
                     )}
                 </div>
             ) : (
-                <div className="bg-card rounded-[2.5rem] border border-border shadow-design-raised overflow-hidden">
+                <div className="bg-card rounded-design-panel border border-border shadow-design-raised overflow-hidden">
                     <div className="overflow-x-auto custom-scrollbar">
                         <table className="w-full border-separate border-spacing-0">
                             <thead className="bg-muted/50">
                                 <tr>
-                                    <th className="px-8 py-6 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('collectiveIdentity')}</th>
-                                    <th className="px-8 py-6 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('ensembleSize')}</th>
-                                    <th className="px-8 py-6 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('administrativeContact')}</th>
-                                    <th className="px-8 py-6 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('readiness')}</th>
-                                    <th className="px-8 py-6 text-right text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('management')}</th>
+                                    <th className="px-8 py-6 text-left text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('collectiveIdentity')}</th>
+                                    <th className="px-8 py-6 text-left text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('ensembleSize')}</th>
+                                    <th className="px-8 py-6 text-left text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('administrativeContact')}</th>
+                                    <th className="px-8 py-6 text-left text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('readiness')}</th>
+                                    <th className="px-8 py-6 text-right text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('management')}</th>
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-border">
@@ -353,7 +353,7 @@ export default function BandsPage() {
                                                     </div>
                                                     <div>
                                                         <div className="text-sm font-black text-foreground tracking-tight uppercase tracking-tighter group-hover:text-primary-text transition-colors">{band.name}</div>
-                                                        <div className="text-[10px] text-muted-foreground font-black uppercase tracking-widest">{band.genre || t('variousGenres')}</div>
+                                                        <div className="text-design-10 text-muted-foreground font-black uppercase tracking-widest">{band.genre || t('variousGenres')}</div>
                                                     </div>
                                                 </div>
                                             </td>
@@ -368,14 +368,14 @@ export default function BandsPage() {
                                             <td className="px-8 py-6">
                                                 <div className="flex flex-col gap-1">
                                                     <span className="text-sm font-bold text-secondary-foreground">{band.billing_email}</span>
-                                                    <span className="text-[9px] font-black text-gray-300 uppercase tracking-widest">{t('electronicBillingEnabled')}</span>
+                                                    <span className="text-design-9 font-black text-muted-foreground uppercase tracking-widest">{t('electronicBillingEnabled')}</span>
                                                 </div>
                                             </td>
                                             <td className="px-8 py-6">
                                                 <div className="flex flex-col gap-2 max-w-[120px]">
                                                     <div className="flex justify-between items-end">
-                                                        <span className="text-[9px] font-black text-muted-foreground uppercase tracking-widest">{t('ready')}</span>
-                                                        <span className="text-[10px] font-black text-primary-text">0%</span>
+                                                        <span className="text-design-9 font-black text-muted-foreground uppercase tracking-widest">{t('ready')}</span>
+                                                        <span className="text-design-10 font-black text-primary-text">0%</span>
                                                     </div>
                                                     <div className="h-1.5 w-full bg-muted rounded-full overflow-hidden">
                                                         <div className="h-full bg-primary rounded-full w-[0%]" />
@@ -388,7 +388,7 @@ export default function BandsPage() {
                                                         variant="ghost"
                                                         size="sm"
                                                         onClick={() => router.push(`/dashboard/bands/${band.id}`)}
-                                                        className="px-4 rounded-design-control text-[10px] font-black uppercase tracking-widest text-muted-foreground hover:text-primary-text hover:bg-primary/5 transition-all"
+                                                        className="px-4 rounded-design-control text-design-10 font-black uppercase tracking-widest text-muted-foreground hover:text-primary-text hover:bg-primary/5 transition-all"
                                                     >
                                                         {t('details')}
                                                     </Button>
@@ -396,7 +396,7 @@ export default function BandsPage() {
                                                         variant="ghost"
                                                         size="sm"
                                                         onClick={() => handleOpenEdit(band)}
-                                                        className="p-2 rounded-design-control text-gray-300 hover:text-secondary-foreground hover:bg-accent"
+                                                        className="p-2 rounded-design-control text-muted-foreground hover:text-secondary-foreground hover:bg-accent"
                                                     >
                                                         <Edit className="w-4 h-4" />
                                                     </Button>
@@ -428,7 +428,7 @@ export default function BandsPage() {
                     <form id="band-configuration-form" onSubmit={handleSubmit} className="space-y-10">
                          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                              <div className="space-y-2">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('bandName')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('bandName')}</label>
                                 <input
                                     type="text"
                                     required
@@ -439,7 +439,7 @@ export default function BandsPage() {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('genre')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('genre')}</label>
                                 <input
                                     type="text"
                                     value={formData.genre}
@@ -451,7 +451,7 @@ export default function BandsPage() {
                         </div>
 
                         <div className="space-y-4">
-                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                            <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
                                 <Camera className="w-3.5 h-3.5" />
                                 {t('visualIdentityPhoto')}
                             </label>
@@ -461,7 +461,7 @@ export default function BandsPage() {
                                         <PrivateImage src={formData.photoPreview} className="w-full h-full object-cover" alt="Band Preview" />
                                         <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center touch-visible opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-all duration-500">
                                             <Camera className="w-10 h-10 text-white mb-2" />
-                                            <span className="text-[10px] font-black text-white uppercase tracking-widest">{t('changePhoto')}</span>
+                                            <span className="text-design-10 font-black text-white uppercase tracking-widest">{t('changePhoto')}</span>
                                         </div>
                                     </>
                                 ) : (
@@ -469,7 +469,7 @@ export default function BandsPage() {
                                         <div className="w-16 h-16 bg-card rounded-design-group shadow-design flex items-center justify-center group-hover:scale-110 group-hover:text-primary-text transition-all">
                                             <Plus className="w-8 h-8" />
                                         </div>
-                                        <span className="text-[10px] font-black uppercase tracking-widest">{t('uploadPhoto')}</span>
+                                        <span className="text-design-10 font-black uppercase tracking-widest">{t('uploadPhoto')}</span>
                                     </div>
                                 )}
                                 <input
@@ -490,13 +490,13 @@ export default function BandsPage() {
                             </div>
                         </div>
 
-                        <div className="p-8 bg-primary/[0.03] rounded-[2.5rem] border border-primary/10 space-y-6">
+                        <div className="p-8 bg-primary/[0.03] rounded-design-panel border border-primary/10 space-y-6">
                             <div className="flex items-center justify-between">
                                 <h3 className="text-xs font-black text-primary-text uppercase tracking-[0.2em] flex items-center gap-2">
                                     <Target className="w-4 h-4" />
                                     {t('bandMembers')}
                                 </h3>
-                                <span className="px-3 py-1 bg-card shadow-design text-primary-text text-[10px] font-black uppercase tracking-widest rounded-full border border-primary/20">
+                                <span className="px-3 py-1 bg-card shadow-design text-primary-text text-design-10 font-black uppercase tracking-widest rounded-full border border-primary/20">
                                     {formData.member_ids.length} MEMBERS
                                 </span>
                             </div>
@@ -543,7 +543,7 @@ export default function BandsPage() {
                                                     </div>
                                                     <div className="text-left">
                                                         <div className="text-xs font-black uppercase tracking-tighter leading-none mb-1">{student.first_name} {student.last_name}</div>
-                                                        <div className={`text-[10px] font-bold uppercase tracking-widest ${isSelected ? 'text-white/70' : 'text-muted-foreground'}`}>{student.student_profile?.instrument || t('unassigned')}</div>
+                                                        <div className={`text-design-10 font-bold uppercase tracking-widest ${isSelected ? 'text-white/70' : 'text-muted-foreground'}`}>{student.student_profile?.instrument || t('unassigned')}</div>
                                                     </div>
                                                 </div>
                                                 <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${isSelected ? 'bg-card/20' : 'bg-muted group-hover:bg-primary/10'}`}>
@@ -557,7 +557,7 @@ export default function BandsPage() {
 
                         <div className="grid grid-cols-1 gap-8">
                              <div className="space-y-2">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('billingEmail')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('billingEmail')}</label>
                                 <input
                                     type="email"
                                     required
@@ -569,7 +569,7 @@ export default function BandsPage() {
                             </div>
 
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('notes')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('notes')}</label>
                                 <textarea
                                     value={formData.notes}
                                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}

@@ -123,11 +123,11 @@ export default function LibraryPage() {
 
                                     {/* Metadata */}
                                     <div className="flex flex-wrap gap-2">
-                                        <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-${instInfo.color}-50 text-${instInfo.color}-700`}>
+                                        <span className={`px-3 py-1 rounded-full text-design-10 font-black uppercase tracking-widest bg-${instInfo.color}-50 text-${instInfo.color}-700`}>
                                             {resource.instrument}
                                         </span>
                                         {resource.key_signature && (
-                                            <span className="px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-information-soft text-information">
+                                            <span className="px-3 py-1 rounded-full text-design-10 font-black uppercase tracking-widest bg-information-soft text-information">
                                                 Key: {resource.key_signature}
                                             </span>
                                         )}
@@ -141,7 +141,7 @@ export default function LibraryPage() {
                                 </div>
 
                                 {/* Footer */}
-                                <div className="mt-6 pt-4 border-t border-border flex items-center justify-between text-[10px] font-black text-muted-foreground uppercase tracking-widest">
+                                <div className="mt-6 pt-4 border-t border-border flex items-center justify-between text-design-10 font-black text-muted-foreground uppercase tracking-widest">
                                     <span>{resource.uploaded_by_name?.split(' ')[0]}</span>
                                     <span>{new Date(resource.created_at).toLocaleDateString()}</span>
                                 </div>
@@ -151,10 +151,10 @@ export default function LibraryPage() {
                     })}
                 </div>
             ) : (
-                <div className="bg-card rounded-[3rem] border-2 border-border shadow-design-raised p-24 text-center">
+                <div className="bg-card rounded-design-panel border-2 border-border shadow-design-raised p-24 text-center">
                     <div className="flex flex-col items-center gap-6">
                         <div className="w-24 h-24 bg-muted rounded-design-panel flex items-center justify-center border-2 border-dashed border-border">
-                            <BookOpen className="w-12 h-12 text-gray-200" />
+                            <BookOpen className="w-12 h-12 text-muted-foreground" />
                         </div>
                         <div className="space-y-2">
                             <h3 className="text-2xl font-black text-foreground uppercase tracking-tighter">{t('libraryIsEmpty')}</h3>

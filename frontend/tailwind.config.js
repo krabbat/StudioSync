@@ -82,6 +82,12 @@ module.exports = {
                     foreground: "hsl(var(--information-foreground, var(--primary-foreground)) / <alpha-value>)",
                     soft: "hsl(var(--design-information-soft, var(--muted)) / <alpha-value>)",
                 },
+                category: Object.fromEntries(["violet", "teal", "rose", "pink", "cyan"].map(name => [
+                    name, {
+                        DEFAULT: `hsl(var(--design-category-${name}, var(--information)) / <alpha-value>)`,
+                        soft: `hsl(var(--design-category-${name}-soft, var(--muted)) / <alpha-value>)`,
+                    },
+                ])),
                 media: {
                     stage: cssColor("var(--design-media-stage, #171717)"),
                     "stage-text": cssColor("var(--design-media-stage-text, #ffffff)"),

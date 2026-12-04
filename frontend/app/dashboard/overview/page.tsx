@@ -670,8 +670,8 @@ function StudioDashboardPage() {
                   <h3 className="text-lg font-bold text-foreground">{t("revenueTrend")}</h3>
                   <p className="text-sm text-muted-foreground font-medium">{t("lastSixMonths")}</p>
                 </div>
-                <div className="w-12 h-12 rounded-design-control bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center shadow-design">
-                  <DollarSignIcon className="w-6 h-6 text-white" />
+                <div className="w-12 h-12 rounded-design-control bg-primary flex items-center justify-center shadow-design">
+                  <DollarSignIcon className="w-6 h-6 text-primary-foreground" />
                 </div>
               </div>
               <div className="h-64">
@@ -691,8 +691,8 @@ function StudioDashboardPage() {
                   <h3 className="text-lg font-bold text-foreground">{t("studentGrowth")}</h3>
                   <p className="text-sm text-muted-foreground font-medium">{t("monthlyEnrollment")}</p>
                 </div>
-                <div className="w-12 h-12 rounded-design-control bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center shadow-design">
-                  <Users className="w-6 h-6 text-white" />
+                <div className="w-12 h-12 rounded-design-control bg-primary flex items-center justify-center shadow-design">
+                  <Users className="w-6 h-6 text-primary-foreground" />
                 </div>
               </div>
               <div className="h-64">
@@ -712,8 +712,8 @@ function StudioDashboardPage() {
                   <h3 className="text-lg font-bold text-foreground">{t("lessonAttendance")}</h3>
                   <p className="text-sm text-muted-foreground font-medium">{t("thisMonth")}</p>
                 </div>
-                <div className="w-12 h-12 rounded-design-control bg-gradient-to-br from-blue-500 to-cyan-500 flex items-center justify-center shadow-design">
-                  <TrendingUp className="w-6 h-6 text-white" />
+                <div className="w-12 h-12 rounded-design-control bg-primary flex items-center justify-center shadow-design">
+                  <TrendingUp className="w-6 h-6 text-primary-foreground" />
                 </div>
               </div>
               <div className="h-80">
@@ -767,7 +767,7 @@ function ActivityList({ activities }: { activities: any[] }) {
     return (
       <div className="flex flex-col items-center justify-center py-12">
         <div className="w-16 h-16 bg-muted rounded-design-group flex items-center justify-center border-2 border-dashed border-border mb-4">
-          <Calendar className="w-8 h-8 text-gray-300" />
+          <Calendar className="w-8 h-8 text-muted-foreground" />
         </div>
         <p className="text-sm text-muted-foreground font-semibold">{t("noRecentActivity")}</p>
       </div>

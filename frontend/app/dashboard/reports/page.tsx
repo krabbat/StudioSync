@@ -40,9 +40,9 @@ export default function ReportsPage() {
             title: tr('reportStudentProgress'),
             description: tr('reportStudentProgressDescription'),
             icon: TrendingUp,
-            color: 'bg-purple-50',
-            iconColor: 'text-purple-600',
-            borderColor: 'border-purple-200',
+            color: 'bg-category-violet-soft',
+            iconColor: 'text-category-violet',
+            borderColor: 'border-category-violet/30',
             lastGenerated: 'Last Week'
         },
         {
@@ -50,9 +50,9 @@ export default function ReportsPage() {
             title: tr('reportStudentDirectory'),
             description: tr('reportStudentDirectoryDescription'),
             icon: Users,
-            color: 'bg-orange-50',
-            iconColor: 'text-orange-600',
-            borderColor: 'border-orange-200',
+            color: 'bg-warning-soft',
+            iconColor: 'text-warning',
+            borderColor: 'border-warning/30',
             lastGenerated: 'Live Data'
         },
         {
@@ -60,9 +60,9 @@ export default function ReportsPage() {
             title: tr('reportInstructorDirectory'),
             description: tr('reportInstructorDirectoryDescription'),
             icon: Users,
-            color: 'bg-pink-50',
-            iconColor: 'text-pink-600',
-            borderColor: 'border-pink-200',
+            color: 'bg-category-pink-soft',
+            iconColor: 'text-category-pink',
+            borderColor: 'border-category-pink/30',
             lastGenerated: 'Live Data'
         },
         {
@@ -70,9 +70,9 @@ export default function ReportsPage() {
             title: tr('reportAllUsers'),
             description: tr('reportAllUsersDescription'),
             icon: Users,
-            color: 'bg-cyan-50',
-            iconColor: 'text-cyan-600',
-            borderColor: 'border-cyan-200',
+            color: 'bg-category-cyan-soft',
+            iconColor: 'text-category-cyan',
+            borderColor: 'border-category-cyan/30',
             lastGenerated: 'Live Data'
         }
     ]
@@ -319,7 +319,7 @@ export default function ReportsPage() {
                                 <h3 className="font-semibold text-foreground mb-1">{report.title}</h3>
                                 <p className="text-sm text-secondary-foreground mb-2">{report.description}</p>
                                 <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                    <div className="w-1.5 h-1.5 bg-gray-400 rounded-full"></div>
+                                    <div className="w-1.5 h-1.5 bg-muted-foreground rounded-full"></div>
                                     <span>{report.lastGenerated}</span>
                                 </div>
                             </div>
@@ -348,7 +348,7 @@ export default function ReportsPage() {
                             <button
                                 onClick={() => handleDownloadExcel(report.id)}
                                 disabled={downloading === `${report.id}-excel`}
-                                className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-design-control hover:bg-blue-700 disabled:opacity-50 transition-colors"
+                                className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-primary-foreground bg-primary rounded-design-control hover:bg-primary-hover disabled:opacity-50 transition-colors"
                             >
                                 {downloading === `${report.id}-excel` ? (
                                     <>
@@ -366,7 +366,7 @@ export default function ReportsPage() {
                             <button
                                 onClick={() => handleDownloadJSON(report.id)}
                                 disabled={downloading === `${report.id}-json`}
-                                className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-design-control hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+                                className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium text-primary-foreground bg-primary rounded-design-control hover:bg-primary-hover disabled:opacity-50 transition-colors"
                             >
                                 {downloading === `${report.id}-json` ? (
                                     <>

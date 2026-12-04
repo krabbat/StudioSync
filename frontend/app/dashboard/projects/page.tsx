@@ -50,7 +50,7 @@ const initialColumns: Column[] = [
     {
         id: 'in-progress',
         title: 'In Progress',
-        color: 'border-blue-300',
+        color: 'border-information/30',
         bgColor: 'bg-information-soft',
         tasks: [
             {
@@ -65,7 +65,7 @@ const initialColumns: Column[] = [
     {
         id: 'review',
         title: 'Review',
-        color: 'border-yellow-300',
+        color: 'border-warning/30',
         bgColor: 'bg-warning-soft',
         tasks: [
             {
@@ -80,7 +80,7 @@ const initialColumns: Column[] = [
     {
         id: 'done',
         title: 'Done',
-        color: 'border-green-300',
+        color: 'border-success/30',
         bgColor: 'bg-success-soft',
         tasks: [
             {
@@ -175,10 +175,10 @@ export default function ProjectsPage() {
 
     const getPriorityColor = (priority: string) => {
         switch (priority) {
-            case 'high': return 'border-l-4 border-red-500 bg-error-soft/30'
-            case 'medium': return 'border-l-4 border-yellow-500 bg-warning-soft/30'
-            case 'low': return 'border-l-4 border-green-500 bg-success-soft/30'
-            default: return 'border-l-4 border-gray-500'
+            case 'high': return 'border-l-4 border-error bg-error-soft/30'
+            case 'medium': return 'border-l-4 border-warning bg-warning-soft/30'
+            case 'low': return 'border-l-4 border-success bg-success-soft/30'
+            default: return 'border-l-4 border-border'
         }
     }
 
@@ -222,7 +222,7 @@ export default function ProjectsPage() {
                     </div>
                 )}
                 {task.assignee && (
-                    <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center text-primary-foreground text-[10px] font-bold">
+                    <div className="w-6 h-6 bg-primary rounded-full flex items-center justify-center text-primary-foreground text-design-10 font-bold">
                         {task.assignee.split(' ').map(n => n[0]).join('')}
                     </div>
                 )}
@@ -320,7 +320,7 @@ export default function ProjectsPage() {
 
                             <button
                                 onClick={() => setShowAddTaskModal(true)}
-                                className="w-full p-2 border-2 border-dashed border-input rounded-design-control text-muted-foreground hover:border-gray-400 hover:text-secondary-foreground transition-colors text-sm font-medium"
+                                className="w-full p-2 border-2 border-dashed border-input rounded-design-control text-muted-foreground hover:border-input hover:text-secondary-foreground transition-colors text-sm font-medium"
                             >
                                 {t('addTask')}
                             </button>
@@ -346,14 +346,14 @@ export default function ProjectsPage() {
                             </div>
                         ) : (
                             <div className="bg-card rounded-design-control border border-border p-8 text-center">
-                                <LayoutGrid className="w-8 h-8 text-gray-300 mx-auto mb-2" />
+                                <LayoutGrid className="w-8 h-8 text-muted-foreground mx-auto mb-2" />
                                 <p className="text-sm text-muted-foreground">{t('noTasksInThisColumn')}</p>
                             </div>
                         )}
 
                         <button
                             onClick={() => setShowAddTaskModal(true)}
-                            className="w-full p-3 border-2 border-dashed border-input rounded-design-control text-muted-foreground hover:border-gray-400 hover:text-secondary-foreground transition-colors text-sm font-medium"
+                            className="w-full p-3 border-2 border-dashed border-input rounded-design-control text-muted-foreground hover:border-input hover:text-secondary-foreground transition-colors text-sm font-medium"
                         >
                             {t('addTask')}
                         </button>
@@ -504,7 +504,7 @@ export default function ProjectsPage() {
                             </div>
 
                             <div className="flex gap-3 pt-4 border-t border-border">
-                                <button className="px-4 py-2 bg-gray-900 text-white rounded-design-control hover:bg-gray-800 font-medium transition-colors">
+                                <button className="px-4 py-2 bg-primary text-primary-foreground rounded-design-control hover:bg-primary-hover font-medium transition-colors">
                                     {t('editTask')}
                                 </button>
                                 <button className="px-4 py-2 border border-border text-secondary-foreground rounded-design-control hover:bg-accent font-medium transition-colors">

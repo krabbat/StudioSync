@@ -290,7 +290,7 @@ export default function LessonsPage() {
     const getStatusBadge = (status: string) => {
         const styles = {
             scheduled: 'bg-information-soft text-information border-information/30',
-            in_progress: 'bg-purple-50 text-purple-700 border-purple-200',
+            in_progress: 'bg-category-violet-soft text-category-violet border-category-violet/30',
             completed: 'bg-success-soft text-success border-success/30',
             cancelled: 'bg-error-soft text-error border-error/30',
             no_show: 'bg-error-soft text-error border-error/30',
@@ -300,7 +300,7 @@ export default function LessonsPage() {
         const style = styles[key as keyof typeof styles] || styles.scheduled
 
         return (
-            <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${style}`}>
+            <span className={`px-3 py-1 rounded-full text-design-10 font-black uppercase tracking-widest border ${style}`}>
                 {status ? statusLabels[key] || status : tr('unknown')}
             </span>
         )
@@ -309,16 +309,16 @@ export default function LessonsPage() {
     const getTypeBadge = (type: string) => {
         const styles = {
             private: 'bg-information-soft text-information border-information/30',
-            group: 'bg-teal-50 text-teal-700 border-teal-200',
-            workshop: 'bg-orange-50 text-orange-700 border-orange-200',
-            recital: 'bg-pink-50 text-pink-700 border-pink-200',
+            group: 'bg-category-teal-soft text-category-teal border-category-teal/30',
+            workshop: 'bg-warning-soft text-warning border-warning/30',
+            recital: 'bg-category-pink-soft text-category-pink border-category-pink/30',
             makeup: 'bg-warning-soft text-warning border-warning/30',
         }
         const key = type?.toLowerCase() || 'private'
         const style = styles[key as keyof typeof styles] || styles.private
 
         return (
-            <span className={`px-2.5 py-1 rounded-design-control text-[10px] font-bold border uppercase tracking-tighter ${style}`}>
+            <span className={`px-2.5 py-1 rounded-design-control text-design-10 font-bold border uppercase tracking-tighter ${style}`}>
                 {type ? typeLabels[key] || type : tr('unknown')}
             </span>
         )
@@ -414,7 +414,7 @@ export default function LessonsPage() {
                                 <Button type="button" size="sm" variant={isCurrentWeek ? 'secondary' : 'ghost'}
                                     aria-pressed={isCurrentWeek}
                                     onClick={() => { setDateRange(currentLessonWeek()); setCurrentPage(1); }}
-                                    className={`sm:px-4 rounded-design-control text-[10px] font-black uppercase tracking-widest ${isCurrentWeek ? 'bg-card text-primary-text shadow-design' : 'text-muted-foreground'}`}>
+                                    className={`sm:px-4 rounded-design-control text-design-10 font-black uppercase tracking-widest ${isCurrentWeek ? 'bg-card text-primary-text shadow-design' : 'text-muted-foreground'}`}>
                                     {tr('thisWeek')}
                                 </Button>
                             </FilterGroup>
@@ -426,7 +426,7 @@ export default function LessonsPage() {
                                     onClick={() => { setFilterStatus(status); setCurrentPage(1); }}
                                     type="button"
                                     aria-pressed={filterStatus === status}
-                                    className="workspace-filter flex-1 sm:flex-none px-2 text-[10px] font-black uppercase tracking-wide"
+                                    className="workspace-filter flex-1 sm:flex-none px-2 text-design-10 font-black uppercase tracking-wide"
                                 >
                                     {statusLabels[status] || status}
                                 </button>
@@ -457,12 +457,12 @@ export default function LessonsPage() {
                     <WorkspaceTable className="border-separate border-spacing-0">
                         <thead className="bg-muted/50">
                             <tr>
-                                <th className="px-6 py-5 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('dateSchedule')}</th>
-                                <th className="px-6 py-5 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('studentGroup')}</th>
-                                <th className="px-6 py-5 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('instructor')}</th>
-                                <th className="px-6 py-5 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('type')}</th>
-                                <th className="px-6 py-5 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('status')}</th>
-                                <th className="px-6 py-5 text-right text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('actions')}</th>
+                                <th className="px-6 py-5 text-left text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('dateSchedule')}</th>
+                                <th className="px-6 py-5 text-left text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('studentGroup')}</th>
+                                <th className="px-6 py-5 text-left text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('instructor')}</th>
+                                <th className="px-6 py-5 text-left text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('type')}</th>
+                                <th className="px-6 py-5 text-left text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('status')}</th>
+                                <th className="px-6 py-5 text-right text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('actions')}</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-border">
@@ -477,7 +477,7 @@ export default function LessonsPage() {
                                             <td className="px-6 py-6">
                                                 <div className="flex flex-col gap-1">
                                                     <span className="text-sm font-black text-foreground tracking-tight">{new Intl.DateTimeFormat(locale, { weekday: 'short', month: 'short', day: 'numeric' }).format(start)}</span>
-                                                    <span className="text-[10px] text-muted-foreground flex items-center gap-1.5 font-black uppercase tracking-widest">
+                                                    <span className="text-design-10 text-muted-foreground flex items-center gap-1.5 font-black uppercase tracking-widest">
                                                         <Clock className="w-3 h-3 text-primary-text" />
                                                         {new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit' }).format(start)} • {duration}m
                                                     </span>
@@ -490,7 +490,7 @@ export default function LessonsPage() {
                                                     </div>
                                                     <div>
                                                         <div className="text-sm font-black text-foreground tracking-tight tracking-tighter">{lesson.student_name}</div>
-                                                        <div className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">{lesson.student_instrument}</div>
+                                                        <div className="text-design-10 text-muted-foreground font-bold uppercase tracking-widest">{lesson.student_instrument}</div>
                                                         {!!lesson.group_participants?.length&&<div className="text-xs text-secondary-foreground mt-1">{lesson.group_participants.map(p=>p.first_name||p.name).join(", ")}</div>}
                                                         {lesson.student_address && (
                                                             <div className="text-xs text-secondary-foreground mt-1">{lesson.student_address}</div>
@@ -559,7 +559,7 @@ export default function LessonsPage() {
                                             </div>
                                             <div>
                                                 <div className="text-sm font-black text-foreground tracking-tight">{lesson.student_name}</div>
-                                                <div className="text-[10px] text-muted-foreground font-bold uppercase tracking-widest">{lesson.student_instrument}</div>
+                                                <div className="text-design-10 text-muted-foreground font-bold uppercase tracking-widest">{lesson.student_instrument}</div>
                                                         {!!lesson.group_participants?.length&&<div className="text-xs text-secondary-foreground mt-1">{lesson.group_participants.map(p=>p.first_name||p.name).join(", ")}</div>}
                                                         {lesson.student_address && (
                                                             <div className="text-xs text-secondary-foreground mt-1">{lesson.student_address}</div>
@@ -584,7 +584,7 @@ export default function LessonsPage() {
                                     </div>
 
                                     <div className="flex items-center justify-between pt-1">
-                                        <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest truncate max-w-[150px]">
+                                        <span className="text-design-10 font-black text-muted-foreground uppercase tracking-widest truncate max-w-[150px]">
                                             {tr('instructor')} <span className="text-secondary-foreground">{lesson.teacher_name}</span>
                                         </span>
                                         <div className="flex items-center gap-1">
@@ -608,7 +608,7 @@ export default function LessonsPage() {
                                             variant="ghost"
                                             size="sm"
                                             onClick={() => openExistingLesson(lesson)}
-                                            className="text-primary-text font-black uppercase text-[10px] tracking-widest h-8 px-2"
+                                            className="text-primary-text font-black uppercase text-design-10 tracking-widest h-8 px-2"
                                         >
                                             <Edit className="w-3 h-3 mr-1" />
                                             {tr('edit')}
@@ -626,8 +626,8 @@ export default function LessonsPage() {
                 {!loading && !rangeError && currentItems.length === 0 && (
                     <div className="px-6 py-20 text-center">
                         <div className="flex flex-col items-center justify-center gap-4">
-                            <div className="w-20 h-20 bg-muted rounded-[2.5rem] flex items-center justify-center border-2 border-dashed border-border">
-                                <BookOpen className="w-10 h-10 text-gray-200" />
+                            <div className="w-20 h-20 bg-muted rounded-design-panel flex items-center justify-center border-2 border-dashed border-border">
+                                <BookOpen className="w-10 h-10 text-muted-foreground" />
                             </div>
                             <div>
                                 <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">{tr('noMatchingLessonsFound')}</p>
@@ -638,7 +638,7 @@ export default function LessonsPage() {
 
                 {/* Pagination */}
                 <div className="p-4 sm:p-6 bg-muted/30 flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <div className="text-[10px] font-black text-muted-foreground uppercase tracking-widest order-2 sm:order-1">
+                    <div className="text-design-10 font-black text-muted-foreground uppercase tracking-widest order-2 sm:order-1">
                         {tr('showingRange', {from: filteredLessons.length ? startIndex + 1 : 0, to: Math.min(startIndex + itemsPerPage, filteredLessons.length), count: filteredLessons.length})}
                     </div>
                     <div className="flex items-center gap-3 order-1 sm:order-2">
@@ -651,7 +651,7 @@ export default function LessonsPage() {
                         >
                             <ChevronLeft className="w-5 h-5 text-secondary-foreground" />
                         </Button>
-                        <div className="h-10 sm:h-12 px-6 flex items-center justify-center bg-card border border-border rounded-design-group text-[10px] font-black text-secondary-foreground shadow-design uppercase tracking-widest">
+                        <div className="h-10 sm:h-12 px-6 flex items-center justify-center bg-card border border-border rounded-design-group text-design-10 font-black text-secondary-foreground shadow-design uppercase tracking-widest">
                             {currentPage} / {totalPages || 1}
                         </div>
                         <Button
@@ -685,7 +685,7 @@ export default function LessonsPage() {
                     </div>
                 ) : plans.length === 0 ? (
                     <div className="text-center py-12 space-y-3">
-                        <BookOpen className="w-12 h-12 text-gray-300 mx-auto" />
+                        <BookOpen className="w-12 h-12 text-muted-foreground mx-auto" />
                         <p className="text-muted-foreground">{tr('noLessonPlansYet')}</p>
                         <p className="text-sm text-muted-foreground">{tr('createYourFirstTemplateToGetStarted')}</p>
                     </div>

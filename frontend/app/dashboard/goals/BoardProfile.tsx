@@ -23,8 +23,8 @@ import {
 
 const icons = { folder: Folder, music: Music, book: BookOpen, list: List, target: Target, lock: Lock, clock: Clock, message: MessageSquare, archive: Archive }
 const colors = {
-    blue: 'bg-information-soft text-information', violet: 'bg-violet-50 text-violet-800', green: 'bg-success-soft text-success',
-    teal: 'bg-teal-50 text-teal-800', amber: 'bg-warning-soft text-warning', rose: 'bg-rose-50 text-rose-800',
+    blue: 'bg-information-soft text-information', violet: 'bg-category-violet-soft text-category-violet', green: 'bg-success-soft text-success',
+    teal: 'bg-category-teal-soft text-category-teal', amber: 'bg-warning-soft text-warning', rose: 'bg-category-rose-soft text-category-rose',
     gray: 'bg-muted text-foreground',
 }
 const tileHeights = ['min-h-28', 'min-h-48', 'min-h-72']

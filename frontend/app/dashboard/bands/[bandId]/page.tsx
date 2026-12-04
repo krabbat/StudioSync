@@ -137,11 +137,11 @@ export default function BandDetailPage() {
             case 'video':
                 return <Video className={`${size} text-error`} />
             case 'image':
-                return <ImageIcon className={`${size} text-purple-500`} />
+                return <ImageIcon className={`${size} text-category-violet`} />
             case 'link':
                 return <LinkIcon className={`${size} text-success`} />
             case 'pdf':
-                return <FileText className={`${size} text-orange-500`} />
+                return <FileText className={`${size} text-warning`} />
             default:
                 return <File className={`${size} text-muted-foreground`} />
         }
@@ -321,7 +321,7 @@ export default function BandDetailPage() {
             </Button>
 
             {/* Band Header */}
-            <div className="bg-card rounded-[2.5rem] border border-border p-8 md:p-12 shadow-design">
+            <div className="bg-card rounded-design-panel border border-border p-8 md:p-12 shadow-design">
                 <div className="flex flex-col md:flex-row gap-8 items-start">
                     {/* Band Photo */}
                     <div className="relative">
@@ -374,7 +374,7 @@ export default function BandDetailPage() {
 
             {/* Band Members */}
             {band.member_details && band.member_details.length > 0 && (
-                <div className="bg-card rounded-[2.5rem] border border-border p-8 shadow-design">
+                <div className="bg-card rounded-design-panel border border-border p-8 shadow-design">
                     <h2 className="text-xl font-black text-foreground uppercase tracking-tight mb-6 flex items-center gap-3">
                         <UsersIcon className="w-6 h-6 text-primary-text" />
                         {t('bandMembers')}
@@ -400,7 +400,7 @@ export default function BandDetailPage() {
             )}
 
             {/* 317booking Calendar */}
-            <div className="bg-card rounded-[2.5rem] border border-border p-8 shadow-design space-y-6">
+            <div className="bg-card rounded-design-panel border border-border p-8 shadow-design space-y-6">
                 <div className="flex items-center justify-between">
                     <div>
                         <h2 className="text-xl font-black text-foreground uppercase tracking-tight flex items-center gap-3">
@@ -461,13 +461,13 @@ export default function BandDetailPage() {
                                 >
                                     {/* Date block */}
                                     <div className="shrink-0 w-12 text-center">
-                                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">
+                                        <p className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">
                                             {start.toLocaleString('default', { month: 'short' })}
                                         </p>
                                         <p className="text-2xl font-black text-foreground leading-none">
                                             {start.getDate()}
                                         </p>
-                                        <p className="text-[10px] font-bold text-muted-foreground">
+                                        <p className="text-design-10 font-bold text-muted-foreground">
                                             {start.getFullYear()}
                                         </p>
                                     </div>
@@ -477,7 +477,7 @@ export default function BandDetailPage() {
                                         {evt.description && (
                                             <p className="text-xs text-muted-foreground mt-0.5 line-clamp-1">{evt.description}</p>
                                         )}
-                                        <div className="flex items-center gap-3 mt-1.5 text-[11px] text-muted-foreground font-semibold">
+                                        <div className="flex items-center gap-3 mt-1.5 text-design-11 text-muted-foreground font-semibold">
                                             <span className="flex items-center gap-1">
                                                 <Clock className="w-3 h-3" />
                                                 {start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
@@ -487,7 +487,7 @@ export default function BandDetailPage() {
                                         </div>
                                     </div>
 
-                                    <span className={`shrink-0 text-[10px] font-black uppercase tracking-widest px-2.5 py-1 rounded-full ${
+                                    <span className={`shrink-0 text-design-10 font-black uppercase tracking-widest px-2.5 py-1 rounded-full ${
                                         isPast
                                             ? 'bg-muted text-muted-foreground'
                                             : 'bg-primary/10 text-primary-text'
@@ -515,7 +515,7 @@ export default function BandDetailPage() {
                     </div>
                     <Button
                         onClick={() => setShowUploadModal(true)}
-                        className="gap-2 hover:scale-105 shadow-design-raised shadow-primary/20 transition-all py-6 px-10 font-black uppercase tracking-widest text-[10px]"
+                        className="gap-2 hover:scale-105 shadow-design-raised shadow-primary/20 transition-all py-6 px-10 font-black uppercase tracking-widest text-design-10"
                     >
                         <Upload className="w-4 h-4" />
                         {t('addResource')}
@@ -539,7 +539,7 @@ export default function BandDetailPage() {
                             <button
                                 key={type.value}
                                 onClick={() => setFilterType(type.value)}
-                                className={`px-6 py-2 rounded-design-control text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${
+                                className={`px-6 py-2 rounded-design-control text-design-10 font-black uppercase tracking-widest transition-all whitespace-nowrap ${
                                     filterType === type.value
                                         ? 'bg-card text-primary-text shadow-design'
                                         : 'text-muted-foreground hover:text-secondary-foreground'
@@ -557,7 +557,7 @@ export default function BandDetailPage() {
                         {filteredResources.map((resource: Resource) => (
                             <div
                                 key={resource.id}
-                                className="bg-card rounded-[2.5rem] border border-border p-8 shadow-design hover:shadow-design-raised hover:-translate-y-2 transition-all group relative overflow-hidden flex flex-col"
+                                className="bg-card rounded-design-panel border border-border p-8 shadow-design hover:shadow-design-raised hover:-translate-y-2 transition-all group relative overflow-hidden flex flex-col"
                             >
                                 <div className="absolute top-0 right-0 w-24 h-24 bg-muted rounded-full translate-x-1/2 -translate-y-1/2 group-hover:bg-primary/5 transition-colors" />
                                 
@@ -565,7 +565,7 @@ export default function BandDetailPage() {
                                     <div className="w-14 h-14 bg-muted rounded-design-group flex items-center justify-center border-2 border-white shadow-design group-hover:scale-110 transition-transform">
                                         {getIcon(resource.resource_type, 'w-6 h-6')}
                                     </div>
-                                    <div className="text-[10px] font-black text-gray-300 uppercase tracking-widest group-hover:text-primary-text transition-colors">
+                                    <div className="text-design-10 font-black text-muted-foreground uppercase tracking-widest group-hover:text-primary-text transition-colors">
                                         {resource.resource_type}
                                     </div>
                                 </div>
@@ -579,7 +579,7 @@ export default function BandDetailPage() {
                                     </p>
                                 </div>
 
-                                <div className="mt-8 pt-6 border-t border-border flex items-center justify-between text-[10px] font-black text-muted-foreground uppercase tracking-widest">
+                                <div className="mt-8 pt-6 border-t border-border flex items-center justify-between text-design-10 font-black text-muted-foreground uppercase tracking-widest">
                                     <span>{resource.uploaded_by_name?.split(' ')[0]}</span>
                                     <span>{new Date(resource.created_at).toLocaleDateString()}</span>
                                 </div>
@@ -587,7 +587,7 @@ export default function BandDetailPage() {
                                 <div className="mt-6 flex gap-2 relative z-10">
                                     <Button
                                         onClick={() => handleDownload(resource)}
-                                        className="flex-1 px-4 rounded-[1.25rem] text-[10px] font-black uppercase tracking-widest gap-2 py-6 shadow-design-raised shadow-primary/10"
+                                        className="flex-1 px-4 rounded-design-group text-design-10 font-black uppercase tracking-widest gap-2 py-6 shadow-design-raised shadow-primary/10"
                                     >
                                         {resource.resource_type === 'link' ? <ExternalLink className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5" />}
                                         {resource.resource_type === 'link' ? 'Open' : 'Download'}
@@ -597,7 +597,7 @@ export default function BandDetailPage() {
                                         size="icon"
                                         onClick={() => handleDelete(resource.id)}
                                         disabled={deleting === resource.id}
-                                        className="p-4 rounded-[1.25rem] text-muted-foreground hover:text-error hover:bg-error-soft transition-all py-6 h-auto"
+                                        className="p-4 rounded-design-group text-muted-foreground hover:text-error hover:bg-error-soft transition-all py-6 h-auto"
                                     >
                                         {deleting === resource.id ? (
                                             <Loader2 className="w-4 h-4 animate-spin" />
@@ -610,10 +610,10 @@ export default function BandDetailPage() {
                         ))}
                     </div>
                 ) : (
-                    <div className="bg-card rounded-[3rem] border border-border shadow-design-raised p-24 text-center">
+                    <div className="bg-card rounded-design-panel border border-border shadow-design-raised p-24 text-center">
                         <div className="flex flex-col items-center gap-6">
                             <div className="w-24 h-24 bg-muted rounded-design-panel flex items-center justify-center border-2 border-dashed border-border">
-                                <BookOpen className="w-12 h-12 text-gray-200" />
+                                <BookOpen className="w-12 h-12 text-muted-foreground" />
                             </div>
                             <div className="space-y-2">
                                 <h3 className="text-2xl font-black text-foreground uppercase tracking-tighter">{t('noResourcesYet')}</h3>
@@ -644,7 +644,7 @@ export default function BandDetailPage() {
                     <div className="space-y-8">
                         {/* Resource Type */}
                         <div className="space-y-4">
-                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('resourceType')}</label>
+                            <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('resourceType')}</label>
                             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                                 {(['pdf', 'audio', 'video', 'image', 'link', 'other'] as ResourceType[]).map(type => (
                                     <button
@@ -659,7 +659,7 @@ export default function BandDetailPage() {
                                         <div className="w-10 h-10 bg-card rounded-design-control shadow-design flex items-center justify-center group-hover:scale-110 transition-transform">
                                             {getIcon(type, 'w-5 h-5')}
                                         </div>
-                                        <span className="text-[10px] font-black uppercase tracking-widest">{type}</span>
+                                        <span className="text-design-10 font-black uppercase tracking-widest">{type}</span>
                                     </button>
                                 ))}
                             </div>
@@ -668,7 +668,7 @@ export default function BandDetailPage() {
                         {/* File/Link Upload */}
                         {uploadForm.resource_type === 'link' ? (
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('externalURL')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('externalURL')}</label>
                                 <div className="relative">
                                     <LinkIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
                                     <input
@@ -682,7 +682,7 @@ export default function BandDetailPage() {
                             </div>
                         ) : (
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('fileUpload')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('fileUpload')}</label>
                                 <div
                                     onDragOver={handleDragOver}
                                     onDragLeave={handleDragLeave}
@@ -705,7 +705,7 @@ export default function BandDetailPage() {
                                             </div>
                                             <div className="text-left space-y-1">
                                                 <p className="text-sm font-black text-foreground uppercase tracking-tighter line-clamp-1">{uploadForm.file.name}</p>
-                                                <p className="text-[10px] font-black text-primary-text uppercase tracking-widest">
+                                                <p className="text-design-10 font-black text-primary-text uppercase tracking-widest">
                                                     {(uploadForm.file.size / 1024 / 1024).toFixed(2)} MB
                                                 </p>
                                             </div>
@@ -723,11 +723,11 @@ export default function BandDetailPage() {
                                     ) : (
                                         <div className="space-y-4">
                                             <div className="w-16 h-16 bg-card rounded-design-group shadow-design flex items-center justify-center mx-auto group-hover:-translate-y-2 transition-transform">
-                                                <Upload className="w-6 h-6 text-gray-300 group-hover:text-primary-text transition-colors" />
+                                                <Upload className="w-6 h-6 text-muted-foreground group-hover:text-primary-text transition-colors" />
                                             </div>
                                             <div className="space-y-1">
                                                 <p className="text-xs font-black text-foreground uppercase tracking-widest">{t('dropFileHere')}</p>
-                                                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{t('orClickToBrowse')}</p>
+                                                <p className="text-design-10 font-bold text-muted-foreground uppercase tracking-widest">{t('orClickToBrowse')}</p>
                                             </div>
                                         </div>
                                     )}
@@ -738,7 +738,7 @@ export default function BandDetailPage() {
                         {/* Metadata */}
                         <div className="grid grid-cols-1 gap-6">
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('title')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('title')}</label>
                                 <input
                                     type="text"
                                     required
@@ -749,7 +749,7 @@ export default function BandDetailPage() {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('description')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('description')}</label>
                                 <textarea
                                     value={uploadForm.description}
                                     onChange={(e) => setUploadForm(prev => ({ ...prev, description: e.target.value }))}

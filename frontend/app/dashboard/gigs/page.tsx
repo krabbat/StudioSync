@@ -204,7 +204,7 @@ function PostGigModal({ open, onClose, onCreated }: { open: boolean; onClose: ()
                                             </select>
                                         )}
                                         {selectedVenue?.allowed_poster_names.length ? (
-                                            <p className="text-[10px] text-muted-foreground mt-1.5">
+                                            <p className="text-design-10 text-muted-foreground mt-1.5">
                                                 Authorized posters: {selectedVenue.allowed_poster_names.join(', ')}
                                             </p>
                                         ) : null}
@@ -383,7 +383,7 @@ function ApproveClaimModal({ gig, open, onClose, onApproved }: {
                                                 <div>
                                                     <p className="font-semibold text-sm text-foreground">{claim.band_name}</p>
                                                     {claim.notes && <p className="text-xs text-muted-foreground mt-1 max-w-xs">{claim.notes}</p>}
-                                                    <p className="text-[10px] text-muted-foreground mt-1">{t('submittedOn', {date: new Date(claim.created_at).toLocaleDateString(locale)})}</p>
+                                                    <p className="text-design-10 text-muted-foreground mt-1">{t('submittedOn', {date: new Date(claim.created_at).toLocaleDateString(locale)})}</p>
                                                 </div>
                                                 <button
                                                     onClick={() => approve(claim.id)}
@@ -483,7 +483,7 @@ function PayoutModal({ gig, open, onClose, onPaid }: {
                                     <p className="text-xs text-muted-foreground">{t('thisWillCreateAnInvoiceAndPaymentRecordInBillingAndMarkTheGigAsCompleted')}</p>
                                     <div className="flex justify-end gap-3">
                                         <button type="button" onClick={onClose} className="px-4 py-2.5 rounded-design-control text-sm font-medium text-secondary-foreground hover:bg-accent transition-colors">{t('cancel')}</button>
-                                        <button type="submit" disabled={saving} className="px-5 py-2.5 rounded-design-control text-sm font-semibold bg-blue-600 text-white hover:bg-blue-700 transition-colors disabled:opacity-60 flex items-center gap-2">
+                                        <button type="submit" disabled={saving} className="px-5 py-2.5 rounded-design-control text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary-hover transition-colors disabled:opacity-60 flex items-center gap-2">
                                             {saving && <Loader className="w-4 h-4 animate-spin" />} {t('payAmount', {amount: money(amount)})}
                                         </button>
                                     </div>
@@ -518,7 +518,7 @@ function MarketplaceTab({ gigs, bands, isAdmin, onClaim, onRefresh }: {
 
             {open.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-20 text-center">
-                    <Music2 className="w-10 h-10 text-gray-200 mb-4" />
+                    <Music2 className="w-10 h-10 text-muted-foreground mb-4" />
                     <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">{t('noOpenGigsRightNow')}</p>
                     {isAdmin && <p className="text-xs text-muted-foreground mt-2">{t('postAGigAboveToGetStarted')}</p>}
                 </div>
@@ -529,22 +529,22 @@ function MarketplaceTab({ gigs, bands, isAdmin, onClaim, onRefresh }: {
                             <div className="p-5">
                                 <div className="flex items-start justify-between gap-2 mb-3">
                                     <h3 className="font-bold text-foreground leading-tight">{gig.title}</h3>
-                                    <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest flex-shrink-0 ${STATUS_COLOR[gig.status]}`}>
+                                    <span className={`px-2.5 py-1 rounded-full text-design-10 font-black uppercase tracking-widest flex-shrink-0 ${STATUS_COLOR[gig.status]}`}>
                                         {t(STATUS_KEY[gig.status])}
                                     </span>
                                 </div>
 
                                 <div className="space-y-1.5 mb-4 text-sm text-muted-foreground">
                                     <div className="flex items-center gap-2">
-                                        <MapPin className="w-3.5 h-3.5 text-gray-300 flex-shrink-0" />
+                                        <MapPin className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
                                         {gigVenue(gig)}
                                     </div>
                                     <div className="flex items-center gap-2">
-                                        <Calendar className="w-3.5 h-3.5 text-gray-300 flex-shrink-0" />
+                                        <Calendar className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
                                         {fmt(gig.scheduled_start, locale)}
                                     </div>
                                     <div className="flex items-center gap-2">
-                                        <Clock className="w-3.5 h-3.5 text-gray-300 flex-shrink-0" />
+                                        <Clock className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" />
                                         {t('hoursCount', {count: gigHours(gig)})}
                                     </div>
                                 </div>
@@ -598,7 +598,7 @@ function ManageTab({ gigs, onApprove, onPayout, onRefresh }: {
                         className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${filter === v ? 'bg-primary text-primary-foreground' : 'bg-muted text-secondary-foreground hover:bg-accent'}`}>
                         {l}
                         {v === 'pending_approval' && pendingCount > 0 && (
-                            <span className="ml-1.5 bg-amber-500 text-white text-[10px] rounded-full px-1.5 py-0.5">{pendingCount}</span>
+                            <span className="ml-1.5 bg-warning text-warning-foreground text-design-10 rounded-full px-1.5 py-0.5">{pendingCount}</span>
                         )}
                     </button>
                 ))}
@@ -610,7 +610,7 @@ function ManageTab({ gigs, onApprove, onPayout, onRefresh }: {
                         <thead>
                             <tr className="bg-muted border-b border-border">
                                 {[t('gig'), t('venue'), t('date'), t('payColumn'), t('band'), t('statusColumn'), t('actionsColumn')].map(h => (
-                                    <th key={h} className="px-5 py-4 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{h}</th>
+                                    <th key={h} className="px-5 py-4 text-left text-design-10 font-black text-muted-foreground uppercase tracking-widest">{h}</th>
                                 ))}
                             </tr>
                         </thead>
@@ -625,9 +625,9 @@ function ManageTab({ gigs, onApprove, onPayout, onRefresh }: {
                                     <td className="px-5 py-4 text-xs text-muted-foreground">{gigVenue(gig)}</td>
                                     <td className="px-5 py-4 text-xs text-muted-foreground whitespace-nowrap">{fmt(gig.scheduled_start, locale)}</td>
                                     <td className="px-5 py-4"><PayBadge gig={gig} /></td>
-                                    <td className="px-5 py-4 text-xs font-semibold text-secondary-foreground">{gig.band_name || <span className="text-gray-300">—</span>}</td>
+                                    <td className="px-5 py-4 text-xs font-semibold text-secondary-foreground">{gig.band_name || <span className="text-muted-foreground">—</span>}</td>
                                     <td className="px-5 py-4">
-                                        <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${STATUS_COLOR[gig.status]}`}>
+                                        <span className={`px-2.5 py-1 rounded-full text-design-10 font-black uppercase tracking-widest ${STATUS_COLOR[gig.status]}`}>
                                             {t(STATUS_KEY[gig.status])}
                                         </span>
                                     </td>
@@ -682,7 +682,7 @@ function MyGigsTab({ gigs, onRefresh }: { gigs: Gig[]; onRefresh: () => void }) 
     if (mine.length === 0) {
         return (
             <div className="flex flex-col items-center justify-center py-20 text-center">
-                <Music2 className="w-10 h-10 text-gray-200 mb-4" />
+                <Music2 className="w-10 h-10 text-muted-foreground mb-4" />
                 <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">{t('noGigsYet')}</p>
                 <p className="text-xs text-muted-foreground mt-2">{t('headToMarketplaceToClaimOpenGigs')}</p>
             </div>
@@ -693,17 +693,17 @@ function MyGigsTab({ gigs, onRefresh }: { gigs: Gig[]; onRefresh: () => void }) 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             {mine.map(gig => (
                 <div key={gig.id} className="bg-card rounded-design-group border border-border shadow-design overflow-hidden">
-                    <div className={`h-1.5 ${gig.status === 'assigned' ? 'bg-blue-400' : gig.status === 'completed' ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+                    <div className={`h-1.5 ${gig.status === 'assigned' ? 'bg-information' : gig.status === 'completed' ? 'bg-success' : 'bg-warning'}`} />
                     <div className="p-5">
                         <div className="flex items-start justify-between gap-2 mb-3">
                             <h3 className="font-bold text-foreground">{gig.title}</h3>
-                            <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest flex-shrink-0 ${STATUS_COLOR[gig.status]}`}>
+                            <span className={`px-2.5 py-1 rounded-full text-design-10 font-black uppercase tracking-widest flex-shrink-0 ${STATUS_COLOR[gig.status]}`}>
                                 {t(STATUS_KEY[gig.status])}
                             </span>
                         </div>
                         <div className="space-y-1.5 text-sm text-muted-foreground mb-4">
-                            <div className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-gray-300" />{gigVenue(gig)}</div>
-                            <div className="flex items-center gap-2"><Calendar className="w-3.5 h-3.5 text-gray-300" />{fmt(gig.scheduled_start, locale)}</div>
+                            <div className="flex items-center gap-2"><MapPin className="w-3.5 h-3.5 text-muted-foreground" />{gigVenue(gig)}</div>
+                            <div className="flex items-center gap-2"><Calendar className="w-3.5 h-3.5 text-muted-foreground" />{fmt(gig.scheduled_start, locale)}</div>
                         </div>
                         <div className="flex items-center justify-between pt-4 border-t border-border">
                             <div>
@@ -844,27 +844,27 @@ function AvailabilityTab({ bands, isAdmin }: { bands: Band[]; isAdmin: boolean }
                                             {band.genre && <p className="text-xs text-muted-foreground">{band.genre}</p>}
                                         </div>
                                         {ba ? (
-                                            <span className={`px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest ${ba.is_submitted ? 'bg-success-soft text-success' : 'bg-muted text-muted-foreground'}`}>
+                                            <span className={`px-2.5 py-1 rounded-full text-design-10 font-black uppercase tracking-widest ${ba.is_submitted ? 'bg-success-soft text-success' : 'bg-muted text-muted-foreground'}`}>
                                                 {ba.is_submitted ? t('submitted') : t('draft')}
                                             </span>
                                         ) : (
-                                            <span className="px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-muted text-muted-foreground">{t('notSubmitted')}</span>
+                                            <span className="px-2.5 py-1 rounded-full text-design-10 font-black uppercase tracking-widest bg-muted text-muted-foreground">{t('notSubmitted')}</span>
                                         )}
                                     </div>
                                     {ba ? (
                                         <div className="grid grid-cols-7 gap-1">
                                             {weekdays.map((d, i) => (
-                                                <div key={i} className="text-center text-[10px] font-black text-muted-foreground uppercase pb-1">{d.short}</div>
+                                                <div key={i} className="text-center text-design-10 font-black text-muted-foreground uppercase pb-1">{d.short}</div>
                                             ))}
                                             {calDays.map((day, i) => (
                                                 <div key={i} className={`aspect-square flex items-center justify-center rounded-design-control text-xs font-bold
-                                                    ${day === null ? '' : days.has(day) ? 'bg-success-soft text-success' : 'bg-muted text-gray-300'}`}>
+                                                    ${day === null ? '' : days.has(day) ? 'bg-success-soft text-success' : 'bg-muted text-muted-foreground'}`}>
                                                     {day}
                                                 </div>
                                             ))}
                                         </div>
                                     ) : (
-                                        <p className="text-xs text-gray-300 text-center py-4">{t('noAvailabilitySubmittedForThisMonth')}</p>
+                                        <p className="text-xs text-muted-foreground text-center py-4">{t('noAvailabilitySubmittedForThisMonth')}</p>
                                     )}
                                 </div>
                             )
@@ -911,7 +911,7 @@ function AvailabilityTab({ bands, isAdmin }: { bands: Band[]; isAdmin: boolean }
                 <div className="bg-card rounded-design-group border border-border p-5">
                     <div className="grid grid-cols-7 gap-1 mb-1">
                         {weekdays.map((day, i) => (
-                            <div key={i} className="text-center text-[10px] font-black text-muted-foreground uppercase pb-2">
+                            <div key={i} className="text-center text-design-10 font-black text-muted-foreground uppercase pb-2">
                                 <span className="sm:hidden">{day.short}</span>
                                 <span className="hidden sm:inline">{day.long}</span>
                             </div>
@@ -925,14 +925,14 @@ function AvailabilityTab({ bands, isAdmin }: { bands: Band[]; isAdmin: boolean }
                                     ${!day ? 'cursor-default' :
                                         avail?.is_submitted ? 'cursor-default' :
                                             'cursor-pointer hover:scale-105'}
-                                    ${day && activeDays.has(day) ? 'bg-emerald-500 text-white shadow-design shadow-emerald-200' :
+                                    ${day && activeDays.has(day) ? 'bg-success text-success-foreground shadow-design ' :
                                         day ? 'bg-muted text-muted-foreground hover:bg-accent' : ''}`}>
                                 {day}
                             </button>
                         ))}
                     </div>
                     <div className="flex items-center gap-3 mt-4 pt-3 border-t border-border text-xs text-muted-foreground">
-                        <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-emerald-500 inline-block" /> {t('available')}</span>
+                        <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-success inline-block" /> {t('available')}</span>
                         <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded bg-muted inline-block" /> {t('unavailable')}</span>
                         <span className="ml-auto font-semibold text-secondary-foreground">{t('daysSelected', {count: activeDays.size})}</span>
                     </div>
@@ -1056,7 +1056,7 @@ export default function GigsPage() {
                             className={`flex-shrink-0 flex items-center gap-2 px-4 py-2 rounded-design-control text-sm font-semibold transition-all ${tab === t.id ? 'bg-card text-foreground shadow-design' : 'text-muted-foreground hover:text-secondary-foreground'}`}>
                             {t.label}
                             {t.count !== undefined && t.count > 0 && (
-                                <span className={`text-[10px] font-black px-1.5 py-0.5 rounded-full ${tab === t.id ? 'bg-primary/10 text-primary-text' : 'bg-accent text-muted-foreground'}`}>
+                                <span className={`text-design-10 font-black px-1.5 py-0.5 rounded-full ${tab === t.id ? 'bg-primary/10 text-primary-text' : 'bg-accent text-muted-foreground'}`}>
                                     {t.count}
                                 </span>
                             )}

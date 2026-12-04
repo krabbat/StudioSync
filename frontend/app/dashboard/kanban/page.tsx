@@ -48,7 +48,7 @@ const mockColumns: Column[] = [
     {
         id: 'in-progress',
         title: 'In Progress',
-        color: 'bg-information-soft border-blue-300',
+        color: 'bg-information-soft border-information/30',
         tasks: [
             {
                 id: '3',
@@ -68,7 +68,7 @@ const mockColumns: Column[] = [
     {
         id: 'review',
         title: 'Review',
-        color: 'bg-warning-soft border-yellow-300',
+        color: 'bg-warning-soft border-warning/30',
         tasks: [
             {
                 id: '5',
@@ -82,7 +82,7 @@ const mockColumns: Column[] = [
     {
         id: 'done',
         title: 'Done',
-        color: 'bg-success-soft border-green-300',
+        color: 'bg-success-soft border-success/30',
         tasks: [
             {
                 id: '6',
@@ -198,18 +198,18 @@ export default function KanbanPage() {
 
     const getPriorityColor = (priority: string) => {
         switch (priority) {
-            case 'high': return 'border-l-4 border-red-500 bg-error-soft/50'
-            case 'medium': return 'border-l-4 border-yellow-500 bg-warning-soft/50'
-            case 'low': return 'border-l-4 border-green-500 bg-success-soft/50'
-            default: return 'border-l-4 border-gray-500'
+            case 'high': return 'border-l-4 border-error bg-error-soft/50'
+            case 'medium': return 'border-l-4 border-warning bg-warning-soft/50'
+            case 'low': return 'border-l-4 border-success bg-success-soft/50'
+            default: return 'border-l-4 border-border'
         }
     }
 
     const getPriorityBadge = (priority: string) => {
         const styles = {
-            high: 'bg-error-soft text-error border-red-300',
-            medium: 'bg-warning-soft text-warning border-yellow-300',
-            low: 'bg-success-soft text-success border-green-300',
+            high: 'bg-error-soft text-error border-error/30',
+            medium: 'bg-warning-soft text-warning border-warning/30',
+            low: 'bg-success-soft text-success border-success/30',
         }
 
         return (
@@ -259,7 +259,7 @@ export default function KanbanPage() {
                         <div className={`p-4 rounded-t-2xl border-2 border-b-0 ${column.color} ${dragOverColumnId === column.id ? 'bg-muted' : ''}`}>
                             <div className="flex items-center justify-between">
                                 <h3 className="font-bold text-foreground uppercase tracking-widest text-xs">{column.title}</h3>
-                                <span className="bg-card px-2 py-0.5 rounded-full text-[10px] font-black shadow-design">
+                                <span className="bg-card px-2 py-0.5 rounded-full text-design-10 font-black shadow-design">
                                     {column.tasks.length}
                                 </span>
                             </div>
@@ -284,12 +284,12 @@ export default function KanbanPage() {
                                     </div>
 
                                     {/* Task Description */}
-                                    <p className="text-[10px] text-muted-foreground mb-3 font-medium line-clamp-2">
+                                    <p className="text-design-10 text-muted-foreground mb-3 font-medium line-clamp-2">
                                         {task.description}
                                     </p>
 
                                     {/* Task Meta */}
-                                    <div className="flex items-center justify-between text-[10px] text-muted-foreground font-bold uppercase tracking-tighter">
+                                    <div className="flex items-center justify-between text-design-10 text-muted-foreground font-bold uppercase tracking-tighter">
                                         {task.dueDate && (
                                             <div className="flex items-center gap-1">
                                                 <CalendarIcon className="w-3 h-3" />
@@ -299,7 +299,7 @@ export default function KanbanPage() {
                                         {task.assignee && (
                                             <div className="flex items-center gap-1.5 ml-auto">
                                                 <span className="truncate max-w-[60px]">{task.assignee}</span>
-                                                <div className="w-5 h-5 bg-accent rounded-full flex items-center justify-center text-accent-foreground text-[8px] font-black border border-ring">
+                                                <div className="w-5 h-5 bg-accent rounded-full flex items-center justify-center text-accent-foreground text-design-8 font-black border border-ring">
                                                     {task.assignee.split(' ').map(n => n[0]).join('')}
                                                 </div>
                                             </div>
@@ -311,7 +311,7 @@ export default function KanbanPage() {
                             {/* Add Card Button */}
                             <button
                                 onClick={() => setShowAddModal(true)}
-                                className="w-full p-4 border-2 border-dashed border-input rounded-design-control text-muted-foreground hover:border-ring hover:text-primary-text hover:bg-accent transition-all text-[10px] font-black uppercase tracking-widest active:scale-95"
+                                className="w-full p-4 border-2 border-dashed border-input rounded-design-control text-muted-foreground hover:border-ring hover:text-primary-text hover:bg-accent transition-all text-design-10 font-black uppercase tracking-widest active:scale-95"
                             >
                                 {t('addCard')}
                             </button>
@@ -332,7 +332,7 @@ export default function KanbanPage() {
                         <DialogContent>
                             <div className="space-y-6">
                                 <div>
-                                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-2">{t('description')}</label>
+                                    <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest block mb-2">{t('description')}</label>
                                     <p className="text-sm text-secondary-foreground font-medium bg-muted p-4 rounded-design-control border border-border italic leading-relaxed">
                                         "{selectedTask.description}"
                                     </p>
@@ -340,13 +340,13 @@ export default function KanbanPage() {
 
                                 <div className="grid grid-cols-3 gap-6">
                                     <div>
-                                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-2">{t('priority')}</label>
+                                        <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest block mb-2">{t('priority')}</label>
                                         <div>{getPriorityBadge(selectedTask.priority)}</div>
                                     </div>
 
                                     {selectedTask.dueDate && (
                                         <div>
-                                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-2">{t('dueDate')}</label>
+                                            <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest block mb-2">{t('dueDate')}</label>
                                             <p className="text-sm font-bold text-foreground flex items-center gap-2">
                                                 <CalendarIcon className="w-4 h-4 text-primary-text" />
                                                 {selectedTask.dueDate}
@@ -356,7 +356,7 @@ export default function KanbanPage() {
 
                                     {selectedTask.assignee && (
                                         <div>
-                                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-2">{t('assignee')}</label>
+                                            <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest block mb-2">{t('assignee')}</label>
                                             <p className="text-sm font-bold text-foreground flex items-center gap-2">
                                                 <User className="w-4 h-4 text-primary-text" />
                                                 {selectedTask.assignee}
@@ -389,7 +389,7 @@ export default function KanbanPage() {
                 <DialogContent>
                     <form id="add-task-form" onSubmit={handleAddCard} className="space-y-4">
                         <div>
-                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-1">{t('taskTitle')}</label>
+                            <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest block mb-1">{t('taskTitle')}</label>
                             <input
                                 required
                                 type="text"
@@ -400,7 +400,7 @@ export default function KanbanPage() {
                             />
                         </div>
                         <div>
-                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-1">{t('description')}</label>
+                            <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest block mb-1">{t('description')}</label>
                             <textarea
                                 value={newTask.description}
                                 onChange={(e) => setNewTask({ ...newTask, description: e.target.value })}
@@ -410,7 +410,7 @@ export default function KanbanPage() {
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div>
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-1">{t('priority')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest block mb-1">{t('priority')}</label>
                                 <select
                                     value={newTask.priority}
                                     onChange={(e) => setNewTask({ ...newTask, priority: e.target.value as any })}
@@ -422,7 +422,7 @@ export default function KanbanPage() {
                                 </select>
                             </div>
                             <div>
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-1">{t('dueDate')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest block mb-1">{t('dueDate')}</label>
                                 <input
                                     type="text"
                                     value={newTask.dueDate}
@@ -433,7 +433,7 @@ export default function KanbanPage() {
                             </div>
                         </div>
                         <div>
-                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest block mb-1">{t('assignee')}</label>
+                            <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest block mb-1">{t('assignee')}</label>
                             <input
                                 type="text"
                                 value={newTask.assignee}

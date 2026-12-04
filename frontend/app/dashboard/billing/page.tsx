@@ -514,7 +514,7 @@ export default function BillingPage() {
                                     onClick={() => setFilterStatus(filter.value)}
                                     type="button"
                                     aria-pressed={filterStatus === filter.value}
-                                    className="workspace-filter px-4 text-[10px] font-black uppercase tracking-widest"
+                                    className="workspace-filter px-4 text-design-10 font-black uppercase tracking-widest"
                                 >
                                     {filter.label}
                                 </button>
@@ -531,12 +531,12 @@ export default function BillingPage() {
                                  <colgroup><col className="w-[18%]"/><col className="w-[14%]"/><col className="w-[11%]"/><col/><col className="w-[7rem]"/><col className="w-[13.75rem]"/></colgroup>
                                 <thead>
                                     <tr className="bg-muted/50">
-                                        <th className="px-2 py-3 text-left text-[10px] font-black text-muted-foreground uppercase tracking-wide">{tr('invoice')}</th>
-                                        <th className="px-2 py-3 text-left text-[10px] font-black text-muted-foreground uppercase tracking-wide">{tr('client')}</th>
-                                        <th className="px-2 py-3 text-left text-[10px] font-black text-muted-foreground uppercase tracking-wide">{tr('amount')}</th>
-                                        <th className="px-2 py-3 text-left text-[10px] font-black text-muted-foreground uppercase tracking-wide">{tr('status')}</th>
-                                        <th className="px-2 py-3 text-left text-[10px] font-black text-muted-foreground uppercase tracking-normal whitespace-nowrap">{tr('dueDateColumn')}</th>
-                                        <th className="px-2 py-3 text-right text-[10px] font-black text-muted-foreground uppercase tracking-wide">{tr('actions')}</th>
+                                        <th className="px-2 py-3 text-left text-design-10 font-black text-muted-foreground uppercase tracking-wide">{tr('invoice')}</th>
+                                        <th className="px-2 py-3 text-left text-design-10 font-black text-muted-foreground uppercase tracking-wide">{tr('client')}</th>
+                                        <th className="px-2 py-3 text-left text-design-10 font-black text-muted-foreground uppercase tracking-wide">{tr('amount')}</th>
+                                        <th className="px-2 py-3 text-left text-design-10 font-black text-muted-foreground uppercase tracking-wide">{tr('status')}</th>
+                                        <th className="px-2 py-3 text-left text-design-10 font-black text-muted-foreground uppercase tracking-normal whitespace-nowrap">{tr('dueDateColumn')}</th>
+                                        <th className="px-2 py-3 text-right text-design-10 font-black text-muted-foreground uppercase tracking-wide">{tr('actions')}</th>
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-border">
@@ -561,7 +561,7 @@ export default function BillingPage() {
                                                 )}
                                             </td>
                                             <td className="px-2 py-3 break-words">
-                                                 <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-black uppercase tracking-wide border ${getStatusColor(invoice.payment_status)}`}>
+                                                 <span className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-design-10 font-black uppercase tracking-wide border ${getStatusColor(invoice.payment_status)}`}>
                                                     {getStatusIcon(invoice.payment_status)}
                                                     {paymentStatusLabels[invoice.payment_status] || paymentStatusLabels.cancelled}
                                                 </span>
@@ -656,12 +656,12 @@ export default function BillingPage() {
                                         <div className="flex items-center gap-3">
                                             <div>
                                                 <div className="font-black text-foreground text-sm tracking-tight">{invoice.invoice_number}</div>
-                                                <div className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest leading-none mt-1">
+                                                <div className="text-design-10 font-bold text-muted-foreground uppercase tracking-widest leading-none mt-1">
                                                     {new Date(invoice.effective_due_date || invoice.due_date).toLocaleDateString(locale)}
                                                 </div>
                                             </div>
                                         </div>
-                                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border ${getStatusColor(invoice.payment_status)}`}>
+                                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-design-9 font-black uppercase tracking-widest border ${getStatusColor(invoice.payment_status)}`}>
                                             {getStatusIcon(invoice.payment_status)}
                                             {paymentStatusLabels[invoice.payment_status] || paymentStatusLabels.cancelled}
                                         </span>
@@ -681,7 +681,7 @@ export default function BillingPage() {
                                         <Button
                                             variant="outline"
                                             onClick={() => handleDownloadInvoice(invoice)}
-                                            className="flex-1 gap-2 py-5 rounded-design-group active:scale-95 font-black uppercase tracking-widest text-[10px]"
+                                            className="flex-1 gap-2 py-5 rounded-design-group active:scale-95 font-black uppercase tracking-widest text-design-10"
                                         >
                                             <Download className="w-4 h-4" />
                                             PDF-Rechnung
@@ -747,8 +747,8 @@ export default function BillingPage() {
                         {filteredInvoices.length === 0 && (
                             <div className="px-6 py-20 text-center">
                                 <div className="flex flex-col items-center">
-                                    <div className="w-20 h-20 bg-muted rounded-[2.5rem] flex items-center justify-center mb-6">
-                                        <Receipt className="w-10 h-10 text-gray-200" />
+                                    <div className="w-20 h-20 bg-muted rounded-design-panel flex items-center justify-center mb-6">
+                                        <Receipt className="w-10 h-10 text-muted-foreground" />
                                     </div>
                                     <p className="text-sm font-black text-muted-foreground uppercase tracking-widest">{tr('noInvoicesFound')}</p>
                                 </div>
@@ -773,7 +773,7 @@ export default function BillingPage() {
                         </label>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             {invoiceKind === 'single' ? <div className="space-y-2">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('studentClient')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('studentClient')}</label>
                                 <select
                                     required
                                     value={newInvoice.student}
@@ -796,7 +796,7 @@ export default function BillingPage() {
                                 {targetError&&<p className="text-sm text-error">{tr('targetsLoadFailed')}</p>}
                             </div>}
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('dueDate')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('dueDate')}</label>
                                 <input
                                     type="date"
                                     required
@@ -806,7 +806,7 @@ export default function BillingPage() {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label htmlFor="invoice-service-from" className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('serviceFrom')}</label>
+                                <label htmlFor="invoice-service-from" className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('serviceFrom')}</label>
                                 <input
                                     id="invoice-service-from"
                                     required={invoiceKind!=='single'}
@@ -817,7 +817,7 @@ export default function BillingPage() {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label htmlFor="invoice-service-to" className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('serviceTo')}</label>
+                                <label htmlFor="invoice-service-to" className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('serviceTo')}</label>
                                 <input
                                     id="invoice-service-to"
                                     type="month"
@@ -846,11 +846,11 @@ export default function BillingPage() {
                         </div>}
                         {invoiceKind==='single' && <><div className="space-y-4">
                             <div className="flex items-center justify-between">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('lineItems')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('lineItems')}</label>
                                 <button
                                     type="button"
                                     onClick={addLineItem}
-                                    className="text-[10px] font-black text-primary-text uppercase tracking-widest bg-primary/5 px-3 py-1 rounded-full hover:bg-primary/10 transition-colors"
+                                    className="text-design-10 font-black text-primary-text uppercase tracking-widest bg-primary/5 px-3 py-1 rounded-full hover:bg-primary/10 transition-colors"
                                 >
                                     {tr('addItem')}
                                 </button>
@@ -951,7 +951,7 @@ export default function BillingPage() {
                                         {studio?.logo ? (
                                             <img src={studio.logo} alt={tr('studioLogo')} className="w-full h-full object-cover" />
                                         ) : (
-                                            <Receipt className="w-7 h-7 text-gray-300" />
+                                            <Receipt className="w-7 h-7 text-muted-foreground" />
                                         )}
                                     </div>
                                     <div className="flex-1">
@@ -966,14 +966,14 @@ export default function BillingPage() {
                                         )}
                                     </div>
                                     <div className="text-right shrink-0">
-                                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('invoice')}</p>
+                                        <p className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('invoice')}</p>
                                         <p className="font-black text-foreground text-sm tracking-tight">#{viewingInvoice.invoice_number}</p>
                                     </div>
                                 </div>
 
                                 <div className="grid grid-cols-2 gap-8">
                                     <div className="space-y-1">
-                                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('billedTo')}</p>
+                                        <p className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('billedTo')}</p>
                                         <p className="text-lg font-black text-foreground leading-tight">
                                             {viewingInvoice.recipient?.name || viewingInvoice.student_name || viewingInvoice.band_name || tr('genericClient')}
                                         </p>
@@ -987,7 +987,7 @@ export default function BillingPage() {
                                         )}
                                     </div>
                                     <div className="text-right space-y-1">
-                                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('dated')}</p>
+                                        <p className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('dated')}</p>
                                         <p className="text-sm font-bold text-foreground">
                                             {new Date(viewingInvoice.issue_date).toLocaleDateString(locale, { month: 'long', day: 'numeric', year: 'numeric' })}
                                         </p>
@@ -1004,10 +1004,10 @@ export default function BillingPage() {
                                     <table className="hidden sm:table w-full text-left border-separate border-spacing-0">
                                         <thead className="bg-muted/50">
                                             <tr>
-                                                <th className="px-6 py-4 text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('description')}</th>
-                                                <th className="px-6 py-4 text-[10px] font-black text-muted-foreground uppercase tracking-widest text-center">{tr('qty')}</th>
-                                                <th className="px-6 py-4 text-[10px] font-black text-muted-foreground uppercase tracking-widest text-right">{tr('price')}</th>
-                                                <th className="px-6 py-4 text-[10px] font-black text-muted-foreground uppercase tracking-widest text-right">{tr('total')}</th>
+                                                <th className="px-6 py-4 text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('description')}</th>
+                                                <th className="px-6 py-4 text-design-10 font-black text-muted-foreground uppercase tracking-widest text-center">{tr('qty')}</th>
+                                                <th className="px-6 py-4 text-design-10 font-black text-muted-foreground uppercase tracking-widest text-right">{tr('price')}</th>
+                                                <th className="px-6 py-4 text-design-10 font-black text-muted-foreground uppercase tracking-widest text-right">{tr('total')}</th>
                                             </tr>
                                         </thead>
                                         <tbody className="divide-y divide-border">
@@ -1029,7 +1029,7 @@ export default function BillingPage() {
                                         {viewingInvoice.line_items?.map((item, idx) => (
                                             <div key={idx} className="p-4 space-y-2">
                                                 <div className="font-bold text-foreground text-sm leading-tight">{item.description}</div>
-                                                <div className="flex items-center justify-between text-[10px] font-black uppercase tracking-widest text-muted-foreground">
+                                                <div className="flex items-center justify-between text-design-10 font-black uppercase tracking-widest text-muted-foreground">
                                                     <span>{item.quantity} × {money(item.unit_price)}</span>
                                                     <span className="text-foreground">{money(item.total_price || (item.quantity * Number(item.unit_price)))}</span>
                                                 </div>
@@ -1039,16 +1039,16 @@ export default function BillingPage() {
                                 </div>
 
                                 <InvoicePaymentDates payments={viewingInvoice.payment_entries}/>
-                                <div className="flex justify-between items-center py-6 px-4 bg-gray-900 rounded-design-panel text-white shadow-design-raised shadow-gray-200">
+                                <div className="flex justify-between items-center py-6 px-4 bg-muted rounded-design-panel text-foreground shadow-design-raised border border-border">
                                     <div className="space-y-1">
-                                        <p className="text-[10px] font-black text-white/50 uppercase tracking-widest">{tr('totalBalanceDue')}</p>
-                                        <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-card/10 border border-white/20`}>
+                                        <p className="text-design-10 font-black text-white/50 uppercase tracking-widest">{tr('totalBalanceDue')}</p>
+                                        <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-design-10 font-black uppercase tracking-widest bg-card/10 border border-white/20`}>
                                             <span className={viewingInvoice.payment_status === 'paid' ? 'text-success' : viewingInvoice.payment_status === 'overdue' ? 'text-error' : 'text-warning'}>
                                                 {paymentStatusLabels[viewingInvoice.payment_status] || paymentStatusLabels.cancelled}
                                             </span>
                                         </div>
                                         {viewingInvoice.stripe_transaction_id && (
-                                            <p className="text-[9px] font-black text-white/50 uppercase tracking-widest mt-1">
+                                            <p className="text-design-9 font-black text-white/50 uppercase tracking-widest mt-1">
                                                 {tr('transactionReference', { reference: viewingInvoice.stripe_transaction_id.slice(0, 16) })}
                                             </p>
                                         )}

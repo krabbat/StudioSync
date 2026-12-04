@@ -166,7 +166,7 @@ const FILTER_GROUPS: { label: string; value: FilterType }[] = [
                     >
                         {f.label}
                         {f.value === 'unread' && unreadCount > 0 && (
-                            <span className={`text-[10px] font-black px-1 rounded ${filter === 'unread' ? 'bg-card/20' : 'bg-error-soft text-error'}`}>
+                            <span className={`text-design-10 font-black px-1 rounded ${filter === 'unread' ? 'bg-card/20' : 'bg-error-soft text-error'}`}>
                                 {unreadCount}
                             </span>
                         )}
@@ -226,7 +226,7 @@ const FILTER_GROUPS: { label: string; value: FilterType }[] = [
                                         >
                                             {/* Unread indicator */}
                                             {!n.read && (
-                                                <span className="absolute top-4 right-4 w-2 h-2 bg-blue-500 rounded-full" />
+                                                <span className="absolute top-4 right-4 w-2 h-2 bg-information rounded-full" />
                                             )}
 
                                             {/* Icon */}
@@ -241,18 +241,18 @@ const FILTER_GROUPS: { label: string; value: FilterType }[] = [
                                                         <p className={`text-sm leading-snug ${!n.read ? 'font-bold text-foreground' : 'font-semibold text-foreground'}`}>
                                                             {n.title}
                                                         </p>
-                                                        <span className={`text-[9px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full ${meta.color}`}>
+                                                        <span className={`text-design-9 font-black uppercase tracking-widest px-2 py-0.5 rounded-full ${meta.color}`}>
                                                             {typeLabel}
                                                         </span>
                                                     </div>
                                                 </div>
                                                 <p className="text-sm text-secondary-foreground mt-1 leading-relaxed">{n.message}</p>
                                                 <div className="flex items-center gap-3 mt-2">
-                                                    <span className="text-[11px] text-muted-foreground font-medium">{n.time_ago}</span>
-                                                    <span className="text-[11px] text-gray-300">•</span>
-                                                    <span className="text-[11px] text-muted-foreground">{formatDate(n.created_at)}</span>
+                                                    <span className="text-design-11 text-muted-foreground font-medium">{n.time_ago}</span>
+                                                    <span className="text-design-11 text-muted-foreground">•</span>
+                                                    <span className="text-design-11 text-muted-foreground">{formatDate(n.created_at)}</span>
                                                     {n.link && (
-                                                        <span className="text-[11px] text-primary-text font-semibold flex items-center gap-0.5 group-hover:underline">
+                                                        <span className="text-design-11 text-primary-text font-semibold flex items-center gap-0.5 group-hover:underline">
                                                             {tr('view')} <ExternalLink className="w-3 h-3" />
                                                         </span>
                                                     )}
