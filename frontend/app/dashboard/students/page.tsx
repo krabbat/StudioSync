@@ -293,7 +293,7 @@ export default function StudentsPage() {
                                 <tr key={student.id} className="group hover:bg-accent/30 transition-all">
                                     <td className="px-8 py-6">
                                         <div className="flex items-center gap-4">
-                                            <div className="w-12 h-12 rounded-design-group bg-muted flex items-center justify-center border-2 border-white shadow-design overflow-hidden group-hover:scale-105 transition-all">
+                                            <div className="w-12 h-12 rounded-design-group bg-muted flex items-center justify-center border-2 border-card shadow-design overflow-hidden group-hover:scale-105 transition-all">
                                                 {student.avatar || student.user?.avatar ? (
                                                     <PrivateImage
                                                         src={proxyFileUrl(student.avatar || student.user?.avatar) || undefined}

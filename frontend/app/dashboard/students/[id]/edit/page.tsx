@@ -231,7 +231,7 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                             className="flex items-center gap-2 group mb-4"
                         >
                             <div className="w-8 h-8 rounded-full bg-card border border-border flex items-center justify-center group-hover:bg-primary group-hover:border-primary transition-all duration-300">
-                                <ArrowLeft className="w-4 h-4 text-muted-foreground group-hover:text-white" />
+                                <ArrowLeft className="w-4 h-4 text-muted-foreground group-hover:text-primary-foreground" />
                             </div>
                             <span className="text-design-10 font-black text-muted-foreground group-hover:text-foreground uppercase tracking-[0.2em]">{te('back')}</span>
                         </button>
@@ -373,7 +373,7 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                             <button
                                 type="submit"
                                 disabled={saving}
-                                className="flex-1 px-10 py-4 bg-primary text-primary-foreground rounded-design-group hover:scale-105 shadow-design-raised shadow-primary/20 font-black text-design-10 uppercase tracking-[0.2em] transition-all disabled:opacity-50 disabled:scale-100"
+                                className="flex-1 px-10 py-4 bg-primary text-primary-foreground rounded-design-group hover:scale-105 shadow-design-raised font-black text-design-10 uppercase tracking-[0.2em] transition-all disabled:opacity-50 disabled:scale-100"
                             >
                                 {saving ? te('saving') : te('save')}
                             </button>

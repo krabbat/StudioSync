@@ -129,7 +129,7 @@ export default function GigVenuesPage() {
                 </div>
                 <button
                     onClick={openCreate}
-                    className="flex items-center gap-2 px-4 py-2.5 bg-primary text-primary-foreground text-sm font-bold rounded-design-control hover:bg-primary/90 transition-colors shadow-design-raised shadow-primary/20"
+                    className="flex items-center gap-2 px-4 py-2.5 bg-primary text-primary-foreground text-sm font-bold rounded-design-control hover:bg-primary/90 transition-colors shadow-design-raised"
                 >
                     <Plus className="w-4 h-4" /> {t('addVenue')}
                 </button>
@@ -267,7 +267,7 @@ export default function GigVenuesPage() {
                                                         <div className={`w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 transition-colors ${
                                                             selected ? 'border-primary bg-primary' : 'border-input bg-card'
                                                         }`}>
-                                                            {selected && <Check className="w-3 h-3 text-white" />}
+                                                            {selected && <Check className="w-3 h-3 text-primary-foreground" />}
                                                         </div>
                                                         <div className="flex-1 min-w-0">
                                                             <span className="font-semibold">{u.first_name} {u.last_name}</span>

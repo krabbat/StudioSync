@@ -156,14 +156,18 @@ export default function StudiosPage() {
     useEffect(() => {
         if (!autoLogo || studiosLoading || !heroRef.current) return
         updateLogoContrast()
-        if (typeof ResizeObserver === 'undefined') {
-            window.addEventListener('resize', updateLogoContrast)
-            return () => window.removeEventListener('resize', updateLogoContrast)
+        const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(updateLogoContrast)
+        observer?.observe(heroRef.current)
+        if (heroLogoRef.current) observer?.observe(heroLogoRef.current)
+        if (!observer) window.addEventListener('resize', updateLogoContrast)
+        // The cover fallback is a template surface, not a stored photograph.
+        const themeObserver = new MutationObserver(updateLogoContrast)
+        themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'style'] })
+        return () => {
+            observer?.disconnect()
+            themeObserver.disconnect()
+            if (!observer) window.removeEventListener('resize', updateLogoContrast)
         }
-        const observer = new ResizeObserver(updateLogoContrast)
-        observer.observe(heroRef.current)
-        if (heroLogoRef.current) observer.observe(heroLogoRef.current)
-        return () => observer.disconnect()
     }, [autoLogo, studiosLoading, personalCover, sharedCoverUrl, updateLogoContrast])
 
     // --- Creation Modal State ---

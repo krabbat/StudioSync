@@ -326,12 +326,12 @@ export default function BandDetailPage() {
                     {/* Band Photo */}
                     <div className="relative">
                         {band.photo ? (
-                            <div className="w-32 h-32 rounded-design-panel overflow-hidden border-4 border-white shadow-design-raised bg-muted">
+                            <div className="w-32 h-32 rounded-design-panel overflow-hidden border-4 border-card shadow-design-raised bg-muted">
                                 <PrivateImage src={band.photo} alt={band.name} className="w-full h-full object-cover" />
                             </div>
                         ) : (
-                            <div className="w-32 h-32 bg-primary rounded-design-panel flex items-center justify-center shadow-design-raised border-4 border-white">
-                                <Music className="w-16 h-16 text-white" />
+                            <div className="w-32 h-32 bg-primary rounded-design-panel flex items-center justify-center shadow-design-raised border-4 border-card">
+                                <Music className="w-16 h-16 text-primary-foreground" />
                             </div>
                         )}
                     </div>
@@ -515,7 +515,7 @@ export default function BandDetailPage() {
                     </div>
                     <Button
                         onClick={() => setShowUploadModal(true)}
-                        className="gap-2 hover:scale-105 shadow-design-raised shadow-primary/20 transition-all py-6 px-10 font-black uppercase tracking-widest text-design-10"
+                        className="gap-2 hover:scale-105 shadow-design-raised transition-all py-6 px-10 font-black uppercase tracking-widest text-design-10"
                     >
                         <Upload className="w-4 h-4" />
                         {t('addResource')}
@@ -562,7 +562,7 @@ export default function BandDetailPage() {
                                 <div className="absolute top-0 right-0 w-24 h-24 bg-muted rounded-full translate-x-1/2 -translate-y-1/2 group-hover:bg-primary/5 transition-colors" />
                                 
                                 <div className="flex items-start justify-between mb-8 relative z-10">
-                                    <div className="w-14 h-14 bg-muted rounded-design-group flex items-center justify-center border-2 border-white shadow-design group-hover:scale-110 transition-transform">
+                                    <div className="w-14 h-14 bg-muted rounded-design-group flex items-center justify-center border-2 border-card shadow-design group-hover:scale-110 transition-transform">
                                         {getIcon(resource.resource_type, 'w-6 h-6')}
                                     </div>
                                     <div className="text-design-10 font-black text-muted-foreground uppercase tracking-widest group-hover:text-primary-text transition-colors">
@@ -587,7 +587,7 @@ export default function BandDetailPage() {
                                 <div className="mt-6 flex gap-2 relative z-10">
                                     <Button
                                         onClick={() => handleDownload(resource)}
-                                        className="flex-1 px-4 rounded-design-group text-design-10 font-black uppercase tracking-widest gap-2 py-6 shadow-design-raised shadow-primary/10"
+                                        className="flex-1 px-4 rounded-design-group text-design-10 font-black uppercase tracking-widest gap-2 py-6 shadow-design-raised"
                                     >
                                         {resource.resource_type === 'link' ? <ExternalLink className="w-3.5 h-3.5" /> : <Download className="w-3.5 h-3.5" />}
                                         {resource.resource_type === 'link' ? 'Open' : 'Download'}
@@ -623,7 +623,7 @@ export default function BandDetailPage() {
                             </div>
                             <Button
                                 onClick={() => setShowUploadModal(true)}
-                                className="px-10 py-6 rounded-design-group shadow-design-raised shadow-primary/10"
+                                className="px-10 py-6 rounded-design-group shadow-design-raised"
                             >
                                 <Plus className="w-4 h-4 mr-1" />
                                 {t('addFirstResource')}

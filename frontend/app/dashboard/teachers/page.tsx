@@ -302,7 +302,7 @@ export default function InstructorsPage() {
                                 <tr key={teacher.id} className="group hover:bg-accent/30 transition-all">
                                     <td className="px-8 py-6">
                                         <div className="flex items-center gap-4">
-                                            <div className="w-14 h-14 rounded-design-group bg-muted flex items-center justify-center text-foreground font-black text-lg border-2 border-white shadow-design overflow-hidden group-hover:scale-105 transition-all">
+                                            <div className="w-14 h-14 rounded-design-group bg-muted flex items-center justify-center text-foreground font-black text-lg border-2 border-card shadow-design overflow-hidden group-hover:scale-105 transition-all">
                                                 {teacher.avatar ? (
                                                     <PrivateImage src={teacher.avatar} alt="" className="w-full h-full object-cover" />
                                                 ) : (

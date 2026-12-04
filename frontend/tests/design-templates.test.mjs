@@ -108,3 +108,48 @@ test('template geometry stays out of the protected app shell and media area', ()
     assert.match(pdf, /className="pointer-events-none[^"]*bg-white"/)
     assert.equal((source('app/dashboard/resources/MaterialPractice.tsx').match(/<MaterialAudioPlayer\b/g) || []).length, 1)
 })
+
+
+test('workspace shadow, radius, density and pixel text sizes respond to the active template', () => {
+    const { designLayoutVariables, standardLayout } = loadModule('lib/designTemplates.ts', { './colors': colors })
+    for (const mode of ['light', 'dark']) {
+        const flat = designLayoutVariables({ ...standardLayout, shadow: 'none', radius: 'low', spacing: 'compact', fontSize: 'small' }, mode)
+        const raised = designLayoutVariables({ ...standardLayout, shadow: 'strong', radius: 'high', spacing: 'spacious', fontSize: 'large' }, mode)
+        for (const key of ['--design-shadow', '--design-shadow-raised', '--design-shadow-inset']) {
+            assert.match(flat[key], /\/ 0\)/)
+            assert.notEqual(flat[key], raised[key])
+        }
+        for (const key of ['--design-panel-radius', '--design-control-radius', '--design-density', '--design-type-scale']) {
+            assert.notEqual(flat[key], raised[key])
+        }
+        const values = designVariables(standardPalette(mode), mode)
+        for (const name of ['violet', 'teal', 'rose', 'pink', 'cyan']) {
+            assert.ok(values['--design-category-' + name])
+            assert.ok(values['--design-category-' + name + '-soft'])
+        }
+    }
+    const config = readFileSync(new URL('../tailwind.config.js', import.meta.url), 'utf8')
+    assert.match(config, /padding: densitySpacing/)
+    assert.match(config, /gap: densitySpacing/)
+    assert.match(config, /--design-utility-type-scale/)
+    assert.match(config, /design-shadow-inset/)
+})
+
+test('critical profile, mail and file manager surfaces do not bypass the template', () => {
+    const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8')
+    const profile = read('app/dashboard/students/[id]/page.tsx')
+    assert.doesNotMatch(profile, /shadow-(?:gray|amber|emerald)-|shadow-(?:xl|2xl|lg)\b|rounded-\[\d+(?:\.\d+)?rem\]|bg-gray-900/)
+    assert.match(profile, /workspace-panel p-design-6/)
+    assert.match(profile, /bg-card rounded-design-panel border border-border shadow-design-raised/)
+    const mail = read('app/dashboard/messages/mail.css')
+    assert.doesNotMatch(mail, /font-size:\s*\d+px;|box-shadow:\s*0 16px|border-radius:\s*\d+px;/)
+    assert.match(mail, /box-shadow: var\(--mail-dialog-shadow\)/)
+    assert.match(mail, /var\(--design-type-scale, 1\)/)
+    assert.match(mail, /var\(--design-density, 1\)/)
+    const pane = read('app/dashboard/resources/MaterialPane.tsx')
+    assert.doesNotMatch(pane, /(?:border|ring)-blue-600/)
+    assert.match(pane, /rounded-design-control/)
+    assert.match(pane, /ring-information/)
+    assert.match(read('app/dashboard/resources/MaterialPopup.tsx'), /workspace-popup/)
+    assert.match(read('app/globals.css'), /:not\(\[data-pdf-page\], \[data-pdf-page\] \*\)/)
+})

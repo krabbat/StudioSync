@@ -1063,7 +1063,7 @@ function ResourceLibrary() {
                             <Button
                                 onClick={uploadAll}
                                 disabled={uploadingAll || !queue.some(q => q.status === 'idle')}
-                                className="flex-1 py-6 gap-2 font-black uppercase tracking-widest text-design-10 shadow-design-raised shadow-primary/20"
+                                className="flex-1 py-6 gap-2 font-black uppercase tracking-widest text-design-10 shadow-design-raised"
                             >
                                 {uploadingAll ? (
                                     <><Loader2 className="w-4 h-4 animate-spin" /> {t('uploading')}</>

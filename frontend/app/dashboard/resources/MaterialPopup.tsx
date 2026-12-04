@@ -56,7 +56,7 @@ export function MaterialPopup({ anchorId, align = 'right', label, close, childre
         }} onContextMenu={event => { event.preventDefault(); closeRef.current() }} />
         <div ref={panel} role="group" aria-label={label}
             style={position ? { left: position.left, top: position.top, maxHeight: position.maxHeight } : { visibility: 'hidden', top: 0, left: 0 }}
-            className={`fixed z-[81] max-w-[calc(100vw-16px)] overflow-auto overscroll-contain rounded-design-control border border-media-border/60 bg-media-panel text-media-text shadow-design-raised ${tree ? 'w-80 p-1' : 'w-60 p-1'}`}>
+            className={`workspace-popup fixed z-[81] max-w-[calc(100vw-16px)] overflow-auto overscroll-contain rounded-design-control border border-media-border/60 bg-media-panel text-media-text shadow-design-raised ${tree ? 'w-80 p-1' : 'w-60 p-1'}`}>
             {children}
         </div>
     </>, document.body)

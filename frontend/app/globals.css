@@ -93,7 +93,7 @@ html {
   color: hsl(var(--design-primary-dark-foreground));
 }
 
-.design-template.dark :is(.bg-white, [class~="bg-white/90"], [class~="bg-white/80"], [class~="bg-white/50"]) {
+.design-template.dark :is(.bg-white, [class~="bg-white/90"], [class~="bg-white/80"], [class~="bg-white/50"]):not([data-pdf-page], [data-pdf-page] *) {
   background-color: hsl(var(--card));
 }
 

@@ -230,12 +230,12 @@ export default function BandsPage() {
                                     <div className="flex items-start justify-between">
                                         <div className="relative">
                                             {band.photo ? (
-                                                <div className="w-20 h-20 rounded-design-group overflow-hidden border-4 border-white shadow-design-raised group-hover:scale-110 transition-transform duration-500 bg-muted">
+                                                <div className="w-20 h-20 rounded-design-group overflow-hidden border-4 border-card shadow-design-raised group-hover:scale-110 transition-transform duration-500 bg-muted">
                                                     <PrivateImage src={band.photo} alt={band.name} className="w-full h-full object-cover" />
                                                 </div>
                                             ) : (
-                                                <div className="w-20 h-20 bg-primary rounded-design-group flex items-center justify-center shadow-design-raised group-hover:rotate-6 transition-transform border-4 border-white">
-                                                    <Music className="w-10 h-10 text-white" />
+                                                <div className="w-20 h-20 bg-primary rounded-design-group flex items-center justify-center shadow-design-raised group-hover:rotate-6 transition-transform border-4 border-card">
+                                                    <Music className="w-10 h-10 text-primary-foreground" />
                                                 </div>
                                             )}
                                         </div>
@@ -279,7 +279,7 @@ export default function BandsPage() {
                                 <div className="flex items-center gap-3 pt-8 mt-4 border-t border-border relative z-10">
                                     <Button
                                         onClick={() => router.push(`/dashboard/bands/${band.id}`)}
-                                        className="flex-1 rounded-design-group font-black uppercase tracking-widest text-design-10 py-6 shadow-design-raised shadow-primary/10"
+                                        className="flex-1 rounded-design-group font-black uppercase tracking-widest text-design-10 py-6 shadow-design-raised"
                                     >
                                         <ChevronRight className="w-4 h-4 mr-2" />
                                         {t('viewDetails')}
@@ -312,7 +312,7 @@ export default function BandsPage() {
                                 </div>
                                 <Button
                                     onClick={handleOpenCreate}
-                                    className="px-10 py-7 rounded-design-group shadow-design-raised shadow-primary/20 transition-all font-black uppercase tracking-widest text-design-10"
+                                    className="px-10 py-7 rounded-design-group shadow-design-raised transition-all font-black uppercase tracking-widest text-design-10"
                                 >
                                     <Plus className="w-5 h-5 mr-1" />
                                     {t('createFirstBand')}
@@ -342,12 +342,12 @@ export default function BandsPage() {
                                                 <div className="flex items-center gap-5">
                                                     <div className="relative">
                                                         {band.photo ? (
-                                                            <div className="w-14 h-14 rounded-design-control overflow-hidden border-2 border-white shadow-design bg-muted">
+                                                            <div className="w-14 h-14 rounded-design-control overflow-hidden border-2 border-card shadow-design bg-muted">
                                                                 <PrivateImage src={band.photo} alt={band.name} className="w-full h-full object-cover" />
                                                             </div>
                                                         ) : (
-                                                            <div className="w-14 h-14 bg-primary rounded-design-control flex items-center justify-center shadow-design border-2 border-white">
-                                                                <Music className="w-6 h-6 text-white" />
+                                                            <div className="w-14 h-14 bg-primary rounded-design-control flex items-center justify-center shadow-design border-2 border-card">
+                                                                <Music className="w-6 h-6 text-primary-foreground" />
                                                             </div>
                                                         )}
                                                     </div>
@@ -543,7 +543,7 @@ export default function BandsPage() {
                                                     </div>
                                                     <div className="text-left">
                                                         <div className="text-xs font-black uppercase tracking-tighter leading-none mb-1">{student.first_name} {student.last_name}</div>
-                                                        <div className={`text-design-10 font-bold uppercase tracking-widest ${isSelected ? 'text-white/70' : 'text-muted-foreground'}`}>{student.student_profile?.instrument || t('unassigned')}</div>
+                                                        <div className={`text-design-10 font-bold uppercase tracking-widest ${isSelected ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>{student.student_profile?.instrument || t('unassigned')}</div>
                                                     </div>
                                                 </div>
                                                 <div className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${isSelected ? 'bg-card/20' : 'bg-muted group-hover:bg-primary/10'}`}>

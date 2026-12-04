@@ -141,11 +141,11 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
             <Dialog open={photoOpen && Boolean(photoUrl)} onClose={setPhotoOpen} className="relative z-[100]">
                 <DialogBackdrop transition className="fixed inset-0 bg-black/85 backdrop-blur-md duration-200 ease-out data-closed:opacity-0" />
                 <div className="fixed inset-0 flex items-center justify-center p-3 sm:p-5">
-                    <DialogPanel transition className="flex max-h-[calc(100dvh-1.5rem)] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-design-group bg-media-stage text-media-stage-text shadow-design-raised ring-1 ring-media-border/30 duration-200 ease-out data-closed:scale-95 data-closed:opacity-0 sm:max-h-[calc(100dvh-2.5rem)] sm:max-w-[calc(100vw-2.5rem)]">
-                        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-white/10 px-4 py-2">
+                    <DialogPanel transition className="workspace-popup flex max-h-[calc(100dvh-1.5rem)] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-design-group bg-media-stage text-media-stage-text shadow-design-raised ring-1 ring-media-border/30 duration-200 ease-out data-closed:scale-95 data-closed:opacity-0 sm:max-h-[calc(100dvh-2.5rem)] sm:max-w-[calc(100vw-2.5rem)]">
+                        <div className="flex shrink-0 items-center justify-between gap-4 border-b border-media-border/30 px-4 py-2">
                             <DialogTitle className="min-w-0 truncate text-sm font-semibold">{fullName}</DialogTitle>
                             <button type="button" data-autofocus onClick={() => setPhotoOpen(false)} aria-label={tr('closePhoto')} title={tr('closePhoto')}
-                                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-media-control text-media-control-text hover:bg-media-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+                                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-media-control text-media-control-text hover:bg-media-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-media-control-text">
                                 <X className="h-6 w-6" />
                             </button>
                         </div>

@@ -1041,14 +1041,14 @@ export default function BillingPage() {
                                 <InvoicePaymentDates payments={viewingInvoice.payment_entries}/>
                                 <div className="flex justify-between items-center py-6 px-4 bg-muted rounded-design-panel text-foreground shadow-design-raised border border-border">
                                     <div className="space-y-1">
-                                        <p className="text-design-10 font-black text-white/50 uppercase tracking-widest">{tr('totalBalanceDue')}</p>
-                                        <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-design-10 font-black uppercase tracking-widest bg-card/10 border border-white/20`}>
+                                        <p className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('totalBalanceDue')}</p>
+                                        <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-design-10 font-black uppercase tracking-widest bg-card border border-border`}>
                                             <span className={viewingInvoice.payment_status === 'paid' ? 'text-success' : viewingInvoice.payment_status === 'overdue' ? 'text-error' : 'text-warning'}>
                                                 {paymentStatusLabels[viewingInvoice.payment_status] || paymentStatusLabels.cancelled}
                                             </span>
                                         </div>
                                         {viewingInvoice.stripe_transaction_id && (
-                                            <p className="text-design-9 font-black text-white/50 uppercase tracking-widest mt-1">
+                                            <p className="text-design-9 font-black text-muted-foreground uppercase tracking-widest mt-1">
                                                 {tr('transactionReference', { reference: viewingInvoice.stripe_transaction_id.slice(0, 16) })}
                                             </p>
                                         )}

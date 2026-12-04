@@ -57,28 +57,28 @@ export default function StudioBuilderPage() {
 
                 <div className="relative z-10 flex flex-col items-start gap-8">
                     <div className="flex items-center gap-4">
-                        <div className="w-16 h-16 bg-card/20 backdrop-blur-sm rounded-design-group flex items-center justify-center border border-white/20">
-                            <Building2 className="w-8 h-8 text-white" />
+                        <div className="w-16 h-16 bg-card/20 backdrop-blur-sm rounded-design-group flex items-center justify-center border border-primary-foreground/20">
+                            <Building2 className="w-8 h-8 text-primary-foreground" />
                         </div>
                         <div>
                             <div className="flex items-center gap-3 mb-1">
-                                <h1 className="workspace-title">{t('studioBuilder')}</h1>
-                                <span className="px-3 py-1 bg-card/20 text-white text-design-10 font-black uppercase tracking-widest rounded-full border border-white/30">
+                                <h1 className="workspace-title !text-primary-foreground">{t('studioBuilder')}</h1>
+                                <span className="px-3 py-1 bg-card/20 text-primary-foreground text-design-10 font-black uppercase tracking-widest rounded-full border border-primary-foreground/30">
                                     {t('comingSoon')}
                                 </span>
                             </div>
-                            <p className="text-white/70 font-medium text-lg">{t('visualStudioLayoutDesigner')}</p>
+                            <p className="text-primary-foreground/90 font-medium text-lg">{t('visualStudioLayoutDesigner')}</p>
                         </div>
                     </div>
 
-                    <p className="text-white/80 text-lg font-medium max-w-xl leading-relaxed">
+                    <p className="text-primary-foreground/90 text-lg font-medium max-w-xl leading-relaxed">
                         Design your physical studio space visually — drag and drop rooms, link equipment, 
                         and see live occupancy in real-time. The Studio Builder is currently in development.
                     </p>
 
-                    <div className="flex items-center gap-3 bg-card/10 border border-white/20 rounded-design-group px-5 py-3.5">
-                        <Clock className="w-5 h-5 text-white/70 flex-shrink-0" />
-                        <p className="text-sm font-semibold text-white/90">
+                    <div className="flex items-center gap-3 bg-card/10 border border-primary-foreground/20 rounded-design-group px-5 py-3.5">
+                        <Clock className="w-5 h-5 text-primary-foreground/90 flex-shrink-0" />
+                        <p className="text-sm font-semibold text-primary-foreground">
                             {t('roomsAreCurrentlyManagedFromThe')} <strong>{t('studios')}</strong> page. 
                             The visual builder is coming in a future update.
                         </p>
@@ -92,7 +92,7 @@ export default function StudioBuilderPage() {
                             </Button>
                         </Link>
                         <Link href="/dashboard/inventory">
-                            <Button variant="outline" className="border-white/40 text-white hover:bg-accent/10 font-semibold gap-2 px-6 py-5 rounded-design-control bg-card/5">
+                            <Button variant="outline" className="border-primary-foreground/40 text-primary-foreground hover:bg-accent/10 font-semibold gap-2 px-6 py-5 rounded-design-control bg-card/5">
                                 {t('viewInventory')}
                             </Button>
                         </Link>

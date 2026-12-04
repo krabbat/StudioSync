@@ -1029,7 +1029,7 @@ export default function GigsPage() {
                     </div>
                     {isAdmin && (
                         <Button onClick={() => setPostOpen(true)}
-                            className="gap-2 shadow-design-raised shadow-primary/20 font-bold">
+                            className="gap-2 shadow-design-raised font-bold">
                             <Plus className="w-4 h-4" /> {t('postNewGig')}
                         </Button>
                     )}

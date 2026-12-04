@@ -340,7 +340,7 @@ export default function UsersPage() {
                                 <tr key={user.id} className="group hover:bg-accent/30 transition-all">
                                     <td className="px-6 py-6">
                                         <div className="flex items-center gap-4">
-                                            <div className="w-12 h-12 bg-muted rounded-design-group flex items-center justify-center text-foreground font-black text-sm border-2 border-white shadow-design overflow-hidden group-hover:scale-105 transition-transform">
+                                            <div className="w-12 h-12 bg-muted rounded-design-group flex items-center justify-center text-foreground font-black text-sm border-2 border-card shadow-design overflow-hidden group-hover:scale-105 transition-transform">
                                                 {user.avatar ? (
                                                     <PrivateImage src={user.avatar} alt={user.full_name} className="w-full h-full object-cover" />
                                                 ) : (
@@ -622,7 +622,7 @@ export default function UsersPage() {
                                                                 ? 'bg-primary border-primary scale-110'
                                                                 : 'border-border group-hover:border-primary/30'
                                                             }`}>
-                                                            {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-white" />}
+                                                            {isSelected && <CheckCircle2 className="w-3.5 h-3.5 text-primary-foreground" />}
                                                         </div>
                                                     </div>
                                                 )
