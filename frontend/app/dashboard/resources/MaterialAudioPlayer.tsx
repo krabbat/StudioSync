@@ -202,7 +202,7 @@ export function MaterialAudioPlayer({ file, compact, savedJump, changeJump, cont
                     void audio.current?.play().catch(() => setError(true))
                 } else setPlaying(false)
             }} />
-        <div className={`flex shrink-0 touch-none select-none items-center justify-center gap-2 rounded-xl bg-media-control/70 px-3 text-center ${compact ? 'min-h-10 text-base' : 'min-h-32 flex-1 text-2xl sm:text-3xl'}`}
+        <div className={`flex shrink-0 touch-none select-none items-center justify-center gap-2 rounded-design-control bg-media-control/70 px-3 text-center ${compact ? 'min-h-10 text-base' : 'min-h-32 flex-1 text-2xl sm:text-3xl'}`}
 >
             <Headphones className={compact ? 'size-5 shrink-0' : 'size-9 shrink-0'} />
             <strong className="min-w-0 break-words">{file.title}</strong>

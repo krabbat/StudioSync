@@ -30,8 +30,8 @@
     min-height: var(--mail-toolbar-height);
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 4px 8px;
+    gap: calc(8px * var(--design-density, 1));
+    padding: calc(4px * var(--design-density, 1)) calc(8px * var(--design-density, 1));
     background: var(--mail-toolbar-background);
     border-bottom: 1px solid var(--mail-border-color);
     flex-shrink: 0;
@@ -51,13 +51,13 @@
 .mail-folder-button {
     border: 0;
     display: flex;
-    gap: 7px;
+    gap: calc(7px * var(--design-density, 1));
     align-items: center;
     height: 36px;
     max-width: 100%;
-    padding: 0 6px;
+    padding: 0 calc(6px * var(--design-density, 1));
     border-radius: var(--mail-panel-radius);
-    font-size: 14px;
+    font-size: calc(14px * var(--design-type-scale, 1));
     font-weight: 650;
     color: var(--mail-text-color);
     background: transparent;
@@ -80,7 +80,7 @@
 .mail-reader-actions {
     display: flex;
     align-items: center;
-    gap: 2px;
+    gap: calc(2px * var(--design-density, 1));
     flex-shrink: 0;
 }
 
@@ -100,7 +100,7 @@
 }
 
 .mail-icon.is-active {
-    color: var(--mail-action-color);
+    color: var(--mail-action-ink);
     background: var(--mail-selected-background);
 }
 
@@ -136,7 +136,7 @@
     width: 228px;
     max-height: min(70dvh, 450px);
     overflow-y: auto;
-    padding: 5px;
+    padding: calc(5px * var(--design-density, 1));
     border-radius: var(--mail-panel-radius);
     background: var(--mail-panel-background);
     color: var(--mail-text-color);
@@ -148,14 +148,14 @@
 .mail-folder-option {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: calc(10px * var(--design-density, 1));
     width: 100%;
     border: 0;
     background: transparent;
     color: var(--mail-text-color);
     text-align: left;
-    font-size: 13px;
-    padding: 10px;
+    font-size: calc(13px * var(--design-type-scale, 1));
+    padding: calc(10px * var(--design-density, 1));
     border-radius: var(--mail-panel-radius);
     cursor: pointer;
 }
@@ -166,7 +166,7 @@
 }
 
 .mail-folder-option.is-active {
-    color: var(--mail-action-color);
+    color: var(--mail-action-ink);
     font-weight: 650;
 }
 
@@ -175,7 +175,7 @@
 }
 
 .mail-folder-count {
-    font-size: 11px;
+    font-size: calc(11px * var(--design-type-scale, 1));
     color: var(--mail-muted-color);
 }
 
@@ -183,8 +183,8 @@
     flex-shrink: 0;
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 5px 10px;
+    gap: calc(6px * var(--design-density, 1));
+    padding: calc(5px * var(--design-density, 1)) calc(10px * var(--design-density, 1));
     color: var(--mail-muted-color);
     border-bottom: 1px solid var(--mail-border-color);
     background: var(--mail-panel-background);
@@ -193,17 +193,17 @@
 .mail-search-bar input {
     min-width: 0;
     flex: 1;
-    padding: 7px 0;
+    padding: calc(7px * var(--design-density, 1)) 0;
     border: 0;
     outline: 0;
     background: transparent;
     color: var(--mail-text-color);
-    font-size: 13px;
+    font-size: calc(13px * var(--design-type-scale, 1));
 }
 
 .mail-filters {
     flex-shrink: 0;
-    padding: 8px;
+    padding: calc(8px * var(--design-density, 1));
     border-bottom: 1px solid var(--mail-border-color);
     background: var(--mail-hover-background);
 }
@@ -211,15 +211,15 @@
 .mail-filter-fields {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 7px;
+    gap: calc(7px * var(--design-density, 1));
 }
 
 .mail-filter-fields label {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: calc(3px * var(--design-density, 1));
     color: var(--mail-muted-color);
-    font-size: 11px;
+    font-size: calc(11px * var(--design-type-scale, 1));
     min-width: 0;
 }
 
@@ -228,27 +228,27 @@
     width: 100%;
     min-width: 0;
     height: 32px;
-    padding: 4px 6px;
+    padding: calc(4px * var(--design-density, 1)) calc(6px * var(--design-density, 1));
     border: 1px solid var(--mail-border-color);
     border-radius: calc(var(--mail-panel-radius) / 2);
     background: var(--mail-panel-background);
     color: var(--mail-text-color);
-    font-size: 12px;
+    font-size: calc(12px * var(--design-type-scale, 1));
 }
 
 .mail-filter-bottom {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: calc(8px * var(--design-density, 1));
     margin-top: 8px;
-    font-size: 11px;
+    font-size: calc(11px * var(--design-type-scale, 1));
 }
 
 .mail-filter-bottom label {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: calc(4px * var(--design-density, 1));
     cursor: pointer;
 }
 
@@ -256,9 +256,9 @@
     margin-left: auto;
     border: 0;
     background: transparent;
-    color: var(--mail-action-color);
+    color: var(--mail-action-ink);
     cursor: pointer;
-    font-size: 11px;
+    font-size: calc(11px * var(--design-type-scale, 1));
 }
 
 .mail-list-summary,
@@ -266,8 +266,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 6px 11px;
-    font-size: 11px;
+    padding: calc(6px * var(--design-density, 1)) calc(11px * var(--design-density, 1));
+    font-size: calc(11px * var(--design-type-scale, 1));
     color: var(--mail-muted-color);
     border-bottom: 1px solid var(--mail-border-color);
 }
@@ -311,7 +311,7 @@
     color: inherit;
     cursor: pointer;
     text-align: left;
-    padding: 9px 11px 9px 0;
+    padding: calc(9px * var(--design-density, 1)) calc(11px * var(--design-density, 1)) calc(9px * var(--design-density, 1)) 0;
 }
 
 .mail-message-select {
@@ -320,7 +320,7 @@
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    padding-top: 13px;
+    padding-top: calc(13px * var(--design-density, 1));
     cursor: pointer;
 }
 
@@ -341,15 +341,15 @@
 .mail-select-all {
     display: inline-flex;
     align-items: center;
-    gap: 9px;
+    gap: calc(9px * var(--design-density, 1));
     min-width: 0;
     cursor: pointer;
 }
 
 .mail-bulk-toolbar {
     display: flex;
-    gap: 2px;
-    padding: 4px 6px;
+    gap: calc(2px * var(--design-density, 1));
+    padding: calc(4px * var(--design-density, 1)) calc(6px * var(--design-density, 1));
     flex-shrink: 0;
     overflow-x: auto;
     scrollbar-width: thin;
@@ -362,12 +362,12 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: calc(4px * var(--design-density, 1));
     min-height: 34px;
-    padding: 5px 7px;
+    padding: calc(5px * var(--design-density, 1)) calc(7px * var(--design-density, 1));
     border: 0;
     border-radius: var(--mail-panel-radius);
-    font-size: 11px;
+    font-size: calc(11px * var(--design-type-scale, 1));
     color: var(--mail-text-color);
     background: transparent;
     cursor: pointer;
@@ -396,7 +396,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 7px;
+    gap: calc(7px * var(--design-density, 1));
     min-width: 0;
 }
 
@@ -412,7 +412,7 @@
 
 .mail-message-sender {
     min-width: 0;
-    font-size: 13px;
+    font-size: calc(13px * var(--design-type-scale, 1));
 }
 
 .mail-message-row.is-unread .mail-message-sender,
@@ -434,7 +434,7 @@
 .mail-message-preview,
 .mail-message-bottom {
     color: var(--mail-muted-color);
-    font-size: 11px;
+    font-size: calc(11px * var(--design-type-scale, 1));
 }
 
 .mail-message-date {
@@ -442,7 +442,7 @@
 }
 
 .mail-message-subject {
-    font-size: 12px;
+    font-size: calc(12px * var(--design-type-scale, 1));
     margin-top: 3px;
 }
 
@@ -452,12 +452,12 @@
 
 .mail-message-bottom {
     margin-top: 5px;
-    font-size: 10px;
+    font-size: calc(10px * var(--design-type-scale, 1));
 }
 
 .mail-message-bottom > div {
     display: flex;
-    gap: 5px;
+    gap: calc(5px * var(--design-density, 1));
     flex-shrink: 0;
 }
 
@@ -468,27 +468,27 @@
     align-items: center;
     justify-content: center;
     flex-direction: column;
-    gap: 10px;
+    gap: calc(10px * var(--design-density, 1));
     text-align: center;
-    padding: 18px;
+    padding: calc(18px * var(--design-density, 1));
     color: var(--mail-muted-color);
 }
 
 .mail-list-empty p,
 .mail-reader-empty strong {
-    font-size: 13px;
+    font-size: calc(13px * var(--design-type-scale, 1));
     margin: 0;
     color: var(--mail-text-color);
 }
 
 .mail-list-empty span,
 .mail-reader-empty span {
-    font-size: 12px;
+    font-size: calc(12px * var(--design-type-scale, 1));
     max-width: 38ch;
 }
 
 .mail-reader-empty .mail-reader-note {
-    font-size: 11px;
+    font-size: calc(11px * var(--design-type-scale, 1));
 }
 
 .mail-divider {
@@ -506,7 +506,7 @@
     position: absolute;
     top: calc(50% - 17px);
     left: 1px;
-    border-radius: 5px;
+    border-radius: var(--mail-panel-radius);
     background: var(--mail-muted-color);
     opacity: 0.35;
 }
@@ -524,9 +524,9 @@
 .mail-reader-title {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: calc(8px * var(--design-density, 1));
     font-weight: 650;
-    font-size: 14px;
+    font-size: calc(14px * var(--design-type-scale, 1));
 }
 
 .mail-reader-scroll {
@@ -535,7 +535,7 @@
 
 .mail-reader-subject {
     font-weight: 700;
-    font-size: clamp(16px, 1.6vw, 21px);
+    font-size: calc(clamp(16px, 1.6vw, 21px) * var(--design-type-scale, 1));
     line-height: 1.3;
     margin: 0 0 15px;
 }
@@ -543,18 +543,18 @@
 .mail-reader-from {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: calc(10px * var(--design-density, 1));
 }
 
 .mail-sender-avatar {
     display: grid;
     place-items: center;
     background: var(--mail-selected-background);
-    color: var(--mail-action-color);
+    color: var(--mail-action-ink);
     width: 36px;
     height: 36px;
     border-radius: 50%;
-    font-size: 17px;
+    font-size: calc(17px * var(--design-type-scale, 1));
     flex-shrink: 0;
     font-weight: 700;
 }
@@ -562,9 +562,9 @@
 .mail-sender-details {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: calc(3px * var(--design-density, 1));
     min-width: 0;
-    font-size: 12px;
+    font-size: calc(12px * var(--design-type-scale, 1));
 }
 
 .mail-sender-details span {
@@ -575,7 +575,7 @@
 }
 
 .mail-reader-date {
-    font-size: 11px;
+    font-size: calc(11px * var(--design-type-scale, 1));
     color: var(--mail-muted-color);
     flex-shrink: 0;
     margin-left: auto;
@@ -584,10 +584,10 @@
 .mail-association {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: calc(5px * var(--design-density, 1));
     margin: 13px 0 20px 46px;
-    color: var(--mail-action-color);
-    font-size: 11px;
+    color: var(--mail-action-ink);
+    font-size: calc(11px * var(--design-type-scale, 1));
 }
 
 .mail-association {
@@ -597,21 +597,21 @@
 .mail-association-edit {
     margin-left: auto;
     border: 1px solid var(--mail-border-color);
-    border-radius: 7px;
-    padding: 5px 9px;
+    border-radius: var(--mail-panel-radius);
+    padding: calc(5px * var(--design-density, 1)) calc(9px * var(--design-density, 1));
     background: var(--mail-panel-background);
     color: var(--mail-text-color);
-    font-size: 11px;
+    font-size: calc(11px * var(--design-type-scale, 1));
     cursor: pointer;
 }
 
 .mail-association-editor {
     margin: -8px 0 18px 46px;
-    padding: 13px;
+    padding: calc(13px * var(--design-density, 1));
     border: 1px solid var(--mail-border-color);
-    border-radius: 10px;
+    border-radius: var(--design-group-radius, 1rem);
     background: var(--mail-panel-background);
-    font-size: 12px;
+    font-size: calc(12px * var(--design-type-scale, 1));
 }
 
 .mail-association-editor p {
@@ -622,7 +622,7 @@
 .mail-association-options {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-    gap: 8px;
+    gap: calc(8px * var(--design-density, 1));
     max-height: 170px;
     overflow: auto;
 }
@@ -630,21 +630,21 @@
 .mail-association-options label {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: calc(7px * var(--design-density, 1));
     cursor: pointer;
 }
 
 .mail-association-controls {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: calc(8px * var(--design-density, 1));
     margin-top: 12px;
 }
 
 .mail-association-controls button {
     border: 1px solid var(--mail-border-color);
-    border-radius: 7px;
-    padding: 7px 10px;
+    border-radius: var(--mail-panel-radius);
+    padding: calc(7px * var(--design-density, 1)) calc(10px * var(--design-density, 1));
     background: var(--mail-panel-background);
     color: var(--mail-text-color);
     cursor: pointer;
@@ -658,34 +658,34 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     line-height: 1.7;
-    font-size: 14px;
+    font-size: calc(14px * var(--design-type-scale, 1));
     max-width: 90ch;
 }
 
 .mail-reader-attachments {
     border-top: 1px solid var(--mail-border-color);
-    padding-top: 12px;
+    padding-top: calc(12px * var(--design-density, 1));
     margin-top: 30px;
     display: flex;
-    gap: 12px;
+    gap: calc(12px * var(--design-density, 1));
     flex-direction: column;
-    font-size: 12px;
+    font-size: calc(12px * var(--design-type-scale, 1));
 }
 
 .mail-reader-attachments span {
     display: flex;
-    gap: 8px;
+    gap: calc(8px * var(--design-density, 1));
     align-items: center;
     color: var(--mail-muted-color);
 }
 
 .mail-preview-warning {
-    padding: 9px;
+    padding: calc(9px * var(--design-density, 1));
     margin-bottom: 12px;
     border-radius: calc(var(--mail-panel-radius) / 2);
     background: var(--mail-hover-background);
     color: var(--mail-muted-color);
-    font-size: 12px;
+    font-size: calc(12px * var(--design-type-scale, 1));
 }
 
 .mail-compose-scroll {
@@ -697,10 +697,10 @@
 .mail-compose-line {
     border-bottom: 1px solid var(--mail-border-color);
     display: flex;
-    gap: 12px;
+    gap: calc(12px * var(--design-density, 1));
     align-items: center;
     min-height: 42px;
-    font-size: 12px;
+    font-size: calc(12px * var(--design-type-scale, 1));
 }
 
 .mail-compose-line > label,
@@ -714,41 +714,41 @@
     min-width: 0;
     width: 100%;
     flex: 1;
-    padding: 8px 0;
+    padding: calc(8px * var(--design-density, 1)) 0;
     border: 0;
     outline: none;
     background: var(--mail-panel-background);
     color: var(--mail-text-color);
-    font-size: 13px;
+    font-size: calc(13px * var(--design-type-scale, 1));
 }
 
 .mail-recipient-modes {
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: calc(4px * var(--design-density, 1));
     flex-wrap: wrap;
 }
 
 .mail-recipient-modes button {
     border: 1px solid var(--mail-border-color);
     border-radius: var(--mail-panel-radius);
-    padding: 6px 10px;
+    padding: calc(6px * var(--design-density, 1)) calc(10px * var(--design-density, 1));
     background: var(--mail-panel-background);
     color: var(--mail-text-color);
     cursor: pointer;
-    font-size: 12px;
+    font-size: calc(12px * var(--design-type-scale, 1));
 }
 
 .mail-recipient-modes button.is-active {
     background: var(--mail-selected-background);
-    color: var(--mail-action-color);
+    color: var(--mail-action-ink);
     border-color: var(--mail-action-color);
 }
 
 .mail-compose-hint {
     color: var(--mail-muted-color);
-    font-size: 11px;
-    padding: 4px 0;
+    font-size: calc(11px * var(--design-type-scale, 1));
+    padding: calc(4px * var(--design-density, 1)) 0;
 }
 
 .mail-compose-body {
@@ -756,14 +756,14 @@
     width: 100%;
     min-height: 220px;
     flex: 1 0 220px;
-    padding: 14px 0;
+    padding: calc(14px * var(--design-density, 1)) 0;
     border: 0;
     outline: none;
     resize: none;
     background: var(--mail-panel-background);
     color: var(--mail-text-color);
     font-family: inherit;
-    font-size: 14px;
+    font-size: calc(14px * var(--design-type-scale, 1));
     line-height: 1.7;
 }
 
@@ -772,11 +772,11 @@
 .mail-compose-signature {
     display: flex;
     align-items: flex-start;
-    gap: 12px;
+    gap: calc(12px * var(--design-density, 1));
     flex: 0 0 auto;
     min-width: 0;
     margin-top: 8px;
-    padding: 12px 0 5px;
+    padding: calc(12px * var(--design-density, 1)) 0 calc(5px * var(--design-density, 1));
     border-top: 1px solid var(--mail-border-color);
     color: var(--mail-text-color);
 }
@@ -794,7 +794,7 @@
     flex-direction: column;
     align-items: flex-start;
     min-width: 0;
-    font-size: 12px;
+    font-size: calc(12px * var(--design-type-scale, 1));
     line-height: 1.55;
 }
 
@@ -803,27 +803,27 @@
 }
 
 .mail-compose-signature-details a {
-    color: var(--mail-action-color);
+    color: var(--mail-action-ink);
     overflow-wrap: anywhere;
     text-decoration: underline;
 }
 
 .mail-file-chips {
     display: flex;
-    gap: 6px;
+    gap: calc(6px * var(--design-density, 1));
     flex-wrap: wrap;
-    padding: 10px 0;
+    padding: calc(10px * var(--design-density, 1)) 0;
 }
 
 .mail-file-chips > span {
     display: inline-flex;
-    gap: 6px;
+    gap: calc(6px * var(--design-density, 1));
     align-items: center;
-    padding: 6px 8px;
+    padding: calc(6px * var(--design-density, 1)) calc(8px * var(--design-density, 1));
     border: 1px solid var(--mail-border-color);
     border-radius: var(--mail-panel-radius);
     color: var(--mail-muted-color);
-    font-size: 12px;
+    font-size: calc(12px * var(--design-type-scale, 1));
 }
 
 .mail-file-chips button {
@@ -836,8 +836,8 @@
 
 .mail-compose-footer {
     display: flex;
-    gap: 7px;
-    padding: 7px 9px;
+    gap: calc(7px * var(--design-density, 1));
+    padding: calc(7px * var(--design-density, 1)) calc(9px * var(--design-density, 1));
     align-items: center;
     flex-wrap: wrap;
     border-top: 1px solid var(--mail-border-color);
@@ -854,11 +854,11 @@
     border: 1px solid var(--mail-border-color);
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 8px 10px;
+    gap: calc(6px * var(--design-density, 1));
+    padding: calc(8px * var(--design-density, 1)) calc(10px * var(--design-density, 1));
     border-radius: var(--mail-panel-radius);
     cursor: pointer;
-    font-size: 12px;
+    font-size: calc(12px * var(--design-type-scale, 1));
     color: var(--mail-text-color);
     background: var(--mail-panel-background);
 }
@@ -878,11 +878,11 @@
 @media (max-width: 950px) {
     :root {
         --mail-min-list-width: 238px;
-        --mail-content-padding: 9px;
+        --mail-content-padding: calc(9px * var(--design-density, 1));
     }
 
     .mail-toolbar {
-        padding-inline: 4px;
+        padding-inline: calc(4px * var(--design-density, 1));
     }
 
     .mail-icon,
@@ -892,7 +892,7 @@
     }
 
     .mail-reader-date {
-        font-size: 10px;
+        font-size: calc(10px * var(--design-type-scale, 1));
     }
 }
 
@@ -903,14 +903,14 @@
     flex-shrink: 0;
     align-items: center;
     justify-content: center;
-    gap: 5px;
+    gap: calc(5px * var(--design-density, 1));
     border: 1px solid var(--mail-border-color);
     border-radius: var(--mail-panel-radius);
     min-height: 34px;
-    padding: 0 7px;
+    padding: 0 calc(7px * var(--design-density, 1));
     background: var(--mail-panel-background);
     color: var(--mail-text-color);
-    font-size: 11px;
+    font-size: calc(11px * var(--design-type-scale, 1));
     cursor: pointer;
 }
 
@@ -930,15 +930,15 @@
     background: var(--mail-hover-background);
     color: var(--mail-text-color);
     border-bottom: 1px solid var(--mail-border-color);
-    padding: 9px 11px;
-    font-size: 12px;
+    padding: calc(9px * var(--design-density, 1)) calc(11px * var(--design-density, 1));
+    font-size: calc(12px * var(--design-type-scale, 1));
     line-height: 1.5;
 }
 
 .mail-fetch-status {
-    padding: 4px 10px;
+    padding: calc(4px * var(--design-density, 1)) calc(10px * var(--design-density, 1));
     border-bottom: 1px solid var(--mail-border-color);
-    font-size: 10px;
+    font-size: calc(10px * var(--design-type-scale, 1));
     color: var(--mail-muted-color);
     flex-shrink: 0;
 }
@@ -955,7 +955,7 @@
     background: var(--mail-panel-background);
     color: var(--mail-text-color);
     cursor: pointer;
-    font-size: 12px;
+    font-size: calc(12px * var(--design-type-scale, 1));
 }
 
 
@@ -964,12 +964,12 @@
 .mail-compose-to-row {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: calc(6px * var(--design-density, 1));
     min-height: 39px;
     border-bottom: 1px solid var(--mail-border-color);
     min-width: 0;
     flex: 0 0 auto;
-    font-size: 12px;
+    font-size: calc(12px * var(--design-type-scale, 1));
 }
 
 .mail-compose-to-label {
@@ -984,7 +984,7 @@
     min-width: 0;
     flex: 1 1 auto;
     height: 32px;
-    padding: 3px 0;
+    padding: calc(3px * var(--design-density, 1)) 0;
     border: 0;
     background: transparent;
     color: var(--mail-text-color);
@@ -1000,7 +1000,7 @@
 
 .mail-compose-to-chips {
     display: flex;
-    gap: 5px;
+    gap: calc(5px * var(--design-density, 1));
     align-items: center;
     flex: 1;
     min-width: 0;
@@ -1018,39 +1018,39 @@
 .mail-compose-to-chip {
     flex: 0 0 auto;
     background: var(--mail-selected-background);
-    color: var(--mail-action-color);
+    color: var(--mail-action-ink);
     border-radius: var(--mail-panel-radius);
-    font-size: 11px;
-    padding: 4px 7px;
+    font-size: calc(11px * var(--design-type-scale, 1));
+    padding: calc(4px * var(--design-density, 1)) calc(7px * var(--design-density, 1));
     line-height: 1.2;
 }
 
 .mail-compose-to-placeholder {
     color: var(--mail-muted-color);
-    font-size: 12px;
+    font-size: calc(12px * var(--design-type-scale, 1));
 }
 
 .mail-compose-to-count {
     flex: 0 0 auto;
     border-radius: var(--mail-panel-radius);
     background: var(--mail-hover-background);
-    padding: 3px 7px;
+    padding: calc(3px * var(--design-density, 1)) calc(7px * var(--design-density, 1));
     color: var(--mail-muted-color);
-    font-size: 11px;
+    font-size: calc(11px * var(--design-type-scale, 1));
     font-variant-numeric: tabular-nums;
 }
 
 .mail-compose-to-edit {
     display: inline-flex;
-    gap: 3px;
+    gap: calc(3px * var(--design-density, 1));
     align-items: center;
     flex: 0 0 auto;
     border: 0;
-    padding: 6px 3px;
-    color: var(--mail-action-color);
+    padding: calc(6px * var(--design-density, 1)) calc(3px * var(--design-density, 1));
+    color: var(--mail-action-ink);
     background: transparent;
     cursor: pointer;
-    font-size: 11px;
+    font-size: calc(11px * var(--design-type-scale, 1));
     font-weight: 650;
 }
 
@@ -1062,7 +1062,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: calc(16px * var(--design-density, 1));
 }
 
 .mail-recipient-backdrop {
@@ -1087,16 +1087,16 @@
     background: var(--mail-panel-background);
     color: var(--mail-text-color);
     border: 1px solid var(--mail-border-color);
-    border-radius: calc(var(--mail-panel-radius) + 3px);
-    box-shadow: 0 16px 55px rgba(0, 0, 0, .3);
+    border-radius: var(--mail-dialog-radius);
+    box-shadow: var(--mail-dialog-shadow);
 }
 
 .mail-recipient-dialog-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    padding: 11px 15px;
+    gap: calc(10px * var(--design-density, 1));
+    padding: calc(11px * var(--design-density, 1)) calc(15px * var(--design-density, 1));
     border-bottom: 1px solid var(--mail-border-color);
     flex: 0 0 auto;
 }
@@ -1104,45 +1104,45 @@
 .mail-recipient-dialog-header > div {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: calc(3px * var(--design-density, 1));
     min-width: 0;
 }
 
 .mail-recipient-dialog-header strong {
-    font-size: 15px;
+    font-size: calc(15px * var(--design-type-scale, 1));
 }
 
 .mail-recipient-dialog-header span {
-    font-size: 11px;
+    font-size: calc(11px * var(--design-type-scale, 1));
     color: var(--mail-muted-color);
 }
 
 .mail-recipient-dialog-controls {
     display: flex;
     flex-direction: column;
-    gap: 9px;
-    padding: 11px 15px 9px;
+    gap: calc(9px * var(--design-density, 1));
+    padding: calc(11px * var(--design-density, 1)) calc(15px * var(--design-density, 1)) calc(9px * var(--design-density, 1));
     flex: 0 0 auto;
     border-bottom: 1px solid var(--mail-border-color);
 }
 
 .mail-recipient-modes {
     display: flex;
-    gap: 6px;
+    gap: calc(6px * var(--design-density, 1));
 }
 
 .mail-recipient-modes button {
     border: 1px solid var(--mail-border-color);
     border-radius: var(--mail-panel-radius);
-    padding: 7px 13px;
+    padding: calc(7px * var(--design-density, 1)) calc(13px * var(--design-density, 1));
     color: var(--mail-text-color);
     background: var(--mail-panel-background);
     cursor: pointer;
-    font-size: 12px;
+    font-size: calc(12px * var(--design-type-scale, 1));
 }
 
 .mail-recipient-modes button.is-active {
-    color: var(--mail-action-color);
+    color: var(--mail-action-ink);
     background: var(--mail-selected-background);
     border-color: var(--mail-action-color);
 }
@@ -1155,8 +1155,8 @@
 .mail-recipient-dialog-field {
     display: flex;
     align-items: center;
-    gap: 8px;
-    font-size: 12px;
+    gap: calc(8px * var(--design-density, 1));
+    font-size: calc(12px * var(--design-type-scale, 1));
 }
 
 .mail-recipient-dialog-field label {
@@ -1173,17 +1173,17 @@
     border-radius: var(--mail-panel-radius);
     background: var(--mail-panel-background);
     color: var(--mail-text-color);
-    padding: 7px 9px;
-    font-size: 12px;
+    padding: calc(7px * var(--design-density, 1)) calc(9px * var(--design-density, 1));
+    font-size: calc(12px * var(--design-type-scale, 1));
 }
 
 .mail-recipient-dialog-search {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: calc(8px * var(--design-density, 1));
     border: 1px solid var(--mail-border-color);
     border-radius: var(--mail-panel-radius);
-    padding: 1px 7px;
+    padding: calc(1px * var(--design-density, 1)) calc(7px * var(--design-density, 1));
     color: var(--mail-muted-color);
     min-height: 37px;
 }
@@ -1196,16 +1196,16 @@
     outline: 0;
     background: transparent;
     color: var(--mail-text-color);
-    font-size: 12px;
-    padding: 7px 2px;
+    font-size: calc(12px * var(--design-type-scale, 1));
+    padding: calc(7px * var(--design-density, 1)) calc(2px * var(--design-density, 1));
 }
 
 .mail-recipient-dialog-select-actions {
     display: flex;
     align-items: center;
-    gap: 7px 12px;
+    gap: calc(7px * var(--design-density, 1)) calc(12px * var(--design-density, 1));
     flex-wrap: wrap;
-    font-size: 11px;
+    font-size: calc(11px * var(--design-type-scale, 1));
 }
 
 .mail-recipient-dialog-select-actions span {
@@ -1215,11 +1215,11 @@
 
 .mail-recipient-dialog-select-actions button {
     cursor: pointer;
-    padding: 2px 0;
+    padding: calc(2px * var(--design-density, 1)) 0;
     border: 0;
     background: transparent;
-    color: var(--mail-action-color);
-    font-size: 11px;
+    color: var(--mail-action-ink);
+    font-size: calc(11px * var(--design-type-scale, 1));
 }
 
 .mail-recipient-dialog-select-actions button:disabled {
@@ -1231,26 +1231,26 @@
     flex: 1 1 auto;
     min-height: 105px;
     overflow-y: auto;
-    padding: 10px 15px 12px;
+    padding: calc(10px * var(--design-density, 1)) calc(15px * var(--design-density, 1)) calc(12px * var(--design-density, 1));
     scrollbar-width: thin;
 }
 
 .mail-recipient-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 6px 9px;
+    gap: calc(6px * var(--design-density, 1)) calc(9px * var(--design-density, 1));
     align-content: start;
 }
 
 .mail-recipient-card {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
+    gap: calc(8px * var(--design-density, 1));
     min-width: 0;
     border: 1px solid var(--mail-border-color);
     border-radius: var(--mail-panel-radius);
     background: var(--mail-panel-background);
-    padding: 8px;
+    padding: calc(8px * var(--design-density, 1));
     cursor: pointer;
 }
 
@@ -1283,13 +1283,13 @@
 .mail-recipient-info {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: calc(2px * var(--design-density, 1));
     min-width: 0;
     flex: 1;
 }
 
 .mail-recipient-info strong {
-    font-size: 12px;
+    font-size: calc(12px * var(--design-type-scale, 1));
     font-weight: 650;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -1298,7 +1298,7 @@
 
 .mail-recipient-info small {
     color: var(--mail-muted-color);
-    font-size: 10px;
+    font-size: calc(10px * var(--design-type-scale, 1));
     overflow-wrap: anywhere;
     line-height: 1.3;
 }
@@ -1308,9 +1308,9 @@
     border: 0;
     background: transparent;
     text-decoration: underline;
-    color: var(--mail-action-color);
+    color: var(--mail-action-ink);
     cursor: pointer;
-    padding: 5px 0 0;
+    padding: calc(5px * var(--design-density, 1)) 0 0;
 }
 
 .mail-recipient-dialog-footer {
@@ -1318,10 +1318,10 @@
     justify-content: space-between;
     align-items: center;
     flex: 0 0 auto;
-    gap: 12px;
-    padding: 9px 15px;
+    gap: calc(12px * var(--design-density, 1));
+    padding: calc(9px * var(--design-density, 1)) calc(15px * var(--design-density, 1));
     border-top: 1px solid var(--mail-border-color);
-    font-size: 11px;
+    font-size: calc(11px * var(--design-type-scale, 1));
     color: var(--mail-muted-color);
 }
 
@@ -1330,10 +1330,10 @@
     background: var(--mail-action-color);
     color: var(--mail-action-text);
     border-radius: var(--mail-panel-radius);
-    padding: 8px 18px;
+    padding: calc(8px * var(--design-density, 1)) calc(18px * var(--design-density, 1));
     font-weight: 650;
     cursor: pointer;
-    font-size: 12px;
+    font-size: calc(12px * var(--design-type-scale, 1));
 }
 
 @media (max-width: 580px) {
@@ -1342,7 +1342,7 @@
     }
     .mail-recipient-dialog-controls,
     .mail-recipient-dialog-list {
-        padding-inline: 10px;
+        padding-inline: calc(10px * var(--design-density, 1));
     }
     .mail-recipient-dialog-field label {
         width: 90px;
@@ -1356,8 +1356,8 @@
     display: flex;
     flex: 0 0 auto;
     align-items: center;
-    gap: 6px;
-    padding: 6px 9px;
+    gap: calc(6px * var(--design-density, 1));
+    padding: calc(6px * var(--design-density, 1)) calc(9px * var(--design-density, 1));
     max-width: 100%;
     min-width: 0;
     overflow-x: auto;
@@ -1371,19 +1371,19 @@
 .mail-attachment-chip {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: calc(5px * var(--design-density, 1));
     flex: 0 0 auto;
     max-width: min(230px, 60%);
-    padding: 4px 6px;
+    padding: calc(4px * var(--design-density, 1)) calc(6px * var(--design-density, 1));
     border: 1px solid var(--mail-border-color);
     border-radius: var(--mail-panel-radius);
     color: var(--mail-text-color);
     background: var(--mail-panel-background);
-    font-size: 11px;
+    font-size: calc(11px * var(--design-type-scale, 1));
 }
 
 .mail-attachment-chip > svg {
-    color: var(--mail-action-color);
+    color: var(--mail-action-ink);
     flex-shrink: 0;
 }
 
@@ -1411,12 +1411,12 @@
 
 .mail-recipient-extra-toggle {
     align-self: flex-start;
-    padding: 3px 0;
+    padding: calc(3px * var(--design-density, 1)) 0;
     border: 0;
     background: transparent;
-    color: var(--mail-action-color);
+    color: var(--mail-action-ink);
     cursor: pointer;
-    font-size: 11px;
+    font-size: calc(11px * var(--design-type-scale, 1));
 }
 
 .mail-recipient-extra-clear {
@@ -1440,17 +1440,17 @@
     background: var(--mail-panel-background);
     color: var(--mail-text-color);
     border: 1px solid var(--mail-border-color);
-    border-radius: calc(var(--mail-panel-radius) + 3px);
-    box-shadow: 0 16px 55px rgba(0,0,0,.3);
+    border-radius: var(--mail-dialog-radius);
+    box-shadow: var(--mail-dialog-shadow);
 }
 
 .mail-resource-search-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: calc(8px * var(--design-density, 1));
     flex: 0 0 auto;
     min-width: 0;
-    padding: 10px 14px;
+    padding: calc(10px * var(--design-density, 1)) calc(14px * var(--design-density, 1));
     border-bottom: 1px solid var(--mail-border-color);
     color: var(--mail-muted-color);
 }
@@ -1462,31 +1462,31 @@
     border-radius: var(--mail-panel-radius);
     background: var(--mail-panel-background);
     color: var(--mail-text-color);
-    padding: 8px;
-    font-size: 12px;
+    padding: calc(8px * var(--design-density, 1));
+    font-size: calc(12px * var(--design-type-scale, 1));
 }
 
 .mail-resource-dialog-list {
     flex: 1 1 auto;
     min-height: 100px;
-    padding: 10px 14px;
+    padding: calc(10px * var(--design-density, 1)) calc(14px * var(--design-density, 1));
     overflow-y: auto;
     scrollbar-width: thin;
-    font-size: 12px;
+    font-size: calc(12px * var(--design-type-scale, 1));
 }
 
 .mail-resource-dialog-list > p {
-    padding: 8px 4px;
+    padding: calc(8px * var(--design-density, 1)) calc(4px * var(--design-density, 1));
     color: var(--mail-muted-color);
 }
 
 .mail-resource-option {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: calc(10px * var(--design-density, 1));
     width: 100%;
     min-width: 0;
-    padding: 9px 7px;
+    padding: calc(9px * var(--design-density, 1)) calc(7px * var(--design-density, 1));
     border: 1px solid var(--mail-border-color);
     border-radius: var(--mail-panel-radius);
     margin: 0 0 6px;
@@ -1507,13 +1507,13 @@
 
 .mail-resource-option > svg {
     flex: 0 0 auto;
-    color: var(--mail-action-color);
+    color: var(--mail-action-ink);
 }
 
 .mail-resource-option-info {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: calc(2px * var(--design-density, 1));
     min-width: 0;
 }
 
@@ -1521,11 +1521,11 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 12px;
+    font-size: calc(12px * var(--design-type-scale, 1));
 }
 
 .mail-resource-option-info small {
     overflow-wrap: anywhere;
     color: var(--mail-muted-color);
-    font-size: 10px;
+    font-size: calc(10px * var(--design-type-scale, 1));
 }

@@ -111,18 +111,28 @@ module.exports = {
                     dark: '#475569',    // Slate Gray
                 }
             },
-            fontSize: Object.fromEntries(
-                Object.entries(fontSize).map(([name, [size, lineHeight]]) => [
-                    name,
-                    [
-                        `calc(${size} * var(--design-utility-type-scale, 1))`,
-                        { ...lineHeight, lineHeight: lineHeight.lineHeight === "1" ? "1" : `calc(${lineHeight.lineHeight} * var(--design-utility-type-scale, 1))` },
-                    ],
-                ]),
-            ),
+            fontSize: {
+                ...Object.fromEntries(
+                    Object.entries(fontSize).map(([name, [size, lineHeight]]) => [
+                        name,
+                        [
+                            `calc(${size} * var(--design-utility-type-scale, 1))`,
+                            { ...lineHeight, lineHeight: lineHeight.lineHeight === "1" ? "1" : `calc(${lineHeight.lineHeight} * var(--design-utility-type-scale, 1))` },
+                        ],
+                    ]),
+                ),
+                ...Object.fromEntries(Array.from({ length: 16 }, (_, index) => {
+                    const size = index + 8;
+                    return [`design-${size}`, [`calc(${size}px * var(--design-utility-type-scale, 1))`, { lineHeight: "1.4" }]];
+                })),
+            },
+            spacing: Object.fromEntries([1, 2, 3, 4, 5, 6, 8, 10, 12, 16].map(size =>
+                [`design-${size}`, `calc(${size / 4}rem * var(--design-density, 1))`]
+            )),
             boxShadow: {
                 design: "var(--design-shadow, 0 1px 3px rgb(0 0 0 / 0.09))",
                 "design-raised": "var(--design-shadow-raised, 0 8px 20px rgb(0 0 0 / 0.09))",
+                "design-inset": "var(--design-shadow-inset, inset 0 1px 3px rgb(0 0 0 / 0.09))",
             },
             borderRadius: {
                 "design-control": "var(--design-control-radius, 0.75rem)",

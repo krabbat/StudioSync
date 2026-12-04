@@ -508,11 +508,14 @@ button {
   --mail-muted-color: hsl(var(--muted-foreground));
   --mail-border-color: hsl(var(--border));
   --mail-action-color: var(--color-primary);
+  --mail-action-ink: hsl(var(--design-primary-text, var(--primary)));
   --mail-action-text: hsl(var(--primary-foreground));
-  --mail-panel-radius: var(--radius);
+  --mail-panel-radius: var(--design-control-radius, var(--radius));
+  --mail-dialog-radius: var(--design-panel-radius, 1.5rem);
+  --mail-dialog-shadow: var(--design-shadow-raised, 0 8px 20px rgb(0 0 0 / 0.09));
   --mail-panel-shadow: var(--design-shadow, 0 1px 3px rgba(0, 0, 0, 0.04));
-  --mail-toolbar-height: 46px;
-  --mail-row-min-height: 72px;
+  --mail-toolbar-height: max(42px, calc(46px * var(--design-density, 1)));
+  --mail-row-min-height: max(60px, calc(72px * var(--design-density, 1)));
   --mail-content-padding: calc(12px * var(--design-density, 1));
 }
 

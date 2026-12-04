@@ -157,13 +157,13 @@ function localId() {
 
 function ResourceIcon({ type, size = 'w-5 h-5' }: { type: DisplayType; size?: string }) {
     switch (type) {
-        case 'notion': return <FileMusic className={`${size} text-violet-600`} />
+        case 'notion': return <FileMusic className={`${size} text-primary-text`} />
         case 'musicxml': return <Music className={`${size} text-success`} />
         case 'audio': return <Music className={`${size} text-information`} />
         case 'video': return <Video className={`${size} text-error`} />
-        case 'image': return <ImageIcon className={`${size} text-purple-500`} />
+        case 'image': return <ImageIcon className={`${size} text-success`} />
         case 'link': return <LinkIcon className={`${size} text-success`} />
-        case 'pdf': return <FileText className={`${size} text-orange-500`} />
+        case 'pdf': return <FileText className={`${size} text-warning`} />
         default: return <File className={`${size} text-muted-foreground`} />
     }
 }
@@ -171,14 +171,14 @@ function ResourceIcon({ type, size = 'w-5 h-5' }: { type: DisplayType; size?: st
 // Larger, type-specific artwork for files that cannot display a real preview.
 function ResourceTileArt({ type, label, extension, compact = false }: { type: DisplayType; label: string; extension?: string; compact?: boolean }) {
     const styles = {
-        audio: { icon: Headphones, surface: 'from-sky-50 to-blue-100 text-information', ring: 'bg-information-soft/80 border-information/30' },
-        musicxml: { icon: FileMusic, surface: 'from-violet-50 to-violet-100 text-violet-800', ring: 'bg-violet-100/80 border-violet-200/80' },
-        notion: { icon: FileMusic, surface: 'from-indigo-50 to-indigo-100 text-information', ring: 'bg-information-soft/80 border-information/30' },
-        video: { icon: Video, surface: 'from-rose-50 to-rose-100 text-rose-800', ring: 'bg-rose-100/80 border-rose-200/80' },
-        image: { icon: ImageIcon, surface: 'from-emerald-50 to-emerald-100 text-success', ring: 'bg-success-soft/80 border-success/30' },
-        link: { icon: LinkIcon, surface: 'from-teal-50 to-teal-100 text-teal-800', ring: 'bg-teal-100/80 border-teal-200/80' },
-        pdf: { icon: FileText, surface: 'from-orange-50 to-orange-100 text-orange-800', ring: 'bg-orange-100/80 border-orange-200/80' },
-        other: { icon: File, surface: 'from-stone-50 to-stone-200 text-secondary-foreground', ring: 'bg-muted/80 border-input/80' },
+        audio: { icon: Headphones, surface: 'from-information-soft to-card text-information', ring: 'bg-information-soft border-information/30' },
+        musicxml: { icon: FileMusic, surface: 'from-primary/10 to-card text-primary-text', ring: 'bg-primary/10 border-primary/30' },
+        notion: { icon: FileMusic, surface: 'from-information-soft to-card text-information', ring: 'bg-information-soft border-information/30' },
+        video: { icon: Video, surface: 'from-error-soft to-card text-error', ring: 'bg-error-soft border-error/30' },
+        image: { icon: ImageIcon, surface: 'from-success-soft to-card text-success', ring: 'bg-success-soft border-success/30' },
+        link: { icon: LinkIcon, surface: 'from-success-soft to-card text-success', ring: 'bg-success-soft border-success/30' },
+        pdf: { icon: FileText, surface: 'from-warning-soft to-card text-warning', ring: 'bg-warning-soft border-warning/30' },
+        other: { icon: File, surface: 'from-muted to-card text-secondary-foreground', ring: 'bg-muted border-input' },
     }[type]
     const Icon = styles.icon
     if (compact) return <span className={`flex h-full w-full items-center justify-center rounded-design-control bg-gradient-to-br ${styles.surface}`}>
@@ -974,7 +974,7 @@ function ResourceLibrary() {
                         <div className="flex items-center justify-between px-8 py-6 border-b border-border">
                             <div>
                                 <h2 className="text-lg font-black text-foreground uppercase tracking-tighter">{t('uploadFiles')}</h2>
-                                <p className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest mt-0.5">
+                                <p className="text-design-10 font-bold text-muted-foreground uppercase tracking-widest mt-0.5">
                                     {t('uploadingTo', { folder: folderLabel(activePath.at(-1)) })}
                                 </p>
                             </div>
@@ -1002,15 +1002,15 @@ function ResourceLibrary() {
                                 className="hidden"
                                 onChange={e => e.target.files && addFilesToQueue(e.target.files)}
                             />
-                            <CloudUpload className={`w-8 h-8 sm:w-10 sm:h-10 mx-auto mb-3 transition-colors ${panelDragging ? 'text-primary-text' : 'text-gray-300'}`} />
+                            <CloudUpload className={`w-8 h-8 sm:w-10 sm:h-10 mx-auto mb-3 transition-colors ${panelDragging ? 'text-primary-text' : 'text-muted-foreground'}`} />
                             <p className="text-xs font-black text-secondary-foreground uppercase tracking-widest">{t('dropFilesHere')}</p>
-                            <p className="text-[10px] font-bold text-muted-foreground mt-1">{t('orClickToBrowseSelectMultiple')}</p>
+                            <p className="text-design-10 font-bold text-muted-foreground mt-1">{t('orClickToBrowseSelectMultiple')}</p>
                         </div>
 
                         {/* Queue */}
                         <div className="flex-1 overflow-y-auto px-6 py-4 space-y-3">
                             {queue.length === 0 && (
-                                <p className="text-center text-[10px] font-black text-gray-300 uppercase tracking-widest py-8">{t('addFilesAboveToGetStarted')}</p>
+                                <p className="text-center text-design-10 font-black text-muted-foreground uppercase tracking-widest py-8">{t('addFilesAboveToGetStarted')}</p>
                             )}
 
                             {queue.map(item => (
@@ -1021,7 +1021,7 @@ function ResourceLibrary() {
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <p className="text-xs font-black text-foreground truncate">{item.file.name}</p>
-                                        <p className="text-[10px] font-medium text-muted-foreground mt-0.5">{formatBytes(item.file.size)}</p>
+                                        <p className="text-design-10 font-medium text-muted-foreground mt-0.5">{formatBytes(item.file.size)}</p>
 
                                         {/* Progress bar */}
                                         {item.status === 'uploading' && (
@@ -1034,7 +1034,7 @@ function ResourceLibrary() {
                                         )}
 
                                         {item.status === 'error' && (
-                                            <p className="text-[10px] text-error font-bold mt-1">{item.error}</p>
+                                            <p className="text-design-10 text-error font-bold mt-1">{item.error}</p>
                                         )}
                                     </div>
 
@@ -1044,7 +1044,7 @@ function ResourceLibrary() {
                                         {item.status === 'error' && <AlertCircle className="w-5 h-5 text-error" />}
                                         {item.status === 'uploading' && <Loader2 className="w-5 h-5 text-primary-text animate-spin" />}
                                         {item.status === 'idle' && (
-                                            <button onClick={() => removeFromQueue(item.id)} className="text-gray-300 hover:text-error transition-colors">
+                                            <button onClick={() => removeFromQueue(item.id)} className="text-muted-foreground hover:text-error transition-colors">
                                                 <X className="w-5 h-5" />
                                             </button>
                                         )}
@@ -1056,14 +1056,14 @@ function ResourceLibrary() {
                         {/* Footer actions */}
                         <div className="px-6 py-6 border-t border-border flex flex-col sm:flex-row gap-3">
                             {queue.some(q => q.status === 'done') && (
-                                <Button variant="ghost" onClick={clearCompleted} className="text-[10px] font-black uppercase tracking-widest text-muted-foreground py-6 sm:py-2">
+                                <Button variant="ghost" onClick={clearCompleted} className="text-design-10 font-black uppercase tracking-widest text-muted-foreground py-6 sm:py-2">
                                     {t('clearDone')}
                                 </Button>
                             )}
                             <Button
                                 onClick={uploadAll}
                                 disabled={uploadingAll || !queue.some(q => q.status === 'idle')}
-                                className="flex-1 py-6 gap-2 font-black uppercase tracking-widest text-[10px] shadow-design-raised shadow-primary/20"
+                                className="flex-1 py-6 gap-2 font-black uppercase tracking-widest text-design-10 shadow-design-raised shadow-primary/20"
                             >
                                 {uploadingAll ? (
                                     <><Loader2 className="w-4 h-4 animate-spin" /> {t('uploading')}</>
@@ -1082,7 +1082,7 @@ function ResourceLibrary() {
             {movingResource && (
                 <>
                     <div className="fixed inset-0 z-50 bg-black/30 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-                        <div className="bg-card rounded-t-[2rem] sm:rounded-[2.5rem] shadow-design-raised w-full max-w-md p-6 sm:p-10 space-y-6 animate-in slide-in-from-bottom sm:zoom-in-95">
+                        <div className="bg-card rounded-t-design-panel sm:rounded-design-panel shadow-design-raised w-full max-w-md p-6 sm:p-10 space-y-6 animate-in slide-in-from-bottom sm:zoom-in-95">
                             <div>
                                 <h2 className="text-lg font-black text-foreground uppercase tracking-tighter">{t('moveResource')}</h2>
                                 <p className="text-xs text-muted-foreground mt-1 font-medium">{t('chooseADestinationFor')} <span className="font-black text-foreground">{movingResource.title}</span></p>
@@ -1108,7 +1108,7 @@ function ResourceLibrary() {
                                         <Folder className="w-4 h-4 text-warning shrink-0" />
                                         <span className="text-sm font-bold">{folderLabel(folder)}</span>
                                         {movingResource.folder === folder.id && (
-                                            <span className="ml-auto text-[10px] font-black text-primary-text uppercase">{t('current')}</span>
+                                            <span className="ml-auto text-design-10 font-black text-primary-text uppercase">{t('current')}</span>
                                         )}
                                     </button>
                                 ))}

@@ -245,6 +245,7 @@ export function designLayoutVariables(layout: DesignLayout, mode: DesignMode) {
         '--design-density': String({ compact: 0.75, normal: 1, spacious: 1.25 }[layout.spacing]),
         '--design-shadow': `0 1px 3px rgb(0 0 0 / ${opacity})`,
         '--design-shadow-raised': `0 8px 20px rgb(0 0 0 / ${opacity})`,
+        '--design-shadow-inset': `inset 0 1px 3px rgb(0 0 0 / ${opacity})`,
     }
 }
 

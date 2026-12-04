@@ -116,7 +116,7 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                         </div>
                     </div>
                     <div className="space-y-1 text-center">
-                        <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em]">{tr('profileAccess')}</p>
+                        <p className="text-design-10 font-black text-muted-foreground uppercase tracking-[0.3em]">{tr('profileAccess')}</p>
                         <p className="text-sm font-bold text-foreground">{tr('gatheringTheStudentDetails')}</p>
                     </div>
                 </div>
@@ -137,15 +137,15 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
 
 
     return (
-        <div className="min-h-screen bg-muted/50 p-6 md:p-12">
+        <div className="min-h-full p-design-4 md:p-design-6">
             <Dialog open={photoOpen && Boolean(photoUrl)} onClose={setPhotoOpen} className="relative z-[100]">
                 <DialogBackdrop transition className="fixed inset-0 bg-black/85 backdrop-blur-md duration-200 ease-out data-closed:opacity-0" />
                 <div className="fixed inset-0 flex items-center justify-center p-3 sm:p-5">
-                    <DialogPanel transition className="flex max-h-[calc(100dvh-1.5rem)] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-2xl bg-neutral-950 text-white shadow-2xl ring-1 ring-white/10 duration-200 ease-out data-closed:scale-95 data-closed:opacity-0 sm:max-h-[calc(100dvh-2.5rem)] sm:max-w-[calc(100vw-2.5rem)]">
+                    <DialogPanel transition className="flex max-h-[calc(100dvh-1.5rem)] max-w-[calc(100vw-1.5rem)] flex-col overflow-hidden rounded-design-group bg-media-stage text-media-stage-text shadow-design-raised ring-1 ring-media-border/30 duration-200 ease-out data-closed:scale-95 data-closed:opacity-0 sm:max-h-[calc(100dvh-2.5rem)] sm:max-w-[calc(100vw-2.5rem)]">
                         <div className="flex shrink-0 items-center justify-between gap-4 border-b border-white/10 px-4 py-2">
                             <DialogTitle className="min-w-0 truncate text-sm font-semibold">{fullName}</DialogTitle>
                             <button type="button" data-autofocus onClick={() => setPhotoOpen(false)} aria-label={tr('closePhoto')} title={tr('closePhoto')}
-                                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-white hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
+                                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-media-control text-media-control-text hover:bg-media-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
                                 <X className="h-6 w-6" />
                             </button>
                         </div>
@@ -156,7 +156,7 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                     </DialogPanel>
                 </div>
             </Dialog>
-            <div className="max-w-5xl mx-auto space-y-10">
+            <div className="max-w-5xl mx-auto space-y-design-6">
                 {/* Navigation & Actions */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                     <button
@@ -164,9 +164,9 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                         className="flex items-center gap-2 group"
                     >
                         <div className="w-8 h-8 rounded-full bg-card border border-border flex items-center justify-center group-hover:bg-primary group-hover:border-primary transition-all duration-300">
-                            <ArrowLeft className="w-4 h-4 text-gray-400 group-hover:text-white" />
+                            <ArrowLeft className="w-4 h-4 text-muted-foreground group-hover:text-primary-foreground" />
                         </div>
-                        <span className="text-[10px] font-black text-muted-foreground group-hover:text-foreground uppercase tracking-[0.2em] transition-colors">
+                        <span className="text-design-10 font-black text-muted-foreground group-hover:text-foreground uppercase tracking-[0.2em] transition-colors">
                             {tr('returnToStudentRoster')}
                         </span>
                     </button>
@@ -174,7 +174,7 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                         <Button
                             variant="outline"
                             onClick={() => router.push(`/dashboard/students/${studentId}/edit`)}
-                            className="h-12 rounded-2xl gap-3 font-bold px-8 border-border hover:border-primary hover:text-primary-text transition-all shadow-sm"
+                            className="h-12 rounded-design-group gap-3 font-bold px-8 border-border hover:border-primary hover:text-primary-text transition-all shadow-design"
                         >
                             <Edit className="w-4 h-4" />
                             {tr('updateProfile')}
@@ -183,14 +183,11 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                 </div>
 
                 {/* Profile Header Card */}
-                <div className="bg-card rounded-[3rem] border border-border shadow-2xl shadow-gray-200/50 overflow-hidden group">
-                    <div className="h-64 bg-accent relative overflow-hidden">
-                        {/* Decorative background elements */}
-                        <div className="absolute top-0 right-0 w-96 h-96 bg-white/10 rounded-full -mr-48 -mt-48 blur-3xl" />
-                        <div className="absolute bottom-0 left-0 w-64 h-64 bg-black/10 rounded-full -ml-32 -mb-32 blur-2xl" />
+                <div className="bg-card rounded-design-panel border border-border shadow-design-raised overflow-hidden group">
+                    <div className="h-64 bg-muted relative overflow-hidden">
 
-                        <div className="absolute bottom-6 left-10 md:left-12 p-2 bg-card rounded-[2.5rem] shadow-2xl transition-transform duration-500 group-hover:scale-105">
-                            <div className="w-36 h-36 rounded-[2rem] bg-muted flex items-center justify-center border-4 border-white overflow-hidden shadow-inner">
+                        <div className="absolute bottom-6 left-10 md:left-12 p-2 bg-card rounded-design-panel shadow-design-raised transition-transform duration-500 group-hover:scale-105">
+                            <div className="w-36 h-36 rounded-design-panel bg-muted flex items-center justify-center border-4 border-card overflow-hidden shadow-design-inset">
                                 {student.avatar || student.user?.avatar ? (
                                     <button type="button" onClick={() => { if (photoUrl) setPhotoOpen(true) }} aria-haspopup="dialog" title={tr('openPhoto')} aria-label={tr('openPhoto')} className="w-full h-full cursor-zoom-in">
                                         <PrivateImage src={photoUrl || undefined} alt={tr('studentPhoto', { name: fullName })} className="w-full h-full object-cover" />
@@ -204,20 +201,20 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                         </div>
                     </div>
 
-                    <div className="pt-12 pb-12 px-12 space-y-8">
-                        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8">
+                    <div className="p-design-6 sm:p-design-8 space-y-design-6">
+                        <div className="flex flex-col md:flex-row md:items-end justify-between gap-design-6">
                             <div className="space-y-4">
                                 <div className="flex items-center gap-4 flex-wrap">
                                     <h1 className="workspace-title">
                                         {fullName}
                                     </h1>
                                     {student.is_active ? (
-                                        <div className="flex items-center gap-1.5 px-4 py-1.5 bg-success-soft text-success text-[10px] font-black uppercase tracking-widest rounded-full border border-success/30 shadow-sm shadow-emerald-100/50">
-                                            <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                                        <div className="flex items-center gap-1.5 px-4 py-1.5 bg-success-soft text-success text-design-10 font-black uppercase tracking-widest rounded-full border border-success/30 shadow-design ">
+                                            <div className="w-1.5 h-1.5 rounded-full bg-success animate-pulse" />
                                             {tr('activeMember')}
                                         </div>
                                     ) : (
-                                        <span className="px-4 py-1.5 bg-muted text-muted-foreground text-[10px] font-black uppercase tracking-widest rounded-full border border-border">
+                                        <span className="px-4 py-1.5 bg-muted text-muted-foreground text-design-10 font-black uppercase tracking-widest rounded-full border border-border">
                                             {tr('currentlyAway')}
                                         </span>
                                     )}
@@ -225,14 +222,14 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                                 <div className="flex flex-wrap gap-2">
                                     {instruments.length > 0 ? (
                                         instruments.map((inst: string, idx: number) => (
-                                            <div key={idx} className="flex items-center gap-2 px-4 py-2 bg-information-soft text-information rounded-xl border border-information/30 shadow-sm">
+                                            <div key={idx} className="flex items-center gap-2 px-4 py-2 bg-information-soft text-information rounded-design-control border border-information/30 shadow-design">
                                                 <Music className="w-4 h-4 text-information" />
                                                 <span className="text-sm font-bold uppercase tracking-wider">{inst}</span>
                                             </div>
                                         ))
                                     ) : (
-                                        <div className="flex items-center gap-2 px-4 py-2 bg-muted text-muted-foreground rounded-xl border border-border">
-                                            <Music className="w-4 h-4 text-gray-300" />
+                                        <div className="flex items-center gap-2 px-4 py-2 bg-muted text-muted-foreground rounded-design-control border border-border">
+                                            <Music className="w-4 h-4 text-muted-foreground" />
                                             <span className="text-sm font-bold uppercase tracking-wider">{tr('foundationScholar')}</span>
                                         </div>
                                     )}
@@ -246,20 +243,20 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                     <nav aria-label={tr('profileSections')} className="flex flex-wrap gap-2">
                         <button type="button" aria-pressed={profileTab === 'profile'}
                             className={profileTab === 'profile'
-                                ? 'rounded-xl bg-primary text-primary-foreground px-5 py-3 font-bold'
-                                : 'rounded-xl bg-card border border-border px-5 py-3 font-bold'}
+                                ? 'rounded-design-control bg-primary text-primary-foreground px-5 py-3 font-bold'
+                                : 'rounded-design-control bg-card border border-border px-5 py-3 font-bold'}
                             onClick={() => setProfileTab('profile')}>{tr('profileTab')}</button>
                         <button type="button" aria-pressed={profileTab === 'communication'}
                             className={profileTab === 'communication'
-                                ? 'rounded-xl bg-primary text-primary-foreground px-5 py-3 font-bold'
-                                : 'rounded-xl bg-card border border-border px-5 py-3 font-bold'}
+                                ? 'rounded-design-control bg-primary text-primary-foreground px-5 py-3 font-bold'
+                                : 'rounded-design-control bg-card border border-border px-5 py-3 font-bold'}
                             onClick={() => setProfileTab('communication')}>
                             <Mail className="w-4 h-4 inline mr-2" /> {tr('communicationTab')}
                         </button>
                         <button type="button" aria-pressed={profileTab === 'family'}
                             className={profileTab === 'family'
-                                ? 'rounded-xl bg-primary text-primary-foreground px-5 py-3 font-bold'
-                                : 'rounded-xl bg-card border border-border px-5 py-3 font-bold'}
+                                ? 'rounded-design-control bg-primary text-primary-foreground px-5 py-3 font-bold'
+                                : 'rounded-design-control bg-card border border-border px-5 py-3 font-bold'}
                             onClick={() => setProfileTab('family')}>{accessT('family')}</button>
                     </nav>
                 )}
@@ -271,12 +268,12 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                 ) : (
                 <>
                 {/* Detailed Info Grid */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-design-6">
                     {/* Contact & Identity */}
                     <div className="lg:col-span-2 space-y-8">
-                        <section className="bg-card p-12 rounded-[3rem] border border-border shadow-xl shadow-gray-200/30 space-y-10">
+                        <section className="workspace-panel p-design-6 sm:p-design-8 space-y-design-6">
                             <h2 className="text-xs font-black text-muted-foreground uppercase tracking-[0.3em] flex items-center gap-4">
-                                <span className="w-10 h-10 bg-information-soft/50 rounded-2xl flex items-center justify-center text-information shadow-sm">
+                                <span className="w-10 h-10 bg-information-soft/50 rounded-design-group flex items-center justify-center text-information shadow-design">
                                     <User className="w-5 h-5" />
                                 </span>
                                 {tr('theEssentials')}
@@ -284,34 +281,34 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
                                 <div className="space-y-2 group">
-                                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest group-hover:text-primary-text transition-colors">{tr('reachOutAt')}</p>
+                                    <p className="text-design-10 font-black text-muted-foreground uppercase tracking-widest group-hover:text-primary-text transition-colors">{tr('reachOutAt')}</p>
                                     <div className="font-bold text-lg text-foreground flex items-center gap-3">
                                         <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center group-hover:bg-information-soft transition-colors">
-                                            <Mail className="w-4 h-4 text-gray-300 group-hover:text-information" />
+                                            <Mail className="w-4 h-4 text-muted-foreground group-hover:text-information" />
                                         </div>
                                         {email}
                                     </div>
                                 </div>
                                 <div className="space-y-2 group">
-                                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest group-hover:text-primary-text transition-colors">{tr('callOrText')}</p>
+                                    <p className="text-design-10 font-black text-muted-foreground uppercase tracking-widest group-hover:text-primary-text transition-colors">{tr('callOrText')}</p>
                                     <div className="font-bold text-lg text-foreground flex items-center gap-3">
                                         <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center group-hover:bg-information-soft transition-colors">
-                                            <Phone className="w-4 h-4 text-gray-300 group-hover:text-information" />
+                                            <Phone className="w-4 h-4 text-muted-foreground group-hover:text-information" />
                                         </div>
                                         {formatPhoneNumber(phone) || tr('notProvided')}
                                     </div>
                                 </div>
                                 <div className="space-y-2 group">
-                                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest group-hover:text-primary-text transition-colors">{tr('celebrationDay')}</p>
+                                    <p className="text-design-10 font-black text-muted-foreground uppercase tracking-widest group-hover:text-primary-text transition-colors">{tr('celebrationDay')}</p>
                                     <div className="font-bold text-lg text-foreground flex items-center gap-3">
                                         <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center group-hover:bg-information-soft transition-colors">
-                                            <Calendar className="w-4 h-4 text-gray-300 group-hover:text-information" />
+                                            <Calendar className="w-4 h-4 text-muted-foreground group-hover:text-information" />
                                         </div>
                                         {student.birth_date ? new Date(`${student.birth_date}T00:00:00`).toLocaleDateString(locale, locale.startsWith('de') ? { day: '2-digit', month: '2-digit', year: 'numeric' } : { year: 'numeric', month: 'long', day: 'numeric' }) : tr('notProvided')}
                                     </div>
                                 </div>
                                 <div className="space-y-2 group">
-                                    <p className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('assignedTeacher')}</p>
+                                    <p className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('assignedTeacher')}</p>
                                     <div className="font-bold text-lg text-foreground flex items-center gap-3">
                                         <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center">
                                             <GraduationCap className="w-4 h-4 text-muted-foreground" />
@@ -323,7 +320,7 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                         </section>
 
                         {/* Student address / home-lesson destination */}
-                        <section className="bg-card p-8 rounded-[2rem] border border-border shadow-sm space-y-4">
+                        <section className="workspace-panel p-design-6 space-y-design-4">
                             <h2 className="text-xs font-black uppercase tracking-widest text-muted-foreground">{tr('teachingAddress')}</h2>
                             <p className="text-lg font-bold text-foreground">
                                 {student.address_line1 || tr('notProvided')}
@@ -332,7 +329,7 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                         </section>
 
                         {currentUser?.role === 'admin' && (
-                            <section className="bg-card p-8 rounded-[2rem] border border-border shadow-sm space-y-4">
+                            <section className="workspace-panel p-design-6 space-y-design-4">
                                 <div className="flex items-center justify-between gap-3">
                                     <div>
                                         <h2 className="text-xs font-black uppercase tracking-widest text-muted-foreground">{tr('studentLogin')}</h2>
@@ -353,15 +350,15 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                                 {editingLogin && (
                                     <div className="space-y-3">
                                         <p className="text-xs text-muted-foreground">{tr('loginPasswordInfo')}</p>
-                                        <label className="block text-sm">{accessT('loginEmail')}<input type="text" inputMode="email" className="w-full px-4 py-3 border rounded-xl" value={loginEmail} onChange={e=>setLoginEmail(e.target.value)}/></label>
+                                        <label className="block text-sm">{accessT('loginEmail')}<input type="text" inputMode="email" className="w-full px-4 py-3 border rounded-design-control" value={loginEmail} onChange={e=>setLoginEmail(e.target.value)}/></label>
                                         <input type="password" autoComplete="new-password"
                                             aria-label={tr('newPassword')} placeholder={tr('newPassword')}
                                             value={newPassword} onChange={e => setNewPassword(e.target.value)}
-                                            className="w-full px-4 py-3 border rounded-xl" />
+                                            className="w-full px-4 py-3 border rounded-design-control" />
                                         <input type="password" autoComplete="new-password"
                                             aria-label={tr('confirmPassword')} placeholder={tr('confirmPassword')}
                                             value={confirmNewPassword} onChange={e => setConfirmNewPassword(e.target.value)}
-                                            className="w-full px-4 py-3 border rounded-xl" />
+                                            className="w-full px-4 py-3 border rounded-design-control" />
                                         <Button type="button" disabled={passwordSaving} onClick={saveLoginPassword}>
                                             {passwordSaving ? tr('passwordSaving') : tr('savePassword')}
                                         </Button>
@@ -372,10 +369,10 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
 
                         {/* Emergency Contact */}
                         {(student.emergency_contact_name || student.emergency_contact_phone || student.additional_guardians?.length > 0) && (
-                            <section className="bg-warning-soft p-12 rounded-[3rem] border border-warning/30 space-y-10 shadow-lg shadow-amber-100/20">
+                            <section className="workspace-panel p-design-6 sm:p-design-8 space-y-design-6">
                                 <div className="flex items-center justify-between">
-                                    <h2 className="text-xs font-black text-warning/60 uppercase tracking-[0.3em] flex items-center gap-4">
-                                        <span className="w-10 h-10 bg-card rounded-2xl flex items-center justify-center text-warning shadow-sm">
+                                    <h2 className="text-xs font-black text-warning uppercase tracking-[0.3em] flex items-center gap-4">
+                                        <span className="w-10 h-10 bg-card rounded-design-group flex items-center justify-center text-warning shadow-design">
                                             <AlertCircle className="w-5 h-5" />
                                         </span>
                                         {tr('familySafety')}
@@ -383,11 +380,11 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
                                     <div className="space-y-2">
-                                        <p className="text-[10px] font-black text-warning/50 uppercase tracking-widest">{tr('primaryGuardian')}</p>
+                                        <p className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('primaryGuardian')}</p>
                                         <p className="text-xl font-black text-foreground">{student.emergency_contact_name || tr('notProvided')}</p>
                                     </div>
                                     <div className="space-y-2">
-                                        <p className="text-[10px] font-black text-warning/50 uppercase tracking-widest">{tr('emergencyLine')}</p>
+                                        <p className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('emergencyLine')}</p>
                                         <p className="text-xl font-black text-foreground">{formatPhoneNumber(student.emergency_contact_phone) || tr('notProvided')}</p>
                                     </div>
                                 </div>
@@ -403,24 +400,22 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
 
                     {/* Sidebar / Stats */}
                     <div className="space-y-8">
-                        <section className="bg-gray-900 p-10 rounded-[3rem] text-white space-y-10 overflow-hidden relative group">
-                            {/* Decorative element */}
-                            <div className="absolute -top-12 -right-12 w-32 h-32 bg-primary/20 rounded-full blur-2xl group-hover:bg-primary/30 transition-all duration-700" />
+                        <section className="workspace-panel p-design-6 sm:p-design-8 space-y-design-6 overflow-hidden relative">
 
-                            <h2 className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em] relative z-10">{tr('studioJourney')}</h2>
+                            <h2 className="text-design-10 font-black text-muted-foreground uppercase tracking-[0.3em] relative z-10">{tr('studioJourney')}</h2>
                             <div className="space-y-8 relative z-10">
                                 <div className="space-y-2">
-                                    <span className="text-muted-foreground text-[10px] font-black uppercase tracking-widest">{tr('partOfTheFamilySince')}</span>
+                                    <span className="text-muted-foreground text-design-10 font-black uppercase tracking-widest">{tr('partOfTheFamilySince')}</span>
                                     <p className="text-xl font-black">{student.contract_start_date
                                         ? new Date(`${student.contract_start_date}T00:00:00`).toLocaleDateString(locale, locale.startsWith('de') ? { day: '2-digit', month: '2-digit', year: 'numeric' } : { year: 'numeric', month: 'long', day: 'numeric' })
                                         : tr('notProvided')}</p>
                                 </div>
                                 <div className="space-y-2">
                                     <div className="flex items-center gap-3">
-                                        <span className="text-muted-foreground text-[10px] font-black uppercase tracking-widest">{tr('lessonTotal')}</span>
+                                        <span className="text-muted-foreground text-design-10 font-black uppercase tracking-widest">{tr('lessonTotal')}</span>
                                         {currentUser?.role === 'admin' && student.contract_start_date && !editingTotal && (
                                             <button type="button" onClick={() => { setTotalDraft(String(student.shared_lessons_total ?? 0)); setEditingTotal(true) }}
-                                                aria-label={tr('editLessonTotal')} title={tr('editLessonTotal')} className="text-gray-400 hover:text-white">
+                                                aria-label={tr('editLessonTotal')} title={tr('editLessonTotal')} className="text-muted-foreground hover:text-foreground">
                                                 <Edit className="w-4 h-4" />
                                             </button>
                                         )}
@@ -429,9 +424,9 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                                         <div className="flex flex-wrap items-center gap-2">
                                             <input type="number" min={0} max={999999} step={1} inputMode="numeric" value={totalDraft}
                                                 onChange={e => setTotalDraft(e.target.value)} aria-label={tr('lessonTotal')}
-                                                className="min-w-0 w-24 flex-1 rounded-lg bg-gray-800 text-white p-2 border border-gray-600 outline-none" />
+                                                className="workspace-control w-24 flex-1" />
                                             <button type="button" onClick={saveLessonTotal} disabled={savingTotal} aria-label={tr('saveLessonTotal')} title={tr('saveLessonTotal')} className="p-2 rounded-lg bg-primary text-primary-foreground disabled:opacity-60"><Save className="w-5 h-5" /></button>
-                                            <button type="button" onClick={() => setEditingTotal(false)} disabled={savingTotal} aria-label={tr('cancelEnrollment')} title={tr('cancelEnrollment')} className="p-2 rounded-lg bg-gray-700 text-white disabled:opacity-60"><X className="w-5 h-5" /></button>
+                                            <button type="button" onClick={() => setEditingTotal(false)} disabled={savingTotal} aria-label={tr('cancelEnrollment')} title={tr('cancelEnrollment')} className="p-2 rounded-design-control bg-muted text-muted-foreground disabled:opacity-60"><X className="w-5 h-5" /></button>
                                         </div>
                                     ) : (
                                         <div className="flex items-baseline gap-2">
@@ -439,14 +434,14 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                                         </div>
                                     )}
                                 </div>
-                                <div className="pt-8 border-t border-white/5 space-y-4">
+                                <div className="pt-design-6 border-t border-border space-y-design-4">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-8 h-8 rounded-xl bg-primary/20 flex items-center justify-center text-primary-text">
+                                        <div className="w-8 h-8 rounded-design-control bg-primary/20 flex items-center justify-center text-primary-text">
                                             <Clock className="w-4 h-4" />
                                         </div>
-                                        <span className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em]">{tr('upcomingLesson')}</span>
+                                        <span className="text-design-10 font-black text-muted-foreground uppercase tracking-[0.2em]">{tr('upcomingLesson')}</span>
                                     </div>
-                                    <div className="bg-card/5 p-5 rounded-2xl border border-white/5 group-hover:border-primary/20 transition-all">
+                                    <div className="bg-muted p-design-4 rounded-design-group border border-border">
                                         {nextLesson ? (
                                             <>
                                                 <p className="font-semibold text-sm text-muted-foreground">{nextLesson.toLocaleDateString(locale, {weekday:'long', timeZone:'Europe/Berlin'})}</p>

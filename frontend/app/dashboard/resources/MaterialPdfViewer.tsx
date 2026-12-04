@@ -331,7 +331,7 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
                 {immersive.fullscreen ? <Minimize className="size-6" /> : <Maximize className="size-6" />}
             </Button>}
         </div>
-        {tools && <div className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 flex w-max max-w-[98%] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-xl border border-media-border bg-media-panel p-2 text-media-text shadow-xl [&_button]:min-h-12 [&_button]:text-base [&_button]:text-media-control-text [&_button]:hover:bg-media-hover [&_button]:hover:text-media-control-text [&_button]:bg-media-control [&_select]:min-h-10">
+        {tools && <div className="absolute bottom-[max(0.75rem,env(safe-area-inset-bottom))] left-1/2 flex w-max max-w-[98%] -translate-x-1/2 flex-wrap items-center justify-center gap-2 rounded-design-control border border-media-border bg-media-panel p-2 text-media-text shadow-design-raised [&_button]:min-h-12 [&_button]:text-base [&_button]:text-media-control-text [&_button]:hover:bg-media-hover [&_button]:hover:text-media-control-text [&_button]:bg-media-control [&_select]:min-h-10">
             <Button variant="ghost" size="icon" aria-label={t('previousPage')} disabled={page === 1} onClick={() => changePage(-1)}><ChevronLeft className="size-5" /></Button>
             <select aria-label={t('pdfPage', { page })} className="rounded border border-media-border bg-media-control p-2 text-media-text" value={page} onChange={event => goToPage(Number(event.target.value))}>
                 {Array.from({ length: pdf?.numPages ?? 1 }, (_, index) => <option key={index + 1} value={index + 1}>{index + 1} / {pdf?.numPages ?? 1}</option>)}

@@ -150,12 +150,12 @@ export default function StudentsPage() {
 
     const renderStatusBadge = (isActive: boolean) => {
         return isActive ? (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-success-soft text-success border border-success/30">
-                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.4)]" />
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-design-10 font-black uppercase tracking-widest bg-success-soft text-success border border-success/30">
+                <div className="w-1.5 h-1.5 rounded-full bg-success" />
                 {t('active')}
             </span>
         ) : (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest bg-muted text-muted-foreground border border-border">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-design-10 font-black uppercase tracking-widest bg-muted text-muted-foreground border border-border">
                 <div className="w-1.5 h-1.5 rounded-full bg-accent" />
                 {t('inactive')}
             </span>
@@ -234,7 +234,7 @@ export default function StudentsPage() {
                     <select
                         value={filterInstrument}
                         onChange={(e) => setFilterInstrument(e.target.value)}
-                        className="px-4 py-3 bg-card border-2 border-transparent focus:border-primary/20 focus:ring-2 focus:ring-primary/20 focus:ring-inset rounded-design-group text-[10px] font-black uppercase tracking-widest text-secondary-foreground outline-none transition-all shadow-design appearance-none min-w-[140px] text-center"
+                        className="px-4 py-3 bg-card border-2 border-transparent focus:border-primary/20 focus:ring-2 focus:ring-primary/20 focus:ring-inset rounded-design-group text-design-10 font-black uppercase tracking-widest text-secondary-foreground outline-none transition-all shadow-design appearance-none min-w-[140px] text-center"
                     >
                         <option value="all">{t('allInstruments')}</option>
                         {allInstruments.map(inst => <option key={inst} value={inst}>{inst}</option>)}
@@ -246,7 +246,7 @@ export default function StudentsPage() {
                                 variant={!showAllStudents ? 'secondary' : 'ghost'}
                                 size="sm"
                                 onClick={() => setShowAllStudents(false)}
-                                className={`px-6 rounded-design-control text-[10px] font-black uppercase tracking-widest ${!showAllStudents ? 'bg-card shadow-design' : 'text-muted-foreground'}`}
+                                className={`px-6 rounded-design-control text-design-10 font-black uppercase tracking-widest ${!showAllStudents ? 'bg-card shadow-design' : 'text-muted-foreground'}`}
                             >
                                 {t('myStudents')}
                             </Button>
@@ -254,7 +254,7 @@ export default function StudentsPage() {
                                 variant={showAllStudents ? 'secondary' : 'ghost'}
                                 size="sm"
                                 onClick={() => setShowAllStudents(true)}
-                                className={`px-6 rounded-design-control text-[10px] font-black uppercase tracking-widest ${showAllStudents ? 'bg-card shadow-design' : 'text-muted-foreground'}`}
+                                className={`px-6 rounded-design-control text-design-10 font-black uppercase tracking-widest ${showAllStudents ? 'bg-card shadow-design' : 'text-muted-foreground'}`}
                             >
                                 {t('allStudio')}
                             </Button>
@@ -280,12 +280,12 @@ export default function StudentsPage() {
                     <WorkspaceTable className="w-full border-separate border-spacing-0">
                         <thead className="bg-muted/50">
                             <tr>
-                                <th className="px-8 py-5 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('studentColumn')}</th>
-                                <th className="px-8 py-5 text-center text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('statusColumn')}</th>
-                                <th className="px-8 py-5 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('focusColumn')}</th>
-                                <th className="px-8 py-5 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('teacherColumn')}</th>
-                                <th className="px-8 py-5 text-right text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('nextColumn')}</th>
-                                <th className="px-8 py-5 text-right text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('actionsColumn')}</th>
+                                <th className="px-8 py-5 text-left text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('studentColumn')}</th>
+                                <th className="px-8 py-5 text-center text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('statusColumn')}</th>
+                                <th className="px-8 py-5 text-left text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('focusColumn')}</th>
+                                <th className="px-8 py-5 text-left text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('teacherColumn')}</th>
+                                <th className="px-8 py-5 text-right text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('nextColumn')}</th>
+                                <th className="px-8 py-5 text-right text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('actionsColumn')}</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-border">
@@ -308,7 +308,7 @@ export default function StudentsPage() {
                                             </div>
                                             <div className="flex flex-col">
                                                 <span className="font-black text-foreground tracking-tighter leading-tight">{student.name}</span>
-                                                <span className="text-[10px] font-bold text-muted-foreground tracking-widest">{student.email}</span>
+                                                <span className="text-design-10 font-bold text-muted-foreground tracking-widest">{student.email}</span>
                                             </div>
                                         </div>
                                     </td>
@@ -320,7 +320,7 @@ export default function StudentsPage() {
                                             {(student.instruments?.length > 0 ? student.instruments : [student.instrument || t('foundation')]).map((inst: string) => (
                                                 <div key={inst} className="flex items-center gap-1.5 px-2.5 py-1 rounded-design-control bg-information-soft text-information border border-information/30">
                                                     <Music className="w-3 h-3" />
-                                                    <span className="text-[9px] font-black uppercase tracking-wider">{inst}</span>
+                                                    <span className="text-design-9 font-black uppercase tracking-wider">{inst}</span>
                                                 </div>
                                             ))}
                                         </div>
@@ -337,11 +337,11 @@ export default function StudentsPage() {
                                     </td>
                                     <td className="px-8 py-6 text-right">
                                         <div className="flex flex-col items-end">
-                                            <span className={`text-[10px] font-black uppercase tracking-widest ${getNextLessonDate(student) ? 'text-primary-text' : 'text-gray-300'}`}>
+                                            <span className={`text-design-10 font-black uppercase tracking-widest ${getNextLessonDate(student) ? 'text-primary-text' : 'text-muted-foreground'}`}>
                                                 {formatDate(getNextLessonDate(student), locale, t('datePending'))}
                                             </span>
                                             {getNextLessonDate(student) && (
-                                                <span className="text-[9px] font-bold text-muted-foreground uppercase">{t('confirmed')}</span>
+                                                <span className="text-design-9 font-bold text-muted-foreground uppercase">{t('confirmed')}</span>
                                             )}
                                         </div>
                                     </td>
@@ -389,10 +389,10 @@ export default function StudentsPage() {
                                 <tr>
                                     <td colSpan={6} className="px-8 py-24 text-center">
                                         <div className="flex flex-col items-center gap-4">
-                                            <div className="w-20 h-20 bg-muted rounded-[2.5rem] flex items-center justify-center border-2 border-dashed border-border">
-                                                <BookOpen className="w-10 h-10 text-gray-200" />
+                                            <div className="w-20 h-20 bg-muted rounded-design-panel flex items-center justify-center border-2 border-dashed border-border">
+                                                <BookOpen className="w-10 h-10 text-muted-foreground" />
                                             </div>
-                                            <p className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.2em]">{t('emptyRoster')}</p>
+                                            <p className="text-design-10 font-black text-muted-foreground uppercase tracking-[0.2em]">{t('emptyRoster')}</p>
                                         </div>
                                     </td>
                                 </tr>
@@ -403,7 +403,7 @@ export default function StudentsPage() {
 
                 {/* Pagination */}
                 <div className="p-6 bg-muted/30 border-t border-border flex items-center justify-between">
-                    <div className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">
+                    <div className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">
                         {t('pagination', {page, total: Math.max(1, Math.ceil((meta?.count || 0) / 20))})}
                     </div>
                     <div className="flex items-center gap-3">

@@ -56,7 +56,7 @@ export function MaterialPane({ side, pane, active, activate, all, folders, ready
     })
     return <section aria-label={t(side)} data-material-pane={side} onFocus={activate} onPointerDown={activate}
         className={'flex min-h-0 min-w-0 flex-col overflow-hidden rounded-design-control border-2 bg-card ' +
-            (drag.dragging?.key === targetKey ? 'border-blue-600 bg-information-soft'
+            (drag.dragging?.key === targetKey ? 'border-information bg-information-soft'
                 : active ? 'border-primary' : 'border-border')}
         onDragOver={event => {
             if (event.dataTransfer.types.includes('Files')) {
@@ -108,7 +108,7 @@ export function MaterialPane({ side, pane, active, activate, all, folders, ready
                 const key = entryId(row), checked = pane.selected.includes(key)
                 const name = label(row)
                 return <div key={key} className={'flex min-h-11 items-center gap-0.5 border-b px-1 ' +
-                    (drag.dragging?.key === side + ':' + row.item.id ? 'bg-information-soft ring-2 ring-inset ring-blue-600'
+                    (drag.dragging?.key === side + ':' + row.item.id ? 'bg-information-soft ring-2 ring-inset ring-information'
                         : checked ? 'bg-primary/10' : '')}
                     data-material-drop={row.kind === 'folder' ? row.item.kind === 'students' ? 'blocked' : row.item.id : undefined}>
                     <label className="grid min-h-11 w-9 shrink-0 place-items-center">
