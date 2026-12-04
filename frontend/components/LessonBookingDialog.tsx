@@ -538,7 +538,7 @@ export default function LessonBookingDialog({
                     <div className="technical-form-group animate-in fade-in slide-in-from-top-2 duration-300">
                       {(bookingMode === "individual" || (bookingMode==="band"&&newBooking.group_id)) && (
                         <>
-                          <label htmlFor="lesson-cancellation-kind" className="text-xs font-black text-error uppercase tracking-widest">
+                          <label htmlFor="lesson-cancellation-kind" className="technical-field-label text-error">
                             {tr('cancellationKind')}
                           </label>
                           <select
@@ -563,7 +563,7 @@ export default function LessonBookingDialog({
                           )}
                         </>
                       )}
-                      <label className="text-xs font-black text-error uppercase tracking-widest">
+                      <label className="technical-field-label text-error">
                         {tr('cancellationReason')}
                       </label>
                       <textarea
