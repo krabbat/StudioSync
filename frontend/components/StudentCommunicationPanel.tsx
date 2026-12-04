@@ -151,26 +151,26 @@ export default function StudentCommunicationPanel({ studentId, familyId, contact
     }
 
     return (
-        <section className="bg-card rounded-design-panel border border-border p-5 md:p-8 shadow-design">
+        <section className="workspace-panel min-w-0 p-4 sm:p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
                 <div>
-                    <h2 className="text-xl font-bold text-foreground">{t('title')}</h2>
+                    <h2 className="text-lg font-semibold text-foreground">{t('title')}</h2>
                     <p className="text-sm text-muted-foreground mt-1">
                         {t('description')}
                     </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
                     <button type="button" onClick={() => setRevision(value => value + 1)}
-                        className="inline-flex items-center gap-2 rounded-design-control border px-3 py-2 text-sm"
+                        className="technical-action technical-action-secondary"
                         aria-label={t('refresh')}>
                         <RefreshCw size={16} /> {t('refresh')}
                     </button>
                     <Link href={composeUrl || filterUrl + '&compose=1'}
-                        className="inline-flex items-center gap-2 rounded-design-control border px-3 py-2 text-sm">
+                        className="technical-action technical-action-secondary">
                         <Send size={16} /> {t('compose')}
                     </Link>
                     <Link href={filterUrl}
-                        className="inline-flex items-center gap-2 rounded-design-control bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground">
+                        className="technical-action technical-action-primary">
                         {t('openMail')} <ArrowUpRight size={16} />
                     </Link>
                 </div>

@@ -179,14 +179,14 @@ export default function StudentBillingDetailsCard({
         }
     }
 
-    const inputClass = 'block w-full rounded-design-control border border-input bg-background px-4 py-3 text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary'
-    const labelClass = 'block space-y-1.5 text-sm font-medium text-foreground'
-    const groupClass = 'rounded-design-control border border-border bg-muted/20 p-4 sm:p-6 space-y-4'
+    const inputClass = 'technical-field'
+    const labelClass = 'technical-field-label'
+    const groupClass = 'technical-form-group'
 
     return (
-        <section className="rounded-design-group border border-border bg-card text-card-foreground p-6 sm:p-8 space-y-6">
+        <section className="workspace-panel min-w-0 p-4 sm:p-6 space-y-4">
             <header className="space-y-1">
-                <h2 className="text-xl font-bold text-card-foreground">Rechnungsdaten</h2>
+                <h2 className="text-lg font-semibold text-foreground">Rechnungsdaten</h2>
                 <p className="text-sm text-muted-foreground">
                     Zahlungsweg, Rechnungsempfänger und Rechnungsanschrift für diesen Schüler.
                 </p>
@@ -228,7 +228,7 @@ export default function StudentBillingDetailsCard({
                                 </label>
                                 <div className="md:col-span-2 space-y-2">
                                     <div className="flex flex-wrap justify-between items-center gap-2">
-                                        <label htmlFor="billing-recipient-email" className="text-sm font-medium text-foreground">
+                                        <label htmlFor="billing-recipient-email" className="technical-field-label">
                                             E-Mail für den Rechnungsversand
                                         </label>
                                         <button
@@ -259,7 +259,7 @@ export default function StudentBillingDetailsCard({
 
                         <div className={groupClass}>
                             <h3 className="text-base font-semibold">Rechnungsanschrift</h3>
-                            <label className="flex items-center gap-3 text-sm font-medium text-foreground cursor-pointer">
+                            <label className="technical-checkbox-row cursor-pointer">
                                 <input
                                     type="checkbox"
                                     checked={useStudentAddress}
@@ -315,7 +315,7 @@ export default function StudentBillingDetailsCard({
                             </p>
                             <button
                                 type="submit" disabled={saving}
-                                className="rounded-design-control bg-primary px-6 py-3 text-sm font-bold text-primary-foreground disabled:opacity-50"
+                                className="technical-action technical-action-primary"
                             >
                                 {saving ? 'Speichert …' : 'Rechnungsdaten speichern'}
                             </button>
@@ -370,7 +370,7 @@ export default function StudentBillingDetailsCard({
                                 {nextPage && (
                                     <button
                                         type="button" onClick={loadMore} disabled={loadingMore}
-                                        className="rounded-design-control border border-border px-4 py-2 text-sm font-semibold disabled:opacity-50"
+                                        className="technical-action technical-action-secondary"
                                     >
                                         {loadingMore ? 'Lädt …' : 'Weitere Rechnungen anzeigen'}
                                     </button>

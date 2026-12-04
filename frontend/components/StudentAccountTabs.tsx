@@ -22,13 +22,11 @@ export default function StudentAccountTabs({
     ].filter(item => allowed.includes(item.id))
 
     return (
-        <nav aria-label={t('title')} className="flex flex-wrap gap-2">
+        <nav aria-label={t('title')} className="workspace-filter-group flex-wrap">
             {sections.map(({ id, label, icon: Icon }) => (
                 <button key={id} type="button" aria-pressed={section === id}
                     onClick={() => onChange(id)}
-                    className={section === id
-                        ? 'inline-flex items-center gap-2 rounded-design-control bg-primary px-5 py-3 font-bold text-primary-foreground'
-                        : 'inline-flex items-center gap-2 rounded-design-control border border-border bg-card px-5 py-3 font-bold text-card-foreground'}>
+                    className="workspace-filter">
                     <Icon className="h-4 w-4" />{label}
                 </button>
             ))}

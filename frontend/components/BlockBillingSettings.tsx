@@ -55,24 +55,24 @@ export default function BlockBillingSettings({ studentId }: { studentId: string 
       toast.success(t('resetDone'))
     } catch (err) { showError(err) } finally { setBusy(false) }
   }
-  const field = 'w-full rounded-design-control border border-input bg-background text-foreground px-3 py-2'
-  return <div className="rounded-design-control border border-border p-4 space-y-4">
+  const field = 'technical-field'
+  return <div className="technical-form-group">
     <h3 className="font-bold text-card-foreground">{t('heading')}</h3>
     {error && <p role="alert" className="text-sm text-error">{error}</p>}
     {!data ? <p className="text-sm text-muted-foreground">{t('loading')}</p> : <>
       <form onSubmit={save} className="space-y-3">
-        <label className="block space-y-1 text-sm">{t('model')}
+        <label className="technical-field-label">{t('model')}
           <select className={field} value={form.enabled ? 'block' : 'monthly'} onChange={e => setForm(p => ({ ...p, enabled: e.target.value === 'block' }))}>
             <option value="monthly">{t('monthly')}</option><option value="block">{t('block')}</option>
           </select>
         </label>
         {(form.enabled || data.plan) && <>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <label className="block space-y-1 text-sm">{t('startsOn')}<input className={field} type="date" required value={form.starts_on} onChange={e => setForm(p => ({ ...p, starts_on: e.target.value }))}/></label>
-            <label className="block space-y-1 text-sm">{t('units')}<input className={field} type="number" required min={1} max={100} value={form.units_per_block} onChange={e => setForm(p => ({ ...p, units_per_block: Number(e.target.value) }))}/></label>
-            <label className="block space-y-1 text-sm">{t('amount')}<input className={field} required inputMode="decimal" value={form.block_amount} onChange={e => setForm(p => ({ ...p, block_amount: e.target.value }))}/></label>
+            <label className="technical-field-label">{t('startsOn')}<input className={field} type="date" required value={form.starts_on} onChange={e => setForm(p => ({ ...p, starts_on: e.target.value }))}/></label>
+            <label className="technical-field-label">{t('units')}<input className={field} type="number" required min={1} max={100} value={form.units_per_block} onChange={e => setForm(p => ({ ...p, units_per_block: Number(e.target.value) }))}/></label>
+            <label className="technical-field-label">{t('amount')}<input className={field} required inputMode="decimal" value={form.block_amount} onChange={e => setForm(p => ({ ...p, block_amount: e.target.value }))}/></label>
           </div>
-          <label className="flex gap-2 items-center text-sm"><input type="checkbox" checked={form.test_only} onChange={e => setForm(p => ({ ...p, test_only: e.target.checked }))}/>{t('testOnly')}</label>
+          <label className="technical-checkbox-row"><input type="checkbox" checked={form.test_only} onChange={e => setForm(p => ({ ...p, test_only: e.target.checked }))}/>{t('testOnly')}</label>
           <p className="text-xs text-muted-foreground">{t('hint')}</p>
           <button type="submit" disabled={busy} className="rounded-design-control bg-primary px-4 py-2 text-primary-foreground font-semibold disabled:opacity-50">{t('save')}</button>
         </>}
@@ -81,10 +81,10 @@ export default function BlockBillingSettings({ studentId }: { studentId: string 
         <p className="text-sm text-muted-foreground">{t('openUnits')}</p>
         <p className="text-2xl font-bold tabular-nums">{data.open_units} / {data.plan.units_per_block} UE</p>
         <p className="text-sm">{t('unbilledUnits', { count: data.unbilled_units })}</p>
-        {confirmReset ? <div className="space-y-2"><p className="text-sm">{t('resetWarning')}</p><div className="flex gap-2"><button type="button" disabled={busy} className="rounded-design-control bg-primary px-3 py-2 text-primary-foreground" onClick={reset}>{t('confirm')}</button><button type="button" onClick={() => setConfirmReset(false)} className="rounded-design-control border px-3 py-2">{t('cancel')}</button></div></div> : <button type="button" disabled={busy || data.open_units === 0} onClick={() => setConfirmReset(true)} className="rounded-design-control border border-border px-3 py-2 text-sm disabled:opacity-50">{t('reset')}</button>}
+        {confirmReset ? <div className="space-y-2"><p className="text-sm">{t('resetWarning')}</p><div className="flex gap-2"><button type="button" disabled={busy} className="technical-action technical-action-primary" onClick={reset}>{t('confirm')}</button><button type="button" onClick={() => setConfirmReset(false)} className="technical-action technical-action-secondary">{t('cancel')}</button></div></div> : <button type="button" disabled={busy || data.open_units === 0} onClick={() => setConfirmReset(true)} className="technical-action technical-action-secondary">{t('reset')}</button>}
         {!!data.bills.filter(b => b.status !== 'paid' || b.error).length && <details className="space-y-2">
           <summary className="cursor-pointer font-semibold text-sm">Blockrechnungen</summary>
-        {data.bills.filter(b => b.status !== 'paid' || b.error).map(b => <div key={b.id} className="text-sm border border-border rounded-design-control p-2">
+        {data.bills.filter(b => b.status !== 'paid' || b.error).map(b => <div key={b.id} className="technical-field">
           <div className="font-medium">{b.number} · {b.sent ? t('sent') : b.attempted ? t('checkDelivery') : t('draft')}</div>
           {b.error && <p className="text-error">{b.error}</p>}
         </div>)}

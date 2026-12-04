@@ -348,17 +348,17 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                                     </Button>
                                 </div>
                                 {editingLogin && (
-                                    <div className="space-y-3">
+                                    <div className="technical-form-group">
                                         <p className="text-xs text-muted-foreground">{tr('loginPasswordInfo')}</p>
-                                        <label className="block text-sm">{accessT('loginEmail')}<input type="text" inputMode="email" className="w-full px-4 py-3 border rounded-design-control" value={loginEmail} onChange={e=>setLoginEmail(e.target.value)}/></label>
+                                        <label className="technical-field-label">{accessT('loginEmail')}<input type="text" inputMode="email" className="technical-field" value={loginEmail} onChange={e=>setLoginEmail(e.target.value)}/></label>
                                         <input type="password" autoComplete="new-password"
                                             aria-label={tr('newPassword')} placeholder={tr('newPassword')}
                                             value={newPassword} onChange={e => setNewPassword(e.target.value)}
-                                            className="w-full px-4 py-3 border rounded-design-control" />
+                                            className="technical-field" />
                                         <input type="password" autoComplete="new-password"
                                             aria-label={tr('confirmPassword')} placeholder={tr('confirmPassword')}
                                             value={confirmNewPassword} onChange={e => setConfirmNewPassword(e.target.value)}
-                                            className="w-full px-4 py-3 border rounded-design-control" />
+                                            className="technical-field" />
                                         <Button type="button" disabled={passwordSaving} onClick={saveLoginPassword}>
                                             {passwordSaving ? tr('passwordSaving') : tr('savePassword')}
                                         </Button>

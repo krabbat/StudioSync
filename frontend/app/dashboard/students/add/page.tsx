@@ -186,11 +186,11 @@ export default function AddStudentPage() {
     const family = families.find(f=>f.id===familyId)
     const person = family?.contacts?.[Number(personIndex)]
     const personNames = (p:NonNullable<typeof person>) => ({first_name:p.first_name??(p.name.includes(' ')?p.name.split(' ')[0]:''),last_name:p.last_name??(p.name.includes(' ')?p.name.substring(p.name.indexOf(' ')+1):p.name)})
-    const inputClass = 'w-full px-3 py-2 border border-input rounded-design-control focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition'
+    const inputClass = 'technical-field'
 
     return (
-        <div className="min-h-screen bg-muted p-6">
-            <div className="max-w-3xl mx-auto">
+        <div className="min-h-full">
+            <div className="w-full min-w-0">
                 {/* Header */}
                 <div className="mb-6">
                     <button
@@ -204,25 +204,25 @@ export default function AddStudentPage() {
                     <p className="text-muted-foreground mt-1">{tr('startANewChapterWithAFreshStudentProfile')}</p>
                 </div>
 
-                {currentUser?.role === 'admin' && <div className="flex gap-2 mb-4 rounded-design-group bg-muted p-1">{(['student','inquiry','trial'] as const).map(key => <button key={key} type="button" onClick={() => setMode(key)} className={'rounded-design-control px-4 py-2 text-sm font-bold '+(mode===key?'bg-card shadow-design':'text-muted-foreground')}>{pt(key)}</button>)}</div>}
-                {mode !== 'student' && currentUser?.role === 'admin' ? <StudentProspects key={mode} initial={mode}/> : <div className="bg-card rounded-design-control shadow-design border border-border p-8">
-                    <form method="post" onSubmit={handleSubmit} className="space-y-8">
+                {currentUser?.role === 'admin' && <div className="workspace-filter-group flex-wrap mb-4">{(['student','inquiry','trial'] as const).map(key => <button key={key} type="button" onClick={() => setMode(key)} className="workspace-filter" aria-pressed={mode===key}>{pt(key)}</button>)}</div>}
+                {mode !== 'student' && currentUser?.role === 'admin' ? <StudentProspects key={mode} initial={mode}/> : <div className="workspace-panel min-w-0 p-4 sm:p-6 space-y-4">
+                    <form method="post" onSubmit={handleSubmit} className="space-y-4">
 
                         {/* ── Personal Information ── */}
-                        <section>
+                        <section className="technical-form-group">
                             <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
                                 <User className="w-5 h-5 text-primary-text" />
                                 {tr('theBasics')}
                             </h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">
+                                    <label className="technical-field-label mb-1">
                                         {tr('firstName')} <span className="text-error">*</span>
                                     </label>
                                     <input type="text" name="first_name" required value={formData.first_name} onChange={handleChange} className={inputClass} placeholder={tr('john')} />
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">
+                                    <label className="technical-field-label mb-1">
                                         {tr('lastName')} <span className="text-error">*</span>
                                     </label>
                                     <input type="text" name="last_name" required value={formData.last_name} onChange={handleChange} className={inputClass} placeholder={tr('doe')} />
@@ -231,7 +231,7 @@ export default function AddStudentPage() {
                         </section>
 
                         {/* ── Optional profile photo ── */}
-                        <section>
+                        <section className="technical-form-group">
                             <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
                                 <Camera className="w-5 h-5 text-primary-text" />
                                 {tr('profilePhoto')}
@@ -245,7 +245,7 @@ export default function AddStudentPage() {
                                     )}
                                 </div>
                                 <div className="flex flex-wrap items-center gap-3">
-                                    <label htmlFor="student-avatar" className="inline-flex cursor-pointer items-center gap-2 rounded-design-control border border-input px-4 py-2.5 text-sm font-medium text-secondary-foreground hover:bg-accent">
+                                    <label htmlFor="student-avatar" className="technical-action technical-action-secondary cursor-pointer">
                                         <Camera className="w-4 h-4" /> {tr('choosePhoto')}
                                     </label>
                                     <input id="student-avatar" type="file" accept="image/png,image/jpeg,image/webp" onChange={handlePhotoSelection} className="hidden" />
@@ -260,14 +260,14 @@ export default function AddStudentPage() {
                         </section>
 
                         {/* ── Contact & Login ── */}
-                        <section>
+                        <section className="technical-form-group">
                             <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
                                 <Mail className="w-5 h-5 text-primary-text" />
                                 {tr('contactDetails')}
                             </h2>
                             <div className="space-y-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">
+                                    <label className="technical-field-label mb-1">
                                         Kontakt-E-Mail
                                     </label>
                                     <input type="text" inputMode="email" autoComplete="email" name="email" pattern={INTERNATIONAL_EMAIL_PATTERN} title={common('internationalEmailHint')} value={formData.email} onChange={handleChange} className={inputClass} placeholder={tr('exampleEmail')} />
@@ -275,14 +275,14 @@ export default function AddStudentPage() {
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
-                                        <label className="block text-sm font-medium text-secondary-foreground mb-1">
+                                        <label className="technical-field-label mb-1">
                                             {tr('studentPhoneNumber')}
                                         </label>
                                         <input type="tel" name="phone" value={formData.phone} onChange={handleChange} className={inputClass} placeholder={tr('examplePhone')} />
                                         <p className="text-xs text-muted-foreground mt-1">{tr('directLineForTheStudent')}</p>
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-secondary-foreground mb-1">
+                                        <label className="technical-field-label mb-1">
                                             {tr('birthDate')}
                                         </label>
                                         <input type="date" name="birth_date" value={formData.birth_date} onChange={handleChange} className={inputClass} />
@@ -297,19 +297,19 @@ export default function AddStudentPage() {
                         </section>
 
                         {/* ── Student login ── */}
-                        <section className="space-y-4">
+                        <section className="technical-form-group">
                             <h2 className="text-lg font-semibold text-foreground">{tr('studentLogin')}</h2>
                             <select className={inputClass} value={accessMode} onChange={e=>setAccessMode(e.target.value as 'none'|'own')}><option value="none">{tr('noPersonalLogin')}</option><option value="own">{tr('personalLogin')}</option></select>
-                            {accessMode==='own' && <><label className="block text-sm">{tr('alternateLoginEmail')}<input type="text" inputMode="email" className={inputClass} value={loginEmail} onChange={e=>setLoginEmail(e.target.value)}/></label>
+                            {accessMode==='own' && <><label className="technical-field-label">{tr('alternateLoginEmail')}<input type="text" inputMode="email" className={inputClass} value={loginEmail} onChange={e=>setLoginEmail(e.target.value)}/></label>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label htmlFor="new-student-password" className="block text-sm font-medium text-secondary-foreground mb-1">{tr('newPassword')}</label>
+                                    <label htmlFor="new-student-password" className="technical-field-label mb-1">{tr('newPassword')}</label>
                                     <input id="new-student-password" type="password" autoComplete="new-password"
                                         required value={password} onChange={e => setPassword(e.target.value)}
                                         className={inputClass} />
                                 </div>
                                 <div>
-                                    <label htmlFor="new-student-confirm-password" className="block text-sm font-medium text-secondary-foreground mb-1">{tr('confirmPassword')}</label>
+                                    <label htmlFor="new-student-confirm-password" className="technical-field-label mb-1">{tr('confirmPassword')}</label>
                                     <input id="new-student-confirm-password" type="password" autoComplete="new-password"
                                         required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}
                                         className={inputClass} />
@@ -319,13 +319,13 @@ export default function AddStudentPage() {
                         </section>
 
                         {/* ── Musical Details ── */}
-                        <section>
+                        <section className="technical-form-group">
                             <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
                                 <Music className="w-5 h-5 text-primary-text" />
                                 {tr('learningFocus')}
                             </h2>
                             <div>
-                                <label className="block text-sm font-medium text-secondary-foreground mb-1">{tr('focusAreas')}</label>
+                                <label className="technical-field-label mb-1">{tr('focusAreas')}</label>
                                 <div className="flex flex-wrap gap-2 mb-3">
                                     {formData.instruments.map(inst => (
                                         <div key={inst} className="flex items-center gap-2 px-3 py-1.5 bg-information-soft border border-information/30 rounded-design-control text-xs font-bold text-information cursor-pointer hover:bg-error-soft hover:text-error hover:border-error/30" onClick={() => {
@@ -356,25 +356,25 @@ export default function AddStudentPage() {
                         </section>
 
                         {/* ── Home teaching address ── */}
-                        <section className="space-y-4">
+                        <section className="technical-form-group">
                             <h2 className="text-lg font-semibold text-foreground">{tr('teachingAddress')}</h2>
                             <div>
-                                <label htmlFor="student-street" className="block text-sm font-medium text-secondary-foreground mb-1">{tr('streetAddress')}</label>
+                                <label htmlFor="student-street" className="technical-field-label mb-1">{tr('streetAddress')}</label>
                                 <input id="student-street" type="text" name="address_line1" value={formData.address_line1} onChange={handleChange} className={inputClass} autoComplete="street-address" />
                             </div>
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label htmlFor="student-postal" className="block text-sm font-medium text-secondary-foreground mb-1">{tr('postalCode')}</label>
+                                    <label htmlFor="student-postal" className="technical-field-label mb-1">{tr('postalCode')}</label>
                                     <input id="student-postal" type="text" name="postal_code" value={formData.postal_code} onChange={handleChange} className={inputClass} autoComplete="postal-code" />
                                 </div>
                                 <div>
-                                    <label htmlFor="student-city" className="block text-sm font-medium text-secondary-foreground mb-1">{tr('city')}</label>
+                                    <label htmlFor="student-city" className="technical-field-label mb-1">{tr('city')}</label>
                                     <input id="student-city" type="text" name="city" value={formData.city} onChange={handleChange} className={inputClass} autoComplete="address-level2" />
                                 </div>
                             </div>
                         </section>
 
-                        {currentUser?.role === 'admin' && <section>
+                        {currentUser?.role === 'admin' && <section className="technical-form-group">
                             <label htmlFor="student-family" className="block text-sm font-medium mb-2">{tr('familyMembership')}</label>
                             <select id="student-family" className={inputClass} value={familyId} onChange={e=>{setFamilyId(e.target.value);setPersonIndex('')}}>
                                 <option value="">{tr('noFamily')}</option>
@@ -390,7 +390,7 @@ export default function AddStudentPage() {
                             </div>}
                         </section>}
                         {/* ── Teacher assignment ── */}
-                        <section>
+                        <section className="technical-form-group">
                             <label htmlFor="new-student-teacher" className="block text-sm font-medium text-secondary-foreground mb-2">
                                 {tr('assignedTeacher')}
                             </label>
@@ -417,7 +417,7 @@ export default function AddStudentPage() {
 
                         {/* ── Parent / Guardian — conditional ── */}
                         {showParentSection && (
-                            <section className={`rounded-design-control border p-6 space-y-4 ${isMinor ? 'bg-warning-soft border-warning/30' : 'bg-muted border-border'}`}>
+                            <section className={`technical-form-group ${isMinor ? 'border border-warning/30' : ''}`}>
                                 <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
                                     <Users className={`w-5 h-5 ${isMinor ? 'text-warning' : 'text-muted-foreground'}`} />
                                     {tr('guardianContact')}
@@ -430,7 +430,7 @@ export default function AddStudentPage() {
 
                                 {family && (family.contacts || []).length > 0 && (
                                     <div className="rounded-design-control border border-border bg-card p-3 space-y-2">
-                                        <label htmlFor="guardian-family-source" className="block text-sm font-medium">{tr('copyFamilyContact')}</label>
+                                        <label htmlFor="guardian-family-source" className="technical-field-label">{tr('copyFamilyContact')}</label>
                                         <div className="flex flex-wrap items-center gap-2">
                                             <select id="guardian-family-source" className={inputClass+' flex-1'} value={personIndex} onChange={e=>setPersonIndex(e.target.value)}>
                                                 <option value="">{tr('chooseContact')}</option>
@@ -452,10 +452,10 @@ export default function AddStudentPage() {
                                 )}
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <label className="block text-sm">{tr('contactFirstName')}<input className={inputClass} name="emergency_contact_first_name" value={formData.emergency_contact_first_name} onChange={handleChange} required={isMinor}/></label>
-                                    <label className="block text-sm">{tr('contactLastName')}<input className={inputClass} name="emergency_contact_last_name" value={formData.emergency_contact_last_name} onChange={handleChange} required={isMinor}/></label>
+                                    <label className="technical-field-label">{tr('contactFirstName')}<input className={inputClass} name="emergency_contact_first_name" value={formData.emergency_contact_first_name} onChange={handleChange} required={isMinor}/></label>
+                                    <label className="technical-field-label">{tr('contactLastName')}<input className={inputClass} name="emergency_contact_last_name" value={formData.emergency_contact_last_name} onChange={handleChange} required={isMinor}/></label>
                                     <div>
-                                        <label className="block text-sm font-medium text-secondary-foreground mb-1">
+                                        <label className="technical-field-label mb-1">
                                             {tr('guardianPhone')}
                                             {isMinor && <span className="text-error ml-1">*</span>}
                                         </label>
@@ -475,18 +475,18 @@ export default function AddStudentPage() {
                         )}
 
                         {/* ── Actions ── */}
-                        <div className="flex gap-3 pt-4 border-t">
+                        <div className="flex flex-wrap gap-3 pt-4 border-t border-border">
                             <button
                                 type="button"
                                 onClick={() => router.back()}
-                                className="px-6 py-2.5 border border-input text-secondary-foreground rounded-design-control hover:bg-accent font-medium"
+                                className="technical-action technical-action-secondary"
                             >
                                 {tr('cancel')}
                             </button>
                             <button
                                 type="submit"
                                 disabled={!isHydrated || loading}
-                                className="flex-1 px-6 py-2.5 bg-primary text-primary-foreground rounded-design-control hover:bg-primary-hover font-medium disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="technical-action technical-action-primary disabled:cursor-not-allowed"
                             >
                                 {loading ? tr('creating') : tr('submit')}
                             </button>
