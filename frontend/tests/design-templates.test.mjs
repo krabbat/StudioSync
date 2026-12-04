@@ -172,3 +172,20 @@ test('mail list and reader are real template panels in both roles', () => {
     assert.match(admin, /aria-orientation="vertical"/)
     assert.match(read('components/mail/StudentMailWorkspace.tsx'), /mail-student-workspace/)
 })
+
+
+test('billing and both payment reconciliation subtabs use consistent technical form styling', () => {
+    const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8')
+    for (const file of ['BillingAutomationSettings', 'PaymentReconciliationSettings', 'BankReconciliationSettings', 'PaymentReconciliationResults', 'ReconciliationRulesSettings']) {
+        const source = read('components/' + file + '.tsx')
+        assert.match(source, /technical-form-group/)
+        assert.match(source, /technical-field/)
+        assert.match(source, /technical-action-primary/)
+        assert.doesNotMatch(source, /const field\s*=\s*'[^']*border-input/)
+    }
+    const styles = read('app/globals.css')
+    assert.match(styles, /\.technical-form-group \{[^}]*rounded-design-control bg-muted/)
+    assert.match(styles, /\.technical-field \{[^}]*min-w-0 max-w-full[^}]*min-inline-size: 0/)
+    assert.match(styles, /\.technical-action-primary \{[^}]*bg-primary text-primary-foreground/)
+    assert.match(styles, /\.technical-action-secondary \{[^}]*bg-information-soft text-information/)
+})

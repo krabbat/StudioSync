@@ -1,5 +1,7 @@
 'use client'
 
+import { Save, RefreshCw } from 'lucide-react'
+
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useTranslations } from 'next-intl'
 import { toast } from 'react-hot-toast'
@@ -74,43 +76,43 @@ export default function BillingAutomationSettings() {
       toast.error(details || t('saveFailed'))
     } finally { setBusy(false) }
   }
-  const field = 'block w-full rounded-design-control border border-input bg-background text-foreground px-3 py-2'
+  const field = 'technical-field'
   const stateLabel = (value: string) => {
     const states = ['preparing', 'ready', 'finished', 'review', 'error', 'pending', 'attempted', 'sent', 'draft']
     return states.includes(value) ? t('state_' + value) : value
   }
   return <div className="space-y-6">
-    <div><h3 className="text-lg font-semibold">{t('heading')}</h3><p className="text-sm text-muted-foreground">{t('hint')}</p></div>
+    <div><h3 className="text-base font-semibold text-foreground">{t('heading')}</h3><p className="text-sm text-muted-foreground">{t('hint')}</p></div>
     {error && <p role="alert" className="text-sm text-error">{error}</p>}
     {loading ? <p>{t('loading')}</p> : <form className="space-y-5" onSubmit={save}>
-      <section className="rounded-design-control border border-border p-4 space-y-3">
-        <h4 className="font-bold">{t('monthly')}</h4>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.monthly_enabled} onChange={e => setForm(p => ({ ...p, monthly_enabled: e.target.checked }))}/>{t('monthlyEnabled')}</label>
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <label className="text-sm space-y-1">{t('firstMonth')}<input type="month" required={form.monthly_enabled} className={field} value={form.monthly_from?.slice(0, 7) || ''} onChange={e => setForm(p => ({ ...p, monthly_from: e.target.value ? e.target.value + '-01' : null }))}/></label>
-          <label className="text-sm space-y-1">{t('day')}<input type="number" min={1} max={28} required className={field} value={form.monthly_day} onChange={e => setForm(p => ({ ...p, monthly_day: Number(e.target.value) }))}/></label>
-          <label className="text-sm space-y-1">{t('time')}<input type="time" required className={field} value={form.monthly_time.slice(0, 5)} onChange={e => setForm(p => ({ ...p, monthly_time: e.target.value }))}/></label>
+      <section className="technical-form-group">
+        <h4 className="text-base font-semibold text-foreground">{t('monthly')}</h4>
+        <label className="technical-checkbox-row"><input type="checkbox" checked={form.monthly_enabled} onChange={e => setForm(p => ({ ...p, monthly_enabled: e.target.checked }))}/>{t('monthlyEnabled')}</label>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 min-w-0">
+          <label className="technical-field-label">{t('firstMonth')}<input type="month" required={form.monthly_enabled} className={field} value={form.monthly_from?.slice(0, 7) || ''} onChange={e => setForm(p => ({ ...p, monthly_from: e.target.value ? e.target.value + '-01' : null }))}/></label>
+          <label className="technical-field-label">{t('day')}<input type="number" min={1} max={28} required className={field} value={form.monthly_day} onChange={e => setForm(p => ({ ...p, monthly_day: Number(e.target.value) }))}/></label>
+          <label className="technical-field-label">{t('time')}<input type="time" required className={field} value={form.monthly_time.slice(0, 5)} onChange={e => setForm(p => ({ ...p, monthly_time: e.target.value }))}/></label>
         </div>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.monthly_send} onChange={e => setForm(p => ({ ...p, monthly_send: e.target.checked }))}/>{t('autoSend')}</label>
+        <label className="technical-checkbox-row"><input type="checkbox" checked={form.monthly_send} onChange={e => setForm(p => ({ ...p, monthly_send: e.target.checked }))}/>{t('autoSend')}</label>
         {form.monthly_enabled && <p className="text-sm text-warning">{t('liveWarning')}</p>}
       </section>
-      <section className="rounded-design-control border border-border p-4 space-y-3">
-        <h4 className="font-bold">{t('test')}</h4>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.test_enabled} onChange={e => setForm(p => ({ ...p, test_enabled: e.target.checked }))}/>{t('testEnabled')}</label>
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <label className="text-sm space-y-1">{t('testAt')}<input type="datetime-local" required={form.test_enabled} className={field} value={testLocal} onChange={e => setTestLocal(e.target.value)}/></label>
-          <label className="text-sm space-y-1">{t('serviceMonth')}<input type="month" required={form.test_enabled} className={field} value={form.test_month?.slice(0, 7) || ''} onChange={e => setForm(p => ({ ...p, test_month: e.target.value ? e.target.value + '-01' : null }))}/></label>
+      <section className="technical-form-group">
+        <h4 className="text-base font-semibold text-foreground">{t('test')}</h4>
+        <label className="technical-checkbox-row"><input type="checkbox" checked={form.test_enabled} onChange={e => setForm(p => ({ ...p, test_enabled: e.target.checked }))}/>{t('testEnabled')}</label>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
+          <label className="technical-field-label">{t('testAt')}<input type="datetime-local" required={form.test_enabled} className={field} value={testLocal} onChange={e => setTestLocal(e.target.value)}/></label>
+          <label className="technical-field-label">{t('serviceMonth')}<input type="month" required={form.test_enabled} className={field} value={form.test_month?.slice(0, 7) || ''} onChange={e => setForm(p => ({ ...p, test_month: e.target.value ? e.target.value + '-01' : null }))}/></label>
         </div>
-        <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form.test_send} onChange={e => setForm(p => ({ ...p, test_send: e.target.checked }))}/>{t('testSend')}</label>
+        <label className="technical-checkbox-row"><input type="checkbox" checked={form.test_send} onChange={e => setForm(p => ({ ...p, test_send: e.target.checked }))}/>{t('testSend')}</label>
         <p className="text-sm text-muted-foreground">{t('testHint')}</p>
       </section>
       <p className="text-sm text-muted-foreground">{t('blockHint')}</p>
-      <button type="submit" disabled={busy || !!error} className="rounded-design-control bg-primary px-4 py-2 text-primary-foreground font-semibold disabled:opacity-50">{t('save')}</button>
+      <button type="submit" disabled={busy || !!error} className="technical-action technical-action-primary"><Save className="w-4 h-4 shrink-0" aria-hidden="true"/>{t('save')}</button>
     </form>}
-    <section className="space-y-3">
-      <div className="flex justify-between items-center"><h4 className="font-bold">{t('history')}</h4><button type="button" className="text-sm border rounded-design-control px-3 py-1" onClick={() => void refresh(true)}>{t('refresh')}</button></div>
+    <section className="technical-form-group">
+      <div className="flex justify-between items-center"><h4 className="text-base font-semibold text-foreground">{t('history')}</h4><button type="button" className="technical-action technical-action-secondary" onClick={() => void refresh(true)}><RefreshCw className="w-4 h-4 shrink-0" aria-hidden="true"/>{t('refresh')}</button></div>
       {!runs.length && <p className="text-sm text-muted-foreground">{t('noRuns')}</p>}
-      {runs.map(run => <div key={run.id} className="rounded-design-control border border-border p-3 space-y-2">
+      {runs.map(run => <div key={run.id} className="technical-result-card">
         <div className="font-semibold text-sm">{run.kind === 'test' ? t('test') : t('monthly')} · {displayDate(run.scheduled_for)} · {run.service_month.slice(0,7)} · {stateLabel(run.status)}</div>
         {run.error && <p className="text-sm text-error">{run.error}</p>}
         {run.skipped.length > 0 && <div className="text-sm text-muted-foreground">{t('skipped', { count: run.skipped.length })}: {run.skipped.map(s => (s.name || s.student) + ' (' + (s.code === 'already_billed' ? t('alreadyBilled') : s.code === 'partial_start' ? t('partialStart') : s.code) + ')').join(', ')}</div>}

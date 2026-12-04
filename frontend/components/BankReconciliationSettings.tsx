@@ -1,5 +1,7 @@
 'use client'
 
+import { Save, RefreshCw, CheckCircle2 } from 'lucide-react'
+
 import { useEffect, useState, type FormEvent } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import api from '@/services/api'
@@ -12,8 +14,8 @@ type Setup = ReconciliationResults & {
     run_state:string; error:string; approval_requested:boolean
 }
 const endpoint = '/billing/reconciliation/bank/'
-const field = 'block w-full rounded-design-control border border-input px-3 py-2 bg-card disabled:bg-muted disabled:text-muted-foreground'
-const button = 'border rounded-design-control px-3 py-2 font-semibold text-sm disabled:opacity-50'
+const field = 'technical-field'
+const button = 'technical-action technical-action-secondary'
 const activeStates = ['queued','running','approval','approval_manual']
 
 export default function BankReconciliationSettings(){
@@ -83,28 +85,28 @@ export default function BankReconciliationSettings(){
     }
     const state=setup?.run_state||'idle'
     const status=activeStates.includes(state)||['success','error','idle'].includes(state)?state:'idle'
-    return <section className="border-t pt-6 space-y-4">
-        <h3 className="text-lg font-bold">{t('title')}</h3>
+    return <section className="border-t border-border pt-6 space-y-4">
+        <h3 className="text-base font-semibold text-foreground">{t('title')}</h3>
         <p className="text-sm text-secondary-foreground">{t('intro')}</p>
         {error&&<p role="alert" className="text-sm text-error">{error}</p>}
-        {!setup?<button type="button" className={button} onClick={load}>{t('load')}</button>:<form onSubmit={save} className="space-y-4">
-            <fieldset disabled={busy||running} className="grid gap-3 sm:grid-cols-2 disabled:opacity-75">
-                <label className="text-sm">{t('bank')}<input className={field} readOnly value={setup.bank_name}/></label>
-                <label className="text-sm">{t('bankCode')}<input className={field} readOnly value={setup.bank_code}/></label>
-                <label className="text-sm sm:col-span-2">{t('server')}<input className={field} readOnly value={setup.server_url}/></label>
-                <label className="text-sm">{t('protocol')}<input className={field} readOnly value={setup.protocol}/></label>
-                <label className="text-sm">{t('tanMethod')}<input className={field} readOnly value={setup.tan_method}/></label>
-                <label className="text-sm sm:col-span-2">{t('product')}<input className={field} type="password" maxLength={25} minLength={product?25:undefined} value={product} onChange={e=>{setProduct(e.target.value);markDirty()}} autoComplete="new-password" placeholder={setup.product_valid?t('secretSaved'):t('productPlaceholder')}/></label>
-                <label className="text-sm">{t('login')}<input className={field} maxLength={100} value={setup.login_name} autoComplete="off" onChange={e=>update('login_name',e.target.value)}/></label>
-                <label className="text-sm">{t('pin')}<input className={field} type="password" maxLength={100} value={pin} onChange={e=>{setPin(e.target.value);markDirty()}} placeholder={setup.pin_saved?t('secretSaved'):t('pinPlaceholder')} autoComplete="new-password"/></label>
-                <label className="text-sm">{t('iban')}<input className={field} maxLength={42} value={setup.iban} onChange={e=>update('iban',e.target.value)} placeholder="DE…"/></label>
-                <label className="text-sm">{t('tanMedium')}<input className={field} maxLength={100} value={setup.tan_medium} onChange={e=>update('tan_medium',e.target.value)} autoComplete="off" placeholder={t('tanMediumPlaceholder')}/></label>
-                <label className="text-sm">{t('from')}<input className={field} type="date" value={setup.import_from||''} onChange={e=>update('import_from',e.target.value)}/></label>
+        {!setup?<button type="button" className={button} onClick={load}>{t('load')}</button>:<form onSubmit={save} className="technical-form-group">
+            <fieldset disabled={busy||running} className="grid gap-4 sm:grid-cols-2 min-w-0 disabled:opacity-75">
+                <label className="technical-field-label">{t('bank')}<input className={field} readOnly value={setup.bank_name}/></label>
+                <label className="technical-field-label">{t('bankCode')}<input className={field} readOnly value={setup.bank_code}/></label>
+                <label className="technical-field-label sm:col-span-2">{t('server')}<input className={field} readOnly value={setup.server_url}/></label>
+                <label className="technical-field-label">{t('protocol')}<input className={field} readOnly value={setup.protocol}/></label>
+                <label className="technical-field-label">{t('tanMethod')}<input className={field} readOnly value={setup.tan_method}/></label>
+                <label className="technical-field-label sm:col-span-2">{t('product')}<input className={field} type="password" maxLength={25} minLength={product?25:undefined} value={product} onChange={e=>{setProduct(e.target.value);markDirty()}} autoComplete="new-password" placeholder={setup.product_valid?t('secretSaved'):t('productPlaceholder')}/></label>
+                <label className="technical-field-label">{t('login')}<input className={field} maxLength={100} value={setup.login_name} autoComplete="off" onChange={e=>update('login_name',e.target.value)}/></label>
+                <label className="technical-field-label">{t('pin')}<input className={field} type="password" maxLength={100} value={pin} onChange={e=>{setPin(e.target.value);markDirty()}} placeholder={setup.pin_saved?t('secretSaved'):t('pinPlaceholder')} autoComplete="new-password"/></label>
+                <label className="technical-field-label">{t('iban')}<input className={field} maxLength={42} value={setup.iban} onChange={e=>update('iban',e.target.value)} placeholder="DE…"/></label>
+                <label className="technical-field-label">{t('tanMedium')}<input className={field} maxLength={100} value={setup.tan_medium} onChange={e=>update('tan_medium',e.target.value)} autoComplete="off" placeholder={t('tanMediumPlaceholder')}/></label>
+                <label className="technical-field-label">{t('from')}<input className={field} type="date" value={setup.import_from||''} onChange={e=>update('import_from',e.target.value)}/></label>
             </fieldset>
             <div className="flex flex-wrap gap-2">
-                <button type="submit" disabled={busy||running} className={button}>{t('save')}</button>
-                <button type="button" disabled={busy||running||dirty||!setup.connection_available||!setup.import_from} onClick={()=>void action({action:'sync',from_date:setup.import_from})} className={button}>{t('sync')}</button>
-                {state==='approval_manual'&&<button type="button" disabled={busy||setup.approval_requested} onClick={()=>void action({action:'confirm_approval'})} className={button}>{t('confirmed')}</button>}
+                <button type="submit" disabled={busy||running} className="technical-action technical-action-primary"><Save className="w-4 h-4 shrink-0" aria-hidden="true"/>{t('save')}</button>
+                <button type="button" disabled={busy||running||dirty||!setup.connection_available||!setup.import_from} onClick={()=>void action({action:'sync',from_date:setup.import_from})} className={button}><RefreshCw className="w-4 h-4 shrink-0" aria-hidden="true"/>{t('sync')}</button>
+                {state==='approval_manual'&&<button type="button" disabled={busy||setup.approval_requested} onClick={()=>void action({action:'confirm_approval'})} className={button}><CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true"/>{t('confirmed')}</button>}
             </div>
             {dirty&&<p className="text-sm text-secondary-foreground">{t('saveFirst')}</p>}
             {saved&&<p role="status" className="text-sm text-success">{t('saved')}</p>}

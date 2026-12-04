@@ -1,5 +1,7 @@
 'use client'
 
+import { Save, RefreshCw } from 'lucide-react'
+
 import { useEffect, useState } from 'react'
 import api from '@/services/api'
 import BankReconciliationSettings from '@/components/BankReconciliationSettings'
@@ -8,8 +10,8 @@ import PaymentReconciliationResults, {type ReconciliationResults} from '@/compon
 
 type Data = ReconciliationResults & {client_id:string;secret_saved:boolean;import_from:string|null;automatic:boolean;last_success:string|null;error:string;aliases:Record<string,string>;alias_names:Record<string,string>}
 const endpoint = '/billing/reconciliation/'
-const field = 'w-full rounded-design-control border border-input px-3 py-2 bg-card'
-const button = 'border rounded-design-control px-3 py-2 font-semibold text-sm disabled:opacity-50'
+const field = 'technical-field'
+const button = 'technical-action technical-action-secondary'
 
 export default function PaymentReconciliationSettings(){
     const [data,setData]=useState<Data|null>(null)
@@ -42,27 +44,31 @@ export default function PaymentReconciliationSettings(){
         catch(e){failure(e)}finally{setBusy(false)}
     }
     return <div className="space-y-5">
-        <div role="tablist" className="flex flex-wrap gap-2 border-b pb-2">
-            <button type="button" role="tab" aria-selected={tab==='accounts'} className={button+(tab==='accounts'?' bg-primary text-primary-foreground':'')} onClick={()=>setTab('accounts')}>Bank- und PayPal-Einstellungen</button>
-            <button type="button" role="tab" aria-selected={tab==='rules'} className={button+(tab==='rules'?' bg-primary text-primary-foreground':'')} onClick={()=>setTab('rules')}>Abruf und Verbuchung</button>
+        <div role="tablist" className="workspace-filter-group flex-wrap w-fit max-w-full">
+            <button type="button" role="tab" aria-selected={tab==='accounts'} className="workspace-filter" onClick={()=>setTab('accounts')}>Bank- und PayPal-Einstellungen</button>
+            <button type="button" role="tab" aria-selected={tab==='rules'} className="workspace-filter" onClick={()=>setTab('rules')}>Abruf und Verbuchung</button>
         </div>
         {tab==='rules'&&<ReconciliationRulesSettings/>}
         <div role="tabpanel" hidden={tab!=='accounts'} className="space-y-5">
-        <h3 className="text-lg font-bold">PayPal – Zahlungsabgleich</h3>
+        <h3 className="text-base font-semibold text-foreground">PayPal – Zahlungsabgleich</h3>
         <p className="text-sm text-secondary-foreground">Nur lesender Abruf. Jeder erfolgreiche Abruf ersetzt die bisherige Liste. Manuelle Buchungen sind jederzeit möglich. Abgleich nach Namen, nicht nach Verwendungszweck.</p>
         {error&&<p role="alert" className="text-error text-sm">{error}</p>}
-        <div className="grid gap-3 sm:grid-cols-2">
-            <label className="text-sm">Client ID<input className={field} value={client} onChange={e=>setClient(e.target.value)} autoComplete="off"/></label>
-            <label className="text-sm">Client Secret<input className={field} type="password" value={secret} onChange={e=>setSecret(e.target.value)} placeholder={data?.secret_saved?'Gespeichert – leer lassen':'Secret eingeben'} autoComplete="new-password"/></label>
-            <label className="text-sm">Zahlungseingänge ab<input className={field} type="date" value={start} onChange={e=>setStart(e.target.value)}/></label>
+        <div className="technical-form-group">
+        <div className="grid gap-4 sm:grid-cols-2 min-w-0">
+            <label className="technical-field-label">Client ID<input className={field} value={client} onChange={e=>setClient(e.target.value)} autoComplete="off"/></label>
+            <label className="technical-field-label">Client Secret<input className={field} type="password" value={secret} onChange={e=>setSecret(e.target.value)} placeholder={data?.secret_saved?'Gespeichert – leer lassen':'Secret eingeben'} autoComplete="new-password"/></label>
+            <label className="technical-field-label">Zahlungseingänge ab<input className={field} type="date" value={start} onChange={e=>setStart(e.target.value)}/></label>
         </div>
-        <div className="flex flex-wrap gap-2"><button className={button} disabled={busy||!data} onClick={()=>void save()}>Speichern</button>
-            <button className={button} disabled={busy||!data?.secret_saved||!start} onClick={()=>void action({action:'sync',from_date:start})}>Jetzt abrufen</button></div>
+        <div className="flex flex-wrap gap-2"><button type="button" className="technical-action technical-action-primary" disabled={busy||!data} onClick={()=>void save()}><Save className="w-4 h-4 shrink-0" aria-hidden="true"/>Speichern</button>
+            <button type="button" className={button} disabled={busy||!data?.secret_saved||!start} onClick={()=>void action({action:'sync',from_date:start})}><RefreshCw className="w-4 h-4 shrink-0" aria-hidden="true"/>Jetzt abrufen</button></div>
         {data?.last_success&&<p className="text-sm">Letzter erfolgreicher Abruf: {new Date(data.last_success).toLocaleString('de-DE')}</p>}
         {data?.error&&<p className="text-error text-sm">{data.error}</p>}
+        </div>
         <PaymentReconciliationResults key={resultVersion} data={data} busy={busy} action={action}/>
-        <h4 className="font-bold">Gespeicherte Namenszuordnungen</h4>
-        {Object.entries(data?.aliases||{}).map(([name,target])=><div key={name} className="flex items-center justify-between text-sm gap-2"><span>{name} → {data?.alias_names?.[target]||target}</span><button className={button} disabled={busy} onClick={()=>void action({action:'remove_alias',name})}>Entfernen</button></div>)}
+        <section className="technical-form-group">
+        <h4 className="text-base font-semibold text-foreground">Gespeicherte Namenszuordnungen</h4>
+        {Object.entries(data?.aliases||{}).map(([name,target])=><div key={name} className="technical-result-card flex flex-wrap items-center justify-between text-sm gap-2"><span>{name} → {data?.alias_names?.[target]||target}</span><button className={button} disabled={busy} onClick={()=>void action({action:'remove_alias',name})}>Entfernen</button></div>)}
+        </section>
         <BankReconciliationSettings />
         </div>
     </div>

@@ -817,3 +817,41 @@ button {
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
 }
+
+
+/* Technical settings: common form presentation, matching SMTP and HA.
+   No changes to the shell, native date picker behavior or request logic. */
+@layer components {
+  .technical-form-group {
+    @apply min-w-0 rounded-design-control bg-muted p-4 space-y-4;
+  }
+  .technical-field-label {
+    @apply block min-w-0 space-y-1 text-xs font-medium text-secondary-foreground;
+  }
+  .technical-field {
+    @apply block w-full min-w-0 max-w-full box-border rounded-design-control border border-border bg-card px-3 py-2 text-sm text-card-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:opacity-60;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .technical-field:read-only:not(select) {
+    @apply text-secondary-foreground;
+  }
+  .technical-checkbox-row {
+    @apply flex items-center gap-2 rounded-design-control bg-card p-3 text-sm text-secondary-foreground;
+  }
+  .technical-checkbox-row input[type="checkbox"] {
+    @apply h-4 w-4 shrink-0 accent-primary;
+  }
+  .technical-action {
+    @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-design-control px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-50;
+  }
+  .technical-action-primary {
+    @apply bg-primary text-primary-foreground hover:bg-primary-hover;
+  }
+  .technical-action-secondary {
+    @apply bg-information-soft text-information hover:bg-accent;
+  }
+  .technical-result-card {
+    @apply min-w-0 rounded-design-control border border-border bg-card p-3 space-y-2;
+  }
+}
