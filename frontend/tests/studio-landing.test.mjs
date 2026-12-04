@@ -40,3 +40,16 @@ test('all hero corners share the same inset and logo can be replaced independent
     assert.doesNotMatch(studio, /uploadData\.append\('logo',/)
     for (const language of ['de', 'en']) assert.ok(JSON.parse(read('messages/' + language + '.json')).Studios.changeHeroLogo)
 })
+
+test('studio actions sit outside the hero and use standard buttons and the panel inset', () => {
+    const studio = read('app/dashboard/studios/page.tsx')
+    const actions = studio.slice(studio.indexOf('{/* Studio actions outside the hero'), studio.indexOf('{/* All organizational information'))
+    assert.ok(actions.includes("paddingInline: '24px'"))
+    assert.match(actions, /justify-end/)
+    assert.equal((actions.match(/variant="outline"/g) || []).length, 2)
+    assert.ok(actions.includes("t('changeHeroLogo')"))
+    assert.ok(actions.includes("t('configureStudio')"))
+    assert.doesNotMatch(studio.slice(0, studio.indexOf('{/* Studio actions outside the hero')), /t\('changeHeroLogo'\)|t\('configureStudio'\)/)
+    assert.equal(JSON.parse(read('messages/de.json')).Studios.lessonDefault, 'Unterrichtsdauer')
+    assert.equal(JSON.parse(read('messages/en.json')).Studios.lessonDefault, 'Lesson Duration')
+})

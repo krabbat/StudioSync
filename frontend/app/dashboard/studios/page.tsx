@@ -29,7 +29,6 @@ export default function StudiosPage() {
     const activeStudio = studios && studios.length > 0 ? studios[0] : null
     const isMusart = /^musart\b/i.test(activeStudio?.name || '')
     const heroLogo = activeStudio?.settings?.hero_logo_url || (isMusart ? '/branding/musart-logo-dark.svg' : activeStudio?.logo || activeStudio?.settings?.logo_url)
-    const heroActionClass = 'bg-card/20 hover:bg-accent/30 text-white border border-white/40 backdrop-blur-md gap-2 px-6 py-6 rounded-design-group transition-all font-bold shadow-design-raised whitespace-nowrap shrink-0'
 
     // --- Creation Modal State ---
     const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -442,34 +441,34 @@ export default function StudiosPage() {
                             <Camera className="w-5 h-5" />
                         </button>
                     </div>
-                    <div className="flex flex-wrap md:flex-nowrap items-end justify-between gap-4">
-                        <div className="min-w-0 flex-1 text-white">
-                            <h1 className="workspace-title !text-white break-words">{activeStudio.name}</h1>
-                            <div className="flex flex-col gap-1 mt-1">
-                                <p className="font-medium text-white/90 flex items-center gap-2 text-sm md:text-base drop-shadow">
-                                    <MapPin className="w-4 h-4 shrink-0" />
-                                    {[activeStudio.city, activeStudio.state, activeStudio.country].filter(Boolean).join(', ')}
+                    <div className="min-w-0 text-white">
+                        <h1 className="workspace-title !text-white break-words">{activeStudio.name}</h1>
+                        <div className="flex flex-col gap-1 mt-1">
+                            <p className="font-medium text-white/90 flex items-center gap-2 text-sm md:text-base drop-shadow">
+                                <MapPin className="w-4 h-4 shrink-0" />
+                                {[activeStudio.city, activeStudio.state, activeStudio.country].filter(Boolean).join(', ')}
+                            </p>
+                            {activeStudio.settings?.studio_description && (
+                                <p className="text-white/80 text-xs md:text-sm line-clamp-2 max-w-2xl drop-shadow">
+                                    {activeStudio.settings.studio_description}
                                 </p>
-                                {activeStudio.settings?.studio_description && (
-                                    <p className="text-white/80 text-xs md:text-sm line-clamp-2 max-w-2xl drop-shadow">
-                                        {activeStudio.settings.studio_description}
-                                    </p>
-                                )}
-                            </div>
-                        </div>
-                        <div className="flex flex-wrap items-end justify-end gap-2 ml-auto">
-                            {canChangeLogo && <Button type="button" onClick={() => logoInputRef.current?.click()} disabled={logoUploading}
-                                className={heroActionClass}>
-                                {logoUploading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Camera className="w-5 h-5" />}
-                                {t('changeHeroLogo')}
-                            </Button>}
-                            <Button onClick={() => router.push('/dashboard/settings')} className={heroActionClass}>
-                                <Settings className="w-5 h-5" />
-                                {t('configureStudio')}
-                            </Button>
+                            )}
                         </div>
                     </div>
                 </div>
+            </div>
+
+            {/* Studio actions outside the hero, aligned with the organizational panel inset. */}
+            <div className="flex flex-wrap items-center justify-end gap-2 -my-4 shrink-0" style={{ paddingInline: '24px' }}>
+                {canChangeLogo && <Button type="button" variant="outline" onClick={() => logoInputRef.current?.click()} disabled={logoUploading}
+                    className="gap-2">
+                    {logoUploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Camera className="w-4 h-4" />}
+                    {t('changeHeroLogo')}
+                </Button>}
+                <Button type="button" variant="outline" onClick={() => router.push('/dashboard/settings')} className="gap-2">
+                    <Settings className="w-4 h-4" />
+                    {t('configureStudio')}
+                </Button>
             </div>
 
             {/* All organizational information in one full-width, three-column panel. */}
