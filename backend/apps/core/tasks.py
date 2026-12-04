@@ -177,6 +177,14 @@ def send_email_async(subject, to_email, template_name, context, from_email=None,
     """
     Background task to send emails asynchronously using HTML templates.
     """
+    from apps.core.email_policy import is_placeholder_address
+
+    # Also suppress jobs queued by older versions before deployment.
+    if template_name in ("emails/lesson_scheduled.html", "emails/lesson_reminder.html", "emails/lesson_cancelled.html"):
+        return False
+    if is_placeholder_address(to_email):
+        logger.info("Skipped email to internal placeholder address")
+        return False
     try:
         email_settings = get_email_settings()
 
@@ -221,7 +229,8 @@ def send_email_async(subject, to_email, template_name, context, from_email=None,
             connection=connection,
         )
         email.attach_alternative(html_content, "text/html")
-        email.send()
+        if email.send() != 1:
+            return False
 
         logger.info(f"✅ Email sent to {to_email} (Template: {template_name})")
         return True
@@ -232,7 +241,7 @@ def send_email_async(subject, to_email, template_name, context, from_email=None,
 
 def check_upcoming_lessons():
     """
-    Periodic task to check for upcoming lessons and send reminders.
+    Periodic task for in-app reminders only; never send routine lesson email.
     Runs hourly. Checks for lessons starting between 23 and 25 hours from now.
     """
     from datetime import timedelta
@@ -240,7 +249,6 @@ def check_upcoming_lessons():
     from django.utils import timezone
 
     from apps.lessons.models import Lesson
-    from apps.lessons.lesson_email import lesson_email_content
     from apps.notifications.models import Notification
 
     now = timezone.now()
@@ -256,7 +264,7 @@ def check_upcoming_lessons():
         f"Checking for lesson reminders. Found {upcoming_lessons.count()} lessons in window."
     )
 
-    reminders_sent = 0
+    notifications_created = 0
 
     for lesson in upcoming_lessons:
         if not lesson.student_id:
@@ -280,21 +288,11 @@ def check_upcoming_lessons():
                         title="Upcoming Lesson Reminder",
                         message=f'Your {lesson.student.instrument} lesson is coming up on {lesson.scheduled_start.isoformat()}',
                         link=f"/dashboard/lessons/{lesson.id}",
+                        related_lesson_id=lesson.id,
                     )
+                    notifications_created += 1
 
-                # Send Email (respecting prefs)
-                if user.wants_notification("lesson_reminder", "email"):
-                    subject, context = lesson_email_content(lesson, user, reminder=True)
-
-                    async_task(
-                        send_email_async,
-                        subject,
-                        user.email,
-                        "emails/lesson_reminder.html",
-                        context,
-                    )
-                    reminders_sent += 1
             except Exception as e:
                 logger.error(f"Failed to send reminder for lesson {lesson.id}: {e}")
 
-    return f"Sent {reminders_sent} reminders"
+    return f"Created {notifications_created} in-app reminders"

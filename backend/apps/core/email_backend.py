@@ -1,6 +1,7 @@
 from django.core.mail.backends.smtp import EmailBackend
 
 from apps.core.models import User
+from apps.core.email_policy import is_placeholder_address
 
 
 class ParameterizedEmailBackend(EmailBackend):
@@ -9,6 +10,15 @@ class ParameterizedEmailBackend(EmailBackend):
     stored in the database (via the main Admin user's preferences) rather than
     settings.py.
     """
+
+    def send_messages(self, email_messages):
+        # Fail explicitly rather than report success for a dropped recipient.
+        messages = list(email_messages or [])
+        if any(is_placeholder_address(address) for message in messages for address in message.recipients()):
+            if self.fail_silently:
+                return 0
+            raise ValueError("Internal placeholder email address")
+        return super().send_messages(messages)
 
     def __init__(
         self,
