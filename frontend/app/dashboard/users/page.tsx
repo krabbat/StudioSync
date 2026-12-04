@@ -297,7 +297,7 @@ export default function UsersPage() {
                         placeholder={t('searchDirectory')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-12 pr-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all"
+                        className="technical-field pl-12 pr-4"
                     />
                 </div>
                 <div className="flex p-1 bg-muted rounded-design-group border border-border overflow-x-auto w-full md:w-auto no-scrollbar">

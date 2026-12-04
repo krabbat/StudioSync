@@ -270,7 +270,7 @@ export default function InstructorsPage() {
                         placeholder={tr('searchFacultyIdentityInstrumentOrExpertise')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-12 pr-4 py-3.5 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all"
+                        className="technical-field pl-12 pr-4"
                     />
                 </div>
                 <Button
