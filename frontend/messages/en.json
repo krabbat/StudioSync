@@ -1905,6 +1905,7 @@
     "postalCode": "Postal Code",
     "isoUS": "ISO (US)",
     "changeCoverImage": "Change Cover Image",
+    "changeHeroLogo": "Change logo",
     "clickToUploadStudioLogo": "Click to upload studio logo",
     "msgUploadingCoverImage": "Uploading cover image...",
     "msgCoverImageUpdated": "Cover image updated!",

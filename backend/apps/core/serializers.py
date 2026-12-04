@@ -1,4 +1,6 @@
 from rest_framework import serializers
+from uuid import uuid4
+from .validators import validate_image
 from apps.core.design_preferences import validate_design_preferences
 from apps.core.international_email import InternationalEmailField
 
@@ -444,6 +446,7 @@ class StudioSerializer(serializers.ModelSerializer):
 
     cover_image = serializers.ImageField(required=False, allow_null=True)
     logo = serializers.ImageField(required=False, allow_null=True)
+    hero_logo = serializers.ImageField(required=False, write_only=True, validators=[validate_image])
 
     class Meta:
         model = Studio
@@ -464,6 +467,7 @@ class StudioSerializer(serializers.ModelSerializer):
             "settings",
             "cover_image",
             "logo",
+            "hero_logo",
         ]
         read_only_fields = ["id", "owner", "subdomain"]
 
@@ -492,7 +496,16 @@ class StudioSerializer(serializers.ModelSerializer):
 
         return super().to_internal_value(data)
 
+    def validate_hero_logo(self, image):
+        if self.instance is None:
+            raise serializers.ValidationError("Create the studio before uploading its header logo.")
+        if getattr(image.image, "format", None) not in ("PNG", "JPEG", "GIF", "WEBP"):
+            raise serializers.ValidationError("Unsupported image format.")
+        return image
+
     def update(self, instance, validated_data):
+        # Independent header image; never replace the existing studio logo or app icon.
+        hero_logo = validated_data.pop("hero_logo", None)
         # Merge settings instead of overwriting
         settings_data = validated_data.pop("settings", None)
         if settings_data:
@@ -515,7 +528,15 @@ class StudioSerializer(serializers.ModelSerializer):
             else:
                 instance.settings.pop('logo_url', None)
         
-        if settings_data or 'cover_image' in validated_data or 'logo' in validated_data:
+        if hero_logo:
+            extension = {"PNG": "png", "JPEG": "jpg", "GIF": "gif", "WEBP": "webp"}[hero_logo.image.format]
+            hero_logo.seek(0)
+            storage = instance.logo.storage
+            name = storage.save(f"studio_logos/hero_{uuid4().hex}.{extension}", hero_logo)
+            instance.settings = instance.settings or {}
+            instance.settings["hero_logo_url"] = storage.url(name)
+
+        if settings_data or hero_logo or 'cover_image' in validated_data or 'logo' in validated_data:
             instance.save()
             
         return instance
@@ -539,7 +560,7 @@ class StudioSerializer(serializers.ModelSerializer):
             settings_data = ret.get("settings") or {}
             ret["settings"] = {
                 key: settings_data[key] for key in (
-                    "studio_description", "cover_image", "logo_url", "default_lesson_duration",
+                    "studio_description", "cover_image", "logo_url", "hero_logo_url", "default_lesson_duration",
                     "business_start_hour", "business_end_hour", "cancellation_notice_period",
                 ) if key in settings_data
             }

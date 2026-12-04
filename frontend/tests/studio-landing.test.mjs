@@ -29,3 +29,14 @@ test('studio uses the original artwork and has no financial summary', () => {
     assert.ok(original)
     assert.equal(dark, original)
 })
+
+test('all hero corners share the same inset and logo can be replaced independently', () => {
+    const studio = read('app/dashboard/studios/page.tsx')
+    assert.match(studio, /style=\{\{ inset: '24px' \}\}/)
+    assert.match(studio, /settings\?\.hero_logo_url/)
+    assert.match(studio, /uploadData\.append\('hero_logo'/)
+    assert.match(studio, /t\('changeHeroLogo'\)/)
+    assert.match(studio, /min-h-full/)
+    assert.doesNotMatch(studio, /uploadData\.append\('logo',/)
+    for (const language of ['de', 'en']) assert.ok(JSON.parse(read('messages/' + language + '.json')).Studios.changeHeroLogo)
+})

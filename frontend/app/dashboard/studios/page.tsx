@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl'
 import { useState, useRef } from 'react'
 import { useStudios } from '@/hooks/useDashboardData'
+import { useUser } from '@/contexts/UserContext'
 import {
     Loader2, Plus, Building2, MapPin, Globe, Phone, Mail, Settings,
     Sparkles, Clock, DollarSign, Camera
@@ -18,12 +19,17 @@ export default function StudiosPage() {
   const t = useTranslations('Studios')
     const { studios, loading: studiosLoading, refetch } = useStudios()
     const router = useRouter()
+    const { currentUser } = useUser()
+    const canChangeLogo = currentUser?.role === 'admin'
+    const [logoUploading, setLogoUploading] = useState(false)
     const fileInputRef = useRef<HTMLInputElement>(null)
     const logoInputRef = useRef<HTMLInputElement>(null)
 
     const [lastUpdated, setLastUpdated] = useState(Date.now())
     const activeStudio = studios && studios.length > 0 ? studios[0] : null
     const isMusart = /^musart\b/i.test(activeStudio?.name || '')
+    const heroLogo = activeStudio?.settings?.hero_logo_url || (isMusart ? '/branding/musart-logo-dark.svg' : activeStudio?.logo || activeStudio?.settings?.logo_url)
+    const heroActionClass = 'bg-card/20 hover:bg-accent/30 text-white border border-white/40 backdrop-blur-md gap-2 px-6 py-6 rounded-design-group transition-all font-bold shadow-design-raised whitespace-nowrap shrink-0'
 
     // --- Creation Modal State ---
     const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -64,23 +70,52 @@ export default function StudiosPage() {
         }
     }
 
+    // SVG is decoded as an image, never inserted into the page DOM or served as active XML.
+    const prepareHeroLogo = async (file: File): Promise<File> => {
+        if (file.size > 5 * 1024 * 1024) throw new Error('Logo too large')
+        if (file.type !== 'image/svg+xml' && !/\.svg$/i.test(file.name)) return file
+        const url = URL.createObjectURL(file)
+        try {
+            const image = new Image()
+            await new Promise<void>((resolve, reject) => {
+                image.onload = () => resolve()
+                image.onerror = () => reject(new Error('Invalid SVG'))
+                image.src = url
+            })
+            if (!image.naturalWidth || !image.naturalHeight) throw new Error('Invalid logo dimensions')
+            const scale = 2000 / Math.max(image.naturalWidth, image.naturalHeight)
+            const canvas = document.createElement('canvas')
+            canvas.width = Math.max(1, Math.round(image.naturalWidth * scale))
+            canvas.height = Math.max(1, Math.round(image.naturalHeight * scale))
+            const context = canvas.getContext('2d')
+            if (!context) throw new Error('Canvas unavailable')
+            context.drawImage(image, 0, 0, canvas.width, canvas.height)
+            const blob = await new Promise<Blob>((resolve, reject) =>
+                canvas.toBlob(value => value ? resolve(value) : reject(new Error('Invalid logo')), 'image/png'))
+            return new File([blob], 'header-logo.png', { type: 'image/png' })
+        } finally {
+            URL.revokeObjectURL(url)
+        }
+    }
+
     const handleLogoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
         const file = e.target.files?.[0]
-        if (!file || !activeStudio) return
-
-        const uploadData = new FormData()
-        uploadData.append('logo', file)
-
+        e.target.value = ''
+        if (!file || !activeStudio || !canChangeLogo || logoUploading) return
+        setLogoUploading(true)
         const toastId = toast.loading(t('msgUploadingLogo'))
-
         try {
+            const uploadData = new FormData()
+            uploadData.append('hero_logo', await prepareHeroLogo(file))
             await api.patch('/core/studios/current/', uploadData)
-            toast.success(t('msgStudioLogoUpdated'), { id: toastId })
             setLastUpdated(Date.now())
-            refetch()
-        } catch (error: any) {
-            console.error('Logo upload failed:', error)
+            await refetch()
+            toast.success(t('msgStudioLogoUpdated'), { id: toastId })
+        } catch (error) {
+            console.error('Header logo upload failed:', error)
             toast.error(t('msgFailedToUploadLogo'), { id: toastId })
+        } finally {
+            setLogoUploading(false)
         }
     }
 
@@ -359,9 +394,9 @@ export default function StudiosPage() {
 
     // Case 2: Studio Exists -> Simple Details View
     return (
-        <div className="max-w-[1600px] mx-auto px-6 py-8 animate-in fade-in slide-in-from-bottom-4 duration-700 space-y-8">
+        <div className="max-w-[1600px] w-full min-h-full mx-auto flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-4 duration-700" style={{ padding: '32px 24px' }}>
             {/* Hero Section */}
-            <div className="relative w-full h-64 md:h-80 rounded-[2.5rem] overflow-hidden group shadow-design-raised">
+            <div className="relative w-full h-64 md:h-80 shrink-0 rounded-[2.5rem] overflow-hidden group shadow-design-raised">
                 {/* File Inputs */}
                 <input
                     type="file"
@@ -374,18 +409,9 @@ export default function StudiosPage() {
                     type="file"
                     ref={logoInputRef}
                     className="hidden"
-                    accept="image/*"
+                    accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,.svg"
                     onChange={handleLogoUpload}
                 />
-
-                {/* Upload Button */}
-                <button
-                    onClick={() => fileInputRef.current?.click()}
-                    className="absolute top-8 right-8 md:top-12 md:right-12 z-20 bg-black/30 hover:bg-black/50 text-white p-3 rounded-full backdrop-blur-md transition-all"
-                    title={t('changeCoverImage')}
-                >
-                    <Camera className="w-5 h-5" />
-                </button>
 
                 {/* Background Image / Gradient */}
                 <div
@@ -401,49 +427,53 @@ export default function StudiosPage() {
                 />
                 <div className="absolute inset-0 bg-black/30 group-hover:bg-black/20 transition-colors duration-500" />
 
-                {/* Same inset on all four corners; preserve the hero's existing height. */}
-                <div className="absolute top-8 left-8 md:top-12 md:left-12 z-10 w-48 sm:w-64 md:w-72 max-w-[65%]">
-                    {isMusart ? (
-                        <img src="/branding/musart-logo-dark.svg" alt="MUSart – Musikunterricht Sartori" className="w-full h-auto object-contain" />
-                    ) : (
-                        <button type="button" onClick={() => logoInputRef.current?.click()} title={t('clickToUploadStudioLogo')}
-                            className="relative block w-full max-h-24 text-white text-left">
-                            {(activeStudio.logo || activeStudio.settings?.logo_url) ? (
-                                <img src={`${activeStudio.logo || activeStudio.settings.logo_url}${(activeStudio.logo || activeStudio.settings.logo_url).includes('?') ? '&' : '?'}t=${lastUpdated}`}
-                                    alt={activeStudio.name} className="max-w-full max-h-24 object-contain object-left" />
-                            ) : <Building2 className="w-12 h-12" />}
+                {/* A single 24px inset defines all four corner alignments. */}
+                <div className="absolute z-10 flex flex-col justify-between" style={{ inset: '24px' }}>
+                    <div className="flex items-start justify-between gap-4">
+                        <div className="w-48 sm:w-64 md:w-72 max-w-[65%]">
+                            {heroLogo ? (
+                                <img src={heroLogo.startsWith('/branding/') ? heroLogo : `${heroLogo}${heroLogo.includes('?') ? '&' : '?'}t=${lastUpdated}`}
+                                    alt={activeStudio.name} className="block max-w-full max-h-24 w-auto h-auto object-contain object-left" />
+                            ) : <Building2 className="w-12 h-12 text-white" />}
+                        </div>
+                        <button type="button" onClick={() => fileInputRef.current?.click()}
+                            className="shrink-0 bg-black/30 hover:bg-black/50 text-white p-3 rounded-full backdrop-blur-md transition-all"
+                            title={t('changeCoverImage')} aria-label={t('changeCoverImage')}>
+                            <Camera className="w-5 h-5" />
                         </button>
-                    )}
-                </div>
-
-                <div className="absolute bottom-0 left-0 p-8 md:p-12 w-full flex flex-wrap md:flex-nowrap items-end justify-between gap-4">
-                    <div className="min-w-0 flex-1 text-white">
-                        <h1 className="workspace-title !text-white break-words">{activeStudio.name}</h1>
-                        <div className="flex flex-col gap-1 mt-1">
-                            <p className="font-medium text-white/90 flex items-center gap-2 text-sm md:text-base drop-shadow">
-                                <MapPin className="w-4 h-4 shrink-0" />
-                                {[activeStudio.city, activeStudio.state, activeStudio.country].filter(Boolean).join(', ')}
-                            </p>
-                            {activeStudio.settings?.studio_description && (
-                                <p className="text-white/80 text-xs md:text-sm line-clamp-2 max-w-2xl drop-shadow">
-                                    {activeStudio.settings.studio_description}
+                    </div>
+                    <div className="flex flex-wrap md:flex-nowrap items-end justify-between gap-4">
+                        <div className="min-w-0 flex-1 text-white">
+                            <h1 className="workspace-title !text-white break-words">{activeStudio.name}</h1>
+                            <div className="flex flex-col gap-1 mt-1">
+                                <p className="font-medium text-white/90 flex items-center gap-2 text-sm md:text-base drop-shadow">
+                                    <MapPin className="w-4 h-4 shrink-0" />
+                                    {[activeStudio.city, activeStudio.state, activeStudio.country].filter(Boolean).join(', ')}
                                 </p>
-                            )}
+                                {activeStudio.settings?.studio_description && (
+                                    <p className="text-white/80 text-xs md:text-sm line-clamp-2 max-w-2xl drop-shadow">
+                                        {activeStudio.settings.studio_description}
+                                    </p>
+                                )}
+                            </div>
+                        </div>
+                        <div className="flex flex-wrap items-end justify-end gap-2 ml-auto">
+                            {canChangeLogo && <Button type="button" onClick={() => logoInputRef.current?.click()} disabled={logoUploading}
+                                className={heroActionClass}>
+                                {logoUploading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Camera className="w-5 h-5" />}
+                                {t('changeHeroLogo')}
+                            </Button>}
+                            <Button onClick={() => router.push('/dashboard/settings')} className={heroActionClass}>
+                                <Settings className="w-5 h-5" />
+                                {t('configureStudio')}
+                            </Button>
                         </div>
                     </div>
-
-                    <Button
-                        onClick={() => router.push('/dashboard/settings')}
-                        className="bg-card/20 hover:bg-accent/30 text-white border border-white/40 backdrop-blur-md gap-2 px-6 py-6 rounded-design-group transition-all font-bold shadow-design-raised whitespace-nowrap shrink-0"
-                    >
-                        <Settings className="w-5 h-5" />
-                        {t('configureStudio')}
-                    </Button>
                 </div>
             </div>
 
             {/* All organizational information in one full-width, three-column panel. */}
-            <section className="bg-card rounded-design-panel border border-border p-6 shadow-design">
+            <section className="bg-card rounded-design-panel border border-border flex flex-1 flex-col shadow-design" style={{ padding: '24px' }}>
                 <div className="flex items-center gap-3 border-b border-border pb-4 mb-5">
                     <div className="w-10 h-10 bg-information-soft rounded-design-group flex items-center justify-center text-information">
                         <Globe className="w-5 h-5" />
@@ -453,7 +483,7 @@ export default function StudiosPage() {
                         <p className="text-xs text-muted-foreground font-bold uppercase tracking-wider">{t('contactLocation')}</p>
                     </div>
                 </div>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1 content-center">
                     <div className="min-w-0 md:pr-5 md:border-r border-border">
                         <div className="space-y-2">
                                     <span className="flex items-center gap-2 text-[10px] font-black text-muted-foreground uppercase tracking-widest">

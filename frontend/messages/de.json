@@ -1905,6 +1905,7 @@
     "postalCode": "Postleitzahl",
     "isoUS": "Ländercode (ISO)",
     "changeCoverImage": "Titelbild ändern",
+    "changeHeroLogo": "Logo ändern",
     "clickToUploadStudioLogo": "Klicken, um das Studio-Logo hochzuladen",
     "msgUploadingCoverImage": "Titelbild wird hochgeladen…",
     "msgCoverImageUpdated": "Titelbild aktualisiert",
