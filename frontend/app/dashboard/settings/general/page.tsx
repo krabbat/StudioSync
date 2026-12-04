@@ -986,13 +986,13 @@ function GeneralSettingsContents() {
 
                     {/* Communication Tab */}
                     {activeTab === 'communication' && (
-                        <div className="max-w-2xl">
+                        <div className="min-w-0 space-y-4">
                             <h2 className="text-lg font-semibold text-foreground mb-6">{t('communicationSettings')}</h2>
                             <div className="space-y-6">
                                 {currentUser?.role === 'admin' && currentUser.studio && (
-                                    <section className="workspace-panel workspace-inset space-y-3">
+                                    <section className="technical-form-group">
                                         <h3 className="text-sm font-semibold text-foreground">{t('shiftMailStudioTitle')}</h3>
-                                        <label className="flex items-start justify-between gap-4 p-3 bg-muted rounded-design-control cursor-pointer">
+                                        <label className="technical-checkbox-row justify-between cursor-pointer">
                                             <div>
                                                 <span className="text-sm text-secondary-foreground block">{t('shiftMailEnabled')}</span>
                                                 <span className="text-xs text-muted-foreground">{t('shiftMailDescription')}</span>
@@ -1001,21 +1001,21 @@ function GeneralSettingsContents() {
                                                 onChange={e => setShiftMailEnabled(e.target.checked)} />
                                         </label>
                                         <button type="button" disabled={shiftMailSaving} onClick={saveShiftMailSetting}
-                                            className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-design-control disabled:opacity-50">
+                                            className="technical-action technical-action-primary">
                                             {shiftMailSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
                                             {t('saveChanges')}
                                         </button>
                                     </section>
                                 )}
-                                <div>
-                                    <h3 className="text-sm font-semibold text-foreground mb-3">{t('emailNotifications')}</h3>
+                                <div className="technical-form-group">
+                                    <h3 className="text-base font-semibold text-foreground">{t('emailNotifications')}</h3>
                                     <div className="space-y-2">
                                         {[
                                             { key: 'email_lessons', label: t('commLessonChanges') },
                                             { key: 'email_messages', label: t('commNewMessages') },
                                             { key: 'email_payments', label: t('commPaymentMessages') }
                                         ].map(item => (
-                                            <label key={item.key} className="flex items-center justify-between p-3 bg-muted rounded-design-control cursor-pointer hover:bg-accent transition-colors">
+                                            <label key={item.key} className="technical-checkbox-row justify-between cursor-pointer hover:bg-accent">
                                                 <span className="text-sm text-secondary-foreground">{item.label}</span>
                                                 <input type="checkbox" checked={commSettings[item.key as keyof typeof commSettings] as boolean} onChange={e => setCommSettings({ ...commSettings, [item.key]: e.target.checked })} className="w-4 h-4 text-primary-text rounded focus:ring-primary" />
                                             </label>
@@ -1023,9 +1023,9 @@ function GeneralSettingsContents() {
                                     </div>
                                 </div>
 
-                                <div>
-                                    <h3 className="text-sm font-semibold text-foreground mb-3">{t('automation')}</h3>
-                                    <label className="flex items-start justify-between p-3 bg-muted rounded-design-control cursor-pointer hover:bg-accent transition-colors">
+                                <div className="technical-form-group">
+                                    <h3 className="text-base font-semibold text-foreground">{t('automation')}</h3>
+                                    <label className="technical-checkbox-row justify-between cursor-pointer hover:bg-accent">
                                         <div className="flex-1 pr-4">
                                             <span className="text-sm text-secondary-foreground block">{t('autoConfirmLessonRequests')}</span>
                                             <span className="text-xs text-muted-foreground">{t('automaticallyAcceptLessonRequestsFromExistingStudents')}</span>
@@ -1035,7 +1035,7 @@ function GeneralSettingsContents() {
                                 </div>
 
                                 <div className="pt-4 border-t border-border">
-                                    <button onClick={() => handleSaveSettings('Communication', commSettings)} disabled={loading} className="flex items-center gap-2 px-6 py-2 bg-primary text-primary-foreground rounded-design-control hover:bg-primary-hover transition-colors font-medium disabled:opacity-50">
+                                    <button onClick={() => handleSaveSettings('Communication', commSettings)} disabled={loading} className="technical-action technical-action-primary">
                                         {loading ? <><Loader2 className="w-4 h-4 animate-spin" />{t('saving')}</> : <><Save className="w-4 h-4" />{t('saveChanges')}</>}
                                     </button>
                                 </div>
@@ -1047,7 +1047,7 @@ function GeneralSettingsContents() {
 
                     {/* Technical Tab (Admin only) */}
                     {activeTab === 'technical' && currentUser?.role === 'admin' && (
-                        <div className="max-w-3xl">
+                        <div className="min-w-0 space-y-4">
                             <h2 className="text-lg font-semibold text-foreground mb-6">{t('serverTechnicalSettings')}</h2>
                             <div className="flex flex-wrap gap-1 border-b border-border mb-6" role="tablist" aria-label="Technik">
                                 {([{ id: 'mail', label: 'Mail-Server' }, { id: 'caldav', label: 'CalDAV Kalender' }, { id: 'ha', label: 'Home Assistant API' }, { id: 'billing', label: billingT('tab') }, { id: 'payments', label: 'Zahlungsabgleich' }] as const).map(tab => (
@@ -1108,7 +1108,7 @@ function GeneralSettingsContents() {
                                             </div>
                                             <div>
                                                 <label className="block text-xs font-medium text-secondary-foreground mb-1">{t('detailFromName')}</label>
-                                                <input type="text" value={currentUser?.studio?.name ?? ''} readOnly title="Wird unter Einstellungen → Studio festgelegt" className="w-full px-3 py-2 text-sm border border-border rounded-design-control bg-muted text-secondary-foreground" />
+                                                <input type="text" value={currentUser?.studio?.name ?? ''} readOnly title="Wird unter Einstellungen → Studio festgelegt" className="technical-field" />
                                             </div>
                                         </div>
                                         <label className="flex items-center justify-between p-3 bg-card rounded-design-control">
@@ -1220,14 +1220,14 @@ function GeneralSettingsContents() {
 
                     {/* Maintenance Tab (Admin only) */}
                     {activeTab === 'maintenance' && currentUser?.role === 'admin' && (
-                        <div className="max-w-3xl">
+                        <div className="min-w-0 space-y-4">
                             <h2 className="text-lg font-semibold text-foreground mb-6">{t('detailSystemMaintenanceMigration')}</h2>
                             <div className="space-y-8">
-                                <div className="p-6 bg-information-soft rounded-design-group border border-information/30">
+                                <div className="technical-form-group border border-information/30">
                                     <div className="flex items-start gap-4">
                                         <div className="p-3 bg-information-soft rounded-design-control text-information"><Server className="w-6 h-6" /></div>
                                         <div className="flex-1">
-                                            <h3 className="text-lg font-bold text-information mb-1">Verschlüsselte Datensicherung</h3>
+                                            <h3 className="text-base font-semibold text-foreground mb-1">Verschlüsselte Datensicherung</h3>
                                             <p className="text-sm text-information">Datensicherung und Wiederherstellung erfolgen aus Sicherheitsgründen ausschließlich über den administrativen Serverzugang. Die Sicherung enthält die Datenbank, Dateien und Serverkonfiguration. Der bisherige unverschlüsselte ZIP-Export ist deaktiviert.</p>
                                         </div>
                                     </div>

@@ -155,26 +155,26 @@ export default function APIKeysPage() {
             {/* Create form */}
             <div className="mb-6">
                 {showForm ? (
-                    <form onSubmit={createKey} className="flex gap-2">
+                    <form onSubmit={createKey} className="technical-form-group flex flex-wrap gap-2 !space-y-0">
                         <input
                             autoFocus
                             type="text"
                             placeholder={t('keyNameEG317booking')}
                             value={newName}
                             onChange={e => setNewName(e.target.value)}
-                            className="flex-1 border rounded-design-control px-3 py-2 text-sm bg-background focus:outline-none focus:ring-2 focus:ring-primary"
+                            className="technical-field flex-1"
                         />
                         <button
                             type="submit"
                             disabled={creating || !newName.trim()}
-                            className="px-4 py-2 bg-primary text-primary-foreground rounded-design-control text-sm font-medium disabled:opacity-50 hover:opacity-90 transition-opacity"
+                            className="technical-action technical-action-primary"
                         >
                             {creating ? 'Generating…' : 'Generate'}
                         </button>
                         <button
                             type="button"
                             onClick={() => { setShowForm(false); setNewName(''); }}
-                            className="px-4 py-2 border rounded-design-control text-sm hover:bg-secondary transition-colors"
+                            className="technical-action technical-action-secondary"
                         >
                             {t('cancel')}
                         </button>
@@ -182,7 +182,7 @@ export default function APIKeysPage() {
                 ) : (
                     <button
                         onClick={() => setShowForm(true)}
-                        className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-design-control text-sm font-medium hover:opacity-90 transition-opacity"
+                        className="technical-action technical-action-primary"
                     >
                         <Plus className="h-4 w-4" />
                         {t('newAPIKey')}

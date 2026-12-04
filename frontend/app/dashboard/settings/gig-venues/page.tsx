@@ -210,7 +210,7 @@ export default function GigVenuesPage() {
                                     <X className="w-4 h-4" />
                                 </button>
                             </div>
-                            <form onSubmit={save} className="p-6 space-y-4">
+                            <form onSubmit={save} className="technical-form-group m-4">
                                 <div>
                                     <label className={lbl}>{t('venueName')} <span className="text-error">*</span></label>
                                     <input
@@ -285,14 +285,14 @@ export default function GigVenuesPage() {
                                     <button
                                         type="button"
                                         onClick={() => setShowForm(false)}
-                                        className="flex-1 py-2.5 rounded-design-control text-sm font-semibold border border-border text-secondary-foreground hover:bg-accent transition-colors"
+                                        className="technical-action technical-action-secondary flex-1"
                                     >
                                         {t('cancel')}
                                     </button>
                                     <button
                                         type="submit"
                                         disabled={saving}
-                                        className="flex-[2] py-2.5 rounded-design-control text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary/90 transition-colors disabled:opacity-60 flex items-center justify-center gap-2"
+                                        className="technical-action technical-action-primary flex-[2]"
                                     >
                                         {saving && <Loader2 className="w-4 h-4 animate-spin" />}
                                         {editingId ? 'Save Changes' : 'Create Venue'}

@@ -57,8 +57,8 @@ export default function LessonDeleteDialog({
             </p>
           )}
           {target?.requiresCancellationKind && (
-            <div className="space-y-2 rounded-design-control border border-border p-3">
-              <label htmlFor="delete-lesson-cancellation-kind" className="block text-sm font-semibold text-foreground">
+            <div className="technical-form-group">
+              <label htmlFor="delete-lesson-cancellation-kind" className="technical-field-label">
                 {t('cancellationKind')}
               </label>
               <select
@@ -66,7 +66,7 @@ export default function LessonDeleteDialog({
                 value={cancellationKind}
                 onChange={e => setCancellationKind(e.target.value as LessonCancellationKind | '')}
                 disabled={busy}
-                className="w-full rounded-md border border-input p-2 text-sm"
+                className="technical-field"
               >
                 <option value="">{t('chooseCancellationKind')}</option>
                 <option value="student_cancelled">{t('studentCancelledCredited')}</option>

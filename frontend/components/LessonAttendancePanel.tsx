@@ -52,7 +52,7 @@ export default function LessonAttendancePanel({ lessonId }: { lessonId: string }
         ['scheduled', 'in_progress'].includes(detail.status) && !!detail.scheduled_start &&
         Date.now() >= new Date(detail.scheduled_start).getTime() - 1800000
     return (
-        <section className="space-y-2 rounded-design-control bg-muted p-3 text-sm">
+        <section className="technical-form-group text-sm">
             <h4 className="font-semibold text-foreground">Home Assistant – Anwesenheit</h4>
             {detail && <p className="font-semibold">Aktueller Status: {labels[detail.status] || detail.status}</p>}
             {data.checked_at ? <>

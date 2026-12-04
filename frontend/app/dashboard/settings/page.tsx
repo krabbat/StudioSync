@@ -134,7 +134,7 @@ const SECTIONS = [
                     <label className="flex flex-wrap items-center gap-2 text-sm font-medium text-secondary-foreground">
                         {tr('language')}
                         <select
-                            className="min-h-11 rounded-design-control border border-border bg-card px-3 text-foreground"
+                            className="technical-field min-h-11"
                             value={locale}
                             disabled={isSavingLanguage}
                             onChange={event => changeLanguage(event.target.value)}

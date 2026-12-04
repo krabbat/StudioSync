@@ -784,10 +784,10 @@ export default function LessonsPage() {
             >
                 <DialogHeader title={editingPlan ? tr('editPlan') : tr('createPlan')} />
                 <DialogContent>
-                    <div className="space-y-6 max-h-[60vh] overflow-y-auto">
+                    <div className="space-y-4">
                         {/* Title */}
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold text-secondary-foreground uppercase tracking-wide flex items-center gap-2">
+                        <div className="technical-form-group">
+                            <label className="technical-field-label flex items-center gap-2">
                                 <Sparkles className="w-3 h-3" />
                                 {tr('planTitle')}
                             </label>
@@ -795,15 +795,15 @@ export default function LessonsPage() {
                                 type="text"
                                 value={formData.title}
                                 onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                                className="w-full px-4 py-3 bg-muted border-2 border-transparent focus:bg-card focus:border-primary rounded-design-control font-semibold text-foreground outline-none transition-all"
+                                className="technical-field"
                                 placeholder={tr('eGTheoryFundamentalsWeek1')}
                                 required
                             />
                         </div>
 
                         {/* Content */}
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold text-secondary-foreground uppercase tracking-wide flex items-center gap-2">
+                        <div className="technical-form-group">
+                            <label className="technical-field-label flex items-center gap-2">
                                 <Activity className="w-3 h-3" />
                                 {tr('lessonContent')}
                             </label>
@@ -811,7 +811,7 @@ export default function LessonsPage() {
                                 value={formData.content}
                                 onChange={(e) => setFormData({ ...formData, content: e.target.value })}
                                 rows={6}
-                                className="w-full px-4 py-3 bg-muted border-2 border-transparent focus:bg-card focus:border-primary rounded-design-control font-medium text-foreground outline-none transition-all resize-none"
+                                className="technical-field resize-none"
                                 placeholder={tr('detailedLessonStructureExercisesGoals')}
                                 required
                             />
@@ -819,8 +819,8 @@ export default function LessonsPage() {
 
                         {/* Duration */}
                         <div className="grid grid-cols-1 gap-4">
-                            <div className="space-y-2">
-                                <label className="text-xs font-bold text-secondary-foreground uppercase tracking-wide flex items-center gap-2">
+                            <div className="technical-form-group">
+                                <label className="technical-field-label flex items-center gap-2">
                                     <Clock className="w-3 h-3 text-primary-text" />
                                     {tr('durationMin')}
                                 </label>
@@ -828,7 +828,7 @@ export default function LessonsPage() {
                                     type="number"
                                     value={formData.estimated_duration_minutes}
                                     onChange={(e) => setFormData({ ...formData, estimated_duration_minutes: parseInt(e.target.value) || 0 })}
-                                    className="w-full px-4 py-3 bg-muted border-2 border-transparent focus:bg-card focus:border-primary rounded-design-control font-semibold text-foreground outline-none transition-all"
+                                    className="technical-field"
                                     min="1"
                                     required
                                 />
@@ -836,8 +836,8 @@ export default function LessonsPage() {
                         </div>
 
                         {/* Tags */}
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold text-secondary-foreground uppercase tracking-wide flex items-center gap-2">
+                        <div className="technical-form-group">
+                            <label className="technical-field-label flex items-center gap-2">
                                 <Tag className="w-3 h-3" />
                                 {tr('tags')}
                             </label>
@@ -855,7 +855,7 @@ export default function LessonsPage() {
                                             setTagInput('')
                                         }
                                     }}
-                                    className="flex-1 px-4 py-2 bg-muted border-2 border-transparent focus:bg-card focus:border-primary rounded-design-control font-medium text-foreground outline-none transition-all"
+                                    className="technical-field flex-1"
                                     placeholder={tr('typeAndPressEnter')}
                                 />
                             </div>
@@ -877,8 +877,8 @@ export default function LessonsPage() {
                         </div>
 
                         {/* Resources */}
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold text-secondary-foreground uppercase tracking-wide flex items-center gap-2">
+                        <div className="technical-form-group">
+                            <label className="technical-field-label flex items-center gap-2">
                                 <Package className="w-3 h-3" />
                                 {tr('attachedResources')}
                             </label>

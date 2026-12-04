@@ -127,7 +127,7 @@ export default function ICloudSyncPanel({ enabled, syncCalendarUrl }: { enabled:
             )}
 
             {enabled && <ICloudHistoryPanel students={students} studentsLoading={studentsLoading} studentsError={studentsError} syncCalendarUrl={syncCalendarUrl} />}
-            <details className="space-y-3 rounded-design-control border border-border p-3">
+            <details className="technical-form-group">
                 <summary className="cursor-pointer text-sm font-semibold text-secondary-foreground">Synchronisationsmeldungen ({pending.length + problems.length})</summary>
             {pending.length > 0 && (
                 <div className="space-y-3">
@@ -144,7 +144,7 @@ export default function ICloudSyncPanel({ enabled, syncCalendarUrl }: { enabled:
                                 <select value={choices[item.id] || ''}
                                     onChange={e => setChoices(previous => ({ ...previous, [item.id]: e.target.value }))}
                                     aria-label={'Schüler für ' + item.title}
-                                    className="min-w-48 flex-1 rounded-design-control border border-border bg-card px-3 py-2 text-sm">
+                                    className="technical-field flex-1">
                                     <option value="">Schüler auswählen</option>
                                     {students.map(student => (
                                         <option key={student.id} value={student.id}>{student.name}</option>
@@ -152,7 +152,7 @@ export default function ICloudSyncPanel({ enabled, syncCalendarUrl }: { enabled:
                                 </select>
                                 <button type="button" onClick={() => void assign(item.id)}
                                     disabled={assigning !== null || !choices[item.id]}
-                                    className="inline-flex items-center gap-2 rounded-design-control bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">
+                                    className="technical-action technical-action-primary">
                                     {assigning === item.id && <Loader2 className="h-4 w-4 animate-spin" />}
                                     Zuordnen
                                 </button>

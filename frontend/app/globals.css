@@ -868,3 +868,19 @@ button {
     @apply min-w-0 rounded-design-control border border-border bg-card p-3 space-y-2;
   }
 }
+
+/* Shared form surfaces, also used in student and booking forms. Keep native
+   checkboxes/radios and date inputs usable on touch devices. */
+@layer components {
+  .technical-form-group :is(input[type="checkbox"], input[type="radio"]) {
+    accent-color: hsl(var(--primary));
+    flex-shrink: 0;
+  }
+  .technical-form-group :is(input, select, textarea) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .technical-form-group > :is(h2,h3) {
+    @apply text-base font-semibold text-foreground;
+  }
+}

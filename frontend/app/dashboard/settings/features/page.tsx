@@ -124,7 +124,7 @@ export default function FeaturesPage() {
                     return (
                         <div
                             key={key}
-                            className="flex items-center gap-4 rounded-design-control border border-border bg-card p-4 sm:p-5"
+                            className="technical-form-group flex items-center gap-4 !space-y-0"
                         >
                             <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-design-control bg-information-soft text-information">
                                 <Icon className="h-5 w-5" aria-hidden="true" />
@@ -165,7 +165,7 @@ export default function FeaturesPage() {
                         type="button"
                         disabled={!changed || saving}
                         onClick={() => setDraft({ ...flags })}
-                        className="rounded-design-control border border-input bg-card px-4 py-2 text-sm font-semibold text-secondary-foreground disabled:opacity-40"
+                        className="technical-action technical-action-secondary"
                     >
                         {t('discard')}
                     </button>
@@ -173,7 +173,7 @@ export default function FeaturesPage() {
                         type="button"
                         disabled={!changed || saving}
                         onClick={() => void save()}
-                        className="inline-flex items-center gap-2 rounded-design-control bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-40"
+                        className="technical-action technical-action-primary"
                     >
                         {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
                         {t('save')}

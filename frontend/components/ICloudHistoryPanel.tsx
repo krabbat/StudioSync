@@ -12,7 +12,7 @@ type DateCount = { date: string; count: number }
 type Occurrence = { date: string; start: string; end: string }
 type TitleMatch = { title: string; count: number; first_date: string; dates: DateCount[]; occurrences?: Occurrence[] }
 type Result = { title: string; mode: SearchMode; from_date: string | null; calendar_name: string; count: number; first_date: string | null; dates: DateCount[]; matches: TitleMatch[]; duplicate_count?: number }
-const field = 'w-full rounded-design-control border border-border bg-card px-3 py-2 text-sm'
+const field = 'technical-field'
 
 export default function ICloudHistoryPanel({ students, studentsLoading, studentsError, syncCalendarUrl }: {
     students: StudentChoice[]; studentsLoading: boolean; studentsError: boolean; syncCalendarUrl?: string
@@ -100,7 +100,7 @@ export default function ICloudHistoryPanel({ students, studentsLoading, students
             toast.error(e?.response?.data?.detail || 'Übernahme fehlgeschlagen.')
         } finally { setBusy(null) }
     }
-    return <div className="space-y-3 rounded-design-control border border-border bg-card p-4">
+    return <div className="technical-form-group">
         <h4 className="text-sm font-semibold">Bisherige Unterrichtsstunden aus Apple-Kalender</h4>
         <p className="text-xs text-muted-foreground">Liest vergangene, nicht abgesagte Termine nach exaktem Namen oder Teilnamen. Serien und verschobene Einzeltermine werden berücksichtigt. Der Apple-Kalender wird nicht verändert.</p>
         <div className="space-y-1">
@@ -140,7 +140,7 @@ export default function ICloudHistoryPanel({ students, studentsLoading, students
             <p className="text-xs text-muted-foreground">Leer lassen für die gesamte Historie. Mit Datum werden nur Termine ab diesem Tag einschließlich berücksichtigt.</p>
         </div>
         <button type="button" disabled={!title.trim() || !calendarUrl || calendarsLoading || busy !== null} onClick={() => void query()}
-            className="inline-flex items-center gap-2 rounded-design-control bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">
+            className="technical-action technical-action-primary">
             {busy === 'query' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />} Abfragen
         </button>
         {queryError && <p className="text-sm text-error" role="alert">{queryError}</p>}
@@ -188,7 +188,7 @@ export default function ICloudHistoryPanel({ students, studentsLoading, students
             {result && (student && (currentStart ? <p className="text-sm text-secondary-foreground">Bisheriger Vertragsbeginn: {germanDate(currentStart)}. {firstDate && <>Neuer Vertragsbeginn: <strong>{germanDate(firstDate)}</strong>, Gesamtstundenzahl: <strong>{total}</strong>.</>}</p> : <p className="text-sm text-warning">Bitte zuerst einen Vertrag mit Unterrichtskonditionen hinterlegen.</p>)) }
         </div>
         <button type="button" disabled={!student?.contract_start_date || !result || !total || !firstDate || busy !== null || studentsLoading || studentsError} onClick={() => void apply()}
-            className="rounded-design-control bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">Vertragsbeginn und Gesamtstundenzahl übernehmen</button>
+            className="technical-action technical-action-primary">Vertragsbeginn und Gesamtstundenzahl übernehmen</button>
         <p className="text-xs text-muted-foreground">Übernimmt den ersten ausgewählten Termin als Vertragsbeginn und die Summe der ausgewählten vergangenen Termine als Gesamtstundenzahl. Der Vertragsjahresbeginn bleibt unverändert. Bei Gruppentiteln bitte die tatsächliche Teilnahme des gewählten Schülers prüfen.</p>
     </div>
 }
