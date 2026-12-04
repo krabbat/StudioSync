@@ -2,43 +2,33 @@
 
 import { useEffect, useState } from 'react'
 import { useUser } from '@/contexts/UserContext'
-import { Mail, Lock, Loader2, AlertCircle, ArrowRight, Music2 } from 'lucide-react'
+import { Mail, Lock, Loader2, AlertCircle, ArrowRight, BookOpen, Headphones, NotebookPen, CalendarDays } from 'lucide-react'
 import Link from 'next/link'
 import {useRouter} from 'next/navigation'
-import { Logo } from '@/components/Logo'
 import {useTranslations} from 'next-intl'
 import { INTERNATIONAL_EMAIL_PATTERN } from '@/lib/internationalEmail'
 
 const A = {
-    bg: '#faf7f2',
+    bg: '#f1f3f6',
     card: '#ffffff',
-    panel: '#1c1309',
-    border: '#e3d4bc',
-    amber: '#c17c2e',
-    amberDark: '#9e6020',
-    amberLight: 'rgba(193,124,46,0.12)',
-    text: '#1c1309',
-    muted: '#7a6145',
-    faint: '#b09870',
-    panelText: 'rgba(250,247,242,0.9)',
-    panelMuted: 'rgba(250,247,242,0.55)',
+    panel: '#222c3b',
+    border: '#cdd5df',
+    accent: '#a62c35',
+    accentDark: '#89232b',
+    accentLight: 'rgba(166,44,53,0.12)',
+    text: '#202a38',
+    muted: '#4b596a',
+    faint: '#627184',
+    panelText: '#f4f6fa',
+    panelMuted: '#cbd3df',
 } as const
 
-const staffLines: React.CSSProperties = {
-    backgroundImage: `repeating-linear-gradient(
-        to bottom,
-        transparent 0px,
-        transparent 27px,
-        rgba(193,124,46,0.07) 27px,
-        rgba(193,124,46,0.07) 28px
-    )`,
-}
-
-const inp = 'block w-full py-2.5 rounded-xl border text-sm transition-all outline-none'
-
-const DEMO_USERS = [
-    { label: 'Teacher', email: 'teacher1@test.com', password: 'teacher123' },
-    { label: 'Student', email: 'gig_student1@test.com', password: 'student123' },
+const inp = 'block w-full py-3 rounded-xl border text-sm transition-all outline-none'
+const features = [
+    { icon: BookOpen, title: 'materialsTitle', description: 'materialsDescription' },
+    { icon: Headphones, title: 'audioTitle', description: 'audioDescription' },
+    { icon: NotebookPen, title: 'boardTitle', description: 'boardDescription' },
+    { icon: CalendarDays, title: 'organizationTitle', description: 'organizationDescription' },
 ] as const
 
 export default function LoginPage() {
@@ -52,7 +42,6 @@ export default function LoginPage() {
     const [otp,setOtp] = useState('')
     const [otpRequired,setOtpRequired] = useState(false)
     const [isLoading, setIsLoading] = useState(false)
-    const [demoLoading, setDemoLoading] = useState<string | null>(null)
     const [error, setError] = useState('')
     // Keep server-rendered login form inert until React can safely POST credentials.
     const [isHydrated, setIsHydrated] = useState(false)
@@ -86,87 +75,50 @@ export default function LoginPage() {
         }
     }
 
-    const handleDemo = async (demoEmail: string, demoPassword: string, label: string) => {
-        setError('')
-        setDemoLoading(label)
-        try {
-            await login(demoEmail, demoPassword)
-        } catch (err: any) {
-            setError(t('demoFailed'))
-            setDemoLoading(null)
-        }
-    }
-
     return (
-        <div className="min-h-screen flex" style={{ backgroundColor: A.bg }}>
-            {/* Left panel */}
-            <div
-                className="hidden lg:flex lg:w-[45%] flex-col justify-between p-12 relative overflow-hidden"
-                style={{ backgroundColor: A.panel, ...staffLines }}
+        <div className="min-h-screen flex flex-col lg:flex-row" style={{ backgroundColor: A.bg }}>
+            <section
+                className="hidden lg:flex lg:w-[46%] flex-col justify-between gap-10 px-10 py-10 xl:px-14 xl:py-12"
+                style={{ backgroundColor: A.panel, backgroundImage: 'linear-gradient(145deg, #303c4e 0%, #222c3b 52%, #1b2533 100%)' }}
             >
-                {/* Subtle amber glow top-right */}
-                <div
-                    className="absolute top-0 right-0 w-96 h-96 rounded-full pointer-events-none"
-                    style={{ background: 'radial-gradient(circle, rgba(193,124,46,0.12) 0%, transparent 70%)', transform: 'translate(30%, -30%)' }}
-                />
-
-                <Link href="/" className="flex items-center gap-2.5 relative z-10">
-                    <Logo className="w-9 h-9" />
-                    <span className="text-lg font-bold" style={{ color: A.panelText, fontFamily: 'Outfit, sans-serif' }}>
-                        StudioSync
-                    </span>
-                </Link>
-
-                <div className="relative z-10 space-y-6">
-                    <div
-                        className="w-12 h-12 rounded-2xl flex items-center justify-center mb-6"
-                        style={{ backgroundColor: A.amberLight, border: '1px solid rgba(193,124,46,0.2)' }}
-                    >
-                        <Music2 className="w-6 h-6" style={{ color: A.amber }} />
-                    </div>
-                    <h1
-                        className="text-4xl font-extrabold leading-tight"
-                        style={{ color: A.panelText, fontFamily: 'Outfit, sans-serif', letterSpacing: '-0.025em' }}
-                    >
+                <a href="https://musart.de/" className="self-start block">
+                    <img src="/branding/musart-logo-dark.svg" alt="MUSart – Musikunterricht Sartori" className="w-full max-w-[340px] h-auto" width={2500} height={742} />
+                </a>
+                <div className="space-y-5">
+                    <p className="text-sm font-semibold tracking-wide" style={{ color: A.panelMuted }}>{t('portalTitle')}</p>
+                    <h1 className="text-3xl xl:text-4xl font-extrabold leading-tight" style={{ color: A.panelText, fontFamily: 'Outfit, sans-serif', letterSpacing: '-0.025em' }}>
                         {t('welcomeBack')}
                     </h1>
-                    <p className="text-lg leading-relaxed" style={{ color: A.panelMuted }}>
-                        {t('tagline')}
-                    </p>
-                    <div className="space-y-3 pt-2">
-                        {[
-                            t('featureGig'),
-                            t('featureBand'),
-                            t('featurePlanning'),
-                        ].map((t) => (
-                            <div key={t} className="flex items-center gap-3">
-                                <div
-                                    className="w-1.5 h-1.5 rounded-full flex-shrink-0"
-                                    style={{ backgroundColor: A.amber }}
-                                />
-                                <span className="text-sm" style={{ color: A.panelMuted }}>{t}</span>
+                    <p className="text-base leading-relaxed" style={{ color: A.panelMuted }}>{t('tagline')}</p>
+                    <div className="space-y-4 pt-3">
+                        {features.map(({ icon: Icon, title, description }) => (
+                            <div key={title} className="flex items-start gap-3">
+                                <div className="w-10 h-10 shrink-0 rounded-xl flex items-center justify-center" style={{ backgroundColor: 'rgba(255,255,255,0.07)', color: A.panelText }}>
+                                    <Icon className="w-5 h-5" aria-hidden="true" />
+                                </div>
+                                <div>
+                                    <p className="text-sm font-semibold" style={{ color: A.panelText }}>{t(title)}</p>
+                                    <p className="text-sm leading-relaxed mt-0.5" style={{ color: A.panelMuted }}>{t(description)}</p>
+                                </div>
                             </div>
                         ))}
                     </div>
                 </div>
+                <p className="text-xs" style={{ color: A.panelMuted }}>{t('poweredBy')}</p>
+            </section>
 
-                <p className="text-xs relative z-10" style={{ color: 'rgba(250,247,242,0.25)' }}>
-                    © StudioSync · {t('openSource')} · GPL-3.0
-                </p>
-            </div>
-
-            {/* Right panel */}
-            <div className="flex-1 flex items-center justify-center p-6 md:p-10" style={{ backgroundColor: A.bg }}>
+            <div className="flex-1 flex items-center justify-center p-5 sm:p-8 lg:p-10" style={{ backgroundColor: A.bg }}>
                 <div className="w-full max-w-md">
-                    {/* Mobile logo */}
-                    <Link href="/" className="lg:hidden flex items-center gap-2.5 justify-center mb-8">
-                        <Logo className="w-9 h-9" />
-                        <span className="text-lg font-bold" style={{ color: A.text, fontFamily: 'Outfit, sans-serif' }}>StudioSync</span>
-                    </Link>
+                    <div className="lg:hidden text-center mb-8">
+                        <a href="https://musart.de/" className="inline-block">
+                            <img src="/branding/musart-logo.svg" alt="MUSart – Musikunterricht Sartori" className="w-full max-w-[280px] h-auto" width={2500} height={742} />
+                        </a>
+                        <h1 className="mt-4 text-xl font-bold" style={{ color: A.text, fontFamily: 'Outfit, sans-serif' }}>{t('portalTitle')}</h1>
+                    </div>
 
                     <div
                         className="rounded-2xl p-8 shadow-sm"
-                        style={{ backgroundColor: A.card, border: `1px solid ${A.border}`, boxShadow: '0 4px 32px rgba(28,19,9,0.06)' }}
+                        style={{ backgroundColor: A.card, border: `1px solid ${A.border}`, boxShadow: '0 4px 32px rgba(32,42,56,0.08)' }}
                     >
                         <div className="mb-6">
                             <h2 className="text-2xl font-bold mb-1" style={{ color: A.text, fontFamily: 'Outfit, sans-serif' }}>
@@ -198,7 +150,7 @@ export default function LoginPage() {
                                         value={email} onChange={e => setEmail(e.target.value)}
                                         className={inp}
                                         style={{ paddingLeft: '2.375rem', paddingRight: '0.875rem', backgroundColor: A.bg, borderColor: A.border, color: A.text }}
-                                        onFocus={e => { e.currentTarget.style.borderColor = A.amber; e.currentTarget.style.backgroundColor = '#fff'; e.currentTarget.style.boxShadow = `0 0 0 3px ${A.amberLight}` }}
+                                        onFocus={e => { e.currentTarget.style.borderColor = A.accent; e.currentTarget.style.backgroundColor = '#fff'; e.currentTarget.style.boxShadow = `0 0 0 3px ${A.accentLight}` }}
                                         onBlur={e => { e.currentTarget.style.borderColor = A.border; e.currentTarget.style.backgroundColor = A.bg; e.currentTarget.style.boxShadow = 'none' }}
                                         placeholder="you@example.com"
                                     />
@@ -218,7 +170,7 @@ export default function LoginPage() {
                                         value={password} onChange={e => setPassword(e.target.value)}
                                         className={inp}
                                         style={{ paddingLeft: '2.375rem', paddingRight: '0.875rem', backgroundColor: A.bg, borderColor: A.border, color: A.text }}
-                                        onFocus={e => { e.currentTarget.style.borderColor = A.amber; e.currentTarget.style.backgroundColor = '#fff'; e.currentTarget.style.boxShadow = `0 0 0 3px ${A.amberLight}` }}
+                                        onFocus={e => { e.currentTarget.style.borderColor = A.accent; e.currentTarget.style.backgroundColor = '#fff'; e.currentTarget.style.boxShadow = `0 0 0 3px ${A.accentLight}` }}
                                         onBlur={e => { e.currentTarget.style.borderColor = A.border; e.currentTarget.style.backgroundColor = A.bg; e.currentTarget.style.boxShadow = 'none' }}
                                         placeholder="••••••••"
                                     />
@@ -233,9 +185,9 @@ export default function LoginPage() {
                                 <Link
                                     href="/forgot-password"
                                     className="text-sm font-semibold transition-colors"
-                                    style={{ color: A.amber }}
-                                    onMouseEnter={e => (e.currentTarget.style.color = A.amberDark)}
-                                    onMouseLeave={e => (e.currentTarget.style.color = A.amber)}
+                                    style={{ color: A.accent }}
+                                    onMouseEnter={e => (e.currentTarget.style.color = A.accentDark)}
+                                    onMouseLeave={e => (e.currentTarget.style.color = A.accent)}
                                 >
                                     {t('forgotPassword')}
                                 </Link>
@@ -244,9 +196,9 @@ export default function LoginPage() {
                             <button
                                 type="submit" disabled={!isHydrated || isLoading}
                                 className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl font-semibold text-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-                                style={{ backgroundColor: A.amber, color: '#fff' }}
-                                onMouseEnter={e => { if (!isLoading) e.currentTarget.style.backgroundColor = A.amberDark }}
-                                onMouseLeave={e => { e.currentTarget.style.backgroundColor = A.amber }}
+                                style={{ backgroundColor: A.accent, color: '#fff' }}
+                                onMouseEnter={e => { if (!isLoading) e.currentTarget.style.backgroundColor = A.accentDark }}
+                                onMouseLeave={e => { e.currentTarget.style.backgroundColor = A.accent }}
                             >
                                 {isLoading ? <><Loader2 className="w-4 h-4 animate-spin" /> {t('signingIn')}</> : <>{t('signIn')} <ArrowRight className="w-4 h-4" /></>}
                             </button>
@@ -260,46 +212,18 @@ export default function LoginPage() {
                         </p>
                     </div>
 
-                    {/* Demo access */}
-                    <div className="mt-5 rounded-2xl p-5" style={{ backgroundColor: A.card, border: `1px solid ${A.border}` }}>
-                        <p className="text-xs font-bold uppercase tracking-wider mb-3" style={{ color: A.muted }}>
-                            {t('tryDemo')}
-                        </p>
-                        <div className="grid grid-cols-3 gap-2">
-                            {DEMO_USERS.map(({ label, email: demoEmail, password: demoPassword }) => (
-                                <button
-                                    key={label}
-                                    onClick={() => handleDemo(demoEmail, demoPassword, label)}
-                                    disabled={demoLoading !== null || isLoading}
-                                    className="flex flex-col items-center gap-1 py-2.5 px-3 rounded-xl text-xs font-semibold transition-all disabled:opacity-50"
-                                    style={{ backgroundColor: A.amberLight, color: A.amber, border: `1px solid rgba(193,124,46,0.2)` }}
-                                    onMouseEnter={e => { if (!demoLoading) { e.currentTarget.style.backgroundColor = 'rgba(193,124,46,0.2)' } }}
-                                    onMouseLeave={e => { e.currentTarget.style.backgroundColor = A.amberLight }}
-                                >
-                                    {demoLoading === label
-                                        ? <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                        : <ArrowRight className="w-3.5 h-3.5" />
-                                    }
-                                    {label === 'Teacher' ? t('demoTeacher') : t('demoStudent')}
-                                </button>
-                            ))}
-                        </div>
-                        <p className="text-[10px] mt-2.5" style={{ color: A.faint }}>
-                            {t('demoResets')}
-                        </p>
-                    </div>
-
-                    <div className="mt-4 text-center">
-                        <Link
-                            href="/"
+                    <div className="mt-6 text-center">
+                        <a
+                            href="https://musart.de/"
                             className="text-sm transition-colors inline-flex items-center gap-1"
                             style={{ color: A.faint }}
                             onMouseEnter={e => (e.currentTarget.style.color = A.muted)}
                             onMouseLeave={e => (e.currentTarget.style.color = A.faint)}
                         >
                             ← {t('backHome')}
-                        </Link>
+                        </a>
                     </div>
+                    <p className="lg:hidden text-center text-xs mt-6" style={{ color: A.faint }}>{t('poweredBy')}</p>
                 </div>
             </div>
         </div>

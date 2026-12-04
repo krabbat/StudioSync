@@ -25,3 +25,15 @@ test('signup is a redirect, not a public registration form', () => {
     assert.match(source, /redirect\(['"]\/login['"]\)/)
     assert.doesNotMatch(source, /<form/)
 })
+
+test('MUSart login emphasizes practice, removes demo credentials, and links to the website', () => {
+    const source = readFileSync(new URL('../app/login/page.tsx', import.meta.url), 'utf8')
+    assert.match(source, /musart-logo-dark\.svg/)
+    assert.match(source, /musart-logo\.svg/)
+    assert.match(source, /href="https:\/\/musart\.de\/"/)
+    assert.doesNotMatch(source, /DEMO_USERS|handleDemo|staffLines|repeating-linear-gradient|featureGig|featureBand/)
+    for (const locale of ['de', 'en']) {
+        const login = JSON.parse(readFileSync(new URL('../messages/' + locale + '.json', import.meta.url), 'utf8')).Login
+        for (const key of ['portalTitle', 'materialsTitle', 'audioTitle', 'boardTitle', 'organizationTitle', 'poweredBy', 'backHome']) assert.ok(login[key])
+    }
+})
