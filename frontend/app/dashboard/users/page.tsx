@@ -245,13 +245,13 @@ export default function UsersPage() {
     }
     const getRoleBadge = (role: string) => {
         const styles: Record<string, string> = {
-            admin: 'bg-purple-50 text-purple-600 border-purple-100',
+            admin: 'bg-category-violet-soft text-category-violet border-category-violet/30',
             teacher: 'bg-information-soft text-information border-information/30',
             student: 'bg-success-soft text-success border-success/30',
-            parent: 'bg-orange-50 text-orange-600 border-orange-100',
+            parent: 'bg-warning-soft text-warning border-warning/30',
         }
         return (
-            <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${styles[role] || 'bg-muted text-muted-foreground border-border'}`}>
+            <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-design-10 font-black uppercase tracking-widest border ${styles[role] || 'bg-muted text-muted-foreground border-border'}`}>
                 {roleLabels[role] || role}
             </span>
         )
@@ -311,7 +311,7 @@ export default function UsersPage() {
                         <button
                             key={value}
                             onClick={() => setFilterRole(value)}
-                            className={`px-6 py-2 rounded-design-control text-[10px] font-black uppercase tracking-widest transition-all whitespace-nowrap ${filterRole === value
+                            className={`px-6 py-2 rounded-design-control text-design-10 font-black uppercase tracking-widest transition-all whitespace-nowrap ${filterRole === value
                                     ? 'bg-card text-primary-text shadow-design'
                                     : 'text-muted-foreground hover:text-secondary-foreground'
                                 }`}
@@ -328,11 +328,11 @@ export default function UsersPage() {
                     <table className="w-full border-separate border-spacing-0">
                         <thead>
                             <tr className="bg-muted/50">
-                                <th className="px-6 py-5 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('identity')}</th>
-                                <th className="px-6 py-5 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('classification')}</th>
-                                <th className="px-6 py-5 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('profileInsight')}</th>
-                                <th className="px-6 py-5 text-center text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('systemAccess')}</th>
-                                <th className="px-6 py-5 text-right text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('actions')}</th>
+                                <th className="px-6 py-5 text-left text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('identity')}</th>
+                                <th className="px-6 py-5 text-left text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('classification')}</th>
+                                <th className="px-6 py-5 text-left text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('profileInsight')}</th>
+                                <th className="px-6 py-5 text-center text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('systemAccess')}</th>
+                                <th className="px-6 py-5 text-right text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('actions')}</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-border">
@@ -351,7 +351,7 @@ export default function UsersPage() {
                                                 <span className="font-black text-foreground uppercase tracking-tighter leading-tight">
                                                     {user.full_name || `${user.first_name} ${user.last_name}`}
                                                 </span>
-                                                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{user.email}</span>
+                                                <span className="text-design-10 font-bold text-muted-foreground uppercase tracking-widest">{user.email}</span>
                                             </div>
                                         </div>
                                     </td>
@@ -362,32 +362,32 @@ export default function UsersPage() {
                                         {user.role === 'student' && user.student_profile?.bands?.length > 0 ? (
                                             <div className="flex flex-wrap gap-1.5">
                                                 {user.student_profile.bands.slice(0, 2).map((b: any) => (
-                                                    <span key={b.id} className="inline-flex items-center px-2 py-0.5 rounded-design-control text-[10px] font-black uppercase tracking-widest bg-primary/5 text-primary-text border border-primary/10">
+                                                    <span key={b.id} className="inline-flex items-center px-2 py-0.5 rounded-design-control text-design-10 font-black uppercase tracking-widest bg-primary/5 text-primary-text border border-primary/10">
                                                         <Music className="w-3 h-3 mr-1" />
                                                         {b.name}
                                                     </span>
                                                 ))}
                                                 {user.student_profile.bands.length > 2 && (
-                                                    <span className="text-[10px] font-black text-muted-foreground">+{user.student_profile.bands.length - 2}</span>
+                                                    <span className="text-design-10 font-black text-muted-foreground">+{user.student_profile.bands.length - 2}</span>
                                                 )}
                                             </div>
                                         ) : user.role === 'teacher' && user.teacher_profile?.specialties?.length > 0 ? (
                                             <div className="flex flex-wrap gap-1.5">
                                                 {user.teacher_profile.specialties.slice(0, 2).map((s: string) => (
-                                                    <span key={s} className="inline-flex items-center px-2 py-0.5 rounded-design-control text-[10px] font-black uppercase tracking-widest bg-purple-50 text-purple-600 border border-purple-100">
+                                                    <span key={s} className="inline-flex items-center px-2 py-0.5 rounded-design-control text-design-10 font-black uppercase tracking-widest bg-category-violet-soft text-category-violet border border-category-violet/30">
                                                         <Sparkles className="w-3 h-3 mr-1" />
                                                         {s}
                                                     </span>
                                                 ))}
                                             </div>
                                         ) : (
-                                            <span className="text-[10px] font-black text-gray-300 uppercase tracking-widest">{t('member')}</span>
+                                            <span className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('member')}</span>
                                         )}
                                     </td>
                                     <td className="px-6 py-6 text-center">
-                                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${user.is_active ? 'bg-success-soft text-success border-success/30' : 'bg-error-soft text-error border-error/30'
+                                        <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-design-10 font-black uppercase tracking-widest border ${user.is_active ? 'bg-success-soft text-success border-success/30' : 'bg-error-soft text-error border-error/30'
                                             }`}>
-                                            <div className={`w-1.5 h-1.5 rounded-full ${user.is_active ? 'bg-green-500 shadow-[0_0_8px_rgba(34,197,94,0.4)]' : 'bg-red-500'}`} />
+                                            <div className={`w-1.5 h-1.5 rounded-full ${user.is_active ? 'bg-success' : 'bg-error'}`} />
                                             {user.is_active ? t('authorized') : t('suspended')}
                                         </span>
                                     </td>
@@ -443,7 +443,7 @@ export default function UsersPage() {
 
                 {/* Pagination */}
                 <div className="p-6 bg-muted/30 flex flex-col sm:flex-row items-center justify-between gap-6 border-t border-border">
-                    <div className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">
+                    <div className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">
                         {t('exhibiting')} <span className="text-foreground">{users.length}</span> {t('of')} <span className="text-foreground">{meta?.count || 0}</span> {t('studioMembers')}
                     </div>
                     <div className="flex items-center gap-3">
@@ -506,7 +506,7 @@ export default function UsersPage() {
                         {/* Basic Info */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('legalFirstName')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('legalFirstName')}</label>
                                 <input
                                     type="text"
                                     required
@@ -517,7 +517,7 @@ export default function UsersPage() {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('legalLastName')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('legalLastName')}</label>
                                 <input
                                     type="text"
                                     required
@@ -530,7 +530,7 @@ export default function UsersPage() {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('officialEmailAddress')}</label>
+                            <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('officialEmailAddress')}</label>
                             <input
                                 type="email"
                                 required
@@ -544,7 +544,7 @@ export default function UsersPage() {
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('systemRole')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('systemRole')}</label>
                                 <select
                                     value={formData.role}
                                     onChange={(e) => setFormData({ ...formData, role: e.target.value })}
@@ -557,7 +557,7 @@ export default function UsersPage() {
                                 </select>
                             </div>
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('accountStatus')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('accountStatus')}</label>
                                 <div
                                     onClick={() => setFormData({ ...formData, is_active: !formData.is_active })}
                                     className={`flex items-center justify-between px-5 py-3.5 rounded-design-group border-2 transition-all cursor-pointer ${formData.is_active ? 'bg-success-soft border-success/30' : 'bg-error-soft border-error/30'
@@ -566,7 +566,7 @@ export default function UsersPage() {
                                     <span className={`text-sm font-black uppercase tracking-widest ${formData.is_active ? 'text-success' : 'text-error'}`}>
                                         {formData.is_active ? t('authorized') : t('suspended')}
                                     </span>
-                                    <div className={`w-10 h-6 rounded-full p-1 transition-colors ${formData.is_active ? 'bg-green-500' : 'bg-red-400'}`}>
+                                    <div className={`w-10 h-6 rounded-full p-1 transition-colors ${formData.is_active ? 'bg-success' : 'bg-error'}`}>
                                         <div className={`w-4 h-4 bg-card rounded-full transition-transform ${formData.is_active ? 'translate-x-4' : 'translate-x-0'}`} />
                                     </div>
                                 </div>
@@ -586,11 +586,11 @@ export default function UsersPage() {
                                 </h3>
 
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('primaryInstrument')}</label>
+                                    <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('primaryInstrument')}</label>
                                     <select
                                         value={formData.instrument}
                                         onChange={(e) => setFormData({ ...formData, instrument: e.target.value })}
-                                        className="w-full px-5 py-3.5 bg-card border-transparent focus:border-green-400 border-2 rounded-design-group font-bold text-secondary-foreground outline-none transition-all appearance-none"
+                                        className="w-full px-5 py-3.5 bg-card border-transparent focus:border-ring border-2 rounded-design-group font-bold text-secondary-foreground outline-none transition-all appearance-none"
                                     >
                                         <option value="">{t('selectInstrument')}</option>
                                         {allInstruments.map(inst => (
@@ -600,8 +600,8 @@ export default function UsersPage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('bandAffiliations')}</label>
-                                    <div className="w-full bg-card border-border focus-within:border-green-400 border-2 rounded-design-group overflow-hidden min-h-[120px] max-h-[200px] overflow-y-auto custom-scrollbar transition-all">
+                                    <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('bandAffiliations')}</label>
+                                    <div className="w-full bg-card border-border focus-within:border-ring border-2 rounded-design-group overflow-hidden min-h-[120px] max-h-[200px] overflow-y-auto custom-scrollbar transition-all">
                                         {bands.length > 0 ? (
                                             bands.map(b => {
                                                 const isSelected = formData.band_ids.includes(b.id)
@@ -636,11 +636,11 @@ export default function UsersPage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('legalGuardianParent')}</label>
+                                    <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('legalGuardianParent')}</label>
                                     <select
                                         value={formData.family_id}
                                         onChange={(e) => setFormData({ ...formData, family_id: e.target.value })}
-                                        className="w-full px-5 py-3.5 bg-card border-transparent focus:border-green-400 border-2 rounded-design-group font-bold text-secondary-foreground outline-none transition-all appearance-none"
+                                        className="w-full px-5 py-3.5 bg-card border-transparent focus:border-ring border-2 rounded-design-group font-bold text-secondary-foreground outline-none transition-all appearance-none"
                                     >
                                         <option value="">{t('noLinkedGuardian')}</option>
                                         {parentOptions.map((p: any) => <option key={p.id} value={p.id}>{p.full_name || p.email}</option>)}
@@ -659,7 +659,7 @@ export default function UsersPage() {
 
                                 <div className="flex flex-wrap gap-2">
                                     {formData.specialties.map(spec => (
-                                        <span key={spec} className="px-4 py-2 bg-card border border-information/30 shadow-design text-information rounded-design-control text-[10px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-information-soft transition-colors">
+                                        <span key={spec} className="px-4 py-2 bg-card border border-information/30 shadow-design text-information rounded-design-control text-design-10 font-black uppercase tracking-widest flex items-center gap-2 hover:bg-information-soft transition-colors">
                                             {spec}
                                             <button
                                                 type="button"
@@ -690,7 +690,7 @@ export default function UsersPage() {
                                             }
                                         }}
                                         placeholder={t('addExpertiseEGNeoSoulRhythm')}
-                                        className="flex-1 px-5 py-3.5 bg-card border-transparent focus:border-blue-400 border-2 rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all shadow-design"
+                                        className="flex-1 px-5 py-3.5 bg-card border-transparent focus:border-ring border-2 rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all shadow-design"
                                     />
                                     <Button
                                         type="button"

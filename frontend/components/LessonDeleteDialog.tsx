@@ -92,7 +92,7 @@ export default function LessonDeleteDialog({
         </Button>
         {target?.isRecurring && target.canPermanentlyDelete && (
           <Button type="button" variant="outline" disabled={busy}
-            className="w-full min-w-0 h-auto min-h-11 py-3 px-4 gap-2 whitespace-normal text-center leading-snug border-red-300 bg-error-soft text-error hover:bg-error-soft"
+            className="w-full min-w-0 h-auto min-h-11 py-3 px-4 gap-2 whitespace-normal text-center leading-snug border-error/30 bg-error-soft text-error hover:bg-error-soft"
             onClick={() => onConfirm('future')}>
             <Trash2 className="w-4 h-4 shrink-0" />
             <span className="min-w-0 break-words">{t('deleteFuture')}</span>
@@ -100,7 +100,7 @@ export default function LessonDeleteDialog({
         )}
         {target?.canPermanentlyDelete && (
           <Button type="button" variant="outline" disabled={busy}
-            className="w-full min-w-0 h-auto min-h-11 py-3 px-4 gap-2 whitespace-normal text-center leading-snug border-red-400 text-error hover:bg-error-soft"
+            className="w-full min-w-0 h-auto min-h-11 py-3 px-4 gap-2 whitespace-normal text-center leading-snug border-error text-error hover:bg-error-soft"
             onClick={() => onConfirm('permanent')}>
             <Trash2 className="w-4 h-4 shrink-0" />
             <span className="min-w-0 break-words">{t('deletePermanent')}</span>

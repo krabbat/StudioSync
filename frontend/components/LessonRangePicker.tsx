@@ -66,7 +66,7 @@ export default function LessonRangePicker({ range, onChange }: { range: LessonDa
                 <button type="button" onClick={() => setMonth(m => shiftMonth(m, 1))} aria-label={t('nextMonth')} className="h-10 w-10 flex items-center justify-center rounded-design-control hover:bg-accent"><ChevronRight className="w-5 h-5" /></button>
             </div>
             <div className="grid grid-cols-7 gap-y-1 mt-2">
-                {Array.from({ length: 7 }, (_, index) => <span key={index} className="text-[11px] font-bold text-muted-foreground text-center py-1">{weekday.format(calendarDate(shiftDay('2026-01-05', index)))}</span>)}
+                {Array.from({ length: 7 }, (_, index) => <span key={index} className="text-design-11 font-bold text-muted-foreground text-center py-1">{weekday.format(calendarDate(shiftDay('2026-01-05', index)))}</span>)}
                 {calendarDays(month).map(day => {
                     const endpoint = anchor ? day === anchor : day === range.start || day === range.end
                     const interior = !anchor && day > range.start && day < range.end

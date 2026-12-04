@@ -670,7 +670,7 @@ function GeneralSettingsContents() {
                                         >
                                             {t('upload')}
                                         </button>
-                                        <span className="text-gray-300">|</span>
+                                        <span className="text-muted-foreground">|</span>
                                         <button
                                             onClick={handleAutoSelectAvatar}
                                             className="text-secondary-foreground hover:text-foreground flex items-center gap-1"
@@ -679,7 +679,7 @@ function GeneralSettingsContents() {
                                         </button>
                                         {currentUser?.avatar && (
                                             <>
-                                                <span className="text-gray-300">|</span>
+                                                <span className="text-muted-foreground">|</span>
                                                 <button
                                                     onClick={handleRemoveAvatar}
                                                     className="text-error hover:text-error"

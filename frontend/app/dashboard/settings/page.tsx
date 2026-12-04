@@ -165,7 +165,7 @@ const SECTIONS = [
                                 <p className="font-bold text-foreground text-sm">{section.title}</p>
                                 <p className="text-xs text-muted-foreground mt-0.5 leading-snug">{section.description}</p>
                             </div>
-                            <ChevronRight className="w-4 h-4 text-gray-300 group-hover:text-primary-text transition-colors mt-0.5 shrink-0" />
+                            <ChevronRight className="w-4 h-4 text-muted-foreground group-hover:text-primary-text transition-colors mt-0.5 shrink-0" />
                         </Link>
                     );
                 })}

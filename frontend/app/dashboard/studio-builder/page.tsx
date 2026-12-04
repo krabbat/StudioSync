@@ -14,13 +14,13 @@ const PLANNED_FEATURES = [
     },
     {
         icon: Building2,
-        color: 'bg-purple-50 text-purple-600',
+        color: 'bg-category-violet-soft text-category-violet',
         title: 'Room Configuration',
         description: 'Define room capacity, hourly rates, and equipment. Create "Lesson Room A", "Performance Hall", and more.',
     },
     {
         icon: Package,
-        color: 'bg-orange-50 text-orange-600',
+        color: 'bg-warning-soft text-warning',
         title: 'Inventory Integration',
         description: 'Link instruments and equipment to specific rooms. Know exactly where every piano and drum kit lives.',
     },
@@ -38,7 +38,7 @@ const PLANNED_FEATURES = [
     },
     {
         icon: Layers,
-        color: 'bg-pink-50 text-pink-600',
+        color: 'bg-category-pink-soft text-category-pink',
         title: 'Multi-Studio Support',
         description: 'Manage layouts for multiple studio locations from a single central dashboard.',
     },
@@ -50,7 +50,7 @@ export default function StudioBuilderPage() {
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-14">
 
             {/* Hero */}
-            <div className="relative overflow-hidden bg-primary rounded-[2.5rem] p-12 md:p-16 text-primary-foreground shadow-design-raised">
+            <div className="relative overflow-hidden bg-primary rounded-design-panel p-12 md:p-16 text-primary-foreground shadow-design-raised">
                 {/* Decorative circles */}
                 <div className="absolute -top-16 -right-16 w-64 h-64 bg-card/5 rounded-full" />
                 <div className="absolute -bottom-20 -left-20 w-80 h-80 bg-card/5 rounded-full" />
@@ -63,7 +63,7 @@ export default function StudioBuilderPage() {
                         <div>
                             <div className="flex items-center gap-3 mb-1">
                                 <h1 className="workspace-title">{t('studioBuilder')}</h1>
-                                <span className="px-3 py-1 bg-card/20 text-white text-[10px] font-black uppercase tracking-widest rounded-full border border-white/30">
+                                <span className="px-3 py-1 bg-card/20 text-white text-design-10 font-black uppercase tracking-widest rounded-full border border-white/30">
                                     {t('comingSoon')}
                                 </span>
                             </div>
@@ -111,7 +111,7 @@ export default function StudioBuilderPage() {
                     {PLANNED_FEATURES.map((feature, i) => (
                         <div
                             key={i}
-                            className="bg-card rounded-[1.75rem] border border-border p-7 shadow-design hover:shadow-design-raised hover:-translate-y-1 transition-all group"
+                            className="bg-card rounded-design-panel border border-border p-7 shadow-design hover:shadow-design-raised hover:-translate-y-1 transition-all group"
                         >
                             <div className={`w-12 h-12 rounded-design-group flex items-center justify-center mb-5 ${feature.color} group-hover:scale-110 transition-transform`}>
                                 <feature.icon className="w-6 h-6" />
@@ -139,7 +139,7 @@ export default function StudioBuilderPage() {
                     </p>
                     <div className="pt-1">
                         <Link href="/dashboard/studios">
-                            <Button className="bg-amber-500 hover:bg-amber-600 text-white font-black gap-2 rounded-design-control px-5 py-4 text-xs uppercase tracking-widest shadow-design shadow-amber-200">
+                            <Button className="bg-primary hover:bg-primary-hover text-primary-foreground font-black gap-2 rounded-design-control px-5 py-4 text-xs uppercase tracking-widest shadow-design ">
                                 {t('goToStudios')}
                                 <ArrowRight className="w-3.5 h-3.5" />
                             </Button>

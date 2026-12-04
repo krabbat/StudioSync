@@ -176,7 +176,7 @@ export default function LessonBookingDialog({
                   }}
                   variant={bookingMode === mode ? "default" : "ghost"}
                   size="sm"
-                  className={`flex-1 text-[10px] uppercase tracking-widest ${bookingMode !== mode ? "text-muted-foreground" : ""}`}
+                  className={`flex-1 text-design-10 uppercase tracking-widest ${bookingMode !== mode ? "text-muted-foreground" : ""}`}
                   style={
                     bookingMode === mode
                       ? {
@@ -516,7 +516,7 @@ export default function LessonBookingDialog({
                     <select
                       value={newBooking.status}
                       onChange={(e) => setNewBooking({ ...newBooking, status: e.target.value, statusTouched: true })}
-                      className={`w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 rounded-design-control font-bold outline-none transition-all appearance-none ${newBooking.status === 'cancelled' ? 'text-error focus:border-red-400' : 'text-secondary-foreground focus:border-primary'
+                      className={`w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 rounded-design-control font-bold outline-none transition-all appearance-none ${newBooking.status === 'cancelled' ? 'text-error focus:border-error' : 'text-secondary-foreground focus:border-primary'
                         }`}
                     >
                       <option value="scheduled">{tr('scheduled')}</option>
@@ -572,7 +572,7 @@ export default function LessonBookingDialog({
                         onChange={(e) =>
                           setNewBooking({ ...newBooking, cancellation_reason: e.target.value })
                         }
-                        className="w-full px-4 py-3 bg-error-soft/50 border-transparent focus:bg-card border-2 focus:border-red-400 rounded-design-control font-medium text-secondary-foreground outline-none transition-all resize-none h-24"
+                        className="w-full px-4 py-3 bg-error-soft/50 border-transparent focus:bg-card border-2 focus:border-error rounded-design-control font-medium text-secondary-foreground outline-none transition-all resize-none h-24"
                       />
                     </div>
                   )}

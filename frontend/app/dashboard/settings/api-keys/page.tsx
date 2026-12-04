@@ -119,7 +119,7 @@ export default function APIKeysPage() {
 
             {/* New key revealed */}
             {newKey && (
-                <div className="mb-6 rounded-design-control border border-yellow-400/50 bg-warning-soft dark:bg-yellow-950/20 p-5">
+                <div className="mb-6 rounded-design-control border border-warning/50 bg-warning-soft p-5">
                     <p className="font-semibold text-warning  mb-3">
                         {t('saveYourNewKeyItWontBeShownAgain')}
                     </p>
@@ -129,14 +129,14 @@ export default function APIKeysPage() {
                         </code>
                         <button
                             onClick={() => setRevealed(v => !v)}
-                            className="p-2 rounded-design-control hover:bg-warning-soft dark:hover:bg-yellow-900/30 transition-colors"
+                            className="p-2 rounded-design-control hover:bg-warning-soft transition-colors"
                             title={revealed ? 'Hide' : 'Reveal'}
                         >
                             {revealed ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
                         <button
                             onClick={copyKey}
-                            className="p-2 rounded-design-control hover:bg-warning-soft dark:hover:bg-yellow-900/30 transition-colors"
+                            className="p-2 rounded-design-control hover:bg-warning-soft transition-colors"
                             title={t('copy')}
                         >
                             <Copy className="h-4 w-4" />

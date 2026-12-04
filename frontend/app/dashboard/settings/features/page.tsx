@@ -143,7 +143,7 @@ export default function FeaturesPage() {
                                     onClick={() => setDraft(previous => previous
                                         ? { ...previous, [key]: !previous[key] }
                                         : previous)}
-                                    className={`relative h-7 w-12 rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:opacity-50 ${active ? 'bg-blue-600' : 'bg-accent'}`}
+                                    className={`relative h-7 w-12 rounded-full transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50 ${active ? 'bg-primary' : 'bg-accent'}`}
                                 >
                                     <span className={`absolute left-1 top-1 h-5 w-5 rounded-full bg-card shadow-design transition-transform ${active ? 'translate-x-5' : ''}`} />
                                 </button>
@@ -173,7 +173,7 @@ export default function FeaturesPage() {
                         type="button"
                         disabled={!changed || saving}
                         onClick={() => void save()}
-                        className="inline-flex items-center gap-2 rounded-design-control bg-blue-600 px-5 py-2 text-sm font-semibold text-white hover:bg-blue-700 disabled:opacity-40"
+                        className="inline-flex items-center gap-2 rounded-design-control bg-primary px-5 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary-hover disabled:opacity-40"
                     >
                         {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Check className="h-4 w-4" />}
                         {t('save')}

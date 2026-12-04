@@ -90,15 +90,15 @@ export default function ImageCropper({ imageSrc, onCropComplete, onCancel }: Ima
     // Render outside any parent dialog stacking context and above its z-50 backdrop.
     return createPortal(
         <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4">
-            <div className="bg-white rounded-lg w-full max-w-lg overflow-hidden flex flex-col h-[500px]">
+            <div className="workspace-dialog bg-card text-card-foreground border border-border w-full max-w-lg overflow-hidden flex flex-col h-[500px]">
                 <div className="flex items-center justify-between p-4 border-b">
                     <h3 className="font-semibold text-lg">{t('cropImage')}</h3>
-                    <button type="button" onClick={onCancel} className="text-gray-500 hover:text-gray-700">
+                    <button type="button" onClick={onCancel} className="text-muted-foreground hover:text-foreground">
                         <X className="w-5 h-5" />
                     </button>
                 </div>
 
-                <div className="relative flex-1 bg-gray-900">
+                <div className="relative flex-1 bg-media-stage">
                     <Cropper
                         image={imageSrc}
                         crop={crop}
@@ -110,9 +110,9 @@ export default function ImageCropper({ imageSrc, onCropComplete, onCancel }: Ima
                     />
                 </div>
 
-                <div className="p-4 border-t space-y-4">
+                <div className="p-design-4 border-t border-border space-y-design-4">
                     <div className="flex items-center gap-4">
-                        <ZoomOut className="w-4 h-4 text-gray-500" />
+                        <ZoomOut className="w-4 h-4 text-muted-foreground" />
                         <input
                             type="range"
                             value={zoom}
@@ -123,23 +123,23 @@ export default function ImageCropper({ imageSrc, onCropComplete, onCancel }: Ima
                             onChange={(e) => {
                                 setZoom(Number(e.target.value))
                             }}
-                            className="flex-1 h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer accent-[#F39C12]"
+                            className="flex-1 h-1.5 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
                         />
-                        <ZoomIn className="w-4 h-4 text-gray-500" />
+                        <ZoomIn className="w-4 h-4 text-muted-foreground" />
                     </div>
 
                     <div className="flex justify-end gap-3">
                         <button
                             type="button"
                             onClick={onCancel}
-                            className="px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors"
+                            className="px-4 py-2 text-foreground hover:bg-accent rounded-lg transition-colors"
                         >
                             {t('cancel')}
                         </button>
                         <button
                             type="button"
                             onClick={handleSave}
-                            className="px-4 py-2 bg-[#F39C12] text-white rounded-lg hover:bg-[#E67E22] transition-colors flex items-center gap-2"
+                            className="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary-hover transition-colors flex items-center gap-2"
                         >
                             <Check className="w-4 h-4" /> {t('savePhoto')}
                         </button>

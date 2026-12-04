@@ -163,7 +163,7 @@ export default function ICloudSyncPanel({ enabled, syncCalendarUrl }: { enabled:
             )}
 
             {problems.length > 0 && (
-                <div className="rounded-design-control border border-orange-200 bg-orange-50 p-3 text-xs text-orange-800">
+                <div className="rounded-design-control border border-warning/30 bg-warning-soft p-3 text-xs text-warning">
                     <p className="flex items-center gap-2 font-semibold">
                         <AlertTriangle className="h-4 w-4" /> Kalenderkonflikte
                     </p>
@@ -176,12 +176,12 @@ export default function ICloudSyncPanel({ enabled, syncCalendarUrl }: { enabled:
                                 <div className="flex flex-wrap gap-2">
                                     <button type="button" disabled={resolving !== null || assigning !== null}
                                         onClick={() => void resolve(item.id, 'apple')}
-                                        className="rounded-md border border-orange-300 bg-card px-3 py-1.5 font-semibold disabled:opacity-50">
+                                        className="rounded-md border border-warning/40 bg-card px-3 py-1.5 font-semibold disabled:opacity-50">
                                         Apple übernehmen
                                     </button>
                                     <button type="button" disabled={resolving !== null || assigning !== null}
                                         onClick={() => void resolve(item.id, 'studiosync')}
-                                        className="rounded-md border border-orange-300 bg-card px-3 py-1.5 font-semibold disabled:opacity-50">
+                                        className="rounded-md border border-warning/40 bg-card px-3 py-1.5 font-semibold disabled:opacity-50">
                                         StudioSync übernehmen
                                     </button>
                                 </div>

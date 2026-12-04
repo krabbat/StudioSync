@@ -74,13 +74,13 @@ export default function LessonScopeControl({ value, onChange }: { value: LessonS
                 if (event.key === 'Escape') { cancelClick(); setExpanded(false) }
             }}
             style={{ WebkitTouchCallout: 'none' }}
-            className="w-full px-2 sm:px-3 rounded-design-control text-[10px] font-black uppercase tracking-wide touch-manipulation select-none bg-card shadow-design">
+            className="w-full px-2 sm:px-3 rounded-design-control text-design-10 font-black uppercase tracking-wide touch-manipulation select-none bg-card shadow-design">
             {t(value === 'all' ? 'all' : 'myLessons')}
         </Button>
         {showSecondRow && <Button type="button" variant="secondary" size="sm"
             onClick={() => { cancelClick(); onChange(alternate); setExpanded(false) }}
             onKeyDown={event => { if (event.key === 'Escape') close() }}
-            className="absolute left-0 top-full z-30 mt-1 min-w-full w-max px-3 border border-border rounded-design-control text-[10px] font-black uppercase tracking-wide bg-card shadow-design-raised">
+            className="absolute left-0 top-full z-30 mt-1 min-w-full w-max px-3 border border-border rounded-design-control text-design-10 font-black uppercase tracking-wide bg-card shadow-design-raised">
             {t(alternate === 'all' ? 'all' : 'myLessons')}
         </Button>}
     </div>

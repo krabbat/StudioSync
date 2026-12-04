@@ -8,10 +8,10 @@ interface AlertBannerProps {
 
 export default function AlertBanner({ type, message, actionLabel, onAction, onDismiss }: AlertBannerProps) {
     const styles = {
-        info: 'bg-information-soft border-blue-500 text-information',
-        warning: 'bg-warning-soft border-yellow-500 text-warning',
-        error: 'bg-error-soft border-red-500 text-error',
-        success: 'bg-success-soft border-green-500 text-success',
+        info: 'bg-information-soft border-information text-information',
+        warning: 'bg-warning-soft border-warning text-warning',
+        error: 'bg-error-soft border-error text-error',
+        success: 'bg-success-soft border-success text-success',
     }
 
     const icons = {

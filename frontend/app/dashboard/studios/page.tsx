@@ -107,7 +107,23 @@ export default function StudiosPage() {
         // A decoded private cover takes precedence over the shared fallback.
         const image = images.reverse().find(img => img.complete && img.naturalWidth > 0)
         if (!image) {
-            setLogoVariant('inverted')
+            // The no-photo background is also resolved from the active template.
+            const fallback = hero.querySelector<HTMLElement>('[data-hero-fallback]')
+            if (!fallback) return
+            try {
+                const sample = document.createElement('canvas')
+                sample.width = sample.height = 1
+                const ctx = sample.getContext('2d')
+                if (!ctx) return
+                ctx.fillStyle = getComputedStyle(fallback).backgroundColor
+                ctx.fillRect(0, 0, 1, 1)
+                const pixels = ctx.getImageData(0, 0, 1, 1).data
+                setLogoVariant(variants
+                    ? chooseLogoVariant(pixels, 0, CUSTOM_DARK_INK, CUSTOM_LIGHT_INK)
+                    : chooseLogoVariant(pixels, 0))
+            } catch {
+                setLogoVariant('inverted')
+            }
             return
         }
         const heroBox = hero.getBoundingClientRect()
@@ -124,7 +140,7 @@ export default function StudiosPage() {
             canvas.height = 20
             const context = canvas.getContext('2d', { willReadFrequently: true })
             if (!context) return
-            context.fillStyle = '#6366f1'
+            context.fillStyle = getComputedStyle(hero.querySelector<HTMLElement>('[data-hero-fallback]') || hero).backgroundColor
             context.fillRect(0, 0, canvas.width, canvas.height)
             context.drawImage(image, source.x, source.y, source.width, source.height, 0, 0, canvas.width, canvas.height)
             const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data
@@ -291,7 +307,7 @@ export default function StudiosPage() {
         return (
             <div className="flex flex-col items-center justify-center py-20 animate-in fade-in duration-700">
                 <Loader2 className="w-12 h-12 text-primary-text animate-spin mb-4" />
-                <p className="text-[10px] font-black text-muted-foreground tracking-[0.3em] uppercase">{t('accessingInfrastructure')}</p>
+                <p className="text-design-10 font-black text-muted-foreground tracking-[0.3em] uppercase">{t('accessingInfrastructure')}</p>
             </div>
         )
     }
@@ -300,13 +316,13 @@ export default function StudiosPage() {
     if (!activeStudio) {
         return (
             <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-12 animate-in fade-in slide-in-from-bottom-6 duration-1000">
-                <div className="bg-card rounded-[3rem] border border-border shadow-design-raised p-24 text-center relative overflow-hidden group">
+                <div className="bg-card rounded-design-panel border border-border shadow-design-raised p-24 text-center relative overflow-hidden group">
                     <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-3xl group-hover:scale-110 transition-transform duration-1000" />
-                    <div className="absolute bottom-0 left-0 w-96 h-96 bg-purple-50 rounded-full translate-y-1/2 -translate-x-1/2 blur-3xl group-hover:scale-110 transition-transform duration-1000" />
+                    <div className="absolute bottom-0 left-0 w-96 h-96 bg-primary/10 rounded-full translate-y-1/2 -translate-x-1/2 blur-3xl group-hover:scale-110 transition-transform duration-1000" />
 
                     <div className="flex flex-col items-center gap-8 relative z-10">
-                        <div className="w-28 h-28 bg-card rounded-[2.5rem] flex items-center justify-center border-2 border-dashed border-border shadow-design">
-                            <Building2 className="w-12 h-12 text-gray-300" />
+                        <div className="w-28 h-28 bg-card rounded-design-panel flex items-center justify-center border-2 border-dashed border-border shadow-design">
+                            <Building2 className="w-12 h-12 text-muted-foreground" />
                         </div>
                         <div className="space-y-3">
                             <h2 className="text-4xl font-black text-foreground tracking-tight">{t('setupYourMainHeadquarters')}</h2>
@@ -316,7 +332,7 @@ export default function StudiosPage() {
                         </div>
                         <Button
                             onClick={handleOpenCreate}
-                            className="px-10 py-8 text-sm font-black uppercase tracking-[0.1em] hover:scale-105 active:scale-95 transition-all shadow-design-raised shadow-primary/20"
+                            className="px-10 py-8 text-sm font-black uppercase tracking-[0.1em] hover:scale-105 active:scale-95 transition-all shadow-design-raised "
                         >
                             <Plus className="w-5 h-5 mr-1" />
                             {t('initializeHeadquarters')}
@@ -342,7 +358,7 @@ export default function StudiosPage() {
                                     <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t('coreIdentity')}</h3>
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('officialStudioName')}</label>
+                                    <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('officialStudioName')}</label>
                                     <input
                                         type="text"
                                         required
@@ -364,7 +380,7 @@ export default function StudiosPage() {
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('administrativeEmail')}</label>
+                                        <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('administrativeEmail')}</label>
                                         <input
                                             type="email"
                                             value={formData.email}
@@ -374,7 +390,7 @@ export default function StudiosPage() {
                                         />
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('primaryPhone')}</label>
+                                        <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('primaryPhone')}</label>
                                         <input
                                             type="tel"
                                             value={formData.phone}
@@ -384,7 +400,7 @@ export default function StudiosPage() {
                                         />
                                     </div>
                                     <div className="col-span-full space-y-2">
-                                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('publicDomainWebsite')}</label>
+                                        <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('publicDomainWebsite')}</label>
                                         <input
                                             type="url"
                                             value={formData.website}
@@ -455,14 +471,14 @@ export default function StudiosPage() {
                             {/* System Settings */}
                             <div className="space-y-6 pt-6 border-t border-border">
                                 <div className="flex items-center gap-3">
-                                    <div className="w-8 h-8 rounded-design-control bg-orange-50 flex items-center justify-center text-orange-500">
+                                    <div className="w-8 h-8 rounded-design-control bg-warning-soft flex items-center justify-center text-warning">
                                         <Clock className="w-4 h-4" />
                                     </div>
                                     <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t('systemParameters')}</h3>
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                                        <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
                                             <DollarSign className="w-3 h-3 text-success" />
                                             {t('activeCurrency')}
                                         </label>
@@ -475,7 +491,7 @@ export default function StudiosPage() {
                                         />
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{t('regionalTimezone')}</label>
+                                        <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('regionalTimezone')}</label>
                                         <input
                                             type="text"
                                             value={formData.timezone}
@@ -523,7 +539,7 @@ export default function StudiosPage() {
     return (
         <div className="max-w-[1600px] w-full min-h-full mx-auto flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-4 duration-700" style={{ padding: '32px 24px' }}>
             {/* Hero Section */}
-            <div ref={heroRef} className="relative w-full h-64 md:h-80 shrink-0 rounded-[2.5rem] overflow-hidden group shadow-design-raised">
+            <div ref={heroRef} className="relative w-full h-64 md:h-80 shrink-0 rounded-design-panel overflow-hidden group shadow-design-raised">
                 {/* File Inputs */}
                 <input
                     type="file"
@@ -541,7 +557,7 @@ export default function StudiosPage() {
                 />
 
                 {/* Shared cover remains the fallback while a private cover loads. */}
-                <div className="absolute inset-0" style={{ backgroundImage: 'linear-gradient(135deg, #6366f1 0%, #a855f7 100%)' }} />
+                <div data-hero-fallback className="absolute inset-0 bg-media-stage" />
                 {sharedCoverUrl && (
                     <PrivateImage key={sharedCoverUrl} src={sharedCoverUrl} alt="" data-hero-cover="shared"
                         onLoad={updateLogoContrast} onError={updateLogoContrast}
@@ -552,7 +568,7 @@ export default function StudiosPage() {
                         onLoad={updateLogoContrast} onError={updateLogoContrast}
                         className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-1000 group-hover:scale-105" />
                 )}
-                <div className="absolute inset-0 bg-black/30 group-hover:bg-black/20 transition-colors duration-500" />
+                {(sharedCoverUrl || personalCover) && <div className="absolute inset-0 bg-black/30 group-hover:bg-black/20 transition-colors duration-500" />}
 
                 {/* A single 24px inset defines all four corner alignments. */}
                 <div className="absolute z-10 flex flex-col justify-between" style={{ inset: '24px' }}>
@@ -570,15 +586,15 @@ export default function StudiosPage() {
                             {coverUploading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Camera className="w-5 h-5" />}
                         </button>}
                     </div>
-                    <div className="min-w-0 text-white">
-                        <h1 className="workspace-title !text-white break-words">{activeStudio.name}</h1>
+                    <div className={`min-w-0 ${sharedCoverUrl || personalCover ? 'text-white' : 'text-media-stage-text'}`}>
+                        <h1 className={`workspace-title break-words ${sharedCoverUrl || personalCover ? '!text-white' : '!text-media-stage-text'}`}>{activeStudio.name}</h1>
                         <div className="flex flex-col gap-1 mt-1">
-                            <p className="font-medium text-white/90 flex items-center gap-2 text-sm md:text-base drop-shadow">
+                            <p className="font-medium opacity-90 flex items-center gap-2 text-sm md:text-base drop-shadow">
                                 <MapPin className="w-4 h-4 shrink-0" />
                                 {[activeStudio.city, activeStudio.state, activeStudio.country].filter(Boolean).join(', ')}
                             </p>
                             {activeStudio.settings?.studio_description && (
-                                <p className="text-white/80 text-xs md:text-sm line-clamp-2 max-w-2xl drop-shadow">
+                                <p className="opacity-80 text-xs md:text-sm line-clamp-2 max-w-2xl drop-shadow">
                                     {activeStudio.settings.studio_description}
                                 </p>
                             )}
@@ -614,12 +630,12 @@ export default function StudiosPage() {
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 flex-1 content-center">
                     <div className="min-w-0 md:pr-5 md:border-r border-border">
                         <div className="space-y-2">
-                                    <span className="flex items-center gap-2 text-[10px] font-black text-muted-foreground uppercase tracking-widest">
+                                    <span className="flex items-center gap-2 text-design-10 font-black text-muted-foreground uppercase tracking-widest">
                                         <MapPin className="w-3 h-3" /> {t('physicalAddress')}
                                     </span>
                                     <div className="group/address relative">
                                         <p className="font-medium text-foreground leading-relaxed text-lg">
-                                            {activeStudio.address_line1 || <span className="text-gray-300 italic">{t('noAddressSet')}</span>}<br />
+                                            {activeStudio.address_line1 || <span className="text-muted-foreground italic">{t('noAddressSet')}</span>}<br />
                                             {activeStudio.address_line2 && <>{activeStudio.address_line2}<br /></>}
                                             <span className="text-muted-foreground">
                                                 {[activeStudio.city, activeStudio.state, activeStudio.postal_code].filter(Boolean).join(', ')}
@@ -642,13 +658,13 @@ export default function StudiosPage() {
                     </div>
                     <div className="min-w-0 md:pr-5 md:border-r border-border [&_span]:break-words [&_span]:min-w-0">
                         <div className="space-y-2">
-                                    <span className="flex items-center gap-2 text-[10px] font-black text-muted-foreground uppercase tracking-widest">
+                                    <span className="flex items-center gap-2 text-design-10 font-black text-muted-foreground uppercase tracking-widest">
                                         <Phone className="w-3 h-3" /> {t('contactMethods')}
                                     </span>
                                     <div className="space-y-3 mt-1">
                                         <div className="flex items-center gap-3 text-secondary-foreground bg-muted/50 p-3 rounded-design-control border border-border">
                                             <Mail className="w-4 h-4 text-muted-foreground" />
-                                            <span className="font-medium">{activeStudio.email || <span className="text-gray-300 italic">{t('noEmailSet')}</span>}</span>
+                                            <span className="font-medium">{activeStudio.email || <span className="text-muted-foreground italic">{t('noEmailSet')}</span>}</span>
                                         </div>
                                         {activeStudio.phone && (
                                             <div className="flex items-center gap-3 text-secondary-foreground bg-muted/50 p-3 rounded-design-control border border-border">
@@ -667,19 +683,19 @@ export default function StudiosPage() {
                     </div>
                     <dl className="grid grid-cols-2 gap-x-4 gap-y-4 content-start min-w-0">
                         <div className="min-w-0 space-y-1">
-                            <dt className="text-[10px] font-black text-muted-foreground uppercase tracking-wide">{t('timezone')}</dt>
+                            <dt className="text-design-10 font-black text-muted-foreground uppercase tracking-wide">{t('timezone')}</dt>
                             <dd className="text-sm font-bold text-secondary-foreground break-words">{activeStudio.timezone}</dd>
                         </div>
                         <div className="min-w-0 space-y-1">
-                            <dt className="text-[10px] font-black text-muted-foreground uppercase tracking-wide">{t('currency')}</dt>
+                            <dt className="text-design-10 font-black text-muted-foreground uppercase tracking-wide">{t('currency')}</dt>
                             <dd className="text-sm font-bold text-secondary-foreground">{activeStudio.currency}</dd>
                         </div>
                         <div className="min-w-0 space-y-1">
-                            <dt className="text-[10px] font-black text-muted-foreground uppercase tracking-wide">{t('lessonDefault')}</dt>
+                            <dt className="text-design-10 font-black text-muted-foreground uppercase tracking-wide">{t('lessonDefault')}</dt>
                             <dd className="text-sm font-bold text-secondary-foreground">{activeStudio.settings?.default_lesson_duration || 60} min</dd>
                         </div>
                         <div className="min-w-0 space-y-1">
-                            <dt className="text-[10px] font-black text-muted-foreground uppercase tracking-wide">{t('noticePeriod')}</dt>
+                            <dt className="text-design-10 font-black text-muted-foreground uppercase tracking-wide">{t('noticePeriod')}</dt>
                             <dd className="text-sm font-bold text-secondary-foreground">{activeStudio.settings?.cancellation_notice_period || 24} hrs</dd>
                         </div>
                     </dl>

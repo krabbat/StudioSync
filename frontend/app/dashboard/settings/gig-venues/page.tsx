@@ -137,11 +137,11 @@ export default function GigVenuesPage() {
 
             {loading ? (
                 <div className="flex justify-center py-20">
-                    <Loader2 className="w-8 h-8 animate-spin text-gray-300" />
+                    <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
                 </div>
             ) : venues.length === 0 ? (
                 <div className="bg-card rounded-design-group border border-border p-16 text-center shadow-design">
-                    <MapPin className="w-10 h-10 text-gray-200 mx-auto mb-4" />
+                    <MapPin className="w-10 h-10 text-muted-foreground mx-auto mb-4" />
                     <p className="font-bold text-secondary-foreground text-sm uppercase tracking-widest">{t('noVenuesYet')}</p>
                     <p className="text-xs text-muted-foreground mt-1 mb-6">{t('addTheVenuesYourStudioPerformsAtToStartPostingGigs')}</p>
                     <button onClick={openCreate} className="px-5 py-2.5 bg-primary text-primary-foreground text-sm font-bold rounded-design-control hover:bg-primary/90 transition-colors">
@@ -162,17 +162,17 @@ export default function GigVenuesPage() {
                                 {v.address && <p className="text-xs text-muted-foreground mt-0.5">{v.address}</p>}
                                 <div className="flex items-center gap-3 mt-2 flex-wrap">
                                     {v.gigs_count > 0 && (
-                                        <span className="text-[10px] font-black text-muted-foreground uppercase tracking-widest bg-muted px-2.5 py-1 rounded-full border border-border">
+                                        <span className="text-design-10 font-black text-muted-foreground uppercase tracking-widest bg-muted px-2.5 py-1 rounded-full border border-border">
                                             {v.gigs_count} gig{v.gigs_count !== 1 ? 's' : ''}
                                         </span>
                                     )}
                                     {v.allowed_poster_names.length > 0 ? (
-                                        <span className="flex items-center gap-1.5 text-[10px] font-bold text-primary-text uppercase tracking-widest">
+                                        <span className="flex items-center gap-1.5 text-design-10 font-bold text-primary-text uppercase tracking-widest">
                                             <Users className="w-3 h-3" />
                                             {v.allowed_poster_names.join(', ')}
                                         </span>
                                     ) : (
-                                        <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{t('adminOnly')}</span>
+                                        <span className="text-design-10 font-bold text-muted-foreground uppercase tracking-widest">{t('adminOnly')}</span>
                                     )}
                                 </div>
             </div>
@@ -186,7 +186,7 @@ export default function GigVenuesPage() {
                                 <button
                                     onClick={() => deleteVenue(v.id)}
                                     disabled={deleting === v.id}
-                                    className="p-1.5 text-gray-300 hover:text-error hover:bg-error-soft rounded-design-control transition-colors disabled:opacity-40"
+                                    className="p-1.5 text-muted-foreground hover:text-error hover:bg-error-soft rounded-design-control transition-colors disabled:opacity-40"
                                 >
                                     {deleting === v.id ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
                                 </button>
@@ -273,7 +273,7 @@ export default function GigVenuesPage() {
                                                             <span className="font-semibold">{u.first_name} {u.last_name}</span>
                                                             <span className="text-xs text-muted-foreground ml-2">{u.email}</span>
                                                         </div>
-                                                        <span className="text-[10px] font-black uppercase tracking-widest text-gray-300">{u.role}</span>
+                                                        <span className="text-design-10 font-black uppercase tracking-widest text-muted-foreground">{u.role}</span>
                                                     </button>
                                                 );
                                             })}

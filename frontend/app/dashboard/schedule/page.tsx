@@ -987,7 +987,7 @@ export default function SchedulePage() {
                </colgroup>
               <thead className="bg-accent sticky top-0 z-40" style={{ backgroundColor: WEEK_CHROME_COLOR }}>
                 <tr>
-                  <th className="px-1 h-14 py-1 align-middle text-center text-[9px] sm:text-[10px] font-black text-muted-foreground uppercase tracking-widest z-30 bg-accent border-r border-b border-input/60" style={{ backgroundColor: WEEK_CHROME_COLOR }}>
+                  <th className="px-1 h-14 py-1 align-middle text-center text-design-9 sm:text-design-10 font-black text-muted-foreground uppercase tracking-widest z-30 bg-accent border-r border-b border-input/60" style={{ backgroundColor: WEEK_CHROME_COLOR }}>
                     {tr('time')}
                   </th>
                   {weekDays.map((day, idx) => (
@@ -997,7 +997,7 @@ export default function SchedulePage() {
                       style={{ backgroundColor: WEEK_CHROME_COLOR }}
                     >
                       <div
-                        className={`text-[9px] sm:text-[10px] font-black uppercase tracking-widest leading-tight ${isSameDay(day, new Date()) ? "text-primary-text" : "text-muted-foreground"}`}
+                        className={`text-design-9 sm:text-design-10 font-black uppercase tracking-widest leading-tight ${isSameDay(day, new Date()) ? "text-primary-text" : "text-muted-foreground"}`}
                       >
                         {new Intl.DateTimeFormat(locale, {weekday: "short"}).format(day)}
                       </div>
@@ -1019,7 +1019,7 @@ export default function SchedulePage() {
                         {showNowLine && hour === nowHour && (
                           <>
                             <div ref={nowLineRef} aria-hidden="true" className="no-print pointer-events-none absolute left-0 -right-px z-30 h-px bg-error/40" style={{ top: nowOffset }} />
-                            <span className="no-print pointer-events-none absolute left-1 z-30 -translate-y-1/2 px-0.5 text-[10px] font-normal leading-none tabular-nums text-error" style={{ backgroundColor: WEEK_CHROME_COLOR, top: hour === businessStart ? Math.max(8, nowOffset) : nowOffset }}>{nowLabel}</span>
+                            <span className="no-print pointer-events-none absolute left-1 z-30 -translate-y-1/2 px-0.5 text-design-10 font-normal leading-none tabular-nums text-error" style={{ backgroundColor: WEEK_CHROME_COLOR, top: hour === businessStart ? Math.max(8, nowOffset) : nowOffset }}>{nowLabel}</span>
                           </>
                         )}
                       </div>
@@ -1074,7 +1074,7 @@ export default function SchedulePage() {
                                 >
                                   <div className="flex justify-between items-start gap-0.5 sm:gap-1">
                                     <div
-                                      className={`font-bold text-[10px] sm:text-xs truncate leading-tight ${colorMode !== "status" ? "" : "text-foreground"}`}
+                                      className={`font-bold text-design-10 sm:text-xs truncate leading-tight ${colorMode !== "status" ? "" : "text-foreground"}`}
                                       style={colorMode !== "status" ? { color: "var(--dynamic-text-dark)" } : {}}
                                     >
                                       {lesson.band_name ||
@@ -1090,7 +1090,7 @@ export default function SchedulePage() {
                                       )}
                                       {lesson.duration_minutes !== 60 && (
                                         <span
-                                          className={`text-[8px] sm:text-[9px] font-black uppercase px-0.5 sm:px-1 rounded ${colorMode !== "status" ? "" : "bg-card/50 text-muted-foreground"}`}
+                                          className={`text-design-8 sm:text-design-9 font-black uppercase px-0.5 sm:px-1 rounded ${colorMode !== "status" ? "" : "bg-card/50 text-muted-foreground"}`}
                                           style={colorMode !== "status" ? { backgroundColor: "hsl(var(--card))", color: "var(--dynamic-text)" } : {}}
                                         >
                                           {lesson.duration_minutes}m
@@ -1098,7 +1098,7 @@ export default function SchedulePage() {
                                       )}
                                       {lesson.is_online ? (
                                         <span
-                                          className={`text-[8px] sm:text-[9px] font-black uppercase px-0.5 sm:px-1 rounded truncate max-w-[35px] sm:max-w-[50px] ${colorMode !== "status" ? "" : "bg-accent text-accent-foreground"}`}
+                                          className={`text-design-8 sm:text-design-9 font-black uppercase px-0.5 sm:px-1 rounded truncate max-w-[35px] sm:max-w-[50px] ${colorMode !== "status" ? "" : "bg-accent text-accent-foreground"}`}
                                           style={colorMode !== "status" ? { backgroundColor: "hsl(var(--card))", color: "var(--dynamic-text)" } : {}}
                                         >
                                           {tr('online')}
@@ -1107,14 +1107,14 @@ export default function SchedulePage() {
                                     </div>
                                   </div>
                                   <p
-                                    className={`text-[9px] sm:text-[10px] leading-tight font-medium truncate ${colorMode !== "status" ? "" : "text-muted-foreground group-hover/card:text-secondary-foreground"}`}
+                                    className={`text-design-9 sm:text-design-10 leading-tight font-medium truncate ${colorMode !== "status" ? "" : "text-muted-foreground group-hover/card:text-secondary-foreground"}`}
                                     style={colorMode !== "status" ? { color: "var(--dynamic-text-light)" } : {}}
                                   >
                                     {lesson.student_instrument}
                                   </p>
-                                  {participantNames(lesson)&&<p className="text-[9px] sm:text-[10px] leading-tight truncate" title={participantNames(lesson)}>{participantNames(lesson)}</p>}
+                                  {participantNames(lesson)&&<p className="text-design-9 sm:text-design-10 leading-tight truncate" title={participantNames(lesson)}>{participantNames(lesson)}</p>}
                                   {!lesson.is_online && lesson.student_address && (
-                                    <p className="text-[9px] sm:text-[10px] leading-tight truncate text-secondary-foreground"
+                                    <p className="text-design-9 sm:text-design-10 leading-tight truncate text-secondary-foreground"
                                        title={lesson.student_address}>
                                       {lesson.student_address}
                                     </p>
@@ -1126,7 +1126,7 @@ export default function SchedulePage() {
                                 <div
                                   key={evt.id}
                                   title={`${evt.feed_name}: ${evt.title}${evt.location ? ` @ ${evt.location}` : ""}`}
-                                  className="absolute inset-x-1 z-20 overflow-hidden p-1 rounded-design-control border border-dashed shadow-design text-[10px] truncate"
+                                  className="absolute inset-x-1 z-20 overflow-hidden p-1 rounded-design-control border border-dashed shadow-design text-design-10 truncate"
                                   style={{
                                     top: (getMinutes(parseISO(evt.start_dt)) / 60) * WEEK_HOUR_HEIGHT,
                                     height: Math.max(24, ((parseISO(evt.end_dt).getTime() - parseISO(evt.start_dt).getTime()) / 3600000) * WEEK_HOUR_HEIGHT),
@@ -1158,7 +1158,7 @@ export default function SchedulePage() {
             <div className="schedule-month flex flex-col h-full w-full min-h-0 min-w-0">
               <div className="grid grid-cols-7 bg-muted/80 backdrop-blur-sm sticky top-0 z-20 border-b border-border shrink-0">
                 {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((dayName) => (
-                  <div key={dayName} className="schedule-month-weekday py-3 px-2 text-center text-[10px] sm:text-xs font-black text-muted-foreground uppercase tracking-widest border-r border-border last:border-0">
+                  <div key={dayName} className="schedule-month-weekday py-3 px-2 text-center text-design-10 sm:text-xs font-black text-muted-foreground uppercase tracking-widest border-r border-border last:border-0">
                     {dayName}
                   </div>
                 ))}
@@ -1215,18 +1215,18 @@ export default function SchedulePage() {
                               <span className="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-warning" title={tr('conflictsWithExternalCalendarEvent')} />
                             )}
                             <span
-                              className={`text-[9px] sm:text-[10px] font-bold ${colorMode !== "status" ? "" : ""}`}
+                              className={`text-design-9 sm:text-design-10 font-bold ${colorMode !== "status" ? "" : ""}`}
                               style={colorMode !== "status" ? { color: "var(--dynamic-text-dark)" } : {}}
                             >
                               {new Intl.DateTimeFormat(locale, {hour: "2-digit", minute: "2-digit", hour12: !use24Hour}).format(parseISO(lesson.scheduled_start))}
                             </span>
                             <span
-                              className={`text-[9px] sm:text-[10px] font-medium ml-1 ${colorMode !== "status" ? "" : ""}`}
+                              className={`text-design-9 sm:text-design-10 font-medium ml-1 ${colorMode !== "status" ? "" : ""}`}
                               style={colorMode !== "status" ? { color: "var(--dynamic-text)" } : {}}
                             >
                               {lesson.band_name || lesson.student_name || (lesson.lesson_type ? lesson.lesson_type.charAt(0).toUpperCase() + lesson.lesson_type.slice(1) : "Event")}
                             </span>
-                            {participantNames(lesson)&&<div className="text-[9px] sm:text-[10px] truncate" title={[participantNames(lesson),lesson.student_instrument].filter(Boolean).join(" · ")}>{[participantNames(lesson),lesson.student_instrument].filter(Boolean).join(" · ")}</div>}
+                            {participantNames(lesson)&&<div className="text-design-9 sm:text-design-10 truncate" title={[participantNames(lesson),lesson.student_instrument].filter(Boolean).join(" · ")}>{[participantNames(lesson),lesson.student_instrument].filter(Boolean).join(" · ")}</div>}
                           </div>
                         ))}
                         {/* External events in month view */}
@@ -1234,7 +1234,7 @@ export default function SchedulePage() {
                           <div
                             key={evt.id}
                             title={`${evt.feed_name}: ${evt.title}`}
-                            className="schedule-month-event px-1.5 py-1 rounded w-full truncate border border-dashed text-[9px] sm:text-[10px]"
+                            className="schedule-month-event px-1.5 py-1 rounded w-full truncate border border-dashed text-design-9 sm:text-design-10"
                             style={{
                               borderColor: evt.feed_color,
                               color: "hsl(var(--foreground))",
@@ -1288,7 +1288,7 @@ export default function SchedulePage() {
           >
             <Clock className="w-4 h-4" />
             <span className="inline">
-              {use24Hour ? "24h" : "12h"} <span className="text-[9px] text-muted-foreground font-bold ml-1">{shortTimeZone}</span>
+              {use24Hour ? "24h" : "12h"} <span className="text-design-9 text-muted-foreground font-bold ml-1">{shortTimeZone}</span>
             </span>
           </Button>
           <Button
@@ -1324,11 +1324,11 @@ export default function SchedulePage() {
       </section>
 
       {icloudIssues.length > 0 && (
-        <section role="alert" className="no-print rounded-design-control border border-amber-300 bg-warning-soft p-4 text-sm text-amber-950">
+        <section role="alert" className="no-print rounded-design-control border border-warning/30 bg-warning-soft p-4 text-sm text-warning">
           <div className="mb-2 flex items-center justify-between gap-3">
             <h2 className="font-bold">{tr('icloudIssues')}</h2>
             <button type="button" onClick={() => setIcloudIssues([])}
-              className="rounded-design-control border border-amber-300 px-2 py-1 text-xs font-semibold">
+              className="rounded-design-control border border-warning/30 px-2 py-1 text-xs font-semibold">
               {common('close')}
             </button>
           </div>
@@ -1388,7 +1388,7 @@ export default function SchedulePage() {
                       <p className={`text-sm font-semibold truncate ${!feed.is_enabled ? "text-muted-foreground" : "text-foreground"}`}>
                         {feed.name}
                       </p>
-                      <p className="text-[10px] text-muted-foreground truncate">
+                      <p className="text-design-10 text-muted-foreground truncate">
                         {feed.last_synced_at
                           ? tr("feedSyncInfo", {count: feed.event_count, date: new Intl.DateTimeFormat(locale, {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}).format(parseISO(feed.last_synced_at))})
                           : tr("notYetSynced")}
@@ -1442,14 +1442,14 @@ export default function SchedulePage() {
                   placeholder={tr('nameEGMyGoogleCalendar')}
                   value={newFeedName}
                   onChange={(e) => setNewFeedName(e.target.value)}
-                  className="px-3 py-2 text-sm border border-border rounded-design-control bg-muted outline-none focus:border-indigo-300 focus:bg-card transition-colors"
+                  className="px-3 py-2 text-sm border border-border rounded-design-control bg-muted outline-none focus:border-ring focus:bg-card transition-colors"
                 />
                 <input
                   type="text"
                   placeholder={tr('icalURLHttpsOrWebcal')}
                   value={newFeedUrl}
                   onChange={(e) => setNewFeedUrl(e.target.value)}
-                  className="px-3 py-2 text-sm border border-border rounded-design-control bg-muted font-mono outline-none focus:border-indigo-300 focus:bg-card transition-colors"
+                  className="px-3 py-2 text-sm border border-border rounded-design-control bg-muted font-mono outline-none focus:border-ring focus:bg-card transition-colors"
                 />
                 <div className="flex items-center gap-2">
                   <label className="text-xs text-muted-foreground shrink-0">{tr('color')}</label>

@@ -254,7 +254,7 @@ export function CommandPalette() {
                         key={item.id}
                         value={`${item.title} ${item.subtitle} ${item.keywords?.join(' ')}`}
                         onSelect={() => item.action()}
-                        className="flex items-center gap-3 px-3 py-3 rounded-design-control cursor-pointer text-secondary-foreground hover:bg-purple-50 hover:text-purple-700 aria-selected:bg-purple-50 aria-selected:text-purple-700 transition-colors mb-1"
+                        className="flex items-center gap-3 px-3 py-3 rounded-design-control cursor-pointer text-secondary-foreground hover:bg-accent hover:text-accent-foreground aria-selected:bg-accent aria-selected:text-accent-foreground transition-colors mb-1"
                       >
                         <div className="w-8 h-8 rounded-design-control bg-muted flex items-center justify-center flex-shrink-0">
                           <item.icon className="w-4 h-4" />
@@ -276,7 +276,7 @@ export function CommandPalette() {
                         key={item.id}
                         value={`${item.title} ${item.subtitle} ${item.keywords?.join(' ')}`}
                         onSelect={() => item.action()}
-                        className="flex items-center gap-3 px-3 py-3 rounded-design-control cursor-pointer text-secondary-foreground hover:bg-purple-50 hover:text-purple-700 aria-selected:bg-purple-50 aria-selected:text-purple-700 transition-colors mb-1"
+                        className="flex items-center gap-3 px-3 py-3 rounded-design-control cursor-pointer text-secondary-foreground hover:bg-accent hover:text-accent-foreground aria-selected:bg-accent aria-selected:text-accent-foreground transition-colors mb-1"
                       >
                         <div className="w-8 h-8 rounded-design-control bg-muted flex items-center justify-center flex-shrink-0">
                           <item.icon className="w-4 h-4" />
@@ -298,7 +298,7 @@ export function CommandPalette() {
                         key={item.id}
                         value={`${item.title} ${item.subtitle} ${item.keywords?.join(' ')}`}
                         onSelect={() => item.action()}
-                        className="flex items-center gap-3 px-3 py-3 rounded-design-control cursor-pointer text-secondary-foreground hover:bg-purple-50 hover:text-purple-700 aria-selected:bg-purple-50 aria-selected:text-purple-700 transition-colors mb-1"
+                        className="flex items-center gap-3 px-3 py-3 rounded-design-control cursor-pointer text-secondary-foreground hover:bg-accent hover:text-accent-foreground aria-selected:bg-accent aria-selected:text-accent-foreground transition-colors mb-1"
                       >
                         <div className="w-8 h-8 rounded-design-control bg-muted flex items-center justify-center flex-shrink-0">
                           <item.icon className="w-4 h-4" />

@@ -276,7 +276,7 @@ export default function InstructorsPage() {
                 <Button
                     variant="ghost"
                     onClick={handleExport}
-                    className="gap-2 px-6 rounded-design-group text-[10px] font-black uppercase tracking-widest text-muted-foreground hover:text-primary-text transition-colors"
+                    className="gap-2 px-6 rounded-design-group text-design-10 font-black uppercase tracking-widest text-muted-foreground hover:text-primary-text transition-colors"
                 >
                     <Download className="w-4 h-4" />
                     {tr('generateDirectoryReport')}
@@ -289,12 +289,12 @@ export default function InstructorsPage() {
                     <table className="w-full border-separate border-spacing-0">
                         <thead className="bg-muted/50">
                             <tr>
-                                <th className="px-8 py-5 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('instructorIdentity')}</th>
-                                <th className="px-8 py-5 text-left text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('expertiseArea')}</th>
-                                <th className="px-8 py-5 text-center text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('mentorships')}</th>
-                                <th className="px-8 py-5 text-center text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('marketRate')}</th>
-                                <th className="px-8 py-5 text-center text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('operations')}</th>
-                                <th className="px-8 py-5 text-right text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('actions')}</th>
+                                <th className="px-8 py-5 text-left text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('instructorIdentity')}</th>
+                                <th className="px-8 py-5 text-left text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('expertiseArea')}</th>
+                                <th className="px-8 py-5 text-center text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('mentorships')}</th>
+                                <th className="px-8 py-5 text-center text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('marketRate')}</th>
+                                <th className="px-8 py-5 text-center text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('operations')}</th>
+                                <th className="px-8 py-5 text-right text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('actions')}</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-border">
@@ -313,7 +313,7 @@ export default function InstructorsPage() {
                                                 <span className="font-black text-foreground uppercase tracking-tighter leading-tight">
                                                     {teacher.first_name} {teacher.last_name}
                                                 </span>
-                                                <span className="text-[10px] font-bold text-muted-foreground uppercase tracking-widest">{teacher.email}</span>
+                                                <span className="text-design-10 font-bold text-muted-foreground uppercase tracking-widest">{teacher.email}</span>
                                             </div>
                                         </div>
                                     </td>
@@ -323,7 +323,7 @@ export default function InstructorsPage() {
                                                 ...(Array.isArray(teacher.specialties) ? teacher.specialties : []),
                                                 ...(Array.isArray(teacher.instruments) ? teacher.instruments : [])
                                             ])).slice(0, 3).map((spec: string) => (
-                                                <span key={spec} className="inline-flex items-center px-3 py-1 rounded-design-control text-[10px] font-black tracking-widest uppercase bg-primary/5 text-primary-text border border-primary/10">
+                                                <span key={spec} className="inline-flex items-center px-3 py-1 rounded-design-control text-design-10 font-black tracking-widest uppercase bg-primary/5 text-primary-text border border-primary/10">
                                                     {spec}
                                                 </span>
                                             ))}
@@ -331,7 +331,7 @@ export default function InstructorsPage() {
                                                 ...(Array.isArray(teacher.specialties) ? teacher.specialties : []),
                                                 ...(Array.isArray(teacher.instruments) ? teacher.instruments : [])
                                             ])).length > 3 && (
-                                                <span className="inline-flex items-center px-2 py-1 rounded-design-control text-[10px] font-black text-muted-foreground uppercase">
+                                                <span className="inline-flex items-center px-2 py-1 rounded-design-control text-design-10 font-black text-muted-foreground uppercase">
                                                     +{Array.from(new Set([
                                                         ...(Array.isArray(teacher.specialties) ? teacher.specialties : []),
                                                         ...(Array.isArray(teacher.instruments) ? teacher.instruments : [])
@@ -349,10 +349,10 @@ export default function InstructorsPage() {
                                         </span>
                                     </td>
                                     <td className="px-8 py-6 text-center">
-                                         <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-widest border ${
+                                         <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-design-10 font-black uppercase tracking-widest border ${
                                             teacher.is_active ? 'bg-success-soft text-success border-success/30' : 'bg-muted text-muted-foreground border-border'
                                          }`}>
-                                            <div className={`w-1.5 h-1.5 rounded-full ${teacher.is_active ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.4)]' : 'bg-accent'}`} />
+                                            <div className={`w-1.5 h-1.5 rounded-full ${teacher.is_active ? 'bg-success' : 'bg-accent'}`} />
                                             {teacher.is_active ? tr('statusActive') : tr('statusInactive')}
                                         </span>
                                     </td>
@@ -372,7 +372,7 @@ export default function InstructorsPage() {
                                             variant="ghost"
                                             size="icon"
                                             onClick={() => handleOpenEdit(teacher)}
-                                            className="text-gray-300 hover:text-primary-text rounded-design-control touch-visible opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-all"
+                                            className="text-muted-foreground hover:text-primary-text rounded-design-control touch-visible opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-all"
                                         >
                                             <Edit className="w-4 h-4" />
                                         </Button>
@@ -419,7 +419,7 @@ export default function InstructorsPage() {
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('publicFirstName')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('publicFirstName')}</label>
                                 <input
                                     type="text"
                                     required
@@ -429,7 +429,7 @@ export default function InstructorsPage() {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('publicLastName')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('publicLastName')}</label>
                                 <input
                                     type="text"
                                     required
@@ -441,7 +441,7 @@ export default function InstructorsPage() {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('facultyEmailCommunication')}</label>
+                            <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('facultyEmailCommunication')}</label>
                             <input
                                 type="text" inputMode="email"
                                 required
@@ -452,7 +452,7 @@ export default function InstructorsPage() {
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('phoneNumber')}</label>
+                            <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('phoneNumber')}</label>
                             <input
                                 type="tel"
                                 value={formData.phone}
@@ -464,16 +464,16 @@ export default function InstructorsPage() {
 
                         <div className="space-y-4 p-8 bg-primary/5 rounded-design-panel border border-primary/10">
                             <div className="flex items-center justify-between mb-2">
-                                <label className="text-[10px] font-black text-primary-text uppercase tracking-[0.2em] flex items-center gap-2">
+                                <label className="text-design-10 font-black text-primary-text uppercase tracking-[0.2em] flex items-center gap-2">
                                     <Award className="w-4 h-4" />
                                     {tr('pedagogicalSpecializations')}
                                 </label>
-                                <span className="text-[10px] font-black text-muted-foreground">{tr('specialtyCount', {count: formData.specialties.length})}</span>
+                                <span className="text-design-10 font-black text-muted-foreground">{tr('specialtyCount', {count: formData.specialties.length})}</span>
                             </div>
                             
                             <div className="flex flex-wrap gap-2">
                                 {formData.specialties.map((spec) => (
-                                    <span key={spec} className="inline-flex items-center gap-2 px-4 py-2 bg-card text-primary-text rounded-design-control text-[10px] font-black uppercase tracking-widest border border-primary/10 shadow-design hover:border-primary/30 transition-all">
+                                    <span key={spec} className="inline-flex items-center gap-2 px-4 py-2 bg-card text-primary-text rounded-design-control text-design-10 font-black uppercase tracking-widest border border-primary/10 shadow-design hover:border-primary/30 transition-all">
                                         {spec}
                                         <button
                                             type="button"
@@ -488,7 +488,7 @@ export default function InstructorsPage() {
                                     </span>
                                 ))}
                                 {formData.specialties.length === 0 && (
-                                    <p className="text-[10px] font-black text-gray-300 uppercase tracking-widest py-2">{tr('noCredentialsListed')}</p>
+                                    <p className="text-design-10 font-black text-muted-foreground uppercase tracking-widest py-2">{tr('noCredentialsListed')}</p>
                                 )}
                             </div>
                             
@@ -535,7 +535,7 @@ export default function InstructorsPage() {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
                                     <DollarSign className="w-3 h-3 text-success" />
                                     {tr('hourlyCompensation')}
                                 </label>
@@ -549,17 +549,17 @@ export default function InstructorsPage() {
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="text-[10px] font-black text-muted-foreground uppercase tracking-widest">{tr('teachingStatus')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('teachingStatus')}</label>
                                 <div 
                                     onClick={() => setFormData({ ...formData, is_active: !formData.is_active })}
                                     className={`flex items-center justify-between px-5 py-3.5 rounded-design-group border-2 transition-all cursor-pointer h-[54px] ${
                                         formData.is_active ? 'bg-success-soft border-success/30' : 'bg-muted border-border'
                                     }`}
                                 >
-                                    <span className={`text-[10px] font-black uppercase tracking-widest ${formData.is_active ? 'text-success' : 'text-muted-foreground'}`}>
+                                    <span className={`text-design-10 font-black uppercase tracking-widest ${formData.is_active ? 'text-success' : 'text-muted-foreground'}`}>
                                         {formData.is_active ? tr('authorizedFaculty') : tr('statusInactive')}
                                     </span>
-                                    <div className={`w-10 h-6 rounded-full p-1 transition-colors ${formData.is_active ? 'bg-emerald-500' : 'bg-gray-400'}`}>
+                                    <div className={`w-10 h-6 rounded-full p-1 transition-colors ${formData.is_active ? 'bg-success' : 'bg-muted-foreground'}`}>
                                         <div className={`w-4 h-4 bg-card rounded-full transition-transform ${formData.is_active ? 'translate-x-4' : 'translate-x-0'}`} />
                                     </div>
                                 </div>
