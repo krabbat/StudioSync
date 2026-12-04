@@ -218,11 +218,11 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
         )
     }
 
-    const inputClass = 'technical-field'
+    const inputClass = 'w-full px-4 py-3 bg-muted border-2 border-transparent focus:bg-card focus:border-primary rounded-design-group font-bold text-secondary-foreground outline-none transition-all'
 
     return (
-        <div className="min-h-full">
-            <div className="w-full min-w-0 space-y-4">
+        <div className="min-h-screen bg-muted/50 p-6 md:p-12">
+            <div className="max-w-5xl mx-auto space-y-8">
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
                     <div className="space-y-2">
@@ -252,15 +252,15 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                         ? ['personal', 'contract', 'lessons', 'billing', 'communication']
                         : ['personal']} />
                 {section === 'personal' ? (
-                <div className="workspace-panel min-w-0 p-4 sm:p-6 space-y-4">
-                    <div className="technical-form-group flex flex-wrap items-center gap-4 !space-y-0">
+                <div className="bg-card text-card-foreground rounded-design-panel shadow-design-raised border border-border p-6 sm:p-10">
+                    <div className="flex flex-wrap items-center gap-5 mb-8">
                         <div className="h-20 w-20 overflow-hidden rounded-design-group border border-border bg-muted flex items-center justify-center">
                             {avatarPreview || avatarUrl ? (
                                 <PrivateImage src={avatarPreview || proxyFileUrl(avatarUrl) || undefined} alt={te('profilePhoto')} className="h-full w-full object-cover" />
                             ) : <User className="h-9 w-9 text-muted-foreground" />}
                         </div>
                         <div className="space-y-2">
-                            <label htmlFor="edit-student-avatar" className="technical-action technical-action-secondary cursor-pointer">
+                            <label htmlFor="edit-student-avatar" className="inline-flex cursor-pointer items-center gap-2 rounded-design-control border border-input px-4 py-2 font-medium text-secondary-foreground">
                                 <Camera className="h-4 w-4" /> {te('changePhoto')}
                             </label>
                             <input id="edit-student-avatar" type="file" accept="image/png,image/jpeg,image/webp" onChange={handlePhotoSelection} className="hidden" />
@@ -271,20 +271,20 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                             )}
                         </div>
                     </div>
-                    <form onSubmit={handleSubmit} className="space-y-4">
+                    <form onSubmit={handleSubmit} className="space-y-10">
 
                         <StudentPersonalFields value={formData} onChange={patch => setFormData(prev => ({ ...prev, ...patch }))} />
 
                         {/* ── Musical Details ── */}
-                        <section className="technical-form-group">
-                            <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+                        <section className="space-y-6">
+                            <h2 className="text-xs font-black text-muted-foreground uppercase tracking-[0.3em] flex items-center gap-3">
                                 <div className="w-8 h-8 bg-information-soft rounded-design-control flex items-center justify-center text-information">
                                     <Music className="w-4 h-4" />
                                 </div>
                                 {te('curriculum')}
                             </h2>
-                            <div className="space-y-3">
-                                <label className="technical-field-label">{te('focus')}</label>
+                            <div className="p-8 bg-information-soft/50 rounded-design-panel border border-information/30 space-y-6">
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{te('focus')}</label>
                                 <div className="flex flex-wrap gap-2 mb-3">
                                     {formData.instruments.map(inst => (
                                         <div key={inst} className="flex items-center gap-2 px-4 py-2 bg-card border-2 border-primary/10 rounded-design-group text-xs font-black text-primary-text uppercase tracking-widest cursor-pointer hover:bg-error-soft hover:text-error hover:border-error/30 transition-all group scale-in" onClick={() => {
@@ -309,7 +309,7 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                                                 }
                                             }
                                         }}
-                                        className="technical-field"
+                                        className="w-full px-6 py-4 bg-card border-2 border-transparent focus:border-primary rounded-design-group font-bold text-secondary-foreground outline-none transition-all shadow-design-inset"
                                         placeholder={te('addFocus')}
                                     />
                                     <p className="text-design-10 font-black text-information uppercase tracking-widest mt-3 flex items-center gap-2">
@@ -321,11 +321,11 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                         </section>
 
                         {/* Enrollment data and teacher assignment were previously editable only in the list modal. */}
-                        <section className="technical-form-group">
-                            <h2 className="text-base font-semibold text-foreground">{ts('enrollment')}</h2>
+                        <section className="space-y-6">
+                            <h2 className="text-xs font-black text-muted-foreground uppercase tracking-[0.3em]">{ts('enrollment')}</h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                 <div className="space-y-2">
-                                    <label htmlFor="edit-student-enrollment-date" className="technical-field-label">{ts('enrollmentDate')}</label>
+                                    <label htmlFor="edit-student-enrollment-date" className="text-xs font-bold text-muted-foreground">{ts('enrollmentDate')}</label>
                                     <input
                                         id="edit-student-enrollment-date"
                                         type="date"
@@ -336,7 +336,7 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                                     />
                                 </div>
                                 <div className="space-y-2">
-                                    <label htmlFor="edit-student-teacher" className="technical-field-label">{ts('teacherColumn')}</label>
+                                    <label htmlFor="edit-student-teacher" className="text-xs font-bold text-muted-foreground">{ts('teacherColumn')}</label>
                                     <select
                                         id="edit-student-teacher"
                                         name="primary_teacher"
@@ -350,7 +350,7 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                                         ))}
                                     </select>
                                 </div>
-                                <label className="technical-checkbox-row">
+                                <label className="flex items-center gap-3 text-sm font-bold text-secondary-foreground">
                                     <input
                                         type="checkbox"
                                         checked={formData.is_active}
@@ -362,18 +362,18 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                         </section>
 
                         {/* ── Actions ── */}
-                        <div className="flex flex-wrap gap-3 pt-4 border-t border-border">
+                        <div className="flex flex-col sm:flex-row gap-4 pt-8 border-t border-border">
                             <button
                                 type="button"
                                 onClick={() => router.back()}
-                                className="technical-action technical-action-secondary"
+                                className="px-10 py-4 bg-card border-2 border-border text-muted-foreground rounded-design-group hover:bg-accent font-black text-design-10 uppercase tracking-[0.2em] transition-all"
                             >
                                 {te('cancel')}
                             </button>
                             <button
                                 type="submit"
                                 disabled={saving}
-                                className="technical-action technical-action-primary"
+                                className="flex-1 px-10 py-4 bg-primary text-primary-foreground rounded-design-group hover:scale-105 shadow-design-raised font-black text-design-10 uppercase tracking-[0.2em] transition-all disabled:opacity-50 disabled:scale-100"
                             >
                                 {saving ? te('saving') : te('save')}
                             </button>

@@ -141,14 +141,17 @@ export default function TeachingContractCard({ studentId, readOnly }: {
         }
     }
 
-    const inputClass = 'technical-field' + (readOnly ? ' cursor-default' : '')
+    const inputClass = 'block w-full rounded-design-control border border-input px-4 py-3 text-foreground outline-none ' +
+        (readOnly
+            ? 'bg-muted/40 cursor-default'
+            : 'bg-background focus:border-primary focus:ring-1 focus:ring-primary')
 
     const editable = !readOnly
 
     return (
-        <section className="workspace-panel min-w-0 p-4 sm:p-6 space-y-4">
+        <section className="rounded-design-group border border-border bg-card text-card-foreground p-6 sm:p-8 space-y-5">
             <header className="space-y-1">
-                <h2 className="text-lg font-semibold text-foreground">{t('heading')}</h2>
+                <h2 className="text-xl font-bold text-card-foreground">{t('heading')}</h2>
                 <p className="text-sm text-muted-foreground">{readOnly ? t('studentHint') : t('adminHint')}</p>
             </header>
 
@@ -159,12 +162,12 @@ export default function TeachingContractCard({ studentId, readOnly }: {
             ) : readOnly && !contract ? (
                 <p className="text-sm text-muted-foreground">{t('noContract')}</p>
             ) : (
-                <form onSubmit={save} onChangeCapture={() => setFeedback(null)} className="technical-form-group">
+                <form onSubmit={save} onChangeCapture={() => setFeedback(null)} className="space-y-5">
                     {editable && !contract &&
                         <p className="text-sm text-muted-foreground">{t('noContractAdmin')}</p>}
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <label className="technical-field-label">
+                        <label className="block space-y-1 text-sm font-medium text-card-foreground">
                             {t('contractStart')}
                             <input className={inputClass} type="text" inputMode="numeric"
                                 placeholder={personalT('birthDateHint')} pattern="[0-9]{2}\.[0-9]{2}\.[0-9]{4}"
@@ -176,7 +179,7 @@ export default function TeachingContractCard({ studentId, readOnly }: {
                             />
                         </label>
 
-                        <label className="technical-field-label">
+                        <label className="block space-y-1 text-sm font-medium text-card-foreground">
                             {t('contractYearStart')}
                             <input className={inputClass} type="text" inputMode="numeric"
                                 placeholder={personalT('birthDateHint')} pattern="[0-9]{2}\.[0-9]{2}\.[0-9]{4}"
@@ -188,7 +191,7 @@ export default function TeachingContractCard({ studentId, readOnly }: {
                             />
                         </label>
 
-                        <label className="technical-field-label">
+                        <label className="block space-y-1 text-sm font-medium text-card-foreground">
                             {t('lessonMinutes')}
                             <select className={inputClass} required={editable} disabled={readOnly}
                                 value={form.lesson_minutes}
@@ -204,7 +207,7 @@ export default function TeachingContractCard({ studentId, readOnly }: {
                             </select>
                         </label>
 
-                        <label className="technical-field-label">
+                        <label className="block space-y-1 text-sm font-medium text-card-foreground">
                             {t('priceKind')}
                             <select className={inputClass} disabled={readOnly}
                                 value={form.price_kind}
@@ -217,7 +220,7 @@ export default function TeachingContractCard({ studentId, readOnly }: {
                         </label>
                     </div>
 
-                    <label className="technical-field-label">
+                    <label className="block space-y-1 text-sm font-medium text-card-foreground">
                         {t('monthlyAmount')}
                         <div className="relative">
                             <input className={inputClass + ' pr-14'} required={editable}
@@ -234,7 +237,7 @@ export default function TeachingContractCard({ studentId, readOnly }: {
                         {editable && <span className="block text-xs text-muted-foreground">{t('manualPriceHint')}</span>}
                     </label>
 
-                    <label className="technical-field-label">
+                    <label className="block space-y-1 text-sm font-medium text-card-foreground">
                         {t('specialAgreements')}
                         <textarea className={inputClass} rows={4} readOnly={readOnly}
                             value={form.special_agreements}
@@ -247,7 +250,7 @@ export default function TeachingContractCard({ studentId, readOnly }: {
                     {editable && (
                         <div className="flex flex-col items-start gap-3">
                             <button type="submit" disabled={saving}
-                                className="technical-action technical-action-primary">
+                                className="rounded-design-control bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">
                                 {saving ? t('saving') : t('save')}
                             </button>
                             {feedback && (

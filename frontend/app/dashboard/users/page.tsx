@@ -297,7 +297,7 @@ export default function UsersPage() {
                         placeholder={t('searchDirectory')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="technical-field pl-12 pr-4"
+                        className="w-full pl-12 pr-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all"
                     />
                 </div>
                 <div className="flex p-1 bg-muted rounded-design-group border border-border overflow-x-auto w-full md:w-auto no-scrollbar">
@@ -480,7 +480,7 @@ export default function UsersPage() {
             >
                 <DialogHeader title={selectedUser ? t('editMember') : t('newMember')} />
                 <DialogContent>
-                    <form id="user-onboarding-form" onSubmit={handleSubmit} className="technical-form-group">
+                    <form id="user-onboarding-form" onSubmit={handleSubmit} className="space-y-8">
                         <div className="flex flex-wrap items-center gap-4">
                             <div className="w-20 h-20 rounded-full overflow-hidden border border-border bg-muted flex items-center justify-center">
                                 {avatarPreview || selectedUser?.avatar ? (
@@ -490,7 +490,7 @@ export default function UsersPage() {
                                 )}
                             </div>
                             <div className="flex-1 space-y-2">
-                                <label className="technical-field-label">{t('profilePhoto')}</label>
+                                <label className="block text-sm font-semibold text-foreground">{t('profilePhoto')}</label>
                                 <div className="flex flex-wrap items-center gap-3">
                                     <label htmlFor="member-avatar" className="inline-flex cursor-pointer items-center gap-2 border border-input rounded-design-control px-4 py-2 text-sm font-medium text-secondary-foreground hover:bg-accent">
                                         <Camera className="w-4 h-4" /> {t('choosePhoto')}
@@ -506,49 +506,49 @@ export default function UsersPage() {
                         {/* Basic Info */}
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label className="technical-field-label">{t('legalFirstName')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('legalFirstName')}</label>
                                 <input
                                     type="text"
                                     required
                                     value={formData.first_name}
                                     onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
-                                    className="technical-field"
+                                    className="w-full px-5 py-3.5 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-secondary-foreground outline-none transition-all"
                                     placeholder={t('jane')}
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="technical-field-label">{t('legalLastName')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('legalLastName')}</label>
                                 <input
                                     type="text"
                                     required
                                     value={formData.last_name}
                                     onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
-                                    className="technical-field"
+                                    className="w-full px-5 py-3.5 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-secondary-foreground outline-none transition-all"
                                     placeholder={t('smith')}
                                 />
                             </div>
                         </div>
 
                         <div className="space-y-2">
-                            <label className="technical-field-label">{t('officialEmailAddress')}</label>
+                            <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('officialEmailAddress')}</label>
                             <input
                                 type="email"
                                 required
                                 disabled={!!selectedUser}
                                 value={formData.email}
                                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                className="technical-field"
+                                className="w-full px-5 py-3.5 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-secondary-foreground outline-none transition-all disabled:opacity-50"
                                 placeholder="jane.smith@example.com"
                             />
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label className="technical-field-label">{t('systemRole')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('systemRole')}</label>
                                 <select
                                     value={formData.role}
                                     onChange={(e) => setFormData({ ...formData, role: e.target.value })}
-                                    className="technical-field appearance-none"
+                                    className="w-full px-5 py-3.5 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-secondary-foreground outline-none transition-all appearance-none"
                                 >
                                     {selectedUser && <option value="student">{t('student')}</option>}
                                     <option value="teacher">{t('instructor')}</option>
@@ -557,7 +557,7 @@ export default function UsersPage() {
                                 </select>
                             </div>
                             <div className="space-y-2">
-                                <label className="technical-field-label">{t('accountStatus')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('accountStatus')}</label>
                                 <div
                                     onClick={() => setFormData({ ...formData, is_active: !formData.is_active })}
                                     className={`flex items-center justify-between px-5 py-3.5 rounded-design-group border-2 transition-all cursor-pointer ${formData.is_active ? 'bg-success-soft border-success/30' : 'bg-error-soft border-error/30'
@@ -579,18 +579,18 @@ export default function UsersPage() {
 
                         {/* Student Fields */}
                         {formData.role === 'student' && (
-                            <div className="technical-result-card border-success/30 animate-in slide-in-from-top-2">
+                            <div className="p-8 bg-success-soft/50 rounded-design-panel border border-success/30 space-y-6 animate-in slide-in-from-top-2">
                                 <h3 className="text-xs font-black text-success uppercase tracking-[0.2em] flex items-center gap-2">
                                     <UserCog className="w-4 h-4" />
                                     {t('studentConfiguration')}
                                 </h3>
 
                                 <div className="space-y-2">
-                                    <label className="technical-field-label">{t('primaryInstrument')}</label>
+                                    <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('primaryInstrument')}</label>
                                     <select
                                         value={formData.instrument}
                                         onChange={(e) => setFormData({ ...formData, instrument: e.target.value })}
-                                        className="technical-field appearance-none"
+                                        className="w-full px-5 py-3.5 bg-card border-transparent focus:border-ring border-2 rounded-design-group font-bold text-secondary-foreground outline-none transition-all appearance-none"
                                     >
                                         <option value="">{t('selectInstrument')}</option>
                                         {allInstruments.map(inst => (
@@ -600,7 +600,7 @@ export default function UsersPage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="technical-field-label">{t('bandAffiliations')}</label>
+                                    <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('bandAffiliations')}</label>
                                     <div className="w-full bg-card border-border focus-within:border-ring border-2 rounded-design-group overflow-hidden min-h-[120px] max-h-[200px] overflow-y-auto custom-scrollbar transition-all">
                                         {bands.length > 0 ? (
                                             bands.map(b => {
@@ -636,11 +636,11 @@ export default function UsersPage() {
                                 </div>
 
                                 <div className="space-y-2">
-                                    <label className="technical-field-label">{t('legalGuardianParent')}</label>
+                                    <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('legalGuardianParent')}</label>
                                     <select
                                         value={formData.family_id}
                                         onChange={(e) => setFormData({ ...formData, family_id: e.target.value })}
-                                        className="technical-field appearance-none"
+                                        className="w-full px-5 py-3.5 bg-card border-transparent focus:border-ring border-2 rounded-design-group font-bold text-secondary-foreground outline-none transition-all appearance-none"
                                     >
                                         <option value="">{t('noLinkedGuardian')}</option>
                                         {parentOptions.map((p: any) => <option key={p.id} value={p.id}>{p.full_name || p.email}</option>)}
@@ -651,7 +651,7 @@ export default function UsersPage() {
 
                         {/* Teacher Fields */}
                         {formData.role === 'teacher' && (
-                            <div className="technical-result-card border-information/30 animate-in slide-in-from-top-2">
+                            <div className="p-8 bg-information-soft/50 rounded-design-panel border border-information/30 space-y-6 animate-in slide-in-from-top-2">
                                 <h3 className="text-xs font-black text-information uppercase tracking-[0.2em] flex items-center gap-2">
                                     <Sparkles className="w-4 h-4" />
                                     {t('instructorCredentials')}

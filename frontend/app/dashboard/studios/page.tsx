@@ -352,7 +352,7 @@ export default function StudiosPage() {
                 >
                     <DialogHeader title={t('studioInitialization')} />
                     <DialogContent>
-                        <form id="studio-creation-form" onSubmit={handleSubmit} className="technical-form-group">
+                        <form id="studio-creation-form" onSubmit={handleSubmit} className="space-y-10">
                             {/* Basics */}
                             <div className="space-y-6">
                                 <div className="flex items-center gap-3">
@@ -362,13 +362,13 @@ export default function StudiosPage() {
                                     <h3 className="text-xs font-black uppercase tracking-widest text-muted-foreground">{t('coreIdentity')}</h3>
                                 </div>
                                 <div className="space-y-2">
-                                    <label className="technical-field-label">{t('officialStudioName')}</label>
+                                    <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('officialStudioName')}</label>
                                     <input
                                         type="text"
                                         required
                                         value={formData.name}
                                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                        className="technical-field placeholder:text-muted-foreground"
+                                        className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-foreground transition-all placeholder:text-muted-foreground"
                                         placeholder={t('eGApexMusicConservatoire')}
                                     />
                                 </div>
@@ -384,32 +384,32 @@ export default function StudiosPage() {
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div className="space-y-2">
-                                        <label className="technical-field-label">{t('administrativeEmail')}</label>
+                                        <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('administrativeEmail')}</label>
                                         <input
                                             type="email"
                                             value={formData.email}
                                             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                            className="technical-field placeholder:text-muted-foreground"
+                                            className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-foreground transition-all placeholder:text-muted-foreground"
                                             placeholder="hq@studio.com"
                                         />
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="technical-field-label">{t('primaryPhone')}</label>
+                                        <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('primaryPhone')}</label>
                                         <input
                                             type="tel"
                                             value={formData.phone}
                                             onChange={(e) => setFormData({ ...formData, phone: formatPhoneNumber(e.target.value) })}
-                                            className="technical-field placeholder:text-muted-foreground"
+                                            className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-foreground transition-all placeholder:text-muted-foreground"
                                             placeholder="+1 (555) 000-0000"
                                         />
                                     </div>
                                     <div className="col-span-full space-y-2">
-                                        <label className="technical-field-label">{t('publicDomainWebsite')}</label>
+                                        <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('publicDomainWebsite')}</label>
                                         <input
                                             type="url"
                                             value={formData.website}
                                             onChange={(e) => setFormData({ ...formData, website: e.target.value })}
-                                            className="technical-field placeholder:text-muted-foreground"
+                                            className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-foreground transition-all placeholder:text-muted-foreground"
                                             placeholder="https://apexmusic.com"
                                         />
                                     </div>
@@ -429,14 +429,14 @@ export default function StudiosPage() {
                                         type="text"
                                         value={formData.address_line1}
                                         onChange={(e) => setFormData({ ...formData, address_line1: e.target.value })}
-                                        className="technical-field placeholder:text-muted-foreground"
+                                        className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-foreground transition-all placeholder:text-muted-foreground"
                                         placeholder={t('streetAddress')}
                                     />
                                     <input
                                         type="text"
                                         value={formData.address_line2}
                                         onChange={(e) => setFormData({ ...formData, address_line2: e.target.value })}
-                                        className="technical-field placeholder:text-muted-foreground"
+                                        className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-foreground transition-all placeholder:text-muted-foreground"
                                         placeholder={t('suiteFloorUnitOptional')}
                                     />
                                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -444,28 +444,28 @@ export default function StudiosPage() {
                                             type="text"
                                             value={formData.city}
                                             onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                                            className="technical-field placeholder:text-muted-foreground"
+                                            className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-sm text-foreground transition-all placeholder:text-muted-foreground"
                                             placeholder={t('city')}
                                         />
                                         <input
                                             type="text"
                                             value={formData.state}
                                             onChange={(e) => setFormData({ ...formData, state: e.target.value })}
-                                            className="technical-field placeholder:text-muted-foreground"
+                                            className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-sm text-foreground transition-all placeholder:text-muted-foreground"
                                             placeholder={t('state')}
                                         />
                                         <input
                                             type="text"
                                             value={formData.postal_code}
                                             onChange={(e) => setFormData({ ...formData, postal_code: e.target.value })}
-                                            className="technical-field placeholder:text-muted-foreground"
+                                            className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-sm text-foreground transition-all placeholder:text-muted-foreground"
                                             placeholder={t('postalCode')}
                                         />
                                         <input
                                             type="text"
                                             value={formData.country}
                                             onChange={(e) => setFormData({ ...formData, country: e.target.value })}
-                                            className="technical-field placeholder:text-muted-foreground"
+                                            className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-sm text-foreground transition-all placeholder:text-muted-foreground"
                                             placeholder={t('isoUS')}
                                         />
                                     </div>
@@ -482,7 +482,7 @@ export default function StudiosPage() {
                                 </div>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                                     <div className="space-y-2">
-                                        <label className="technical-field-label">
+                                        <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
                                             <DollarSign className="w-3 h-3 text-success" />
                                             {t('activeCurrency')}
                                         </label>
@@ -490,17 +490,17 @@ export default function StudiosPage() {
                                             type="text"
                                             value={formData.currency}
                                             onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
-                                            className="technical-field placeholder:text-muted-foreground"
+                                            className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-foreground transition-all placeholder:text-muted-foreground"
                                             placeholder="USD"
                                         />
                                     </div>
                                     <div className="space-y-2">
-                                        <label className="technical-field-label">{t('regionalTimezone')}</label>
+                                        <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('regionalTimezone')}</label>
                                         <input
                                             type="text"
                                             value={formData.timezone}
                                             onChange={(e) => setFormData({ ...formData, timezone: e.target.value })}
-                                            className="technical-field placeholder:text-muted-foreground"
+                                            className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-foreground transition-all placeholder:text-muted-foreground"
                                             placeholder="America/New_York"
                                         />
                                     </div>

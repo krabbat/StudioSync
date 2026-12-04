@@ -18,7 +18,7 @@ export default function BoardDialog({ title, children, close }: {
 
     return (
         <dialog ref={ref} aria-label={title} onCancel={(event) => { event.preventDefault(); close() }}
-            className="workspace-dialog m-auto max-h-[90dvh] w-[min(42rem,94vw)] overflow-y-auto border border-border bg-card p-0 text-foreground backdrop:bg-black/40">
+            className="m-auto max-h-[90dvh] w-[min(42rem,94vw)] overflow-y-auto rounded-design-control border border-border bg-card p-0 text-foreground shadow-design-raised backdrop:bg-black/40">
             <header className="sticky top-0 z-10 flex min-h-14 items-center justify-between gap-2 border-b bg-card px-4">
                 <h2 className="font-semibold">{title}</h2>
                 <button type="button" className="grid size-10 place-items-center rounded-design-control hover:bg-accent"

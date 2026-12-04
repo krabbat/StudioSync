@@ -149,7 +149,7 @@ export default function DesignEditor() {
                 <details>
                     <summary className="w-fit cursor-pointer text-sm font-semibold text-muted-foreground">{t('standardOptions')}</summary>
                     <div className="mt-3 flex flex-wrap items-end gap-3">
-                        <label className="technical-field-label">
+                        <label className="grid gap-1 text-sm">
                             {legacy('primaryColor')}
                             <WorkspaceSelect value={legacyOptions.color_scheme} disabled={saving}
                                 onChange={event => setLegacyOptions(options => ({ ...options, color_scheme: event.target.value }))}>
@@ -159,14 +159,14 @@ export default function DesignEditor() {
                                 </option>)}
                             </WorkspaceSelect>
                         </label>
-                        <label className="technical-field-label">
+                        <label className="grid gap-1 text-sm">
                             {legacy('fontSize')}
                             <WorkspaceSelect value={legacyOptions.font_size} disabled={saving} onChange={event =>
                                 setLegacyOptions(options => ({ ...options, font_size: event.target.value as typeof fontSizes[number] }))}>
                                 {fontSizes.map(value => <option key={value} value={value}>{legacy(value)}</option>)}
                             </WorkspaceSelect>
                         </label>
-                        <label className="technical-checkbox-row">
+                        <label className="flex min-h-9 items-center gap-2 text-sm">
                             <input type="checkbox" className="size-4 accent-primary" checked={legacyOptions.compact_mode} disabled={saving}
                                 onChange={event => setLegacyOptions(options => ({ ...options, compact_mode: event.target.checked }))} />
                             {legacy('compactMode')}
@@ -219,13 +219,13 @@ export default function DesignEditor() {
             {draft && (
                 <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
                     <WorkspacePanel className="workspace-inset">
-                        <form className="technical-form-group" onSubmit={saveDraft}>
-                            <label className="technical-field-label">
+                        <form className="workspace-stack" onSubmit={saveDraft}>
+                            <label className="grid gap-1 text-sm font-semibold">
                                 {t('name')}
                                 <WorkspaceInput value={draft.name} onChange={event => setDraft({ ...draft, name: event.target.value })}
                                     required maxLength={64} disabled={saving} />
                             </label>
-                            <label className="technical-field-label">
+                            <label className="grid gap-1 text-sm font-semibold">
                                 {t('color')}
                                 <WorkspaceSelect value={selectedColor} onChange={event => setSelectedColor(event.target.value as DesignColor)} disabled={saving}>
                                     {Object.entries(colorGroups).map(([group, keys]) => (
@@ -247,7 +247,7 @@ export default function DesignEditor() {
                                         primaryText: contrastingText(scheme.primary) } })} />)}
                             </div>}
                             <div className="grid gap-2 sm:grid-cols-2">
-                                {layouts.map(([key, options]) => <label key={key} className="technical-field-label">
+                                {layouts.map(([key, options]) => <label key={key} className="grid gap-1 text-sm">
                                     {t(`layout.${key}`)}
                                     <WorkspaceSelect value={draft.layout[key]} disabled={saving}
                                         onChange={event => setDraft({ ...draft, layout: { ...draft.layout, [key]: event.target.value } })}>

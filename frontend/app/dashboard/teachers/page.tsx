@@ -270,7 +270,7 @@ export default function InstructorsPage() {
                         placeholder={tr('searchFacultyIdentityInstrumentOrExpertise')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
-                        className="technical-field pl-12 pr-4"
+                        className="w-full pl-12 pr-4 py-3.5 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all"
                     />
                 </div>
                 <Button
@@ -394,7 +394,7 @@ export default function InstructorsPage() {
             >
                 <DialogHeader title={tr('facultyProfileEnhancement')} />
                 <DialogContent>
-                    <form id="edit-faculty-form" onSubmit={handleSubmit} className="technical-form-group">
+                    <form id="edit-faculty-form" onSubmit={handleSubmit} className="space-y-8">
                         <div className="flex flex-wrap items-center gap-4">
                             <div className="w-20 h-20 rounded-full bg-muted border border-border overflow-hidden flex items-center justify-center">
                                 {avatarPreview || selectedTeacher?.avatar ? (
@@ -404,7 +404,7 @@ export default function InstructorsPage() {
                                 )}
                             </div>
                             <div className="flex-1 space-y-2">
-                                <label className="technical-field-label">{tr('profilePhoto')}</label>
+                                <label className="block text-sm font-semibold text-foreground">{tr('profilePhoto')}</label>
                                 <div className="flex flex-wrap items-center gap-3">
                                     <label htmlFor="teacher-avatar" className="inline-flex cursor-pointer items-center gap-2 px-4 py-2 bg-card rounded-design-control border border-input text-sm font-medium text-secondary-foreground hover:bg-accent">
                                         <Camera className="w-4 h-4" /> {tr('choosePhoto')}
@@ -419,46 +419,46 @@ export default function InstructorsPage() {
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label className="technical-field-label">{tr('publicFirstName')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('publicFirstName')}</label>
                                 <input
                                     type="text"
                                     required
                                     value={formData.first_name}
                                     onChange={(e) => setFormData({ ...formData, first_name: e.target.value })}
-                                    className="technical-field"
+                                    className="w-full px-5 py-3.5 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-secondary-foreground outline-none transition-all"
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="technical-field-label">{tr('publicLastName')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('publicLastName')}</label>
                                 <input
                                     type="text"
                                     required
                                     value={formData.last_name}
                                     onChange={(e) => setFormData({ ...formData, last_name: e.target.value })}
-                                    className="technical-field"
+                                    className="w-full px-5 py-3.5 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-secondary-foreground outline-none transition-all"
                                 />
                             </div>
                         </div>
 
                         <div className="space-y-2">
-                            <label className="technical-field-label">{tr('facultyEmailCommunication')}</label>
+                            <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('facultyEmailCommunication')}</label>
                             <input
                                 type="text" inputMode="email"
                                 required
                                 value={formData.email}
                                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                className="technical-field"
+                                className="w-full px-5 py-3.5 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-secondary-foreground outline-none transition-all"
                             />
                         </div>
 
                         <div className="space-y-2">
-                            <label className="technical-field-label">{tr('phoneNumber')}</label>
+                            <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('phoneNumber')}</label>
                             <input
                                 type="tel"
                                 value={formData.phone}
                                 onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                                 placeholder={tr('phoneExample')}
-                                className="technical-field"
+                                className="w-full px-5 py-3.5 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-secondary-foreground outline-none transition-all"
                             />
                         </div>
 
@@ -535,7 +535,7 @@ export default function InstructorsPage() {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <label className="technical-field-label">
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
                                     <DollarSign className="w-3 h-3 text-success" />
                                     {tr('hourlyCompensation')}
                                 </label>
@@ -544,12 +544,12 @@ export default function InstructorsPage() {
                                     step="0.01"
                                     value={formData.hourly_rate}
                                     onChange={(e) => setFormData({ ...formData, hourly_rate: e.target.value })}
-                                    className="technical-field"
+                                    className="w-full px-5 py-3.5 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-secondary-foreground outline-none transition-all"
                                     placeholder="0.00"
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="technical-field-label">{tr('teachingStatus')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('teachingStatus')}</label>
                                 <div 
                                     onClick={() => setFormData({ ...formData, is_active: !formData.is_active })}
                                     className={`flex items-center justify-between px-5 py-3.5 rounded-design-group border-2 transition-all cursor-pointer h-[54px] ${

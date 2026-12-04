@@ -59,26 +59,26 @@ export default function BoardCategoryEditor({ student, category, saved, close }:
     }
 
     return <BoardDialog title={t(category ? 'editCategory' : 'addCategory')} close={close}>
-        <form className="technical-form-group" onSubmit={submit}>
-            <label className="technical-field-label">
+        <form className="space-y-3" onSubmit={submit}>
+            <label className="grid gap-1 text-sm font-medium">
                 {t('categoryName')}
                 <input className={control} required maxLength={100} value={name} onChange={(event) => setName(event.target.value)} />
             </label>
             <div className="grid grid-cols-2 gap-3">
-                <label className="technical-field-label">
+                <label className="grid gap-1 text-sm font-medium">
                     {t('icon')}
                     <select className={control} value={icon} onChange={(event) => setIcon(event.target.value as typeof icon)}>
                         {ICONS.map((item) => <option value={item} key={item}>{t(`icons.${item}`)}</option>)}
                     </select>
                 </label>
-                <label className="technical-field-label">
+                <label className="grid gap-1 text-sm font-medium">
                     {t('color')}
                     <select className={control} value={color} onChange={(event) => setColor(event.target.value as typeof color)}>
                         {COLORS.map((item) => <option value={item} key={item}>{t(`colors.${item}`)}</option>)}
                     </select>
                 </label>
             </div>
-            <label className="technical-field-label">
+            <label className="grid gap-1 text-sm font-medium">
                 {t('audience')}
                 <select className={control} disabled={Boolean(category)} value={privateCategory ? 'staff' : 'shared'} onChange={(event) => setPrivateCategory(event.target.value === 'staff')}>
                     <option value="shared">{t('sharedCategory')}</option><option value="staff">{t('privateCategory')}</option>

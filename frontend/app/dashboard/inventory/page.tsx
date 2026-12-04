@@ -373,7 +373,7 @@ export default function InventoryPage() {
                     title={editingItem ? 'Edit Item' : 'Add New Item'}
                 />
                 <DialogContent>
-                    <form id="inventory-form" onSubmit={handleSave} className="technical-form-group">
+                    <form id="inventory-form" onSubmit={handleSave} className="space-y-4">
                         <div>
                             <label className="block text-sm font-black text-muted-foreground uppercase tracking-widest mb-1">{t('itemName')}</label>
                             <input
@@ -381,7 +381,7 @@ export default function InventoryPage() {
                                 type="text"
                                 required
                                 defaultValue={editingItem?.name}
-                                className="technical-field"
+                                className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-ring rounded-design-control font-bold text-secondary-foreground outline-none transition-all"
                                 placeholder={t('eGYamahaPiano')}
                             />
                         </div>
@@ -392,7 +392,7 @@ export default function InventoryPage() {
                                 <select
                                     name="category"
                                     defaultValue={editingItem?.category || 'instrument'}
-                                    className="technical-field appearance-none"
+                                    className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-ring rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
                                 >
                                     <option value="instrument">{t('instrument')}</option>
                                     <option value="equipment">{t('equipment')}</option>
@@ -409,7 +409,7 @@ export default function InventoryPage() {
                                     required
                                     min="1"
                                     defaultValue={editingItem?.quantity || 1}
-                                    className="technical-field"
+                                    className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-ring rounded-design-control font-bold text-secondary-foreground outline-none transition-all"
                                 />
                             </div>
                         </div>
@@ -422,7 +422,7 @@ export default function InventoryPage() {
                                     type="number"
                                     step="0.01"
                                     defaultValue={editingItem?.value}
-                                    className="technical-field"
+                                    className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-ring rounded-design-control font-bold text-secondary-foreground outline-none transition-all"
                                 />
                             </div>
                             <div>
@@ -430,7 +430,7 @@ export default function InventoryPage() {
                                 <select
                                     name="condition"
                                     defaultValue={editingItem?.condition || 'good'}
-                                    className="technical-field appearance-none"
+                                    className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-ring rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
                                 >
                                     <option value="excellent">{t('excellent')}</option>
                                     <option value="good">{t('good')}</option>
@@ -447,7 +447,7 @@ export default function InventoryPage() {
                                 type="text"
                                 required
                                 defaultValue={editingItem?.location}
-                                className="technical-field"
+                                className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-ring rounded-design-control font-bold text-secondary-foreground outline-none transition-all"
                                 placeholder={t('roomOrShelfLocation')}
                             />
                         </div>
@@ -458,7 +458,7 @@ export default function InventoryPage() {
                                 name="notes"
                                 defaultValue={editingItem?.notes}
                                 rows={3}
-                                className="technical-field resize-none"
+                                className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-ring rounded-design-control font-bold text-secondary-foreground outline-none transition-all resize-none"
                                 placeholder={t('additionalNotes')}
                             />
                         </div>

@@ -17,7 +17,7 @@ const empty = (status: Prospect['status']): Prospect => ({
     id: '', status, first_name: '', last_name: '', email: '', phone: '', instrument: '',
     address_line1: '', postal_code: '', city: '', notes: '', trial_date: null,
 })
-const field = 'technical-field'
+const field = 'w-full rounded-design-control border border-border px-3 py-2 text-sm bg-card min-h-10'
 
 export default function StudentProspects({ initial }: { initial?: Prospect['status'] }) {
     const t = useTranslations('Prospects')
@@ -61,13 +61,13 @@ export default function StudentProspects({ initial }: { initial?: Prospect['stat
     }
     return <section className="space-y-4">
         <PageHeading title={t('title')} actions={<><PageAction onClick={() => setDraft(empty('inquiry'))}>{t('newInquiry')}</PageAction><PageAction variant="secondary" onClick={() => setDraft(empty('trial'))}>{t('newTrial')}</PageAction></>} />
-        {draft && <form onSubmit={save} className="technical-form-group">
+        {draft && <form onSubmit={save} className="bg-card rounded-design-panel border border-border p-5 space-y-4">
             <div className="grid grid-cols-2 gap-3">
-                <label className="technical-field-label">{t('status')}<select className={field} value={draft.status} onChange={e => setDraft({...draft, status: e.target.value as Prospect['status']})}><option value="inquiry">{t('inquiry')}</option><option value="trial">{t('trial')}</option></select></label>
-                {(['first_name','last_name','email','phone','instrument','address_line1','postal_code','city'] as const).map(key => <label key={key} className="technical-field-label">{t(key)}<input className={field} required={key === 'first_name' || key === 'last_name'} maxLength={key === 'phone' || key === 'postal_code' ? 20 : key === 'email' ? 254 : key === 'address_line1' ? 200 : 100} type={key === 'phone' ? 'tel' : 'text'} value={draft[key]} onChange={e => setDraft({...draft, [key]: e.target.value})}/></label>)}
-                {draft.status === 'trial' && <label className="technical-field-label">{t('trialDate')}<input className={field} type="date" value={draft.trial_date || ''} onChange={e => setDraft({...draft, trial_date: e.target.value || null})}/></label>}
+                <label className="text-sm">{t('status')}<select className={field} value={draft.status} onChange={e => setDraft({...draft, status: e.target.value as Prospect['status']})}><option value="inquiry">{t('inquiry')}</option><option value="trial">{t('trial')}</option></select></label>
+                {(['first_name','last_name','email','phone','instrument','address_line1','postal_code','city'] as const).map(key => <label key={key} className="text-sm">{t(key)}<input className={field} required={key === 'first_name' || key === 'last_name'} maxLength={key === 'phone' || key === 'postal_code' ? 20 : key === 'email' ? 254 : key === 'address_line1' ? 200 : 100} type={key === 'phone' ? 'tel' : 'text'} value={draft[key]} onChange={e => setDraft({...draft, [key]: e.target.value})}/></label>)}
+                {draft.status === 'trial' && <label className="text-sm">{t('trialDate')}<input className={field} type="date" value={draft.trial_date || ''} onChange={e => setDraft({...draft, trial_date: e.target.value || null})}/></label>}
             </div>
-            <label className="technical-field-label">{t('notes')}<textarea className={field} rows={3} value={draft.notes} onChange={e => setDraft({...draft, notes: e.target.value})}/></label>
+            <label className="block text-sm">{t('notes')}<textarea className={field} rows={3} value={draft.notes} onChange={e => setDraft({...draft, notes: e.target.value})}/></label>
             <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setDraft(null)}>{t('cancel')}</Button><Button type="submit" disabled={busy}>{t('save')}</Button></div>
         </form>}
         {failure && <p role="alert" className="text-error text-sm">{failure}</p>}

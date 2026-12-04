@@ -171,7 +171,7 @@ export default function MyAccountPage() {
 
     const photo = proxyFileUrl(currentUser.avatar || null)
     return (
-        <div className="w-full min-w-0 space-y-4 pb-6">
+        <div className="max-w-5xl mx-auto space-y-6 pb-12">
             <header>
                 <h1 className="workspace-title">{t('title')}</h1>
                 <p className="mt-2 text-muted-foreground">{t('description')}</p>
@@ -179,15 +179,15 @@ export default function MyAccountPage() {
             <StudentAccountTabs section={section} onChange={setSection} />
             {section === 'personal' ? (
                 <div className="space-y-6">
-                    <section className="workspace-panel min-w-0 p-4 sm:p-6 space-y-4">
-                        <h2 className="text-lg font-semibold text-foreground">{t('personal')}</h2>
-                        <div className="technical-form-group flex flex-wrap items-center gap-4 !space-y-0">
+                    <section className="rounded-design-group border border-border bg-card p-6 sm:p-8 space-y-6">
+                        <h2 className="text-xl font-bold">{t('personal')}</h2>
+                        <div className="flex flex-wrap items-center gap-5">
                             <div className="h-20 w-20 overflow-hidden rounded-design-group bg-muted flex items-center justify-center">
                                 {photo ? <PrivateImage src={photo} alt={t('photo')} className="w-full h-full object-cover" /> :
                                     <UserRound className="h-9 w-9 text-muted-foreground" />}
                             </div>
                             <div className="space-y-2">
-                                <label htmlFor="account-photo" className="technical-action technical-action-secondary cursor-pointer">
+                                <label htmlFor="account-photo" className="inline-flex cursor-pointer items-center gap-2 rounded-design-control border border-input px-4 py-2 text-sm font-bold">
                                     <Camera className="w-4 h-4" />{t('changePhoto')}
                                 </label>
                                 <input id="account-photo" type="file" accept="image/png,image/jpeg,image/webp" className="hidden"
@@ -203,34 +203,34 @@ export default function MyAccountPage() {
                         ) : (
                             <form onSubmit={savePersonal} className="space-y-6">
                                 <StudentPersonalFields value={personal} onChange={patch => setPersonal(prev => ({ ...prev, ...patch }))} />
-                                <label className="technical-form-group technical-field-label">{t('instrument')}
+                                <label className="block space-y-1 text-sm font-medium">{t('instrument')}
                                     <input value={personal.instrument}
                                         onChange={event => setPersonal(prev => ({ ...prev, instrument: event.target.value }))}
-                                        className="technical-field" />
+                                        className="block w-full rounded-design-control border border-border px-4 py-3" />
                                 </label>
-                                <label className="technical-form-group technical-field-label">{t('bio')}
+                                <label className="block space-y-1 text-sm font-medium">{t('bio')}
                                     <textarea rows={3} value={personal.bio}
                                         onChange={event => setPersonal(prev => ({ ...prev, bio: event.target.value }))}
-                                        className="technical-field" />
+                                        className="block w-full rounded-design-control border border-border px-4 py-3" />
                                 </label>
                                 <button type="submit" disabled={busy}
-                                    className="technical-action technical-action-primary">
+                                    className="rounded-design-control bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">
                                     {busy ? t('saving') : t('save')}
                                 </button>
                             </form>
                         )}
                     </section>
-                    <section className="workspace-panel min-w-0 p-4 sm:p-6 space-y-4">
+                    <section className="rounded-design-group border border-border bg-card p-6 sm:p-8 space-y-4">
                         <h2 className="text-lg font-bold flex items-center gap-2"><KeyRound className="w-5 h-5" />{t('security')}</h2>
-                        <form onSubmit={savePassword} className="technical-form-group">
+                        <form onSubmit={savePassword} className="max-w-md space-y-4">
                             {(['current_password', 'new_password', 'confirm_password'] as const).map(key =>
-                                <label key={key} className="technical-field-label">{t(key)}
+                                <label key={key} className="block space-y-1 text-sm font-medium">{t(key)}
                                     <input type="password" name={key} required minLength={key === 'current_password' ? undefined : 8}
                                         autoComplete={key === 'current_password' ? 'current-password' : 'new-password'}
-                                        className="technical-field" />
+                                        className="block w-full rounded-design-control border border-border px-4 py-3" />
                                 </label>
                             )}
-                            <button type="submit" disabled={passwordBusy} className="technical-action technical-action-primary">
+                            <button type="submit" disabled={passwordBusy} className="rounded-design-control bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">
                                 {passwordBusy ? t('saving') : t('changePassword')}
                             </button>
                         </form>

@@ -1434,22 +1434,22 @@ export default function SchedulePage() {
             )}
 
             {/* Add feed form */}
-            <form onSubmit={handleAddFeed} className="technical-form-group">
+            <form onSubmit={handleAddFeed} className="space-y-3">
               <p className="text-xs font-black text-muted-foreground uppercase tracking-widest">{tr('addCalendar')}</p>
-              <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto_auto] gap-2">
                 <input
                   type="text"
                   placeholder={tr('nameEGMyGoogleCalendar')}
                   value={newFeedName}
                   onChange={(e) => setNewFeedName(e.target.value)}
-                  className="technical-field"
+                  className="px-3 py-2 text-sm border border-border rounded-design-control bg-muted outline-none focus:border-ring focus:bg-card transition-colors"
                 />
                 <input
                   type="text"
                   placeholder={tr('icalURLHttpsOrWebcal')}
                   value={newFeedUrl}
                   onChange={(e) => setNewFeedUrl(e.target.value)}
-                  className="technical-field font-mono"
+                  className="px-3 py-2 text-sm border border-border rounded-design-control bg-muted font-mono outline-none focus:border-ring focus:bg-card transition-colors"
                 />
                 <div className="flex items-center gap-2">
                   <label className="text-xs text-muted-foreground shrink-0">{tr('color')}</label>
@@ -1522,7 +1522,7 @@ export default function SchedulePage() {
                 <input
                   readOnly
                   value={`${typeof window !== 'undefined' ? window.location.origin : ''}/api/calendar/my/lessons.ics`}
-                  className="technical-field flex-1 font-mono"
+                  className="flex-1 px-4 py-3 bg-muted border border-border rounded-design-control text-sm font-mono text-secondary-foreground outline-none"
                 />
                 <Button
                   variant="outline"

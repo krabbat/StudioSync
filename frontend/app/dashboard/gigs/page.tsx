@@ -115,8 +115,8 @@ function PayBadge({ gig }: { gig: Gig }) {
 }
 
 // ─── Shared input classes ─────────────────────────────────────────────────────
-const inp = 'technical-field'
-const lbl = 'technical-field-label'
+const inp = 'w-full px-3.5 py-2.5 rounded-design-control border border-border bg-muted text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary focus:bg-card transition-all'
+const lbl = 'block text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1.5'
 
 // ─── Post Gig Modal (admin) ───────────────────────────────────────────────────
 const EMPTY_GIG = { title: '', description: '', venue_ref: '', scheduled_start: '', scheduled_end: '', pay_rate: '', pay_type: 'flat' as const }
@@ -180,7 +180,7 @@ function PostGigModal({ open, onClose, onCreated }: { open: boolean; onClose: ()
                                     </div>
                                     <button onClick={onClose} className="p-2 rounded-design-control text-muted-foreground hover:bg-accent transition-colors"><X className="w-4 h-4" /></button>
                                 </div>
-                                <form onSubmit={submit} className="technical-form-group m-4">
+                                <form onSubmit={submit} className="p-6 space-y-4">
                                     <div>
                                         <label className={lbl}>{t('title')} <span className="text-error">*</span></label>
                                         <input type="text" value={form.title} onChange={set('title')} placeholder={t('eGSaturdayNightJazz')} className={inp} required />
@@ -306,7 +306,7 @@ function ClaimModal({ gig, bands, open, onClose, onClaimed }: {
                                         </span>
                                     </div>
                                 </div>
-                                <form onSubmit={submit} className="technical-form-group m-4">
+                                <form onSubmit={submit} className="p-6 space-y-4">
                                     <div>
                                         <label className={lbl}>{t('claimingAs')} <span className="text-error">*</span></label>
                                         <select value={bandId} onChange={e => setBandId(e.target.value)} className={inp} required>
@@ -458,7 +458,7 @@ function PayoutModal({ gig, open, onClose, onPaid }: {
                                     </div>
                                     <button onClick={onClose} className="p-2 rounded-design-control text-muted-foreground hover:bg-accent transition-colors"><X className="w-4 h-4" /></button>
                                 </div>
-                                <form onSubmit={submit} className="technical-form-group m-4">
+                                <form onSubmit={submit} className="p-6 space-y-4">
                                     <div className="p-4 bg-muted rounded-design-control border border-border text-sm space-y-1">
                                         <div className="flex justify-between"><span className="text-muted-foreground">{t('gig')}</span><span className="font-semibold text-foreground">{gig.title}</span></div>
                                         <div className="flex justify-between"><span className="text-muted-foreground">{t('venue')}</span><span className="font-semibold text-foreground">{gigVenue(gig)}</span></div>

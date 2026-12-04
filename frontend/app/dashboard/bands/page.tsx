@@ -425,33 +425,33 @@ export default function BandsPage() {
             >
                 <DialogHeader title={selectedBand ? "Edit Band" : "Create New Band"} />
                 <DialogContent>
-                    <form id="band-configuration-form" onSubmit={handleSubmit} className="technical-form-group">
+                    <form id="band-configuration-form" onSubmit={handleSubmit} className="space-y-10">
                          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                              <div className="space-y-2">
-                                <label className="technical-field-label">{t('bandName')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('bandName')}</label>
                                 <input
                                     type="text"
                                     required
                                     value={formData.name}
                                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                    className="technical-field"
+                                    className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-foreground transition-all"
                                     placeholder={t('eGSkylineJazzCollective')}
                                 />
                             </div>
                             <div className="space-y-2">
-                                <label className="technical-field-label">{t('genre')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('genre')}</label>
                                 <input
                                     type="text"
                                     value={formData.genre}
                                     onChange={(e) => setFormData({ ...formData, genre: e.target.value })}
-                                    className="technical-field"
+                                    className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-foreground transition-all"
                                     placeholder={t('eGContemporaryFusion')}
                                 />
                             </div>
                         </div>
 
                         <div className="space-y-4">
-                            <label className="technical-field-label">
+                            <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest flex items-center gap-2">
                                 <Camera className="w-3.5 h-3.5" />
                                 {t('visualIdentityPhoto')}
                             </label>
@@ -490,7 +490,7 @@ export default function BandsPage() {
                             </div>
                         </div>
 
-                        <div className="technical-result-card">
+                        <div className="p-8 bg-primary/[0.03] rounded-design-panel border border-primary/10 space-y-6">
                             <div className="flex items-center justify-between">
                                 <h3 className="text-xs font-black text-primary-text uppercase tracking-[0.2em] flex items-center gap-2">
                                     <Target className="w-4 h-4" />
@@ -557,23 +557,23 @@ export default function BandsPage() {
 
                         <div className="grid grid-cols-1 gap-8">
                              <div className="space-y-2">
-                                <label className="technical-field-label">{t('billingEmail')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('billingEmail')}</label>
                                 <input
                                     type="email"
                                     required
                                     value={formData.billing_email}
                                     onChange={(e) => setFormData({ ...formData, billing_email: e.target.value })}
-                                    className="technical-field"
+                                    className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-foreground transition-all"
                                     placeholder="billing@band.com"
                                 />
                             </div>
 
                             <div className="space-y-2">
-                                <label className="technical-field-label">{t('notes')}</label>
+                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{t('notes')}</label>
                                 <textarea
                                     value={formData.notes}
                                     onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                                    className="technical-field min-h-[120px] resize-none"
+                                    className="w-full px-6 py-4 bg-muted border-transparent border-2 focus:border-primary focus:bg-card rounded-design-group outline-none font-bold text-foreground transition-all min-h-[120px] resize-none"
                                     placeholder={t('addRehearsalNotesGoalsOrMission')}
                                 />
                             </div>

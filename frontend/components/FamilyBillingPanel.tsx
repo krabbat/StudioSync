@@ -93,14 +93,14 @@ export default function FamilyBillingPanel({familyId,individualBilling,members}:
     return <section className="space-y-5">
         <div className="flex flex-wrap justify-between gap-3"><div><h3 className="font-semibold">{t('monthlyTotal')}</h3><p className="text-2xl font-bold">{money(total)}</p></div><p className="text-sm text-muted-foreground">{t(individualBilling?'individual':'collective')}</p></div>
         <div className="divide-y">{members.map(s=><div key={s.id} className="flex justify-between py-2"><Link href={'/dashboard/students/'+s.id}>{s.name}</Link><span>{s.monthly_amount?money(s.monthly_amount):t('noContract')}</span></div>)}</div>
-        <div className="technical-form-group">
-            <div className="flex flex-wrap items-end gap-3"><label className="technical-field-label"><span>{t('month')}</span><input type="month" className="technical-field" value={month} onChange={e=>setMonth(e.target.value)}/></label><Button disabled={busy||loading||!month} onClick={()=>void generate()}>{t('generate')}</Button></div>
+        <div className="border-t pt-4 space-y-2">
+            <div className="flex flex-wrap items-end gap-3"><label className="text-sm space-y-1"><span>{t('month')}</span><input type="month" className="block rounded-design-control border px-3 py-2" value={month} onChange={e=>setMonth(e.target.value)}/></label><Button disabled={busy||loading||!month} onClick={()=>void generate()}>{t('generate')}</Button></div>
             <p className="text-xs text-muted-foreground">{t('generateHint')}</p>
             {skipped.map(s=><p key={s.student} className="text-sm">{members.find(m=>m.id===s.student)?.name||s.student}: {t(s.code==='partial_start'?'partialStart':'alreadyBilled')}</p>)}
         </div>
         <details className="space-y-3 border-t pt-4">
         <summary className="cursor-pointer font-semibold">{t('invoices')} ({invoices.length})</summary>
-        {loading?<p>{t('loading')}</p>:failed?<div><p>{t('loadError')}</p><Button variant="outline" onClick={()=>void load()}>{t('retry')}</Button></div>:!invoices.length?<p className="text-sm text-muted-foreground">{t('empty')}</p>:invoices.map(i=><div key={i.id} className="technical-result-card">
+        {loading?<p>{t('loading')}</p>:failed?<div><p>{t('loadError')}</p><Button variant="outline" onClick={()=>void load()}>{t('retry')}</Button></div>:!invoices.length?<p className="text-sm text-muted-foreground">{t('empty')}</p>:invoices.map(i=><div key={i.id} className="border rounded-design-control p-3 space-y-2">
             <div className="flex flex-wrap justify-between gap-3"><strong>{i.invoice_number} · {i.student_name}</strong><span>{i.service_month?.slice(0,7)} · {money(i.total_amount)}</span></div>
             {i.line_items.map(l=><div key={l.id} className="flex justify-between text-sm text-secondary-foreground"><span>{l.description}</span><span>{money(l.total_price)}{l.student&&<small className="block text-right">{t('positionPaid',{amount:money(l.allocated_paid)})}</small>}</span></div>)}
             <p className="text-sm">{t('outstanding')}: {money(i.payment_remaining)} · {t(i.payment_status==='paid'?'paid':i.payment_status==='cancelled'?'cancelled':i.payment_status==='overdue'?'overdue':'pending')}</p>
@@ -116,8 +116,8 @@ export default function FamilyBillingPanel({familyId,individualBilling,members}:
                 {i.payment_status==='paid'&&<Button variant="outline" disabled={busy} onClick={()=>void action(i.id,'mark-pending')}>{t('markPending')}</Button>}
             </div>
             {paymentId===i.id&&<div className="border-t pt-3 space-y-2">
-                {i.line_items.filter(l=>l.student&&Number(l.total_price)>Number(l.allocated_paid)).map(l=><label key={l.id} className="flex flex-wrap items-center gap-3 text-sm"><span>{l.description} · {t('paymentAmount')}</span><input type="number" min="0" max={Number(l.total_price)-Number(l.allocated_paid)} step="0.01" className="technical-field max-w-28" value={allocations[l.id]||''} onChange={e=>setAllocations(old=>({...old,[l.id]:e.target.value}))}/></label>)}
-                <label className="technical-field-label">{t('paymentMethod')}<select className="technical-field" value={method} onChange={e=>setMethod(e.target.value)}>{['bank_transfer','paypal','cash'].map(m=><option key={m} value={m}>{t(m)}</option>)}</select></label>
+                {i.line_items.filter(l=>l.student&&Number(l.total_price)>Number(l.allocated_paid)).map(l=><label key={l.id} className="flex flex-wrap items-center gap-3 text-sm"><span>{l.description} · {t('paymentAmount')}</span><input type="number" min="0" max={Number(l.total_price)-Number(l.allocated_paid)} step="0.01" className="border rounded-design-control p-2 w-28" value={allocations[l.id]||''} onChange={e=>setAllocations(old=>({...old,[l.id]:e.target.value}))}/></label>)}
+                <label className="text-sm">{t('paymentMethod')}<select className="ml-2 border rounded p-2" value={method} onChange={e=>setMethod(e.target.value)}>{['bank_transfer','paypal','cash'].map(m=><option key={m} value={m}>{t(m)}</option>)}</select></label>
                 <Button disabled={busy} onClick={()=>void book(i)}>{t('book')}</Button>
             </div>}
         </div>)}

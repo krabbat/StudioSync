@@ -24,9 +24,9 @@ export default function FamilyAssignment({studentId, familyId, onSaved}: {studen
         } catch(e:any) {toast.error(e?.response?.data?.family?.[0]||t('assignmentFailed'))}
         finally {setSaving(false)}
     }
-    return <div className="technical-form-group flex flex-wrap gap-3 items-end !space-y-0">
-        <label className="technical-field-label flex-1 min-w-[200px]"><span>{studentT('familyMembership')}</span>
-            <select disabled={!loaded||saving} className="technical-field" value={value} onChange={e=>setValue(e.target.value)}>
+    return <div className="rounded-design-control border border-border bg-card p-4 flex flex-wrap gap-3 items-end">
+        <label className="flex-1 min-w-[200px] text-sm font-semibold space-y-1"><span>{studentT('familyMembership')}</span>
+            <select disabled={!loaded||saving} className="block w-full rounded-design-control border border-border p-2" value={value} onChange={e=>setValue(e.target.value)}>
                 <option value="">{studentT('noFamily')}</option>{families.map(f=><option key={f.id} value={f.id}>{f.display_name}</option>)}
             </select>
         </label>

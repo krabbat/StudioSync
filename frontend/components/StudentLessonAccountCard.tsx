@@ -74,7 +74,7 @@ function ClassificationEditor({
             event.preventDefault()
             if (kind) onSave(entry, kind, reason)
         }} className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 mt-2">
-            <select className="technical-field"
+            <select className="min-w-0 w-full rounded-design-control border border-input bg-background px-3 py-2 text-sm"
                 value={kind} disabled={disabled} required
                 aria-label={t('classification')}
                 onChange={event => setKind(event.target.value as Classification)}>
@@ -86,10 +86,10 @@ function ClassificationEditor({
                 disabled={disabled}
                 placeholder={t('optionalComment')}
                 aria-label={t('classificationReason')}
-                className="technical-field"
+                className="min-w-0 w-full rounded-design-control border border-input bg-background px-3 py-2 text-sm"
             />
             <button type="submit" disabled={disabled || !kind}
-                className="technical-action technical-action-primary">
+                className="rounded-design-control bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">
                 {t('apply')}
             </button>
         </form>
@@ -121,32 +121,32 @@ function ManualAbsenceEditor({
 
     return (
         <form onSubmit={save} className="grid grid-cols-1 sm:grid-cols-[minmax(0,140px)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 items-end">
-            <label className="technical-field-label">
+            <label className="block text-xs space-y-1">
                 {t('adjustmentDate')}
-                <input className="technical-field"
+                <input className="w-full min-w-0 rounded-design-control border border-input bg-background px-3 py-2 text-sm"
                     type="text" inputMode="numeric" value={date} required
                     pattern="[0-9]{2}[.][0-9]{2}[.][0-9]{4}"
                     onChange={event => setDate(event.target.value)} disabled={disabled} />
             </label>
-            <label className="technical-field-label">
+            <label className="block text-xs space-y-1">
                 {t('absenceKind')}
-                <select className="technical-field"
+                <select className="w-full min-w-0 rounded-design-control border border-input bg-background px-3 py-2 text-sm"
                     value={kind} disabled={disabled}
                     onChange={event => setKind(event.target.value as ManualAbsence['kind'])}>
                     <option value="student_cancelled">{t('student_cancelled')}</option>
                     <option value="teacher_cancelled">{t('teacher_cancelled')}</option>
                 </select>
             </label>
-            <label className="technical-field-label">
+            <label className="block text-xs space-y-1">
                 {t('optionalComment')}
-                <input className="technical-field"
+                <input className="w-full min-w-0 rounded-design-control border border-input bg-background px-3 py-2 text-sm"
                     type="text" maxLength={1000} value={comment} disabled={disabled}
                     onChange={event => setComment(event.target.value)} />
             </label>
             <div className="flex gap-2">
-                <button className="technical-action technical-action-primary"
+                <button className="rounded-design-control bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50"
                     type="submit" disabled={disabled}>{t('save')}</button>
-                <button className="technical-action technical-action-secondary"
+                <button className="rounded-design-control border border-border px-3 py-2 text-sm disabled:opacity-50"
                     type="button" disabled={disabled} onClick={() => {
                         if (window.confirm(t('confirmDeleteAbsence'))) void onDelete(item)
                     }}>{t('delete')}</button>
@@ -271,7 +271,7 @@ export default function StudentLessonAccountCard({ studentId, readOnly }: {
     }
 
 
-    const inputClass = 'technical-field'
+    const inputClass = 'w-full min-w-0 rounded-design-control border border-input bg-background px-3 py-2.5 text-foreground outline-none focus:border-primary'
     const stats = account?.available ? [
         { key: 'quota' as const, value: account.quota },
         { key: 'delivered' as const, value: account.summary.delivered },
@@ -283,9 +283,9 @@ export default function StudentLessonAccountCard({ studentId, readOnly }: {
     ] : []
 
     return (
-        <section className="workspace-panel min-w-0 p-4 sm:p-6 space-y-4">
+        <section className="rounded-design-group border border-border bg-card p-6 sm:p-8 text-card-foreground space-y-6">
             <header className="space-y-1">
-                <h2 className="text-lg font-semibold text-foreground">{t('heading')}</h2>
+                <h2 className="text-xl font-bold">{t('heading')}</h2>
                 <p className="text-sm text-muted-foreground">{t('description')}</p>
             </header>
             {loading ? <p className="text-muted-foreground">{t('loading')}</p> :
@@ -297,7 +297,7 @@ export default function StudentLessonAccountCard({ studentId, readOnly }: {
                                 start: toGermanDate(account.year_start), end: toGermanDate(account.year_end)
                             })}</p>
                             {account.available_years.length > 1 && (
-                                <label className="technical-field-label">
+                                <label className="text-sm font-medium space-y-1">
                                     <span className="block text-muted-foreground">{t('selectYear')}</span>
                                     <select className={inputClass} value={account.year_start}
                                         onChange={event => setYear(event.target.value)}>
@@ -309,7 +309,7 @@ export default function StudentLessonAccountCard({ studentId, readOnly }: {
                         </div>
                         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                             {stats.map(item => (
-                                <div key={item.key} className="technical-result-card">
+                                <div key={item.key} className="rounded-design-control border border-border bg-background p-3">
                                     <p className="text-xs text-muted-foreground">{t(item.key)}</p>
                                     <p className="text-2xl font-bold mt-1">{item.value}</p>
                                 </div>
@@ -324,52 +324,52 @@ export default function StudentLessonAccountCard({ studentId, readOnly }: {
                         )}
                         {!readOnly && (
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                                <form onSubmit={saveQuota} className="technical-form-group">
+                                <form onSubmit={saveQuota} className="rounded-design-control border border-border p-4 space-y-3">
                                     <h3 className="font-semibold">{t('editQuota')}</h3>
-                                    <label className="technical-field-label">
+                                    <label className="block text-sm space-y-1">
                                         {t('quota')}
                                         <input className={inputClass} type="number" min={1} max={999}
                                             value={quota} onChange={event => setQuota(event.target.value)} required />
                                     </label>
-                                    <label className="technical-field-label">
+                                    <label className="block text-sm space-y-1">
                                         {t('reason')}
                                         <input className={inputClass} type="text" maxLength={1000}
                                             value={quotaReason} onChange={event => setQuotaReason(event.target.value)}
                                             required />
                                     </label>
                                     <button type="submit" disabled={busy}
-                                        className="technical-action technical-action-primary">
+                                        className="rounded-design-control bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">
                                         {t('saveQuota')}
                                     </button>
                                 </form>
-                                <form onSubmit={saveTaughtTotal} className="technical-form-group">
+                                <form onSubmit={saveTaughtTotal} className="rounded-design-control border border-border p-4 space-y-3">
                                     <h3 className="font-semibold">{t('editTaughtTotal')}</h3>
                                     <p className="text-xs text-muted-foreground">{t('taughtTotalHint')}</p>
-                                    <label className="technical-field-label">
+                                    <label className="block text-sm space-y-1">
                                         {t('delivered')}
                                         <input className={inputClass} type="number" min={0} max={9999}
                                             value={taughtTotal} onChange={event => setTaughtTotal(event.target.value)} required />
                                     </label>
                                     <button type="submit" disabled={busy}
-                                        className="technical-action technical-action-primary">
+                                        className="rounded-design-control bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">
                                         {t('saveTaughtTotal')}
                                     </button>
                                 </form>
                             </div>
                         )}
                         {!readOnly && (
-                            <form onSubmit={addAbsence} className="technical-form-group">
+                            <form onSubmit={addAbsence} className="rounded-design-control border border-border p-4 space-y-3">
                                 <h3 className="font-semibold">{t('addAbsence')}</h3>
                                 <p className="text-xs text-muted-foreground">{t('absenceHint')}</p>
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                    <label className="technical-field-label">
+                                    <label className="block text-sm space-y-1">
                                         {t('adjustmentDate')}
                                         <input className={inputClass} type="text" inputMode="numeric"
                                             placeholder={t('dateFormatHint')} required
                                             pattern="[0-9]{2}[.][0-9]{2}[.][0-9]{4}"
                                             value={absenceDate} onChange={event => setAbsenceDate(event.target.value)} />
                                     </label>
-                                    <label className="technical-field-label">
+                                    <label className="block text-sm space-y-1">
                                         {t('absenceKind')}
                                         <select className={inputClass} value={absenceKind}
                                             onChange={event => setAbsenceKind(event.target.value as ManualAbsence['kind'])}>
@@ -377,14 +377,14 @@ export default function StudentLessonAccountCard({ studentId, readOnly }: {
                                             <option value="teacher_cancelled">{t('teacher_cancelled')}</option>
                                         </select>
                                     </label>
-                                    <label className="technical-field-label">
+                                    <label className="block text-sm space-y-1">
                                         {t('optionalComment')}
                                         <input className={inputClass} type="text" maxLength={1000}
                                             value={absenceComment} onChange={event => setAbsenceComment(event.target.value)} />
                                     </label>
                                 </div>
                                 <button type="submit" disabled={busy}
-                                    className="technical-action technical-action-primary">
+                                    className="rounded-design-control bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">
                                     {t('addAbsenceButton')}
                                 </button>
                             </form>
@@ -403,7 +403,7 @@ export default function StudentLessonAccountCard({ studentId, readOnly }: {
                                                 entry.status === 'no_show' ||
                                                 (entry.status === 'completed' && entry.lesson_type === 'makeup'))
                                             return (
-                                                <article key={entry.id} className="technical-result-card">
+                                                <article key={entry.id} className="rounded-design-control border border-border p-3 space-y-1">
                                                     <div className="flex flex-wrap justify-between gap-2">
                                                         <p className="font-semibold text-sm">
                                                             {toGermanDate(entry.date)} · {t(entry.lesson_type === 'makeup'
@@ -428,7 +428,7 @@ export default function StudentLessonAccountCard({ studentId, readOnly }: {
                                             )
                                         })}
                                         {account.manual_absences.map(item => (
-                                            <article key={item.id} className="technical-result-card">
+                                            <article key={item.id} className="rounded-design-control border border-border p-3 space-y-2">
                                                 {readOnly ? (
                                                     <>
                                                         <p className="font-semibold text-sm">{toGermanDate(item.date)} · {t(item.kind)}</p>
