@@ -25,11 +25,11 @@ export default function StudentMailGrant({studentId}:{studentId:string}) {
         try{await api.put(url,{address:next,confirmed:true});setAddress(next);setSaved(next)}
         catch{setError(true)}finally{setBusy(false)}
     }
-    return <div className="mb-5 rounded-design-group border border-border bg-muted p-4 space-y-2">
+    return <div className="technical-form-group mb-5">
         <h3 className="font-bold text-sm">{t('grantTitle')}</h3>
         <p className="text-sm text-secondary-foreground">{t('grantHint')}</p>
         {ready&&<div className="flex flex-wrap gap-2 items-center">
-            <select aria-label={t('personalAddress')} className="rounded-design-control border bg-card px-3 py-2 text-sm min-w-0" value={address} onChange={e=>setAddress(e.target.value)}>
+            <select aria-label={t('personalAddress')} className="technical-field flex-1" value={address} onChange={e=>setAddress(e.target.value)}>
                 <option value="">{t('chooseAddress')}</option>
                 {[...new Set([...(saved?[saved]:[]),...candidates])].map(a=><option key={a} value={a}>{a}</option>)}
             </select>

@@ -104,14 +104,14 @@ export function MaterialSharing({ folder, close, saved }: { folder: MaterialFold
         <h2 className="mb-2 text-base font-semibold">{t('sharing')} · {folder.name}</h2>
         <p className="mb-4 text-sm text-secondary-foreground">{t('sharingHelp')}</p>
         <select aria-label={t('sharing')} value={audience}
-            onChange={event => setAudience(event.target.value as Audience)} className="min-h-11 w-full rounded border px-2">
+            onChange={event => setAudience(event.target.value as Audience)} className="technical-field min-h-11">
             {audience === 'legacy' && <option value="legacy" disabled>{t('audience_legacy')}</option>}
             {(['inherit', 'admin', 'all', 'selected'] as const).map(value =>
                 <option key={value} value={value}>{t('audience_' + value)}</option>)}
         </select>
         {audience === 'selected' && <>
             <input value={query} onChange={event => setQuery(event.target.value)} placeholder={t('searchStudents')}
-                className="mt-3 min-h-11 w-full rounded border px-2" />
+                className="technical-field min-h-11 mt-3" />
             <p className="mt-2 text-sm">{t('selectedCount', { count: selected.length })}</p>
             <div className="my-2 max-h-[35dvh] overflow-y-auto">
                 {loading ? <Loader2 className="animate-spin" aria-label={t('loadingLibrary')} /> : students

@@ -203,7 +203,7 @@ function MaterialPicker({ student, selected, changed }: {
                     onClick={() => changed(selected.filter((old) => old.id !== item.id))}><X size={17} /></button>
             </li>)}
         </ul>}
-        {open && <div className="space-y-2 rounded-design-control border p-2">
+        {open && <div className="technical-form-group">
             <input type="search" className={`${control} w-full`} aria-label={t('searchMaterial')} placeholder={t('searchMaterial')}
                 value={query} onChange={(event) => setQuery(event.target.value)} />
             {loading ? <p className="text-sm">{t('loading')}</p>
