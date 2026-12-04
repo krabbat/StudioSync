@@ -53,8 +53,8 @@ export default function StudentMailWorkspace(){
     }
     const date=(iso:string)=>{const d=new Date(iso);return Number.isNaN(d.getTime())?'':d.toLocaleString(locale,{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Berlin'})}
     const mailto=page?.reply_to?'mailto:'+encodeURIComponent(page.reply_to).replace(/%40/g,'@')+(detail?.subject?'?subject='+encodeURIComponent('Re: '+detail.subject):''):''
-    return <section className="mail-workspace" style={{'--mail-list-width':'36%'} as CSSProperties} aria-label={t('title')}>
-        <div className="mail-list-pane">
+    return <section className="mail-workspace mail-student-workspace" style={{'--mail-list-width':'36%'} as CSSProperties} aria-label={t('title')}>
+        <div className="mail-list-pane workspace-panel">
             <div className="mail-toolbar mail-list-toolbar">
                 <div className="flex gap-1">
                     {(['inbox','sent'] as const).map(f=><button type="button" className={'mail-folder-button '+(f===folder?'font-bold bg-primary/10':'')} key={f} aria-pressed={f===folder} onClick={()=>{setFolder(f);setOffset(0)}}>{t(f)}</button>)}
@@ -64,7 +64,7 @@ export default function StudentMailWorkspace(){
             <div className="flex gap-2 items-center px-3 py-2 border-b"><Search size={16}/><input className="w-full min-w-0 rounded-design-control border px-3 py-2 text-sm" aria-label={t('search')} placeholder={t('search')} value={query} onChange={e=>{setQuery(e.target.value);setOffset(0)}}/></div>
             <div className="mail-list-scroll">
                 {loading?<p className="p-4 text-sm">{t('loading')}</p>:error?<p role="alert" className="p-4 text-sm text-error">{t('error')}</p>:!page?.enabled?<p className="p-4 text-sm">{t('notGranted')}</p>:!page.configured?<p className="p-4 text-sm">{t('notConfigured')}</p>:rows.length===0?<p className="p-4 text-sm">{t('empty')}</p>:rows.map(row=>
-                    <button className={'mail-message-content w-full px-3 py-3 border-b text-left '+(detail?.id===row.id?'bg-primary/10':'')} key={row.id} type="button" onClick={()=>void open(row)}>
+                    <button className="mail-message-content mail-student-message w-full text-left" aria-pressed={detail?.id===row.id} key={row.id} type="button" onClick={()=>void open(row)}>
                         <div className="mail-message-topline"><span className="mail-message-sender">{row.from}</span><span className="mail-message-date">{date(row.date)}</span></div>
                         <div className="mail-message-subject">{row.subject}</div>
                         <div className="mail-message-preview">{row.preview}{row.has_attachment&&<Paperclip className="inline ml-1" size={14}/>}</div>
@@ -73,8 +73,7 @@ export default function StudentMailWorkspace(){
                 {(offset>0||page?.has_more)&&<div className="flex gap-2 p-3"><button className="mail-secondary-button" disabled={offset===0||loading} onClick={()=>setOffset(v=>Math.max(0,v-40))}>{t('previous')}</button><button className="mail-secondary-button" disabled={!page?.has_more||loading} onClick={()=>setOffset(v=>v+40)}>{t('next')}</button></div>}
             </div>
         </div>
-        <div aria-hidden="true"/>
-        <div className="mail-reader-pane">
+        <div className="mail-reader-pane workspace-panel">
             <div className="mail-toolbar mail-reader-toolbar">
                 <div className="mail-reader-title">{t('title')}</div>
                 {mailto&&<a className="mail-secondary-button" href={mailto}>{t(detail?'replyExternal':'writeExternal')}</a>}

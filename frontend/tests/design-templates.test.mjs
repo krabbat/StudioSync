@@ -153,3 +153,22 @@ test('critical profile, mail and file manager surfaces do not bypass the templat
     assert.match(read('app/dashboard/resources/MaterialPopup.tsx'), /workspace-popup/)
     assert.match(read('app/globals.css'), /:not\(\[data-pdf-page\], \[data-pdf-page\] \*\)/)
 })
+
+
+test('mail list and reader are real template panels in both roles', () => {
+    const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8')
+    for (const file of ['components/mail/MailWorkspace.tsx', 'components/mail/StudentMailWorkspace.tsx']) {
+        const source = read(file)
+        assert.match(source, /className="mail-list-pane workspace-panel"/)
+        assert.match(source, /className="mail-reader-pane workspace-panel"/)
+    }
+    const mail = read('app/dashboard/messages/mail.css')
+    assert.match(mail, /grid-template-columns: minmax\(var\(--mail-min-list-width\), var\(--mail-list-width\)\) var\(--mail-pane-gap\)/)
+    assert.match(mail, /\.mail-divider \{[^}]*touch-action: none;[^}]*background: transparent;/)
+    assert.doesNotMatch(mail, /\.mail-list-pane \{[^}]*border-right:/)
+    assert.match(read('app/globals.css'), /\.dashboard-mail-main \{\s*padding: var\(--dashboard-content-gap\)/)
+    const admin = read('components/mail/MailWorkspace.tsx')
+    assert.match(admin, /onPointerMove=/)
+    assert.match(admin, /aria-orientation="vertical"/)
+    assert.match(read('components/mail/StudentMailWorkspace.tsx'), /mail-student-workspace/)
+})

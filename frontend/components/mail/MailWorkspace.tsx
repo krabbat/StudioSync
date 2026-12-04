@@ -1057,7 +1057,8 @@ export default function MailWorkspace() {
     const resizeToPointer = (e: ReactPointerEvent<HTMLDivElement>) => {
         const bounds = areaRef.current?.getBoundingClientRect()
         if (!bounds) return
-        const value = ((e.clientX - bounds.left) / bounds.width) * 100
+        const separatorWidth = e.currentTarget.getBoundingClientRect().width
+        const value = ((e.clientX - bounds.left - separatorWidth / 2) / bounds.width) * 100
         setListWidth(Math.min(52, Math.max(27, value)))
     }
     const startResizing = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -1079,7 +1080,7 @@ export default function MailWorkspace() {
             aria-label={t('workspace')}
             style={{ '--mail-list-width': String(listWidth) + '%' } as CSSProperties}
         >
-            <div className="mail-list-pane">
+            <div className="mail-list-pane workspace-panel">
                 <div className="mail-toolbar mail-list-toolbar">
                     <div className="mail-folder-anchor">
                         <button type="button" className="mail-folder-button"
@@ -1353,7 +1354,7 @@ export default function MailWorkspace() {
                 <div className="mail-divider-grip" />
             </div>
 
-            <div className="mail-reader-pane">
+            <div className="mail-reader-pane workspace-panel">
                 {composing ? (
                     <>
                         <div className="mail-toolbar mail-reader-toolbar">

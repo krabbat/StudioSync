@@ -3,12 +3,12 @@
 
 .mail-workspace {
     display: grid;
-    grid-template-columns: minmax(var(--mail-min-list-width), var(--mail-list-width)) 5px minmax(0, 1fr);
+    grid-template-columns: minmax(var(--mail-min-list-width), var(--mail-list-width)) var(--mail-pane-gap) minmax(0, 1fr);
     width: 100%;
     height: 100%;
     min-height: 0;
-    overflow: hidden;
-    background: var(--mail-page-background);
+    min-width: 0;
+    background: transparent;
     color: var(--mail-text-color);
 }
 
@@ -19,11 +19,13 @@
     min-width: 0;
     min-height: 0;
     overflow: hidden;
-    background: var(--mail-panel-background);
+    /* Both panes use the shared workspace-panel class for their surface,
+       border, corner radius and shadow. Keep only mail-specific geometry here. */
 }
 
-.mail-list-pane {
-    border-right: 1px solid var(--mail-border-color);
+.mail-student-workspace {
+    grid-template-columns: minmax(var(--mail-min-list-width), var(--mail-list-width)) minmax(0, 1fr);
+    gap: var(--mail-pane-gap);
 }
 
 .mail-toolbar {
@@ -388,7 +390,16 @@
 
 .mail-message-row.is-selected {
     background: var(--mail-selected-background);
-    box-shadow: inset 3px 0 0 var(--mail-action-color);
+    position: relative;
+}
+
+.mail-message-row.is-selected::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: var(--mail-action-color);
+    pointer-events: none;
 }
 
 .mail-message-topline,
@@ -495,26 +506,34 @@
     position: relative;
     cursor: col-resize;
     touch-action: none;
-    background: var(--mail-border-color);
+    background: transparent;
     z-index: 4;
     outline: none;
 }
 
 .mail-divider-grip {
     height: 34px;
-    width: 3px;
+    width: 4px;
     position: absolute;
-    top: calc(50% - 17px);
-    left: 1px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
     border-radius: var(--mail-panel-radius);
     background: var(--mail-muted-color);
-    opacity: 0.35;
+    opacity: 0.6;
 }
 
-.mail-divider.is-resizing,
-.mail-divider:hover,
+.mail-divider.is-resizing .mail-divider-grip,
+.mail-divider:hover .mail-divider-grip,
+.mail-divider:focus-visible .mail-divider-grip {
+    background: var(--mail-action-ink);
+    opacity: 1;
+}
+
 .mail-divider:focus-visible {
-    background: var(--mail-action-color);
+    outline: 2px solid var(--mail-action-ink);
+    outline-offset: -2px;
+    border-radius: var(--mail-panel-radius);
 }
 
 .mail-reader-toolbar {
@@ -1528,4 +1547,35 @@
     overflow-wrap: anywhere;
     color: var(--mail-muted-color);
     font-size: calc(10px * var(--design-type-scale, 1));
+}
+
+
+/* Same action treatment as the standard workspace controls. The message
+   list itself remains compact, with independently scrolling panes. */
+.mail-primary-icon,
+.mail-send-button,
+.mail-secondary-button,
+.mail-fetch-button {
+    box-shadow: var(--mail-panel-shadow);
+}
+
+.mail-primary-icon:hover,
+.mail-send-button:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+    filter: none;
+}
+
+.mail-student-message {
+    padding: calc(12px * var(--design-density, 1));
+    border-bottom: 1px solid var(--mail-border-color);
+}
+
+.mail-student-message[aria-pressed="true"] {
+    background: var(--mail-selected-background);
+}
+
+.mail-student-tabs {
+    display: flex;
+    align-self: flex-start;
+    margin-bottom: var(--mail-pane-gap);
 }

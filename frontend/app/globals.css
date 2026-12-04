@@ -499,6 +499,7 @@ button {
   --dashboard-shell-background: var(--dashboard-header-background);
   --dashboard-content-gap: clamp(0.5rem, 1vw, 1rem);
   --mail-list-width: 32%;
+  --mail-pane-gap: clamp(14px, calc(16px * var(--design-density, 1)), 24px);
   --mail-min-list-width: 250px;
   --mail-page-background: hsl(var(--background));
   --mail-panel-background: hsl(var(--card));
@@ -529,7 +530,7 @@ button {
 }
 
 .dashboard-mail-main {
-  padding: 0;
+  padding: var(--dashboard-content-gap);
   background: var(--mail-page-background);
 }
 

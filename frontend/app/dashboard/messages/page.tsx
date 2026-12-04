@@ -32,8 +32,8 @@ function StudentMessages(){
     const [view,setView]=useState<'mail'|'chat'>(thread?'chat':'mail')
     useEffect(()=>{if(thread)setView('chat')},[thread])
     return <div className="h-full min-h-0 flex flex-col">
-        <div className="mail-toolbar shrink-0">
-            {(['mail','chat'] as const).map(key=><button type="button" key={key} aria-pressed={view===key} className={'mail-folder-button '+(view===key?'bg-primary/10 font-bold':'')} onClick={()=>setView(key)}>{t(key)}</button>)}
+        <div className="mail-student-tabs workspace-filter-group shrink-0">
+            {(['mail','chat'] as const).map(key=><button type="button" key={key} aria-pressed={view===key} className="workspace-filter" onClick={()=>setView(key)}>{t(key)}</button>)}
         </div>
         <div className="flex-1 min-h-0 overflow-hidden">{view==='mail'?<StudentMailWorkspace/>:<ChatProvider><MessagingCenter/></ChatProvider>}</div>
     </div>
