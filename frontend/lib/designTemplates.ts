@@ -200,6 +200,7 @@ export function designVariables(palette: DesignPalette, mode: DesignMode) {
         '--dashboard-header-muted': palette.headerIcon,
         '--dashboard-header-faint': palette.headerIcon,
         '--dashboard-header-accent': readableColor(palette.accent, palette.header, 4.5),
+        '--dashboard-header-accent-foreground': contrastingText(readableColor(palette.accent, palette.header, 4.5)),
         '--dashboard-header-accent-soft': mix(palette.header, palette.accent, 0.1),
         '--dashboard-header-card': mix(palette.header, palette.headerText, 0.07),
         '--dashboard-header-hover': mix(palette.header, palette.headerText, 0.07),

@@ -62,7 +62,7 @@ export function AttendanceChart({ data }: AttendanceChartProps) {
           </Pie>
           <Tooltip content={<CustomTooltip />} />
           <Legend
-            wrapperStyle={{ fontSize: '12px', fontFamily: 'Manrope' }}
+            wrapperStyle={{ fontSize: 'calc(12px * var(--design-type-scale, 1))', fontFamily: 'inherit' }}
             iconType="circle"
           />
         </PieChart>

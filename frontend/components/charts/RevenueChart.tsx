@@ -44,11 +44,11 @@ export function RevenueChart({ data, variant = 'area' }: RevenueChartProps) {
             <XAxis
               dataKey="month"
               stroke="hsl(var(--muted-foreground))"
-              style={{ fontSize: '12px', fontFamily: 'Manrope' }}
+              style={{ fontSize: 'calc(12px * var(--design-type-scale, 1))', fontFamily: 'inherit' }}
             />
             <YAxis
               stroke="hsl(var(--muted-foreground))"
-              style={{ fontSize: '12px', fontFamily: 'Manrope' }}
+              style={{ fontSize: 'calc(12px * var(--design-type-scale, 1))', fontFamily: 'inherit' }}
               tickFormatter={(value) => compactMoney(value)}
             />
             <Tooltip content={<CustomTooltip />} />
@@ -67,11 +67,11 @@ export function RevenueChart({ data, variant = 'area' }: RevenueChartProps) {
             <XAxis
               dataKey="month"
               stroke="hsl(var(--muted-foreground))"
-              style={{ fontSize: '12px', fontFamily: 'Manrope' }}
+              style={{ fontSize: 'calc(12px * var(--design-type-scale, 1))', fontFamily: 'inherit' }}
             />
             <YAxis
               stroke="hsl(var(--muted-foreground))"
-              style={{ fontSize: '12px', fontFamily: 'Manrope' }}
+              style={{ fontSize: 'calc(12px * var(--design-type-scale, 1))', fontFamily: 'inherit' }}
               tickFormatter={(value) => compactMoney(value)}
             />
             <Tooltip content={<CustomTooltip />} />

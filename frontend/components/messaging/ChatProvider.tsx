@@ -36,7 +36,7 @@ const ChatClientProvider: React.FC<ChatClientProviderProps> = ({ children, user,
     if (!client) {
         return (
             <div className="flex w-full h-full items-center justify-center p-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
             </div>
         );
     }
@@ -101,7 +101,7 @@ export const ChatProvider: React.FC<ChatProviderProps> = ({ children }) => {
     if (!user || loading) {
         return (
             <div className="flex w-full h-full items-center justify-center p-8">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-indigo-600"></div>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
             </div>
         );
     }

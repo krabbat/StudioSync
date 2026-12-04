@@ -50,19 +50,19 @@ const variantConfig = {
     bg: 'bg-muted',
     text: 'text-muted-foreground',
     border: 'border-border',
-    dot: 'bg-muted0',
+    dot: 'bg-muted-foreground',
   },
 }
 
 const sizeConfig = {
   sm: {
     container: 'px-2 py-0.5 gap-1',
-    text: 'text-[9px]',
+    text: 'text-design-9',
     dot: 'w-1 h-1',
   },
   md: {
     container: 'px-2.5 py-1 gap-1.5',
-    text: 'text-[10px]',
+    text: 'text-design-10',
     dot: 'w-1.5 h-1.5',
   },
   lg: {

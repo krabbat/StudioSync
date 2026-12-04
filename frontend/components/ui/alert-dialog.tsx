@@ -99,7 +99,7 @@ export function AlertDialog({
             <Icon className={`w-5 h-5 md:w-6 md:h-6 ${config.iconColor}`} />
           </div>
           <div className="flex-1">
-            <p className="text-sm md:text-base text-secondary-foreground dark:text-gray-300 leading-relaxed">
+            <p className="text-sm md:text-base text-secondary-foreground leading-relaxed">
               {message}
             </p>
           </div>

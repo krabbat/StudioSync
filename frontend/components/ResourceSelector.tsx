@@ -26,11 +26,11 @@ const RESOURCE_TYPE_ICONS = {
 
 const RESOURCE_TYPE_COLORS = {
   pdf: 'text-error',
-  audio: 'text-purple-600',
+  audio: 'text-category-violet',
   video: 'text-information',
   image: 'text-success',
   link: 'text-information',
-  physical: 'text-orange-600',
+  physical: 'text-warning',
   other: 'text-secondary-foreground',
 }
 
@@ -148,7 +148,7 @@ export default function ResourceSelector({ selectedIds, onSelectionChange, isOpe
                       <div className={`w-5 h-5 rounded border-2 flex items-center justify-center flex-shrink-0 mt-0.5 ${
                         isSelected ? 'bg-primary border-primary' : 'border-input'
                       }`}>
-                        {isSelected && <CheckCircle2 className="w-4 h-4 text-white" />}
+                        {isSelected && <CheckCircle2 className="w-4 h-4 text-primary-foreground" />}
                       </div>
 
                       {/* Icon */}

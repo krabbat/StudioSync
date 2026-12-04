@@ -101,7 +101,7 @@ export default function UpdateBanner() {
     const isWorking = updateState === 'updating'
 
     return (
-        <div className="bg-gradient-to-r from-indigo-600 to-indigo-700 text-white px-4 py-3 relative z-30">
+        <div className="bg-information-soft text-foreground border-b border-information/30 px-4 py-3 relative z-30">
             <div className="max-w-screen-xl mx-auto">
                 {/* Main row */}
                 <div className="flex items-center gap-3 flex-wrap">
@@ -111,7 +111,7 @@ export default function UpdateBanner() {
                             StudioSync{' '}
                             <span className="font-bold">v{updateInfo.latest_version}</span>{' '}
                             is available
-                            <span className="hidden sm:inline text-indigo-200 ml-1">
+                            <span className="hidden sm:inline text-muted-foreground ml-1">
                                 — you're on v{updateInfo.current_version}
                             </span>
                         </span>
@@ -122,7 +122,7 @@ export default function UpdateBanner() {
                         {updateInfo.release_notes && (
                             <button
                                 onClick={() => setShowNotes(n => !n)}
-                                className="text-xs text-indigo-200 hover:text-white underline underline-offset-2 flex items-center gap-0.5 transition-colors"
+                                className="text-xs text-muted-foreground hover:text-foreground underline underline-offset-2 flex items-center gap-0.5 transition-colors"
                             >
                                 {showNotes ? 'Hide' : 'What\'s new'}
                                 {showNotes ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
@@ -135,7 +135,7 @@ export default function UpdateBanner() {
                                 href={updateInfo.download_url}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-xs text-indigo-200 hover:text-white flex items-center gap-1 transition-colors"
+                                className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
                                 title="View release on GitHub"
                             >
                                 <Download className="w-3.5 h-3.5" />
@@ -176,7 +176,7 @@ export default function UpdateBanner() {
                         {!isWorking && updateState !== 'success' && (
                             <button
                                 onClick={handleDismiss}
-                                className="text-indigo-200 hover:text-white transition-colors ml-1"
+                                className="text-muted-foreground hover:text-foreground transition-colors ml-1"
                                 title="Dismiss"
                             >
                                 <X className="w-4 h-4" />
@@ -187,7 +187,7 @@ export default function UpdateBanner() {
 
                 {/* Release notes (collapsible) */}
                 {showNotes && updateInfo.release_notes && (
-                    <div className="mt-3 text-sm text-indigo-100 bg-indigo-800/40 rounded-design-control px-4 py-3 whitespace-pre-wrap leading-relaxed border border-indigo-500/30">
+                    <div className="mt-3 text-sm text-foreground bg-card rounded-design-control px-4 py-3 whitespace-pre-wrap leading-relaxed border border-border">
                         {updateInfo.release_notes}
                     </div>
                 )}
@@ -196,8 +196,8 @@ export default function UpdateBanner() {
                 {updateOutput && (
                     <div className={`mt-3 text-xs font-mono rounded-design-control px-4 py-3 whitespace-pre-wrap leading-relaxed max-h-48 overflow-y-auto border ${
                         updateState === 'error'
-                            ? 'bg-red-900/40 text-red-200 border-red-500/30'
-                            : 'bg-indigo-800/40 text-indigo-100 border-indigo-500/30'
+                            ? 'bg-error-soft text-error border-error/30'
+                            : 'bg-card text-foreground border-border'
                     }`}>
                         {updateOutput}
                     </div>

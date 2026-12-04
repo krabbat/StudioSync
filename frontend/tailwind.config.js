@@ -1,4 +1,8 @@
-const { fontSize } = require("tailwindcss/defaultTheme");
+const { fontSize, spacing } = require("tailwindcss/defaultTheme");
+
+// Only padding and gaps scale with the workspace density. Widths, heights,
+// positioning, scroll geometry and touch-target minimums keep their values.
+const densitySpacing = Object.fromEntries(Object.entries(spacing).filter(([, value]) => value.endsWith("rem")).map(([name, value]) => [name, `calc(${value} * var(--design-utility-density, 1))`]));
 
 const cssColor = (value) => ({ opacityValue }) =>
     opacityValue === undefined
@@ -13,6 +17,8 @@ module.exports = {
         './components/**/*.{ts,tsx}',
         './app/**/*.{ts,tsx}',
         './src/**/*.{ts,tsx}',
+        './hooks/**/*.{ts,tsx}',
+        './lib/**/*.{ts,tsx}',
     ],
     theme: {
         container: {
@@ -135,12 +141,16 @@ module.exports = {
             spacing: Object.fromEntries([1, 2, 3, 4, 5, 6, 8, 10, 12, 16].map(size =>
                 [`design-${size}`, `calc(${size / 4}rem * var(--design-density, 1))`]
             )),
+            padding: densitySpacing,
+            gap: densitySpacing,
+            space: densitySpacing,
             boxShadow: {
                 design: "var(--design-shadow, 0 1px 3px rgb(0 0 0 / 0.09))",
                 "design-raised": "var(--design-shadow-raised, 0 8px 20px rgb(0 0 0 / 0.09))",
                 "design-inset": "var(--design-shadow-inset, inset 0 1px 3px rgb(0 0 0 / 0.09))",
             },
             borderRadius: {
+                DEFAULT: "calc(var(--design-control-radius, 0.75rem) / 3)",
                 "design-control": "var(--design-control-radius, 0.75rem)",
                 "design-group": "var(--design-group-radius, 1rem)",
                 "design-panel": "var(--design-panel-radius, 1.5rem)",

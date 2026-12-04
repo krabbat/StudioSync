@@ -484,6 +484,7 @@ button {
   --dashboard-header-muted: #7a6145;
   --dashboard-header-faint: #b09870;
   --dashboard-header-accent: #c17c2e;
+  --dashboard-header-accent-foreground: #000000;
   --dashboard-header-accent-soft: rgba(193, 124, 46, 0.1);
   --dashboard-header-card: #f0e8d8;
   --dashboard-header-hover: #f0e8d8;
@@ -798,6 +799,20 @@ button {
 .dashboard-main,
 .dashboard-mail-main,
 .workspace-dialog,
+.workspace-popup,
 .workspace-preview {
   --design-utility-type-scale: var(--design-type-scale, 1);
+  --design-utility-density: var(--design-density, 1);
+}
+
+/* Legacy glass surfaces inside authenticated content must also obey the
+   active template. Public branding and the app shell are unaffected. */
+.design-template :is(.dashboard-main, .dashboard-mail-main, .workspace-dialog) :is(.glass-light, .glass-card) {
+  background: hsl(var(--card)) !important;
+  color: hsl(var(--card-foreground));
+  border: 1px solid hsl(var(--border)) !important;
+  border-radius: var(--design-panel-radius);
+  box-shadow: var(--design-shadow) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
 }

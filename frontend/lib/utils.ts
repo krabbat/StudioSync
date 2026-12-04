@@ -1,5 +1,16 @@
 import { type ClassValue, clsx } from "clsx"
-import { twMerge } from "tailwind-merge"
+import { extendTailwindMerge } from "tailwind-merge"
+
+const twMerge = extendTailwindMerge({
+    extend: {
+        theme: { spacing: [1, 2, 3, 4, 5, 6, 8, 10, 12, 16].map(size => `design-${size}`) },
+        classGroups: {
+            'font-size': Array.from({ length: 16 }, (_, index) => `text-design-${index + 8}`),
+            rounded: ['rounded-design-control', 'rounded-design-group', 'rounded-design-panel'],
+            shadow: ['shadow-design', 'shadow-design-raised', 'shadow-design-inset'],
+        },
+    },
+})
 
 export function cn(...inputs: ClassValue[]) {
     return twMerge(clsx(inputs))

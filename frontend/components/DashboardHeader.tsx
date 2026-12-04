@@ -161,7 +161,7 @@ export default function DashboardHeader({ compact = false }: DashboardHeaderProp
                   {unreadCount > 9 && (
                     <span
                       className="text-[7px] font-black leading-none px-0.5"
-                      style={{ color: "#fff" }}
+                      style={{ color: "var(--dashboard-header-accent-foreground)" }}
                     >
                       {unreadCount > 99 ? "99+" : unreadCount}
                     </span>
@@ -173,11 +173,10 @@ export default function DashboardHeader({ compact = false }: DashboardHeaderProp
             {/* Notifications dropdown */}
             {showNotifications && (
               <div
-                className="absolute right-0 mt-2 w-96 max-w-[calc(100vw-1rem)] rounded-xl shadow-xl z-50 animate-in fade-in zoom-in-95 duration-200 overflow-hidden"
+                className="absolute right-0 mt-2 w-96 max-w-[calc(100vw-1rem)] workspace-dialog z-50 animate-in fade-in zoom-in-95 duration-200 overflow-hidden"
                 style={{
                   backgroundColor: H.bg,
                   border: `1px solid ${H.dropBorder}`,
-                  boxShadow: `0 8px 40px rgba(28,19,9,0.12)`,
                 }}
               >
                 {/* Header */}
@@ -195,8 +194,8 @@ export default function DashboardHeader({ compact = false }: DashboardHeaderProp
                     >{t("notifications")}</h3>
                     {unreadCount > 0 && (
                       <span
-                        className="text-[10px] font-black px-1.5 py-0.5 rounded-full leading-none"
-                        style={{ backgroundColor: H.amber, color: "#fff" }}
+                        className="text-design-10 font-black px-1.5 py-0.5 rounded-full leading-none"
+                        style={{ backgroundColor: H.amber, color: "var(--dashboard-header-accent-foreground)" }}
                       >
                         {unreadCount}
                       </span>
@@ -254,7 +253,7 @@ export default function DashboardHeader({ compact = false }: DashboardHeaderProp
                           className="p-3 flex gap-3 cursor-pointer transition-colors"
                           style={{
                             backgroundColor: !n.read
-                              ? "rgba(193,124,46,0.05)"
+                              ? H.amberLight
                               : "transparent",
                             borderBottom: `1px solid ${H.border}`,
                           }}
@@ -263,12 +262,12 @@ export default function DashboardHeader({ compact = false }: DashboardHeaderProp
                           }
                           onMouseLeave={(e) =>
                             (e.currentTarget.style.backgroundColor = !n.read
-                              ? "rgba(193,124,46,0.05)"
+                              ? H.amberLight
                               : "transparent")
                           }
                         >
                           <div
-                            className={`w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 text-base ${meta.color}`}
+                            className={`w-9 h-9 rounded-design-control flex items-center justify-center flex-shrink-0 text-base ${meta.color}`}
                           >
                             {meta.emoji}
                           </div>
@@ -297,7 +296,7 @@ export default function DashboardHeader({ compact = false }: DashboardHeaderProp
                               {n.message}
                             </p>
                             <p
-                              className="text-[10px] mt-1 font-medium"
+                              className="text-design-10 mt-1 font-medium"
                               style={{ color: H.faint }}
                             >
                               {n.time_ago}
@@ -367,10 +366,7 @@ export default function DashboardHeader({ compact = false }: DashboardHeaderProp
                 </div>
               ) : (
                 <div
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-white font-medium text-sm"
-                  style={{
-                    background: `linear-gradient(135deg, #c17c2e 0%, #7a4010 100%)`,
-                  }}
+                  className="w-8 h-8 rounded-full flex items-center justify-center bg-primary text-primary-foreground font-medium text-sm"
                 >
                   {currentUser?.initials}
                 </div>
@@ -404,12 +400,11 @@ export default function DashboardHeader({ compact = false }: DashboardHeaderProp
                   onClick={() => setShowUserMenu(false)}
                 />
                 <div
-                  className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-1rem)] rounded-xl shadow-xl z-50 animate-in fade-in zoom-in-95 duration-200 overflow-hidden"
+                  className="absolute right-0 mt-2 w-72 max-w-[calc(100vw-1rem)] workspace-dialog z-50 animate-in fade-in zoom-in-95 duration-200 overflow-hidden"
                   style={{
                     backgroundColor: H.bg,
                     border: `1px solid ${H.dropBorder}`,
-                    boxShadow: `0 8px 40px rgba(28,19,9,0.12)`,
-                  }}
+                    }}
                 >
                   {/* User info */}
                   <div
@@ -437,7 +432,7 @@ export default function DashboardHeader({ compact = false }: DashboardHeaderProp
                     style={{ borderBottom: `1px solid ${H.border}` }}
                   >
                     <p
-                      className="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider"
+                      className="px-2 py-1.5 text-design-10 font-semibold uppercase tracking-wider"
                       style={{ color: H.faint }}
                     >{t("quickAccess")}</p>
                     {[
@@ -487,7 +482,7 @@ export default function DashboardHeader({ compact = false }: DashboardHeaderProp
                       }}
                       onMouseEnter={(e) =>
                         (e.currentTarget.style.backgroundColor =
-                          "rgba(193,124,46,0.18)")
+                          H.hoverBg)
                       }
                       onMouseLeave={(e) =>
                         (e.currentTarget.style.backgroundColor = H.amberLight)
@@ -495,7 +490,7 @@ export default function DashboardHeader({ compact = false }: DashboardHeaderProp
                     >
                       <div
                         className="p-1.5 rounded-lg"
-                        style={{ backgroundColor: "rgba(193,124,46,0.2)" }}
+                        style={{ backgroundColor: H.amberLight }}
                       >
                         <GraduationCap
                           className="w-4 h-4"
@@ -508,7 +503,7 @@ export default function DashboardHeader({ compact = false }: DashboardHeaderProp
                           style={{ color: H.text }}
                         >{t("learningBase")}</span>
                         <span
-                          className="text-[10px]"
+                          className="text-design-10"
                           style={{ color: H.muted }}
                         >{t("resourcesGuide")}</span>
                       </div>
@@ -521,7 +516,7 @@ export default function DashboardHeader({ compact = false }: DashboardHeaderProp
                     style={{ borderBottom: `1px solid ${H.border}` }}
                   >
                     <p
-                      className="px-2 py-1.5 text-[10px] font-semibold uppercase tracking-wider"
+                      className="px-2 py-1.5 text-design-10 font-semibold uppercase tracking-wider"
                       style={{ color: H.faint }}
                     >{t("account")}</p>
                     <Link
@@ -551,10 +546,10 @@ export default function DashboardHeader({ compact = false }: DashboardHeaderProp
                         logout();
                       }}
                       className="w-full flex items-center justify-start gap-2 px-3 py-2 text-sm rounded-lg h-auto font-normal"
-                      style={{ color: "#b54040" }}
+                      style={{ color: "hsl(var(--destructive))" }}
                       onMouseEnter={(e) => {
                         e.currentTarget.style.backgroundColor =
-                          "rgba(181,64,64,0.08)";
+                          "hsl(var(--design-error-soft))";
                       }}
                       onMouseLeave={(e) => {
                         e.currentTarget.style.backgroundColor = "transparent";

@@ -81,7 +81,7 @@ export function ConfirmDialog({
             </div>
           )}
           <div className="flex-1">
-            <p className="text-sm md:text-base text-secondary-foreground dark:text-gray-300 leading-relaxed">
+            <p className="text-sm md:text-base text-secondary-foreground leading-relaxed">
               {message}
             </p>
           </div>

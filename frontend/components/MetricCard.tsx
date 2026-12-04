@@ -14,16 +14,16 @@ interface MetricCardProps {
 
 export default function MetricCard({ title, value, subtitle, trend, color, icon, onClick, className }: MetricCardProps) {
     const colorClasses = {
-        green: 'border-l-4 border-[#27AE60] bg-gradient-to-br from-green-50 to-white',
-        yellow: 'border-l-4 border-[#F1C40F] bg-gradient-to-br from-yellow-50 to-white',
-        red: 'border-l-4 border-[#E74C3C] bg-gradient-to-br from-red-50 to-white',
-        blue: 'border-l-4 border-[#3498DB] bg-gradient-to-br from-blue-50 to-white',
+        green: 'border-l-4 border-success bg-gradient-to-br from-success-soft to-card',
+        yellow: 'border-l-4 border-warning bg-gradient-to-br from-warning-soft to-card',
+        red: 'border-l-4 border-error bg-gradient-to-br from-error-soft to-card',
+        blue: 'border-l-4 border-information bg-gradient-to-br from-information-soft to-card',
     }
 
     return (
         <div
             onClick={onClick}
-            className={`p-6 rounded-design-control border bg-card shadow-design hover:shadow-design transition-shadow min-h-[170px] flex flex-col justify-between ${colorClasses[color]} ${onClick ? 'cursor-pointer hover:scale-[1.02] transition-transform' : ''} ${className || ''}`}
+            className={`p-design-6 rounded-design-panel border bg-card shadow-design hover:shadow-design transition-shadow min-h-[170px] flex flex-col justify-between ${colorClasses[color]} ${onClick ? 'cursor-pointer hover:scale-[1.02] transition-transform' : ''} ${className || ''}`}
         >
             <div className="flex flex-col space-y-3">
                 {/* Icon at top left */}
