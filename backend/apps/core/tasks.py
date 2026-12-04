@@ -218,6 +218,34 @@ def send_email_async(subject, to_email, template_name, context, from_email=None,
                 timeout=10,
             )
 
+        # Django's SMTP backend cannot transmit international local parts.
+        # Use the same SMTPUTF8 MIME helper as manual and invoice mail.
+        if template_name == "emails/lesson_shift.html" and any(
+            not address.rsplit("@", 1)[0].isascii() for address in (real_from_email, to_email)
+        ):
+            from email.utils import make_msgid
+            from apps.core.mail_outbound import _smtp_utf8_bytes
+            def envelope(address):
+                local, domain = address.rsplit("@", 1)
+                return local + "@" + domain.encode("idna").decode("ascii")
+            sender, recipient = envelope(real_from_email), envelope(to_email)
+            raw_message = _smtp_utf8_bytes(
+                sender=sender, recipient=recipient, studio_name=real_from_name,
+                subject=subject, plain=text_content, html=html_content,
+                attachments=[], message_id=make_msgid(),
+            )
+            connection = connection or get_connection()
+            try:
+                connection.open()
+                smtp = connection.connection
+                if smtp is None or not smtp.has_extn("smtputf8"):
+                    return False
+                refused = smtp.sendmail(sender, [recipient], raw_message,
+                                        mail_options=("SMTPUTF8", "BODY=8BITMIME"))
+                return not refused
+            finally:
+                connection.close()
+
         # Construct From header
         final_from = formataddr((real_from_name, real_from_email)) if real_from_name else real_from_email
 
@@ -295,4 +323,9 @@ def check_upcoming_lessons():
             except Exception as e:
                 logger.error(f"Failed to send reminder for lesson {lesson.id}: {e}")
 
+    try:
+        from apps.lessons.shift_mail import requeue_pending_shift_mails
+        requeue_pending_shift_mails()
+    except Exception:
+        logger.exception("Could not recover pending lesson shift mail")
     return f"Created {notifications_created} in-app reminders"

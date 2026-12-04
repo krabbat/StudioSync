@@ -7,6 +7,7 @@ from django_q.tasks import async_task
 from apps.core.mail_outbound import _recipient_address, _valid_email
 from apps.core.models import Studio
 from .models import LessonShiftMail
+from .group_titles import lesson_group_title
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +39,7 @@ def recipients(lesson):
         if not student.is_active or not wants_shift_mail(student.user):
             continue
         address, _ = _recipient_address(student)
+        address = address or _valid_email(student.user.email)
         if not address:
             continue
         recipient = student.user
@@ -59,6 +61,11 @@ def shift_content(lesson, recipient, old_start, old_end):
     old = span(old_start, old_end)
     new = span(lesson.scheduled_start, lesson.scheduled_end)
     subject = "Unterrichtstermin verschoben" if german else "Lesson rescheduled"
+    if lesson.student_id:
+        name = lesson.student.user.get_full_name()
+    else:
+        name = lesson_group_title(lesson) or (lesson.band.name if lesson.band_id else lesson.guest_name)
+    lesson_label = "Unterricht" if german else "Lesson"
     greeting = ("Hallo" if german else "Hello") + " " + recipient.first_name + ","
     intro = "Dein Unterrichtstermin wurde verschoben." if german else "Your lesson has been rescheduled."
     old_label, new_label = ("Bisheriger Termin", "Neuer Termin") if german else ("Previous appointment", "New appointment")
@@ -66,8 +73,8 @@ def shift_content(lesson, recipient, old_start, old_end):
         "lesson_language": "de" if german else "en",
         "recipient_name": recipient.first_name,
         "intro": intro, "old_label": old_label, "new_label": new_label,
-        "old_time": old, "new_time": new,
-        "plain_text": f"{greeting}\n\n{intro}\n\n{old_label}: {old}\n{new_label}: {new}",
+        "old_time": old, "new_time": new, "lesson_name": name, "lesson_label": lesson_label,
+        "plain_text": f"{greeting}\n\n{intro}\n\n{lesson_label}: {name}\n{old_label}: {old}\n{new_label}: {new}",
     }
 
 
@@ -114,3 +121,10 @@ def deliver_shift_mail(mail_id):
     sent = send_email_async(mail.subject, mail.address, "emails/lesson_shift.html", dict(mail.context))
     LessonShiftMail.objects.filter(pk=mail_id).update(state="sent" if sent else "failed")
     return sent
+
+
+
+def requeue_pending_shift_mails():
+    """Recover a committed row if broker submission failed; claims prevent repeats."""
+    for mail_id in LessonShiftMail.objects.filter(state="pending").order_by("created_at").values_list("pk", flat=True)[:100]:
+        _enqueue(mail_id)

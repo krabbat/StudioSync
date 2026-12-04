@@ -351,6 +351,15 @@ def _import_series(user, studio, calendar_url, remote_event, stats):
         user=user, calendar_url=calendar_url, uid=uid,
         defaults={"studio": studio, "remote_url": remote_url}
     )
+    # Lock existing linked lessons before deciding whether local or remote edits win.
+    list(Lesson.objects.select_for_update().filter(icloud_occurrence__series=series).order_by("pk").values_list("pk", flat=True))
+    previous_standalone = False
+    if not made and series.ical_data:
+        try:
+            _, old_master, old_overrides = _master_and_overrides(series.ical_data)
+            previous_standalone = not (old_master.get("RRULE") or old_master.get("RDATE") or old_overrides)
+        except (ICloudSetupError, ValueError, TypeError):
+            pass
     remote_hash = _hash(raw)
     remote_is_unchanged = not made and remote_hash == series.remote_hash and not series.last_error
     dirty = [
@@ -452,7 +461,7 @@ def _import_series(user, studio, calendar_url, remote_event, stats):
 
     expected = _expand(raw)
     # A standalone VEVENT retains its UID when DTSTART changes.
-    if not made and not master.get("RRULE") and not master.get("RDATE") and len(expected) == 1:
+    if previous_standalone and not master.get("RRULE") and not master.get("RDATE") and len(expected) == 1:
         target = expected[0]
         if not target["cancelled"]:
             links = list(series.occurrences.select_for_update().all())
@@ -472,7 +481,7 @@ def _import_series(user, studio, calendar_url, remote_event, stats):
         link, created = ICloudCalendarOccurrence.objects.get_or_create(
             series=series, recurrence_id=rid
         )
-        lesson = Lesson.objects.select_for_update().get(pk=link.lesson_id) if link.lesson_id else None
+        lesson = link.lesson
         if entry["cancelled"]:
             # EXDATE / cancelled VEVENT: remove it from Apple, but retain the
             # StudioSync lesson, unchanged identity, and red cancelled status.

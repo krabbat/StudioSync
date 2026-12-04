@@ -441,3 +441,55 @@ def test_group_title_prefix_for_existing_and_apple_created_appointments(admin_us
     assert source.name == ("Koßagk" if family else "Minis")
     _import_series(admin_user, studio, CALENDAR_URL, remote, stats)
     assert Lesson.objects.count() == 1
+
+
+@pytest.mark.django_db
+def test_apple_shift_mail_once_for_moved_occurrence(admin_user, studio, student, teacher):
+    from apps.lessons.models import LessonShiftMail
+    admin_user.preferences = {"technical": {
+        "icloud_username": "user@icloud.com", "icloud_app_password": "secret",
+        "icloud_calendar_url": CALENDAR_URL,
+    }}
+    admin_user.save(update_fields=["preferences"])
+    studio.settings = {**(studio.settings or {}), "lesson_shift_email_enabled": True}
+    studio.save(update_fields=["settings"])
+    start = timezone.now().replace(minute=0, second=0, microsecond=0) + timedelta(days=3)
+    remote = _remote(_ical(start))
+    with patch("apps.lessons.icloud_sync._connect", return_value=_connect_mock(remote)), \
+         patch("apps.lessons.shift_mail.recipients", return_value=[(student.user, "valid@example.org")]):
+        sync_icloud_user(admin_user)
+        assert not LessonShiftMail.objects.exists()
+        remote.data = _ical(start, moved=True)
+        sync_icloud_user(admin_user)
+        sync_icloud_user(admin_user)
+    assert LessonShiftMail.objects.count() == 1
+    assert LessonShiftMail.objects.get().lesson.scheduled_start == start + timedelta(days=7, hours=2)
+
+
+@pytest.mark.django_db
+def test_apple_standalone_move_keeps_lesson_identity(admin_user, studio, student, teacher):
+    from apps.lessons.models import LessonShiftMail
+    admin_user.preferences = {"technical": {
+        "icloud_username": "user@icloud.com", "icloud_app_password": "secret",
+        "icloud_calendar_url": CALENDAR_URL,
+    }}
+    admin_user.save(update_fields=["preferences"])
+    studio.settings = {**(studio.settings or {}), "lesson_shift_email_enabled": True}
+    studio.save(update_fields=["settings"])
+    start = timezone.now().replace(minute=0, second=0, microsecond=0) + timedelta(days=3)
+    def single(dt):
+        cal = Calendar.from_ical(_ical(dt, count=1))
+        del cal.walk("VEVENT")[0]["RRULE"]
+        return cal.to_ical().decode("utf-8")
+    remote = _remote(single(start))
+    with patch("apps.lessons.icloud_sync._connect", return_value=_connect_mock(remote)), \
+         patch("apps.lessons.shift_mail.recipients", return_value=[(student.user, "valid@example.org")]):
+        sync_icloud_user(admin_user)
+        pk = Lesson.objects.get().pk
+        remote.data = single(start + timedelta(hours=2))
+        sync_icloud_user(admin_user)
+        sync_icloud_user(admin_user)
+    lesson = Lesson.objects.get()
+    assert lesson.pk == pk
+    assert lesson.scheduled_start == start + timedelta(hours=2)
+    assert LessonShiftMail.objects.count() == 1
