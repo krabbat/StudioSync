@@ -128,3 +128,16 @@ test('running status is not offered in the shared lesson editor', () => {
         assert.match(editor, new RegExp('<option value="' + status + '">'))
     }
 })
+
+test('shared booking date controls are constrained to their grid cells for WebKit', () => {
+    const dates = [...editor.matchAll(/<input\s+type="date"[\s\S]*?\/>/g)]
+    assert.equal(dates.length, 2)
+    for (const [date] of dates) {
+        assert.match(date, /WebkitAppearance: "none"/)
+        assert.match(date, /minWidth: 0, maxWidth: "100%", boxSizing: "border-box"/)
+        assert.match(date, /w-full min-w-0 max-w-full box-border/)
+    }
+    const time = editor.match(/<select\s+required\s+value=\{newBooking\.time\}[\s\S]*?<\/select>/)?.[0]
+    assert.ok(time)
+    assert.match(time, /w-full min-w-0 max-w-full box-border/)
+})

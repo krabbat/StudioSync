@@ -193,7 +193,7 @@ export default function LessonBookingDialog({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {currentUser?.role !== "student" ? (
                 <>
-                  <div className="space-y-2">
+                  <div className="min-w-0 space-y-2">
                     <label className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                       {tr("instructor")}{" "}
                       <span className="normal-case font-medium text-muted-foreground">{tr('optional')}</span>
@@ -204,7 +204,7 @@ export default function LessonBookingDialog({
                        teacherManuallyChanged.current = true;
                        setNewBooking({ ...newBooking, teacher: e.target.value });
                      }}
-                      className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
+                      className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
                     >
                       <option value="">
                         {teachers.length === 0 ? tr("noInstructors") : tr("selectInstructor")}
@@ -222,7 +222,7 @@ export default function LessonBookingDialog({
                     )}
                   </div>
 
-                  <div className="space-y-2">
+                  <div className="min-w-0 space-y-2">
                     <label className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                       {bookingMode === "band"
                         ? groupT("source")
@@ -239,7 +239,7 @@ export default function LessonBookingDialog({
                         placeholder={tr('guestNamePlaceholder')}
                         value={newBooking.guest_name}
                         onChange={(e) => setNewBooking({ ...newBooking, guest_name: e.target.value })}
-                        className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground"
+                        className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground"
                       />
                     ) : bookingMode === "band" ? (
                       <div className="space-y-3">
@@ -247,7 +247,7 @@ export default function LessonBookingDialog({
                           <div className="flex gap-3">
                             {(['family','group'] as const).map(source=><label key={source} className="flex items-center gap-2 text-sm"><input type="radio" name="group-source" disabled={Boolean(editingLessonId&&newBooking.group_id)} checked={(newBooking.group_source||'family')===source} onChange={()=>setNewBooking(prev=>({...prev,group_source:source,group_id:'',group_name:'',group_ha_zone:'',participant_ids:[],participant_names:undefined,participant_statuses:{},band:'',student:''}))}/>{groupT(source==='family'?'family':'group')}</label>)}
                           </div>
-                          <select disabled={Boolean(editingLessonId&&newBooking.group_id)||groupLoading} value={newBooking.group_id||''} className="w-full rounded-design-control border px-3 py-3" onChange={e=>{
+                          <select disabled={Boolean(editingLessonId&&newBooking.group_id)||groupLoading} value={newBooking.group_id||''} className="w-full min-w-0 max-w-full box-border rounded-design-control border px-3 py-3" onChange={e=>{
                             const choice=groupChoices.find(g=>g.id===e.target.value);
                             const active=(choice?.members||[]).filter(m=>m.is_active!==false);
                             setNewBooking(prev=>({...prev,group_id:e.target.value,group_name:choice?.name||'',group_ha_zone:'',participant_ids:prev.group_source==='group'?active.map(m=>m.id):[],participant_names:undefined,participant_statuses:{},band:'',student:''}));
@@ -256,7 +256,7 @@ export default function LessonBookingDialog({
                             {newBooking.group_id&&!groupChoice&&<option value={newBooking.group_id}>{newBooking.group_name||newBooking.group_id}</option>}
                             {groupChoices.map(g=><option key={g.id} value={g.id}>{g.name}</option>)}
                           </select>
-                          {newBooking.group_source==='group'&&newBooking.group_id&&!newBooking.is_online&&<label className="block text-sm">{groupT('haZone')}<select className="block w-full rounded-design-control border p-2" value={newBooking.group_ha_zone||''} onChange={e=>setNewBooking(prev=>({...prev,group_ha_zone:e.target.value}))}><option value="">{groupT('chooseZone')}</option>{newBooking.group_ha_zone&&!zones.includes(newBooking.group_ha_zone)&&<option>{newBooking.group_ha_zone}</option>}{zones.map(zone=><option key={zone} value={zone}>{zone}</option>)}</select>{zonesFailed&&<span className="text-xs text-warning">{groupT('zonesUnavailable')}</span>}</label>}
+                          {newBooking.group_source==='group'&&newBooking.group_id&&!newBooking.is_online&&<label className="block text-sm">{groupT('haZone')}<select className="block w-full min-w-0 max-w-full box-border rounded-design-control border p-2" value={newBooking.group_ha_zone||''} onChange={e=>setNewBooking(prev=>({...prev,group_ha_zone:e.target.value}))}><option value="">{groupT('chooseZone')}</option>{newBooking.group_ha_zone&&!zones.includes(newBooking.group_ha_zone)&&<option>{newBooking.group_ha_zone}</option>}{zones.map(zone=><option key={zone} value={zone}>{zone}</option>)}</select>{zonesFailed&&<span className="text-xs text-warning">{groupT('zonesUnavailable')}</span>}</label>}
                           {groupError&&<p className="text-sm text-error">{groupT('loadError')}</p>}
                           {newBooking.group_id&&<fieldset className="space-y-2 border rounded-design-control p-3"><legend className="text-sm font-medium">{groupT('participants')}</legend>
                             {groupMembers.map(member=><label key={member.id} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={selectedParticipants.includes(member.id)} disabled={newBooking.group_source==='group'||historicalGroup} onChange={e=>setNewBooking(prev=>({...prev,participant_ids:e.target.checked?[...(prev.participant_ids||[]),member.id]:(prev.participant_ids||[]).filter(id=>id!==member.id)}))}/>{member.name}</label>)}
@@ -280,7 +280,7 @@ export default function LessonBookingDialog({
                              summary: keepNotes ? newBooking.summary : nextStudent?.instrument || "",
                            });
                          }}
-                        className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
+                        className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
                       >
                         <option value="">{tr('selectStudent')}</option>
                         {students.map((s: any) => (
@@ -303,7 +303,7 @@ export default function LessonBookingDialog({
                             setNewBooking({ ...newBooking, band: val, student: "" });
                           }
                         }}
-                        className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
+                        className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
                       >
                         <option value="">{groupT('noSpecificStudent')}</option>
                         <optgroup label={groupT('students')}>
@@ -325,7 +325,7 @@ export default function LessonBookingDialog({
                   </div>
                 </>
               ) : (
-                <div className="space-y-2">
+                <div className="min-w-0 space-y-2">
                   <label className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                     {tr('instructor')}{" "}
                     <span className="normal-case font-medium text-muted-foreground">{tr('optional')}</span>
@@ -336,7 +336,7 @@ export default function LessonBookingDialog({
                        teacherManuallyChanged.current = true;
                        setNewBooking({ ...newBooking, teacher: e.target.value });
                      }}
-                    className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
+                    className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
                   >
                     <option value="">
                       {teachers.length === 0 ? tr("noInstructors") : tr("selectInstructor")}
@@ -349,7 +349,7 @@ export default function LessonBookingDialog({
                   </select>
                 </div>
               )}
-              <div className="space-y-2">
+              <div className="min-w-0 space-y-2">
                 <label className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                   {tr('teachingAddress')}
                 </label>
@@ -359,10 +359,10 @@ export default function LessonBookingDialog({
                     placeholder={tr('guestAddressPlaceholder')}
                     value={newBooking.guest_address}
                     onChange={(e) => setNewBooking({ ...newBooking, guest_address: e.target.value })}
-                    className="w-full px-4 py-3 bg-muted border-2 border-transparent focus:bg-card focus:border-primary rounded-design-control font-medium text-secondary-foreground"
+                    className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-2 border-transparent focus:bg-card focus:border-primary rounded-design-control font-medium text-secondary-foreground"
                   />
                 ) : (
-                  <div className="w-full px-4 py-3 bg-muted rounded-design-control font-bold text-secondary-foreground min-h-[48px]">
+                  <div className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted rounded-design-control font-bold text-secondary-foreground min-h-[48px]">
                     {bookingAddress || tr('addressMissing')}
                   </div>
                 )}
@@ -386,34 +386,35 @@ export default function LessonBookingDialog({
                   onChange={(e) =>
                     setNewBooking({ ...newBooking, online_meeting_url: e.target.value })
                   }
-                  className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all"
+                  className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all"
                 />
               </div>
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2">
+              <div className="min-w-0 space-y-2">
                 <label className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                   {tr('date')}
                 </label>
                 <input
                   type="date"
+                  style={{ WebkitAppearance: "none", appearance: "none", display: "block", width: "100%", minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
                   required
                   value={newBooking.date}
                   onChange={(e) => setNewBooking({ ...newBooking, date: e.target.value })}
-                  className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all"
+                  className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all"
                 />
               </div>
-              <div className="space-y-2">
+              <div className="min-w-0 space-y-2">
                 <label className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                   {tr('time')}
                 </label>
-                <div className="relative">
+                <div className="relative min-w-0">
                   <select
                     required
                     value={newBooking.time}
                     onChange={(e) => setNewBooking({ ...newBooking, time: e.target.value })}
-                    className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
+                    className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
                   >
                     {editingLessonId && newBooking.time && !timeOptions.includes(newBooking.time) && (
                       <option value={newBooking.time}>{formatTime(newBooking.time)}</option>
@@ -430,7 +431,7 @@ export default function LessonBookingDialog({
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-2">
+              <div className="min-w-0 space-y-2">
                 <label className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                   {tr('durationMin')}
                 </label>
@@ -444,10 +445,10 @@ export default function LessonBookingDialog({
                      durationManuallyChanged.current = true;
                      setNewBooking({ ...newBooking, duration: parseInt(e.target.value) });
                    }}
-                  className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all"
+                  className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all"
                 />
               </div>
-              <div className="space-y-2">
+              <div className="min-w-0 space-y-2">
                 <label className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                   {tr('lessonEventType')}
                 </label>
@@ -455,7 +456,7 @@ export default function LessonBookingDialog({
                   value={newBooking.lesson_type}
                   disabled={bookingMode==="band"}
                   onChange={(e) => setNewBooking({ ...newBooking, lesson_type: e.target.value })}
-                  className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary-dark rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
+                  className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary-dark rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
                 >
                   <option value="private">{tr('privateLesson')}</option>
                   {bookingMode==="band"&&<option value="group">{groupT('groupLesson')}</option>}
@@ -467,7 +468,7 @@ export default function LessonBookingDialog({
               </div>
             </div>
 
-            <div className="space-y-2">
+            <div className="min-w-0 space-y-2">
               <label className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                 {tr('bookingNotes')}
               </label>
@@ -476,18 +477,18 @@ export default function LessonBookingDialog({
                 placeholder={tr('bookingNotesPlaceholder')}
                 value={newBooking.summary}
                 onChange={(e) => setNewBooking({ ...newBooking, summary: e.target.value })}
-                className="w-full px-4 py-3 bg-muted border-2 border-transparent rounded-design-control font-medium text-secondary-foreground outline-none focus:bg-card focus:border-primary resize-y"
+                className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-2 border-transparent rounded-design-control font-medium text-secondary-foreground outline-none focus:bg-card focus:border-primary resize-y"
               />
             </div>
 
             {!editingLessonId && currentUser?.role === 'admin' && (bookingMode === 'individual' || (bookingMode==='band'&&newBooking.group_id)) &&
               currentUser?.preferences?.technical?.icloud_calendar_url && (
               <div className="grid grid-cols-1 gap-3 rounded-design-control border border-information/30 bg-information-soft p-4 md:grid-cols-2">
-                <div className="space-y-2">
+                <div className="min-w-0 space-y-2">
                   <label className="text-xs font-bold text-secondary-foreground">{tr('appleRecurrence')}</label>
                   <select value={newBooking.recurrence}
                     onChange={e => setNewBooking({ ...newBooking, recurrence: e.target.value as LessonBookingData['recurrence'] })}
-                    className="w-full rounded-design-control border border-border bg-card px-3 py-2 text-sm">
+                    className="w-full min-w-0 max-w-full box-border rounded-design-control border border-border bg-card px-3 py-2 text-sm">
                     <option value="none">{tr('singleAppointment')}</option>
                     <option value="weekly">{tr('weekly')}</option>
                     <option value="biweekly">{tr('everyTwoWeeks')}</option>
@@ -495,12 +496,13 @@ export default function LessonBookingDialog({
                   </select>
                 </div>
                 {newBooking.recurrence !== 'none' && (
-                  <div className="space-y-2">
+                  <div className="min-w-0 space-y-2">
                     <label className="text-xs font-bold text-secondary-foreground">{tr('repeatUntilOptional')}</label>
                     <input type="date" value={newBooking.recurrence_until}
+                      style={{ WebkitAppearance: "none", appearance: "none", display: "block", width: "100%", minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
                       min={newBooking.date || undefined}
                       onChange={e => setNewBooking({ ...newBooking, recurrence_until: e.target.value })}
-                      className="w-full rounded-design-control border border-border bg-card px-3 py-2 text-sm" />
+                      className="w-full min-w-0 max-w-full box-border rounded-design-control border border-border bg-card px-3 py-2 text-sm" />
                   </div>
                 )}
               </div>
@@ -509,14 +511,14 @@ export default function LessonBookingDialog({
             {editingLessonId && (
               <div className="pt-4 border-t border-border animate-in fade-in slide-in-from-top-2 duration-300">
                 <div className="space-y-4">
-                  <div className="space-y-2">
+                  <div className="min-w-0 space-y-2">
                     <label className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                       {tr('status')}
                     </label>
                     <select
                       value={newBooking.status}
                       onChange={(e) => setNewBooking({ ...newBooking, status: e.target.value, statusTouched: true })}
-                      className={`w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 rounded-design-control font-bold outline-none transition-all appearance-none ${newBooking.status === 'cancelled' ? 'text-error focus:border-error' : 'text-secondary-foreground focus:border-primary'
+                      className={`w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 rounded-design-control font-bold outline-none transition-all appearance-none ${newBooking.status === 'cancelled' ? 'text-error focus:border-error' : 'text-secondary-foreground focus:border-primary'
                         }`}
                     >
                       <option value="scheduled">{tr('scheduled')}</option>
@@ -527,7 +529,7 @@ export default function LessonBookingDialog({
                     </select>
                   </div>
 
-                  {bookingMode==="band"&&newBooking.group_id&&<div className="space-y-2"><h4 className="text-sm font-semibold">{groupT('individualAttendance')}</h4>
+                  {bookingMode==="band"&&newBooking.group_id&&<div className="min-w-0 space-y-2"><h4 className="text-sm font-semibold">{groupT('individualAttendance')}</h4>
                     {selectedParticipants.map(id=><label key={id} className="flex flex-wrap items-center justify-between gap-2 text-sm"><span>{groupMembers.find(m=>m.id===id)?.name||id}</span><select className="rounded-design-control border p-2" value={newBooking.participant_statuses?.[id]||'inherit'} onChange={e=>setNewBooking(prev=>({...prev,participant_statuses:{...prev.participant_statuses,[id]:e.target.value}}))}>
                       {['inherit','completed','student_cancelled','teacher_cancelled','no_show'].map(status=><option key={status} value={status}>{groupT('attendance.'+status)}</option>)}
                     </select></label>)}
@@ -549,7 +551,7 @@ export default function LessonBookingDialog({
                               ...newBooking,
                               cancellation_kind: e.target.value as LessonBookingData["cancellation_kind"],
                             })}
-                            className="w-full rounded-design-control border border-error/30 bg-error-soft/50 px-3 py-2.5 font-semibold text-foreground"
+                            className="w-full min-w-0 max-w-full box-border rounded-design-control border border-error/30 bg-error-soft/50 px-3 py-2.5 font-semibold text-foreground"
                           >
                             <option value="">{tr('chooseCancellationKind')}</option>
                             <option value="student_cancelled">{tr('studentCancelledCredited')}</option>
@@ -572,7 +574,7 @@ export default function LessonBookingDialog({
                         onChange={(e) =>
                           setNewBooking({ ...newBooking, cancellation_reason: e.target.value })
                         }
-                        className="w-full px-4 py-3 bg-error-soft/50 border-transparent focus:bg-card border-2 focus:border-error rounded-design-control font-medium text-secondary-foreground outline-none transition-all resize-none h-24"
+                        className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-error-soft/50 border-transparent focus:bg-card border-2 focus:border-error rounded-design-control font-medium text-secondary-foreground outline-none transition-all resize-none h-24"
                       />
                     </div>
                   )}
