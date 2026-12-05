@@ -4,7 +4,7 @@ import {useTranslations} from 'next-intl'
 import api from '@/services/api'
 import {Button} from '@/components/ui/button'
 
-export default function StudentMailGrant({studentId}:{studentId:string}) {
+export default function StudentMailGrant({studentId,referenceForm=false}:{studentId:string;referenceForm?:boolean}) {
     const t=useTranslations('StudentMail')
     const [address,setAddress]=useState('')
     const [saved,setSaved]=useState('')
@@ -25,7 +25,7 @@ export default function StudentMailGrant({studentId}:{studentId:string}) {
         try{await api.put(url,{address:next,confirmed:true});setAddress(next);setSaved(next)}
         catch{setError(true)}finally{setBusy(false)}
     }
-    return <div className="mb-5 rounded-design-group border border-border bg-muted p-4 space-y-2">
+    return <div className={referenceForm?"mb-5 rounded-design-control border border-border bg-muted p-6 space-y-4":"mb-5 rounded-design-group border border-border bg-muted p-4 space-y-2"}>
         <h3 className="font-bold text-sm">{t('grantTitle')}</h3>
         <p className="text-sm text-secondary-foreground">{t('grantHint')}</p>
         {ready&&<div className="flex flex-wrap gap-2 items-center">

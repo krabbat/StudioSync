@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { toast } from 'react-hot-toast'
 import api from '@/services/api'
+import ReferenceFormGroup from '@/components/ReferenceFormGroup'
 import { fromGermanDate, toGermanDate } from '@/components/StudentPersonalFields'
 
 type Contract = {
@@ -52,7 +53,8 @@ function parseEuros(input: string): string | null {
     return Number.isFinite(value) && value > 0 ? value.toFixed(2) : null
 }
 
-export default function TeachingContractCard({ studentId, readOnly }: {
+export default function TeachingContractCard({ studentId, readOnly, referenceForm = false }: {
+    referenceForm?: boolean
     studentId: string
     readOnly: boolean
 }) {
@@ -144,12 +146,12 @@ export default function TeachingContractCard({ studentId, readOnly }: {
     const inputClass = 'block w-full rounded-design-control border border-input px-4 py-3 text-foreground outline-none ' +
         (readOnly
             ? 'bg-muted/40 cursor-default'
-            : 'bg-background focus:border-primary focus:ring-1 focus:ring-primary')
+            : (referenceForm ? 'bg-card' : 'bg-background') + ' focus:border-primary focus:ring-1 focus:ring-primary')
 
     const editable = !readOnly
 
     return (
-        <section className="rounded-design-group border border-border bg-card text-card-foreground p-6 sm:p-8 space-y-5">
+        <section className={referenceForm?"bg-card text-card-foreground rounded-design-control shadow-design border border-border p-8 space-y-8":"rounded-design-group border border-border bg-card text-card-foreground p-6 sm:p-8 space-y-5"}>
             <header className="space-y-1">
                 <h2 className="text-xl font-bold text-card-foreground">{t('heading')}</h2>
                 <p className="text-sm text-muted-foreground">{readOnly ? t('studentHint') : t('adminHint')}</p>
@@ -166,6 +168,7 @@ export default function TeachingContractCard({ studentId, readOnly }: {
                     {editable && !contract &&
                         <p className="text-sm text-muted-foreground">{t('noContractAdmin')}</p>}
 
+                    <ReferenceFormGroup enabled={referenceForm}>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <label className="block space-y-1 text-sm font-medium text-card-foreground">
                             {t('contractStart')}
@@ -237,7 +240,8 @@ export default function TeachingContractCard({ studentId, readOnly }: {
                         {editable && <span className="block text-xs text-muted-foreground">{t('manualPriceHint')}</span>}
                     </label>
 
-                    <label className="block space-y-1 text-sm font-medium text-card-foreground">
+                    </ReferenceFormGroup>
+                    <label className={referenceForm?"block text-sm font-medium text-card-foreground rounded-design-control border border-border bg-muted p-6 space-y-4":"block space-y-1 text-sm font-medium text-card-foreground"}>
                         {t('specialAgreements')}
                         <textarea className={inputClass} rows={4} readOnly={readOnly}
                             value={form.special_agreements}

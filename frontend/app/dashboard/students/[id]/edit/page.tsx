@@ -218,10 +218,10 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
         )
     }
 
-    const inputClass = 'w-full px-4 py-3 bg-muted border-2 border-transparent focus:bg-card focus:border-primary rounded-design-group font-bold text-secondary-foreground outline-none transition-all'
+    const inputClass = 'w-full px-4 py-3 bg-card border-2 border-input focus:bg-card focus:border-primary rounded-design-group font-bold text-card-foreground outline-none transition-all'
 
     return (
-        <div className="min-h-screen bg-muted/50 p-6 md:p-12">
+        <div className="min-h-screen p-6">
             <div className="max-w-5xl mx-auto space-y-8">
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
@@ -251,9 +251,12 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                     allowed={currentUser?.role === 'admin'
                         ? ['personal', 'contract', 'lessons', 'billing', 'communication']
                         : ['personal']} />
+                <div className="w-full max-w-3xl mx-auto">
                 {section === 'personal' ? (
-                <div className="bg-card text-card-foreground rounded-design-panel shadow-design-raised border border-border p-6 sm:p-10">
-                    <div className="flex flex-wrap items-center gap-5 mb-8">
+                <div className="bg-card text-card-foreground rounded-design-control shadow-design border border-border p-8">
+                    <form onSubmit={handleSubmit} className="space-y-8">
+
+                        <StudentPersonalFields referenceForm profilePhoto={<div className="flex flex-wrap items-center gap-5">
                         <div className="h-20 w-20 overflow-hidden rounded-design-group border border-border bg-muted flex items-center justify-center">
                             {avatarPreview || avatarUrl ? (
                                 <PrivateImage src={avatarPreview || proxyFileUrl(avatarUrl) || undefined} alt={te('profilePhoto')} className="h-full w-full object-cover" />
@@ -270,11 +273,9 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                                 </button>
                             )}
                         </div>
-                    </div>
-                    <form onSubmit={handleSubmit} className="space-y-10">
+                    </div>} value={formData} onChange={patch => setFormData(prev => ({ ...prev, ...patch }))} />
 
-                        <StudentPersonalFields value={formData} onChange={patch => setFormData(prev => ({ ...prev, ...patch }))} />
-
+                        <div className="rounded-design-control border border-border bg-muted p-6 space-y-4">
                         {/* ── Musical Details ── */}
                         <section className="space-y-6">
                             <h2 className="text-xs font-black text-muted-foreground uppercase tracking-[0.3em] flex items-center gap-3">
@@ -283,7 +284,7 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                                 </div>
                                 {te('curriculum')}
                             </h2>
-                            <div className="p-8 bg-information-soft/50 rounded-design-panel border border-information/30 space-y-6">
+                            <div className="space-y-6">
                                 <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{te('focus')}</label>
                                 <div className="flex flex-wrap gap-2 mb-3">
                                     {formData.instruments.map(inst => (
@@ -361,6 +362,7 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                             </div>
                         </section>
 
+                        </div>
                         {/* ── Actions ── */}
                         <div className="flex flex-col sm:flex-row gap-4 pt-8 border-t border-border">
                             <button
@@ -381,18 +383,19 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                     </form>
                 </div>
                 ) : section === 'contract' && currentUser?.role === 'admin' ? (
-                    <TeachingContractCard studentId={studentId} readOnly={false} />
+                    <TeachingContractCard referenceForm studentId={studentId} readOnly={false} />
                 ) : section === 'lessons' && currentUser?.role === 'admin' ? (
-                    <StudentLessonAccountCard studentId={studentId} readOnly={false} />
+                    <StudentLessonAccountCard referenceForm studentId={studentId} readOnly={false} />
                 ) : section === 'billing' && currentUser?.role === 'admin' ? (
-                    <StudentBillingDetailsCard
+                    <StudentBillingDetailsCard referenceForm
                         studentId={studentId}
                         studentEmail={formData.email}
                         studentAddress={savedStudentAddress}
                     />
                 ) : section === 'communication' && currentUser?.role === 'admin' ? (
-                    <StudentCommunicationPanel studentId={studentId} />
+                    <StudentCommunicationPanel referenceForm studentId={studentId} />
                 ) : null}
+                </div>
             </div>
             {cropImage && (
                 <ImageCropper imageSrc={cropImage} onCropComplete={handlePhotoCrop} onCancel={() => setCropImage(null)} />

@@ -17,7 +17,7 @@ const empty = (status: Prospect['status']): Prospect => ({
     id: '', status, first_name: '', last_name: '', email: '', phone: '', instrument: '',
     address_line1: '', postal_code: '', city: '', notes: '', trial_date: null,
 })
-const field = 'w-full rounded-design-control border border-border px-3 py-2 text-sm bg-card min-h-10'
+const field = 'w-full rounded-design-control border border-border px-3 py-2 text-sm bg-card text-card-foreground min-h-10 min-w-0'
 
 export default function StudentProspects({ initial }: { initial?: Prospect['status'] }) {
     const t = useTranslations('Prospects')
@@ -59,15 +59,31 @@ export default function StudentProspects({ initial }: { initial?: Prospect['stat
             setDraft(null); await refresh()
         } catch { setFailure(t('failed')) } finally { setBusy(false) }
     }
+    const renderFields = (draft: Prospect, keys: (keyof Omit<Prospect, 'id' | 'status' | 'notes' | 'trial_date'>)[]) => keys.map(key => <label key={key} className="text-sm">{t(key)}<input className={field} required={key === 'first_name' || key === 'last_name'} maxLength={key === 'phone' || key === 'postal_code' ? 20 : key === 'email' ? 254 : key === 'address_line1' ? 200 : 100} type={key === 'phone' ? 'tel' : 'text'} value={draft[key]} onChange={e => setDraft({...draft, [key]: e.target.value})}/></label>)
     return <section className="space-y-4">
         <PageHeading title={t('title')} actions={<><PageAction onClick={() => setDraft(empty('inquiry'))}>{t('newInquiry')}</PageAction><PageAction variant="secondary" onClick={() => setDraft(empty('trial'))}>{t('newTrial')}</PageAction></>} />
-        {draft && <form onSubmit={save} className="bg-card rounded-design-panel border border-border p-5 space-y-4">
-            <div className="grid grid-cols-2 gap-3">
-                <label className="text-sm">{t('status')}<select className={field} value={draft.status} onChange={e => setDraft({...draft, status: e.target.value as Prospect['status']})}><option value="inquiry">{t('inquiry')}</option><option value="trial">{t('trial')}</option></select></label>
-                {(['first_name','last_name','email','phone','instrument','address_line1','postal_code','city'] as const).map(key => <label key={key} className="text-sm">{t(key)}<input className={field} required={key === 'first_name' || key === 'last_name'} maxLength={key === 'phone' || key === 'postal_code' ? 20 : key === 'email' ? 254 : key === 'address_line1' ? 200 : 100} type={key === 'phone' ? 'tel' : 'text'} value={draft[key]} onChange={e => setDraft({...draft, [key]: e.target.value})}/></label>)}
-                {draft.status === 'trial' && <label className="text-sm">{t('trialDate')}<input className={field} type="date" value={draft.trial_date || ''} onChange={e => setDraft({...draft, trial_date: e.target.value || null})}/></label>}
+        {draft && <form onSubmit={save} className="w-full max-w-3xl mx-auto bg-card text-card-foreground rounded-design-control shadow-design border border-border p-8 space-y-8">
+            <div className="rounded-design-control border border-border bg-muted p-6 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {renderFields(draft, ['first_name','last_name'])}
+                </div>
+
+                {renderFields(draft, ['address_line1'])}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {renderFields(draft, ['postal_code','city'])}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    {renderFields(draft, ['email','phone'])}
+                </div>
             </div>
+            <div className="rounded-design-control border border-border bg-muted p-6 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label className="text-sm">{t('status')}<select className={field} value={draft.status} onChange={e => setDraft({...draft, status: e.target.value as Prospect['status']})}><option value="inquiry">{t('inquiry')}</option><option value="trial">{t('trial')}</option></select></label>
+                    {renderFields(draft, ['instrument'])}
+                {draft.status === 'trial' && <label className="text-sm">{t('trialDate')}<input className={field+' max-w-[12rem] box-border'} type="date" value={draft.trial_date || ''} onChange={e => setDraft({...draft, trial_date: e.target.value || null})}/></label>}
+                </div>
             <label className="block text-sm">{t('notes')}<textarea className={field} rows={3} value={draft.notes} onChange={e => setDraft({...draft, notes: e.target.value})}/></label>
+            </div>
             <div className="flex justify-end gap-2"><Button type="button" variant="ghost" onClick={() => setDraft(null)}>{t('cancel')}</Button><Button type="submit" disabled={busy}>{t('save')}</Button></div>
         </form>}
         {failure && <p role="alert" className="text-error text-sm">{failure}</p>}

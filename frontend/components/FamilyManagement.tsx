@@ -6,6 +6,7 @@ import { useEffect, useEffectEvent, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
+import ResponsiveProfileTabs from '@/components/ResponsiveProfileTabs'
 import FamilyBillingPanel from '@/components/FamilyBillingPanel'
 import FamilyCommunicationPanel from '@/components/FamilyCommunicationPanel'
 import FamilyAccessPanel from '@/components/FamilyAccessPanel'
@@ -29,7 +30,7 @@ type Family = {
 type Draft = Pick<Family, 'name' | 'address_line1' | 'postal_code' | 'city' | 'ha_zone_entity_id' | 'contacts' | 'billing_recipient_name' | 'billing_email' | 'payment_method' | 'individual_billing'>
 const empty: Draft = { name: '', address_line1: '', postal_code: '', city: '', ha_zone_entity_id: '', contacts: [], billing_recipient_name: '', billing_email: '', payment_method: 'bank_transfer', individual_billing: false }
 const toDraft = (f: Family): Draft => ({ name: f.name || f.display_name, address_line1: f.address_line1, postal_code: f.postal_code, city: f.city, ha_zone_entity_id: f.ha_zone_entity_id, contacts: (f.contacts || []).map(c=>({...c,first_name:c.first_name??(c.name.includes(' ')?c.name.split(' ')[0]:''),last_name:c.last_name??(c.name.includes(' ')?c.name.substring(c.name.indexOf(' ')+1):c.name)})), billing_recipient_name: f.billing_recipient_name, billing_email: f.billing_email, payment_method: f.payment_method, individual_billing: f.individual_billing ?? false })
-const inputClass = 'w-full rounded-design-control border border-border bg-card px-3 py-2 text-sm text-foreground'
+const inputClass = 'w-full rounded-design-control border border-border bg-card px-3 py-2 text-sm text-card-foreground'
 const err = (e: any) => {
     const data = e?.response?.data
     if (typeof data?.detail === 'string') return data.detail
@@ -219,13 +220,13 @@ export default function FamilyManagement() {
         {kind==='billing'&&billingSource?.guardian&&!billingSource.billing?.recipient_email&&<p className="text-sm text-muted-foreground">{t('recipientEmailMissing')}</p>}
         <p className="text-xs text-muted-foreground">{kind==='contacts'?contactT('hint'):t('billingImportHint')}</p>
     </div>
-    return <section className="space-y-5">
+    return <section className="w-full max-w-3xl mx-auto space-y-5">
         <button className="flex items-center gap-2 text-sm text-secondary-foreground" onClick={()=>{setDraft(null);setSelected(null)}}><ArrowLeft className="w-4 h-4"/>{t('backToFamilies')}</button>
         <h2 className="text-2xl font-bold">{selected?.display_name || t('addFamily')}</h2>
-        <nav className="flex flex-wrap gap-2 border-b border-border" aria-label={t('familyProfile')}>{tabs.map(([id,label])=><button key={id} disabled={!selected && id!=='overview'} onClick={()=>setTab(id)} className={'px-3 py-2 text-sm font-semibold border-b-2 '+(tab===id?'border-primary text-primary-text':'border-transparent text-muted-foreground')+' disabled:opacity-40'}>{label}</button>)}</nav>
-        <div className="bg-card rounded-design-group border border-border p-5 space-y-5">
-            {tab==='overview' && <>
-                <div className="grid gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-start">
+        <ResponsiveProfileTabs label={t('familyProfile')} tabs={tabs.map(([id,label])=>({id,label,disabled:!selected && id!=='overview'}))} active={tab} onChange={setTab}/>
+        <div className="bg-card text-card-foreground rounded-design-control shadow-design border border-border p-8 space-y-8">
+            {tab==='overview' && <div className="rounded-design-control border border-border bg-muted p-6 space-y-4">
+                <div className="grid gap-4 items-start">
                     <div className="grid gap-4 sm:grid-cols-2">
                         {field(t('familyName'),'name')}
                         {field(studentT('streetAddress'),'address_line1')}
@@ -242,17 +243,17 @@ export default function FamilyManagement() {
                         {addressError && <p className="text-sm text-error">{t('addressLoadFailed')}</p>}
                     </div>
                 </div>
-                <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,3fr)] items-start">
+                <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] items-start">
                     {field(studentT('postalCode'),'postal_code')}
                     {field(studentT('city'),'city')}
-                    <div className="sm:col-span-2 lg:col-span-1 lg:ml-6 lg:pl-6 lg:border-l lg:border-border">
+                    <div className="sm:col-span-2">
                         {field(t('zoneName'),'ha_zone_entity_id')}
                     </div>
                 </div>
                 {selected?.address && <p className="text-sm text-muted-foreground">{t('previousAddress', { address: selected.address })}</p>}
                 <p className="text-sm text-muted-foreground">{t('zoneHint')}</p>
-            </>}
-            {tab==='members' && <><h3 className="text-base font-semibold">{t('assignedStudents', { count: memberIds.length })}</h3>
+            </div>}
+            {tab==='members' && <><div className="rounded-design-control border border-border bg-muted p-6 space-y-4"><h3 className="text-base font-semibold">{t('assignedStudents', { count: memberIds.length })}</h3>
                 {memberLoading ? <Loader2 className="animate-spin"/> : memberError ? <p>{t('studentListLoadFailed')}</p> : <>
                     <div className="space-y-2">{chosen.map(s=><div key={s.id} className="flex items-center justify-between gap-3 p-3 border rounded-design-control"><span>{s.name} <small className="ml-3 text-muted-foreground">{s.instrument}</small></span><div className="flex items-center gap-4"><Link className="text-sm text-primary-text" href={'/dashboard/students/'+s.id}>{profileT('profileTab')}</Link><button aria-label={t('removeNamedStudent', { name: s.name })} onClick={()=>setMemberIds(old=>old.filter(x=>x!==s.id))}><X className="w-4 h-4"/></button></div></div>)}{!chosen.length&&<p className="text-sm text-muted-foreground">{t('noStudentsSelected')}</p>}</div>
                     <div className="flex flex-wrap items-center gap-3 pt-4 border-t border-border">
@@ -269,9 +270,10 @@ export default function FamilyManagement() {
                     <Button variant="outline" onClick={()=>router.push('/dashboard/students/add?family='+selected?.id)}>{t('addStudent')}</Button>
                     </div>
                 </>}
+                </div>
                 <div className="flex flex-wrap gap-3"><Button disabled={saving||memberLoading||memberError} onClick={()=>{setMemberDropdown(false);void saveMembers()}}>{t('saveAssignment')}</Button></div></>}
-            {tab==='contacts' && <>{!draft.contacts.length&&<p className="text-sm text-muted-foreground">{t('noContacts')}</p>}{draft.contacts.map((contact,i)=><div key={i} className="border rounded-design-control p-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-6"><div className="flex justify-between sm:col-span-2 xl:col-span-6"><strong>{studentT('contactNumber', { number: i + 1 })}</strong><button aria-label={t('removeContact')} onClick={()=>change('contacts',draft.contacts.filter((_,j)=>i!==j))}><X className="w-4 h-4"/></button></div>{([['first_name',studentT('firstName')],['last_name',studentT('lastName')],['relation',t('contactRelationship')],['email',studentT('emailAddress')],['phone',studentT('contactPhone')]] as const).map(([k,label])=><label key={k} className={'space-y-1 text-sm min-w-0 '+(k==='email'?'xl:col-span-3':k==='phone'?'xl:col-span-3':'xl:col-span-2')}><span>{label}</span><input className={inputClass} type="text" inputMode={k==='email'?'email':undefined} value={contact[k]} onChange={e=>change('contacts',draft.contacts.map((x,j)=>i===j?{...x,[k]:e.target.value,...(k==='first_name'||k==='last_name'?{name:[k==='first_name'?e.target.value:x.first_name,k==='last_name'?e.target.value:x.last_name].filter(Boolean).join(' ')}:{})}:x))}/></label>)}</div>)}<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-end border-t border-border pt-4"><div><Button variant="outline" onClick={()=>change('contacts',[...draft.contacts,{name:'',first_name:'',last_name:'',relation:'',email:'',phone:''}])}><Plus className="w-4 h-4 mr-2"/>{t('addContact')}</Button></div>{importPanel('contacts')}</div></>}
-            {tab==='billing' && <><div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">{field(t('billingRecipient'),'billing_recipient_name')}{field(t('billingEmail'),'billing_email','email')}<label className="space-y-1 text-sm font-semibold">{t('paymentMethod')}<select className={inputClass} value={draft.payment_method} onChange={e=>change('payment_method',e.target.value)}><option value="bank_transfer">{t('bankTransfer')}</option><option value="paypal">PayPal</option><option value="cash">{t('cash')}</option></select></label></div><p className="text-sm text-muted-foreground">{billingT('addressHint')}</p><label className="flex gap-3 items-start text-sm"><input type="checkbox" className="mt-1" checked={draft.individual_billing} onChange={e=>change('individual_billing',e.target.checked)}/><span><strong>{billingT('individual')}</strong><span className="block text-muted-foreground">{billingT('individualHint')}</span></span></label><div className="border-t border-border pt-4 flex justify-end"><div className="w-full lg:max-w-xl">{importPanel('billing')}</div></div></>}
+            {tab==='contacts' && <>{!draft.contacts.length&&<p className="text-sm text-muted-foreground">{t('noContacts')}</p>}{draft.contacts.map((contact,i)=><div key={i} className="rounded-design-control border border-border bg-muted p-6 grid gap-4 sm:grid-cols-2 "><div className="flex justify-between sm:col-span-2 "><strong>{studentT('contactNumber', { number: i + 1 })}</strong><button aria-label={t('removeContact')} onClick={()=>change('contacts',draft.contacts.filter((_,j)=>i!==j))}><X className="w-4 h-4"/></button></div>{([['first_name',studentT('firstName')],['last_name',studentT('lastName')],['relation',t('contactRelationship')],['email',studentT('emailAddress')],['phone',studentT('contactPhone')]] as const).map(([k,label])=><label key={k} className="space-y-1 text-sm min-w-0"><span>{label}</span><input className={inputClass} type="text" inputMode={k==='email'?'email':undefined} value={contact[k]} onChange={e=>change('contacts',draft.contacts.map((x,j)=>i===j?{...x,[k]:e.target.value,...(k==='first_name'||k==='last_name'?{name:[k==='first_name'?e.target.value:x.first_name,k==='last_name'?e.target.value:x.last_name].filter(Boolean).join(' ')}:{})}:x))}/></label>)}</div>)}<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-end border-t border-border pt-4"><div><Button variant="outline" onClick={()=>change('contacts',[...draft.contacts,{name:'',first_name:'',last_name:'',relation:'',email:'',phone:''}])}><Plus className="w-4 h-4 mr-2"/>{t('addContact')}</Button></div>{importPanel('contacts')}</div></>}
+            {tab==='billing' && <div className="rounded-design-control border border-border bg-muted p-6 space-y-4"><div className="grid sm:grid-cols-2 gap-4">{field(t('billingRecipient'),'billing_recipient_name')}{field(t('billingEmail'),'billing_email','email')}<label className="space-y-1 text-sm font-semibold">{t('paymentMethod')}<select className={inputClass} value={draft.payment_method} onChange={e=>change('payment_method',e.target.value)}><option value="bank_transfer">{t('bankTransfer')}</option><option value="paypal">PayPal</option><option value="cash">{t('cash')}</option></select></label></div><p className="text-sm text-muted-foreground">{billingT('addressHint')}</p><label className="flex gap-3 items-start text-sm"><input type="checkbox" className="mt-1" checked={draft.individual_billing} onChange={e=>change('individual_billing',e.target.checked)}/><span><strong>{billingT('individual')}</strong><span className="block text-muted-foreground">{billingT('individualHint')}</span></span></label><div className="border-t border-border pt-4 flex justify-end"><div className="w-full lg:max-w-xl">{importPanel('billing')}</div></div></div>}
             {tab==='accounts' && selected && <FamilyBillingPanel key={selected.id} familyId={selected.id} individualBilling={selected.individual_billing} members={selected.students}/>}
             {tab==='access' && selected && <FamilyAccessPanel key={selected.id} familyId={selected.id} members={selected.students} contacts={selected.contacts||[]}/>}
             {tab==='communication' && selected && <FamilyCommunicationPanel key={selected.id} familyId={selected.id} members={selected.students} contacts={selected.contacts || []}/>}

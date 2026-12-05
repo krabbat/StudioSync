@@ -6,10 +6,11 @@ import { INTERNATIONAL_EMAIL_PATTERN } from '@/lib/internationalEmail'
 
 export type GuardianContact = { first_name: string; last_name: string; phone: string; email: string }
 
-export default function AdditionalGuardians({ value, onChange, canAdd }: {
+export default function AdditionalGuardians({ value, onChange, canAdd, referenceForm = false }: {
     value: GuardianContact[]
     onChange: (value: GuardianContact[]) => void
     canAdd: boolean
+    referenceForm?: boolean
 }) {
     const tr = useTranslations('StudentAdd')
     const common = useTranslations('Common')
@@ -38,7 +39,7 @@ export default function AdditionalGuardians({ value, onChange, canAdd }: {
                                     maxLength={type === 'tel' ? 20 : type === 'email' ? 254 : 100}
                                     required={key !== 'email'} value={guardian[key] || ''}
                                     onChange={e => onChange(value.map((g, j) => i === j ? { ...g, [key]: e.target.value } : g))}
-                                    className="block w-full rounded-design-control border border-border px-4 py-3 text-foreground" />
+                                    className={"block w-full rounded-design-control border border-border px-4 py-3 text-foreground"+(referenceForm?" bg-card":"")} />
                             </label>
                         ))}
                     </div>

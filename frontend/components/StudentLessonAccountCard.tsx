@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useTranslations } from 'next-intl'
 import { toast } from 'react-hot-toast'
 import api from '@/services/api'
+import ReferenceFormGroup from '@/components/ReferenceFormGroup'
 import { fromGermanDate, toGermanDate } from '@/components/StudentPersonalFields'
 
 type Classification = 'student_cancelled' | 'teacher_cancelled' | 'makeup_credited' | 'makeup_not_credited'
@@ -55,8 +56,9 @@ type Account = {
 }
 
 function ClassificationEditor({
-    entry, disabled, onSave
+    entry, disabled, onSave, referenceForm = false
 }: {
+    referenceForm?: boolean
     entry: LessonEvent
     disabled: boolean
     onSave: (entry: LessonEvent, kind: Classification, reason: string) => Promise<void>
@@ -74,7 +76,7 @@ function ClassificationEditor({
             event.preventDefault()
             if (kind) onSave(entry, kind, reason)
         }} className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 mt-2">
-            <select className="min-w-0 w-full rounded-design-control border border-input bg-background px-3 py-2 text-sm"
+            <select className={"min-w-0 w-full rounded-design-control border border-input px-3 py-2 text-sm "+(referenceForm?"bg-card":"bg-background")}
                 value={kind} disabled={disabled} required
                 aria-label={t('classification')}
                 onChange={event => setKind(event.target.value as Classification)}>
@@ -86,7 +88,7 @@ function ClassificationEditor({
                 disabled={disabled}
                 placeholder={t('optionalComment')}
                 aria-label={t('classificationReason')}
-                className="min-w-0 w-full rounded-design-control border border-input bg-background px-3 py-2 text-sm"
+                className={"min-w-0 w-full rounded-design-control border border-input px-3 py-2 text-sm "+(referenceForm?"bg-card":"bg-background")}
             />
             <button type="submit" disabled={disabled || !kind}
                 className="rounded-design-control bg-primary px-3 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-50">
@@ -97,8 +99,9 @@ function ClassificationEditor({
 }
 
 function ManualAbsenceEditor({
-    item, disabled, onSave, onDelete
+    item, disabled, onSave, onDelete, referenceForm = false
 }: {
+    referenceForm?: boolean
     item: ManualAbsence
     disabled: boolean
     onSave: (item: ManualAbsence, date: string, kind: ManualAbsence['kind'], comment: string) => Promise<boolean>
@@ -123,14 +126,14 @@ function ManualAbsenceEditor({
         <form onSubmit={save} className="grid grid-cols-1 sm:grid-cols-[minmax(0,140px)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-2 items-end">
             <label className="block text-xs space-y-1">
                 {t('adjustmentDate')}
-                <input className="w-full min-w-0 rounded-design-control border border-input bg-background px-3 py-2 text-sm"
+                <input className={"w-full min-w-0 rounded-design-control border border-input px-3 py-2 text-sm "+(referenceForm?"bg-card":"bg-background")}
                     type="text" inputMode="numeric" value={date} required
                     pattern="[0-9]{2}[.][0-9]{2}[.][0-9]{4}"
                     onChange={event => setDate(event.target.value)} disabled={disabled} />
             </label>
             <label className="block text-xs space-y-1">
                 {t('absenceKind')}
-                <select className="w-full min-w-0 rounded-design-control border border-input bg-background px-3 py-2 text-sm"
+                <select className={"w-full min-w-0 rounded-design-control border border-input px-3 py-2 text-sm "+(referenceForm?"bg-card":"bg-background")}
                     value={kind} disabled={disabled}
                     onChange={event => setKind(event.target.value as ManualAbsence['kind'])}>
                     <option value="student_cancelled">{t('student_cancelled')}</option>
@@ -139,7 +142,7 @@ function ManualAbsenceEditor({
             </label>
             <label className="block text-xs space-y-1">
                 {t('optionalComment')}
-                <input className="w-full min-w-0 rounded-design-control border border-input bg-background px-3 py-2 text-sm"
+                <input className={"w-full min-w-0 rounded-design-control border border-input px-3 py-2 text-sm "+(referenceForm?"bg-card":"bg-background")}
                     type="text" maxLength={1000} value={comment} disabled={disabled}
                     onChange={event => setComment(event.target.value)} />
             </label>
@@ -155,7 +158,8 @@ function ManualAbsenceEditor({
     )
 }
 
-export default function StudentLessonAccountCard({ studentId, readOnly }: {
+export default function StudentLessonAccountCard({ studentId, readOnly, referenceForm = false }: {
+    referenceForm?: boolean
     studentId: string
     readOnly: boolean
 }) {
@@ -271,7 +275,7 @@ export default function StudentLessonAccountCard({ studentId, readOnly }: {
     }
 
 
-    const inputClass = 'w-full min-w-0 rounded-design-control border border-input bg-background px-3 py-2.5 text-foreground outline-none focus:border-primary'
+    const inputClass = 'w-full min-w-0 rounded-design-control border border-input px-3 py-2.5 text-foreground outline-none focus:border-primary '+(referenceForm?'bg-card':'bg-background')
     const stats = account?.available ? [
         { key: 'quota' as const, value: account.quota },
         { key: 'delivered' as const, value: account.summary.delivered },
@@ -283,7 +287,7 @@ export default function StudentLessonAccountCard({ studentId, readOnly }: {
     ] : []
 
     return (
-        <section className="rounded-design-group border border-border bg-card p-6 sm:p-8 text-card-foreground space-y-6">
+        <section className={referenceForm?"bg-card text-card-foreground rounded-design-control shadow-design border border-border p-8 space-y-8":"rounded-design-group border border-border bg-card p-6 sm:p-8 text-card-foreground space-y-6"}>
             <header className="space-y-1">
                 <h2 className="text-xl font-bold">{t('heading')}</h2>
                 <p className="text-sm text-muted-foreground">{t('description')}</p>
@@ -292,6 +296,7 @@ export default function StudentLessonAccountCard({ studentId, readOnly }: {
                 error ? <p role="alert" className="text-error">{t('loadFailed')}</p> :
                 !account?.available ? <p className="text-muted-foreground">{t('noContract')}</p> : (
                     <>
+                        <ReferenceFormGroup enabled={referenceForm}>
                         <div className="flex flex-wrap gap-3 items-end justify-between">
                             <p className="text-sm font-semibold">{t('yearPeriod', {
                                 start: toGermanDate(account.year_start), end: toGermanDate(account.year_end)
@@ -309,7 +314,7 @@ export default function StudentLessonAccountCard({ studentId, readOnly }: {
                         </div>
                         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
                             {stats.map(item => (
-                                <div key={item.key} className="rounded-design-control border border-border bg-background p-3">
+                                <div key={item.key} className={"rounded-design-control border border-border p-3 "+(referenceForm?"bg-card":"bg-background")}>
                                     <p className="text-xs text-muted-foreground">{t(item.key)}</p>
                                     <p className="text-2xl font-bold mt-1">{item.value}</p>
                                 </div>
@@ -322,9 +327,10 @@ export default function StudentLessonAccountCard({ studentId, readOnly }: {
                                 {t('unknownCount', { count: account.summary.unclassified })}
                             </p>
                         )}
+                        </ReferenceFormGroup>
                         {!readOnly && (
-                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                                <form onSubmit={saveQuota} className="rounded-design-control border border-border p-4 space-y-3">
+                            <div className={referenceForm?"rounded-design-control border border-border bg-muted p-6 grid grid-cols-1 lg:grid-cols-2 gap-4 items-start":"grid grid-cols-1 lg:grid-cols-2 gap-4"}>
+                                <form onSubmit={saveQuota} className={referenceForm?"space-y-3":"rounded-design-control border border-border p-4 space-y-3"}>
                                     <h3 className="font-semibold">{t('editQuota')}</h3>
                                     <label className="block text-sm space-y-1">
                                         {t('quota')}
@@ -342,7 +348,7 @@ export default function StudentLessonAccountCard({ studentId, readOnly }: {
                                         {t('saveQuota')}
                                     </button>
                                 </form>
-                                <form onSubmit={saveTaughtTotal} className="rounded-design-control border border-border p-4 space-y-3">
+                                <form onSubmit={saveTaughtTotal} className={referenceForm?"space-y-3":"rounded-design-control border border-border p-4 space-y-3"}>
                                     <h3 className="font-semibold">{t('editTaughtTotal')}</h3>
                                     <p className="text-xs text-muted-foreground">{t('taughtTotalHint')}</p>
                                     <label className="block text-sm space-y-1">
@@ -358,7 +364,7 @@ export default function StudentLessonAccountCard({ studentId, readOnly }: {
                             </div>
                         )}
                         {!readOnly && (
-                            <form onSubmit={addAbsence} className="rounded-design-control border border-border p-4 space-y-3">
+                            <form onSubmit={addAbsence} className={referenceForm?"rounded-design-control border border-border bg-muted p-6 space-y-4":"rounded-design-control border border-border p-4 space-y-3"}>
                                 <h3 className="font-semibold">{t('addAbsence')}</h3>
                                 <p className="text-xs text-muted-foreground">{t('absenceHint')}</p>
                                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -392,7 +398,7 @@ export default function StudentLessonAccountCard({ studentId, readOnly }: {
                         {feedback && !readOnly && (
                             <p role="status" aria-live="polite" className="text-sm font-semibold">{feedback}</p>
                         )}
-                        <div className="space-y-3">
+                        <div className={referenceForm?"rounded-design-control border border-border bg-muted p-6 space-y-4":"space-y-3"}>
                             <h3 className="font-semibold">{t('timeline')}</h3>
                             {account.entries.length === 0 && account.adjustments.length === 0 && account.manual_absences.length === 0
                                 ? <p className="text-sm text-muted-foreground">{t('noEntries')}</p>
@@ -416,7 +422,7 @@ export default function StudentLessonAccountCard({ studentId, readOnly }: {
                                                     {entry.kind && <p className="text-sm text-muted-foreground">{t(entry.kind)}</p>}
                                                     {entry.reason && <p className="text-sm text-muted-foreground whitespace-pre-wrap">{entry.reason}</p>}
                                                     {!readOnly && classifiable && (
-                                                        <ClassificationEditor key={entry.id + ':' + entry.kind}
+                                                        <ClassificationEditor referenceForm={referenceForm} key={entry.id + ':' + entry.kind}
                                                             entry={entry} disabled={busy}
                                                             onSave={async (row, kind, reason) => {
                                                                 await submit({ action: 'classify', lesson_id: row.id, kind, reason })
@@ -435,7 +441,7 @@ export default function StudentLessonAccountCard({ studentId, readOnly }: {
                                                         {item.comment && <p className="text-sm whitespace-pre-wrap">{item.comment}</p>}
                                                     </>
                                                 ) : (
-                                                    <ManualAbsenceEditor key={item.id}
+                                                    <ManualAbsenceEditor referenceForm={referenceForm} key={item.id}
                                                         item={item} disabled={busy}
                                                         onSave={async (record, date, kind, comment) =>
                                                             submit({

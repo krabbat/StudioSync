@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslations } from 'next-intl'
 import { INTERNATIONAL_EMAIL_PATTERN } from '@/lib/internationalEmail'
 import AdditionalGuardians, { type GuardianContact } from '@/components/AdditionalGuardians'
@@ -33,7 +33,7 @@ export function fromGermanDate(value: string): string | null {
     return match[3] + '-' + match[2] + '-' + match[1]
 }
 
-function BirthDateField({ value, onChange }: { value: string; onChange: (date: string) => void }) {
+function BirthDateField({ value, onChange, referenceForm = false }: { value: string; onChange: (date: string) => void; referenceForm?: boolean }) {
     const t = useTranslations('StudentPersonal')
     const [display, setDisplay] = useState(() => toGermanDate(value))
     useEffect(() => setDisplay(toGermanDate(value)), [value])
@@ -51,13 +51,15 @@ function BirthDateField({ value, onChange }: { value: string; onChange: (date: s
                     event.target.setCustomValidity(date === null ? t('invalidDate') : '')
                     if (date !== null) onChange(date)
                 }}
-                className="block w-full rounded-design-control border border-border px-4 py-3 text-foreground"
+                className={"block w-full rounded-design-control border border-border px-4 py-3 text-foreground"+(referenceForm?" bg-card min-w-0 max-w-[12rem] box-border":"")}
             />
         </label>
     )
 }
 
-export default function StudentPersonalFields({ value, onChange }: {
+export default function StudentPersonalFields({ value, onChange, referenceForm = false, profilePhoto }: {
+    referenceForm?: boolean
+    profilePhoto?: ReactNode
     value: StudentPersonalData
     onChange: (patch: Partial<StudentPersonalData>) => void
 }) {
@@ -85,13 +87,14 @@ export default function StudentPersonalFields({ value, onChange }: {
                 title={type === 'email' ? common('internationalEmailHint') : undefined}
                 autoComplete={autoComplete}
                 onChange={event => onChange({ [key]: event.target.value })}
-                className="block w-full rounded-design-control border border-border px-4 py-3 text-foreground"
+                className={"block w-full rounded-design-control border border-border px-4 py-3 text-foreground"+(referenceForm?" bg-card":"")}
             />
         </label>
     )
     return (
         <div className="space-y-8">
-            <section className="space-y-4">
+            <section className={referenceForm?"rounded-design-control border border-border bg-muted p-6 space-y-4":"space-y-4"}>
+                {profilePhoto}
                 <h2 className="text-lg font-bold text-foreground">{t('personal')}</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {field('first_name', 'text', true, 'given-name')}
@@ -99,9 +102,9 @@ export default function StudentPersonalFields({ value, onChange }: {
                 </div>
                 {field('email', 'email', false, 'email')}
                 {field('phone', 'tel', false, 'tel')}
-                <BirthDateField value={value.birth_date} onChange={birth_date => onChange({ birth_date })} />
+                <BirthDateField referenceForm={referenceForm} value={value.birth_date} onChange={birth_date => onChange({ birth_date })} />
             </section>
-            <section className="space-y-4">
+            <section className={referenceForm?"rounded-design-control border border-border bg-muted p-6 space-y-4":"space-y-4"}>
                 <h2 className="text-lg font-bold text-foreground">{t('address')}</h2>
                 {field('address_line1', 'text', false, 'street-address')}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -109,14 +112,14 @@ export default function StudentPersonalFields({ value, onChange }: {
                     {field('city', 'text', false, 'address-level2')}
                 </div>
             </section>
-            <section className="space-y-4">
+            <section className={referenceForm?"rounded-design-control border border-border bg-muted p-6 space-y-4":"space-y-4"}>
                 <h2 className="text-lg font-bold text-foreground">{t('emergency')}</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {field('emergency_contact_first_name', 'text', isMinor)}
                     {field('emergency_contact_last_name', 'text', isMinor)}
                     {field('emergency_contact_phone', 'tel', isMinor)}
                 </div>
-                {value.additional_guardians !== undefined && <AdditionalGuardians value={value.additional_guardians}
+                {value.additional_guardians !== undefined && <AdditionalGuardians referenceForm={referenceForm} value={value.additional_guardians}
                     onChange={additional_guardians => onChange({ additional_guardians })} canAdd={isMinor} />}
             </section>
         </div>

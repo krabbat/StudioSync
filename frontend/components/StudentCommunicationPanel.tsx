@@ -1,5 +1,7 @@
 'use client'
 
+import ReferenceFormGroup from '@/components/ReferenceFormGroup'
+
 import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useTranslations, useLocale } from 'next-intl'
@@ -44,7 +46,7 @@ const dateText = (iso: string, locale: string) => {
     )
 }
 
-export default function StudentCommunicationPanel({ studentId, familyId, contactIndex, composeUrl }: { studentId?: string; familyId?: string; contactIndex?: number; composeUrl?: string }) {
+export default function StudentCommunicationPanel({ studentId, familyId, contactIndex, composeUrl, referenceForm = false, nested = false }: { studentId?: string; familyId?: string; contactIndex?: number; composeUrl?: string; referenceForm?: boolean; nested?: boolean }) {
     const t = useTranslations('FamilyCommunication')
     const locale = useLocale()
     const scope = familyId ? familyId + ':' + (contactIndex ?? 'all') : studentId || ''
@@ -151,7 +153,7 @@ export default function StudentCommunicationPanel({ studentId, familyId, contact
     }
 
     return (
-        <section className="bg-card rounded-design-panel border border-border p-5 md:p-8 shadow-design">
+        <section className={referenceForm ? (nested ? "space-y-4" : "bg-card text-card-foreground rounded-design-control shadow-design border border-border p-8") : "bg-card rounded-design-panel border border-border p-5 md:p-8 shadow-design"}>
             <div className="flex flex-wrap items-center justify-between gap-4 mb-5">
                 <div>
                     <h2 className="text-xl font-bold text-foreground">{t('title')}</h2>
@@ -176,7 +178,8 @@ export default function StudentCommunicationPanel({ studentId, familyId, contact
                 </div>
             </div>
 
-            {studentId && <StudentMailGrant studentId={studentId}/>}
+            {studentId && <StudentMailGrant referenceForm={referenceForm} studentId={studentId}/>}
+            <ReferenceFormGroup enabled={referenceForm}>
             <div className="flex flex-wrap gap-x-5 gap-y-2 border-b border-border pb-4 mb-2 text-sm"
                 aria-label={t('counts')}>
                 <span className="font-semibold text-foreground">{t('total',{count:total})}</span>
@@ -249,6 +252,7 @@ export default function StudentCommunicationPanel({ studentId, familyId, contact
                     )}
                 </>
             )}
+            </ReferenceFormGroup>
         </section>
     )
 }

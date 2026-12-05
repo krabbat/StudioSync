@@ -67,10 +67,12 @@ export default function StudentBillingDetailsCard({
     studentId,
     studentEmail,
     studentAddress,
+    referenceForm = false,
 }: {
     studentId: string
     studentEmail: string
     studentAddress: StudentAddress
+    referenceForm?: boolean
 }) {
     const t=useTranslations('FamilyBilling')
     const [profile, setProfile] = useState<BillingProfile>(initialProfile)
@@ -179,12 +181,12 @@ export default function StudentBillingDetailsCard({
         }
     }
 
-    const inputClass = 'block w-full rounded-design-control border border-input bg-background px-4 py-3 text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary'
+    const inputClass = 'block w-full rounded-design-control border border-input px-4 py-3 text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary '+(referenceForm?'bg-card':'bg-background')
     const labelClass = 'block space-y-1.5 text-sm font-medium text-foreground'
-    const groupClass = 'rounded-design-control border border-border bg-muted/20 p-4 sm:p-6 space-y-4'
+    const groupClass = referenceForm ? 'rounded-design-control border border-border bg-muted p-6 space-y-4' : 'rounded-design-control border border-border bg-muted/20 p-4 sm:p-6 space-y-4'
 
     return (
-        <section className="rounded-design-group border border-border bg-card text-card-foreground p-6 sm:p-8 space-y-6">
+        <section className={referenceForm?"bg-card text-card-foreground rounded-design-control shadow-design border border-border p-8 space-y-8":"rounded-design-group border border-border bg-card text-card-foreground p-6 sm:p-8 space-y-6"}>
             <header className="space-y-1">
                 <h2 className="text-xl font-bold text-card-foreground">Rechnungsdaten</h2>
                 <p className="text-sm text-muted-foreground">
@@ -269,7 +271,7 @@ export default function StudentBillingDetailsCard({
                                 Schüleranschrift verwenden
                             </label>
                             {useStudentAddress ? (
-                                <div className="rounded-design-control border border-border bg-background px-4 py-3 text-sm text-foreground space-y-1">
+                                <div className={"rounded-design-control border border-border px-4 py-3 text-sm text-foreground space-y-1 "+(referenceForm?"bg-card":"bg-background")}>
                                     <p>{studentAddress.address_line1 || 'Straße und Hausnummer fehlen im Schülerprofil'}</p>
                                     <p>{[studentAddress.postal_code, studentAddress.city].filter(Boolean).join(' ') || 'PLZ und Ort fehlen im Schülerprofil'}</p>
                                     <p className="pt-1 text-xs text-muted-foreground">
@@ -323,7 +325,7 @@ export default function StudentBillingDetailsCard({
                     </form>
 
                     <BlockBillingSettings key={studentId} studentId={studentId} />
-                    <details key={studentId+'-invoices'} className="border-t border-border pt-6 space-y-4">
+                    <details key={studentId+'-invoices'} className={referenceForm?"rounded-design-control border border-border bg-muted p-6 space-y-4":"border-t border-border pt-6 space-y-4"}>
                         <summary className="cursor-pointer text-lg font-bold">Rechnungen und Beiträge ({invoices.length}{nextPage?'+':''})</summary>
                         <div className="space-y-1">
                             <p className="text-sm text-muted-foreground">
