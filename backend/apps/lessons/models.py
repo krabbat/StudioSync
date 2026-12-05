@@ -604,3 +604,24 @@ class ICloudCalendarOccurrence(models.Model):
                 name="unique_icloud_series_occurrence"
             )
         ]
+
+class TeachingConceptProfile(models.Model):
+    """Versioned pedagogical workspace, separate from legacy board data."""
+    student = models.OneToOneField(Student, on_delete=models.CASCADE, related_name="teaching_concept")
+    state = models.JSONField(default=dict, blank=True)
+    revision = models.PositiveIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+
+class TeachingConceptBlock(models.Model):
+    """Reusable studio-owned teaching block, independent of individual results."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    studio = models.ForeignKey(Studio, on_delete=models.CASCADE, related_name="teaching_concept_blocks")
+    title = models.CharField(max_length=200)
+    instructions = models.TextField(blank=True)
+    minutes = models.PositiveSmallIntegerField(default=5)
+    topics = models.JSONField(default=list)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["title", "id"]

@@ -10,9 +10,13 @@ test('concept has all nine domains, independent subpages and admin-only entry',(
  assert.match(read('app/dashboard/teaching-concept/layout.tsx'),/currentUser\?\.role!=='admin'/)
  for(const lang of ['de','en']){const t=JSON.parse(read('messages/'+lang+'.json')).TeachingConcept;for(const d of ['overview','chronology','repertoire','reading','rhythm','harmony','technique','ear','improvisation','composition','projects','planning','blocks'])assert.ok(t[d])}
 })
-test('stage one writes no production data',()=>{
+test('pupil persistence is scoped and retains repeated exercise events',()=>{
  const page=read('app/dashboard/teaching-concept/ConceptWorkspace.tsx')
- assert.doesNotMatch(page,/api\.(post|put|patch|delete)\(/)
- assert.doesNotMatch(page,/localStorage|sessionStorage/)
+ const storage=read('app/dashboard/teaching-concept/useConceptPersistence.ts')
+ assert.match(storage,/api\.put<Snapshot>\(endpoint\+studentId/)
+ assert.match(storage,/revision:revision\.current/)
+ assert.match(storage,/while\(active\.current&&latest\.current!==saved\.current\)/)
+ assert.doesNotMatch(page+storage,/localStorage|sessionStorage/)
  assert.match(page,/events:\[entry,\.\.\.s\.events\]/)
+ assert.match(page,/key=\{selected\+': '\+retryToken\}|key=\{selected\+':'\+retryToken\}/)
 })

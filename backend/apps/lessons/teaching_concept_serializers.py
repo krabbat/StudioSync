@@ -1,0 +1,187 @@
+"""Bounded, typed validation of the versioned teaching workspace."""
+import json
+import math
+import re
+
+from rest_framework import serializers
+
+DOMAINS = ("repertoire", "reading", "rhythm", "harmony", "technique", "ear", "improvisation", "composition", "projects")
+STATUSES = ("open", "introduced", "working", "secure", "difficulty")
+ITEM_STATUSES = ("planned", "working", "paused", "done", "abandoned")
+STATE_FIELDS = ("topics", "blocks", "statuses", "events", "items", "plan", "drawings")
+STARTER = {
+    "repertoire": "pieces review performance",
+    "reading": "clefTreble clefBass ledger accidentals sight rhythmNotation",
+    "rhythm": "pulse rhythmSense values metres dotted syncopation triplets rhythmIndependence",
+    "harmony": "majorMinor intervals scales fifths triads inversions cadences harmonicUse",
+    "technique": "posture coordination articulation sound fingering expression fingerIndependence handIndependence thumbUnder pedal fretting picking barre stringCrossing bellows bassButtons bellowsChanges breath tongue fingerHoles register embouchure bowing intonation shifting handAlternation strokeTechnique rhythmIndependenceTech",
+    "ear": "rhythmicEar melodicEar intervalEar harmonicEar memory selective",
+    "improvisation": "free motifs rhythmicImpro melodicImpro harmonicImpro",
+    "composition": "ideas writeMelody form notation record",
+    "projects": "projectPiece projectRecording projectEnsemble projectTheme",
+}
+STARTER_IDS = {f"{domain}:{key}": domain for domain, keys in STARTER.items() for key in keys.split()}
+
+
+def empty_state():
+    return {"topics": [], "blocks": [], "statuses": {}, "events": [], "items": [], "plan": [], "drawings": {}}
+
+
+def ident(**kwargs):
+    return serializers.CharField(max_length=1024, trim_whitespace=False, **kwargs)
+
+
+class TopicSerializer(serializers.Serializer):
+    id = ident()
+    domain = serializers.ChoiceField(choices=DOMAINS)
+    title = serializers.CharField(max_length=200)
+    instrument = serializers.CharField(max_length=100, required=False, allow_blank=True)
+
+
+class BlockSerializer(serializers.Serializer):
+    title = serializers.CharField(max_length=200)
+    instructions = serializers.CharField(max_length=16000, allow_blank=True)
+    minutes = serializers.IntegerField(min_value=0, max_value=240)
+    topics = serializers.ListField(child=ident(), min_length=1, max_length=30)
+
+    def validate_topics(self, values):
+        if len(set(values)) != len(values) or any(v not in STARTER_IDS for v in values):
+            raise serializers.ValidationError("invalid_shared_topic")
+        return values
+
+
+class StoredBlockSerializer(BlockSerializer):
+    id = ident()
+
+    def validate_topics(self, values):
+        if len(set(values)) != len(values):
+            raise serializers.ValidationError("duplicate_topic")
+        return values
+
+
+class EventSerializer(serializers.Serializer):
+    id = ident()
+    date = serializers.DateField()
+    kind = serializers.ChoiceField(choices=("attempt", "status", "item"))
+    topics = serializers.ListField(child=ident(), max_length=30)
+    domains = serializers.ListField(child=serializers.ChoiceField(choices=DOMAINS), min_length=1, max_length=len(DOMAINS))
+    blockId = ident(required=False)
+    title = serializers.CharField(max_length=300, required=False, allow_blank=True)
+    rating = serializers.IntegerField(min_value=1, max_value=4, required=False)
+    status = serializers.ChoiceField(choices=STATUSES, required=False)
+    itemStatus = serializers.ChoiceField(choices=ITEM_STATUSES, required=False)
+    note = serializers.CharField(max_length=16000, required=False, allow_blank=True)
+    itemId = ident(required=False)
+    lessonId = serializers.CharField(max_length=36, required=False)
+
+    def validate(self, value):
+        kind = value["kind"]
+        if kind == "attempt" and not ("rating" in value and value.get("blockId") and value["topics"]):
+            raise serializers.ValidationError("invalid_attempt")
+        if kind == "status" and not ("status" in value and len(value["topics"]) == 1):
+            raise serializers.ValidationError("invalid_status")
+        if kind == "item" and not ("itemStatus" in value and value.get("title")):
+            raise serializers.ValidationError("invalid_item")
+        return value
+
+
+class ItemSerializer(serializers.Serializer):
+    id = ident()
+    domain = serializers.ChoiceField(choices=("repertoire", "improvisation", "composition", "projects"))
+    title = serializers.CharField(max_length=200)
+    status = serializers.ChoiceField(choices=ITEM_STATUSES)
+    note = serializers.CharField(max_length=16000, allow_blank=True)
+    instrument = serializers.CharField(max_length=100, required=False, allow_blank=True)
+
+
+class PlanSerializer(serializers.Serializer):
+    id = ident()
+    title = serializers.CharField(max_length=300)
+    topics = serializers.ListField(child=ident(), max_length=30)
+    blockId = ident(required=False)
+    done = serializers.BooleanField()
+    lessonId = serializers.CharField(max_length=36, required=False)
+
+
+class PointSerializer(serializers.Serializer):
+    x = serializers.FloatField(min_value=0, max_value=1000.1)
+    y = serializers.FloatField(min_value=0, max_value=450.1)
+
+    def validate(self, value):
+        if not all(math.isfinite(v) for v in value.values()):
+            raise serializers.ValidationError("invalid_point")
+        return value
+
+
+class StrokeSerializer(serializers.Serializer):
+    points = PointSerializer(many=True, min_length=1, max_length=10000)
+    color = serializers.RegexField(r"^#[0-9a-fA-F]{6}$")
+    width = serializers.FloatField(min_value=1, max_value=40)
+    marker = serializers.BooleanField()
+
+    def validate_width(self, value):
+        if not math.isfinite(value):
+            raise serializers.ValidationError("invalid_width")
+        return value
+
+
+class DrawingSerializer(serializers.Serializer):
+    paper = serializers.ChoiceField(choices=("blank", "grid", "lined", "staff"))
+    strokes = StrokeSerializer(many=True, max_length=1000)
+
+
+class StateSerializer(serializers.Serializer):
+    topics = TopicSerializer(many=True, max_length=500)
+    blocks = StoredBlockSerializer(many=True, max_length=500)
+    statuses = serializers.DictField(child=serializers.ChoiceField(choices=STATUSES))
+    events = EventSerializer(many=True, max_length=20000)
+    items = ItemSerializer(many=True, max_length=2000)
+    plan = PlanSerializer(many=True, max_length=1000)
+    drawings = serializers.DictField(child=DrawingSerializer())
+
+    def to_internal_value(self, data):
+        if not isinstance(data, dict) or set(data) != set(STATE_FIELDS):
+            raise serializers.ValidationError("invalid_state_fields")
+        try:
+            if len(json.dumps(data, ensure_ascii=False, allow_nan=False).encode("utf-8")) > 2_000_000:
+                raise serializers.ValidationError("state_too_large")
+        except (ValueError, TypeError, RecursionError):
+            raise serializers.ValidationError("invalid_state")
+        return super().to_internal_value(data)
+
+    def validate(self, value):
+        for key in ("topics", "blocks", "events", "items", "plan"):
+            ids = [row["id"] for row in value[key]]
+            if len(set(ids)) != len(ids):
+                raise serializers.ValidationError({key: "duplicate_id"})
+        topic_map = dict(STARTER_IDS)
+        for topic in value["topics"]:
+            if topic["id"] in topic_map or topic["id"].startswith("technique:"):
+                raise serializers.ValidationError("reserved_topic_id")
+            topic_map[topic["id"]] = topic["domain"]
+
+        def domain_of(topic_id):
+            if topic_id in topic_map:
+                return topic_map[topic_id]
+            # Instrument-qualified technique topics use the existing starter keys.
+            match = re.fullmatch(r"(technique:[A-Za-z]+)@(.{1,1000})", topic_id)
+            if match and match.group(1) in STARTER_IDS:
+                return "technique"
+            raise serializers.ValidationError("unknown_topic")
+
+        for key in value["statuses"]:
+            domain_of(key)
+        for row in value["events"] + value["plan"] + value["blocks"]:
+            domains = {domain_of(k) for k in row["topics"]}
+            if "domains" in row and row["kind"] != "item" and domains != set(row["domains"]):
+                raise serializers.ValidationError("invalid_event_domains")
+        if len(value["drawings"]) > 1000:
+            raise serializers.ValidationError("too_many_drawings")
+        for key in value["drawings"]:
+            domain_of(key)
+        return value
+
+
+class SaveSerializer(serializers.Serializer):
+    revision = serializers.IntegerField(min_value=0, max_value=2147483646)
+    state = StateSerializer()

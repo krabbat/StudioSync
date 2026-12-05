@@ -4,7 +4,7 @@ from rest_framework.routers import DefaultRouter  # noqa: F401
 
 from config.routers import OptionalSlashRouter
 
-from . import board_views, calendar_views, import_calendar_views, views
+from . import board_views, calendar_views, import_calendar_views, teaching_concept_views, views
 
 router = OptionalSlashRouter()
 router.register(r"plans", views.LessonPlanViewSet, basename="lesson-plan")
@@ -12,6 +12,7 @@ router.register(r"goals", views.StudentGoalViewSet, basename="goal")
 router.register(r"board/students", board_views.BoardStudentViewSet, basename="board-student")
 router.register(r"board/categories", board_views.BoardCategoryViewSet, basename="board-category")
 router.register(r"board/entries", board_views.BoardEntryViewSet, basename="board-entry")
+router.register(r"teaching-concept/students", teaching_concept_views.TeachingConceptViewSet, basename="teaching-concept")
 router.register(r"", views.LessonViewSet, basename="lesson")
 
 # External calendar import — registered on their own router with explicit prefix
