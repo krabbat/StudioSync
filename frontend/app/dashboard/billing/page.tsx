@@ -767,18 +767,18 @@ export default function BillingPage() {
                 <DialogContent>
                     <form id="create-invoice-form" onSubmit={handleCreateInvoice} className="space-y-6">
                         <label className="block text-sm font-semibold">{tr('invoiceKind')}
-                            <select className="block w-full rounded-design-control border p-3 mt-1" value={invoiceKind} onChange={e=>{setInvoiceKind(e.target.value as 'single'|'family'|'group');setTargetId('');setSkippedInfo('')}}>
+                            <select className="block w-full min-w-0 max-w-full box-border rounded-design-control border p-3 mt-1" value={invoiceKind} onChange={e=>{setInvoiceKind(e.target.value as 'single'|'family'|'group');setTargetId('');setSkippedInfo('')}}>
                                 <option value="single">{tr('singleInvoice')}</option><option value="family">{tr('familyInvoice')}</option><option value="group">{tr('groupBilling')}</option>
                             </select>
                         </label>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            {invoiceKind === 'single' ? <div className="space-y-2">
+                            {invoiceKind === 'single' ? <div className="min-w-0 space-y-2">
                                 <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('studentClient')}</label>
                                 <select
                                     required
                                     value={newInvoice.student}
                                     onChange={(e) => handleInvoiceStudentChange(e.target.value)}
-                                    className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all appearance-none"
+                                    className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all appearance-none"
                                 >
                                     <option value="">{tr('selectStudent')}</option>
                                     {students.map(student => (
@@ -787,45 +787,48 @@ export default function BillingPage() {
                                         </option>
                                     ))}
                                 </select>
-                            </div> : <div className="space-y-2">
+                            </div> : <div className="min-w-0 space-y-2">
                                 <label className="text-sm font-semibold">{invoiceKind==='family'?tr('familyTarget'):tr('groupTarget')}</label>
-                                <select required className="w-full rounded-design-control border p-3" value={targetId} onChange={e=>{setTargetId(e.target.value);setSkippedInfo('')}}>
+                                <select required className="w-full min-w-0 max-w-full box-border rounded-design-control border p-3" value={targetId} onChange={e=>{setTargetId(e.target.value);setSkippedInfo('')}}>
                                     <option value="">{tr('chooseTarget')}</option>
                                     {(invoiceKind==='family'?targets?.families:targets?.groups)?.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}
                                 </select>
                                 {targetError&&<p className="text-sm text-error">{tr('targetsLoadFailed')}</p>}
                             </div>}
-                            <div className="space-y-2">
+                            <div className="min-w-0 space-y-2">
                                 <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('dueDate')}</label>
                                 <input
                                     type="date"
+                                    style={{ WebkitAppearance: "none", appearance: "none", display: "block", width: "100%", minWidth: 0, maxWidth: "100%", boxSizing: "border-box", minHeight: "3rem" }}
                                     required
                                     value={newInvoice.dueDate}
                                     onChange={(e) => setNewInvoice({ ...newInvoice, dueDate: e.target.value })}
-                                    className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all"
+                                    className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all"
                                 />
                             </div>
-                            <div className="space-y-2">
+                            <div className="min-w-0 space-y-2">
                                 <label htmlFor="invoice-service-from" className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('serviceFrom')}</label>
                                 <input
                                     id="invoice-service-from"
                                     required={invoiceKind!=='single'}
                                     type="month"
+                                    style={{ WebkitAppearance: "none", appearance: "none", display: "block", width: "100%", minWidth: 0, maxWidth: "100%", boxSizing: "border-box", minHeight: "3rem" }}
                                     value={newInvoice.serviceMonth}
                                     onChange={(e) => handleInvoicePeriodChange('serviceMonth', e.target.value)}
-                                    className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all"
+                                    className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all"
                                 />
                             </div>
-                            <div className="space-y-2">
+                            <div className="min-w-0 space-y-2">
                                 <label htmlFor="invoice-service-to" className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('serviceTo')}</label>
                                 <input
                                     id="invoice-service-to"
                                     type="month"
+                                    style={{ WebkitAppearance: "none", appearance: "none", display: "block", width: "100%", minWidth: 0, maxWidth: "100%", boxSizing: "border-box", minHeight: "3rem" }}
                                     min={newInvoice.serviceMonth || undefined}
                                     value={newInvoice.serviceMonthTo}
                                     disabled={!newInvoice.serviceMonth}
                                     onChange={(e) => handleInvoicePeriodChange('serviceMonthTo', e.target.value)}
-                                    className="w-full px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all disabled:opacity-50"
+                                    className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all disabled:opacity-50"
                                 />
                             </div>
                             {newInvoice.serviceMonth && (
@@ -859,35 +862,35 @@ export default function BillingPage() {
                             <div className="space-y-3">
                                 {newInvoice.line_items.map((item, index) => (
                                     <div key={index} className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end bg-muted/50 p-4 rounded-design-group border border-border">
-                                        <div className="md:col-span-6 space-y-1">
+                                        <div className="md:col-span-6 min-w-0 space-y-1">
                                             <input
                                                 type="text"
                                                 required
                                                 value={item.description}
                                                 onChange={(e) => updateLineItem(index, 'description', e.target.value)}
-                                                className="w-full px-4 py-3 bg-card border border-border focus:border-primary rounded-design-control font-bold text-sm text-secondary-foreground outline-none transition-all"
+                                                className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-card border border-border focus:border-primary rounded-design-control font-bold text-sm text-secondary-foreground outline-none transition-all"
                                                 placeholder={tr('itemDescription')}
                                             />
                                         </div>
-                                        <div className="md:col-span-2 space-y-1">
+                                        <div className="md:col-span-2 min-w-0 space-y-1">
                                             <input
                                                 type="number"
                                                 required
                                                 min="1"
                                                 value={item.quantity}
                                                 onChange={(e) => updateLineItem(index, 'quantity', e.target.value)}
-                                                className="w-full px-4 py-3 bg-card border border-border focus:border-primary rounded-design-control font-bold text-sm text-secondary-foreground outline-none transition-all"
+                                                className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-card border border-border focus:border-primary rounded-design-control font-bold text-sm text-secondary-foreground outline-none transition-all"
                                                 placeholder={tr('qty')}
                                             />
                                         </div>
-                                        <div className="md:col-span-3 space-y-1">
+                                        <div className="md:col-span-3 min-w-0 space-y-1">
                                             <input
                                                 type="number"
                                                 required
                                                 step="0.01"
                                                 value={item.unit_price}
                                                 onChange={(e) => updateLineItem(index, 'unit_price', e.target.value)}
-                                                className="w-full px-4 py-3 bg-card border border-border focus:border-primary rounded-design-control font-bold text-sm text-secondary-foreground outline-none transition-all"
+                                                className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-card border border-border focus:border-primary rounded-design-control font-bold text-sm text-secondary-foreground outline-none transition-all"
                                                 placeholder={tr('price')}
                                             />
                                         </div>
