@@ -24,3 +24,18 @@ test('current pieces require a recorded working event for a duration',()=>{
  assert.match(s,/start:null,legacy:true/)
  assert.doesNotMatch(s,/b\.created|b\.updated/)
 })
+
+test('overview uses the lesson planning group styles and matching scroll heights',()=>{
+ const s=read('app/dashboard/teaching-concept/ConceptWorkspace.tsx')
+ const p=read('app/dashboard/teaching-concept/OverviewPieces.tsx')
+ assert.match(s,/bg-foreground text-background/)
+ assert.match(s,/overviewFixedList='h-\[8\.5rem\] overflow-y-auto/)
+ assert.equal((s.match(/className=\{overviewFixedList\}/g)||[]).length,2)
+ const a=s.indexOf("{view==='overview'&&<>")
+ const b=s.indexOf('<OverviewPieces',a)
+ const group=s.slice(a,b)
+ assert.ok(group.indexOf("aria-label={t('current')}")<group.indexOf("aria-label={t('problems')}"))
+ assert.match(group,/<h3 className="bg-muted text-secondary-foreground[^"]*">\{t\(d\)\}:<\/h3>/)
+ assert.match(p,/<FilterGroup className="shrink-0" role="group"/)
+ assert.match(p,/workspace-filter px-2 text-design-10 font-black uppercase tracking-wide/)
+})
