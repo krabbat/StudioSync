@@ -7,7 +7,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.core.models import Student, Studio, User
-from apps.lessons.models import Lesson, LessonPlan, StudentGoal, TeachingConceptProfile
+from apps.lessons.models import Lesson, LessonPlan, StudentGoal, TeachingConceptProfile, TeachingConceptDemo, TeachingConceptBlock
 from apps.lessons.teaching_concept_serializers import empty_state
 
 pytestmark = pytest.mark.django_db
@@ -119,3 +119,74 @@ def test_instrument_specific_state_and_handwriting(authenticated_client, student
     assert response.status_code == 200, response.data
     assert response.data["state"]["statuses"] == state["statuses"]
     assert response.data["state"]["drawings"] == state["drawings"]
+
+
+def test_demo_lifecycle_isolated_from_real_data(authenticated_client, student, studio):
+    admin = authenticated_client
+    real = empty_state()
+    real["events"] = [attempt(2)]
+    assert save(admin, student, real, 0).status_code == 200
+    demo_url = url(student) + "demo/"
+    assert admin.get(demo_url).status_code == 404
+    response = admin.post(demo_url, {"operation": "load", "language": "de"}, format="json")
+    assert response.status_code == 200, response.data
+    sample = response.data
+    state = deepcopy(sample["state"])
+    assert len(state["events"]) > 150
+    assert {d for event in state["events"] for d in event["domains"]} == {"repertoire","reading","rhythm","harmony","technique","ear","improvisation","composition","projects"}
+    assert state["drawings"] and state["plan"] and state["blocks"]
+    assert sample["profile"]["board"] == [] and sample["profile"]["materials"] == []
+    assert sample["profile"]["studio_blocks"] == [] and sample["profile"]["lessons"] == []
+    assert sample["profile"]["next_appointment"] is None
+    assert admin.get(url(student)).data["state"] == real
+    assert admin.get(url(student)).data["demo_available"] is True
+    assert save(admin, student, state, 1).status_code == 400
+    assert not TeachingConceptBlock.objects.filter(studio=studio).exists()
+    state["events"].insert(0, attempt(4, id="demo:manual-test"))
+    state["blocks"].append({"id":"demo:custom", "title":"Test block","instructions":"","minutes":5,"topics":["ear:rhythmicEar"]})
+    request = {"state":state,"revision":0,"generation":sample["generation"]}
+    changed = admin.put(demo_url, request, format="json")
+    assert changed.status_code == 200, changed.data
+    assert changed.data["revision"] == 1
+    assert admin.post(demo_url, {"operation":"load"}, format="json").data["state"]["events"][0]["id"] == "demo:manual-test"
+    assert admin.post(demo_url, {"operation":"reset","generation":sample["generation"],"revision":0}, format="json").status_code == 409
+    reset = admin.post(demo_url, {"operation":"reset","generation":sample["generation"],"revision":1}, format="json")
+    assert reset.status_code == 200, reset.data
+    assert reset.data["generation"] != sample["generation"]
+    assert admin.put(demo_url, request, format="json").status_code == 409
+    assert admin.delete(demo_url, {"generation":reset.data["generation"],"revision":0}, format="json").status_code == 204
+    assert not TeachingConceptDemo.objects.filter(student=student).exists()
+    assert admin.get(demo_url).status_code == 404
+    assert admin.get(url(student)).data["demo_available"] is False
+    assert admin.get(url(student)).data["state"] == real
+    assert admin.get(url(student)).data["revision"] == 1
+    assert not TeachingConceptBlock.objects.filter(studio=studio).exists()
+
+
+def test_demo_access_and_other_pupil_are_separate(authenticated_client, student, studio, teacher):
+    admin = authenticated_client
+    other = new_student(studio, "demo-peer")
+    response = admin.post(url(student)+"demo/", {"operation":"load"}, format="json")
+    assert response.status_code == 200, response.data
+    assert admin.get(url(other)+"demo/").status_code == 404
+    assert client_for(student.user).get(url(student)+"demo/").status_code == 403
+    assert client_for(teacher.user).get(url(student)+"demo/").status_code == 403
+    outside = User.objects.create_user(email="demo-outside@example.test", role="admin")
+    outside_studio = Studio.objects.create(owner=outside, name="Outside demo")
+    outsider = new_student(outside_studio,"demo-outside-student")
+    assert admin.post(url(outsider)+"demo/", {"operation":"load"}, format="json").status_code == 404
+    assert client_for(outside).get(url(student)+"demo/").status_code == 404
+
+
+def test_demo_seed_spans_year_and_has_distinct_instruments():
+    from datetime import date
+    from apps.lessons.teaching_concept_demo import example_state
+    state = example_state(["Klavier", "Gitarre"], date(2026, 12, 5), "de")
+    dates = [date.fromisoformat(row["date"]) for row in state["events"]]
+    assert (max(dates) - min(dates)).days == 51 * 7
+    assert max(dates) <= date(2026, 12, 5)
+    assert len(set(dates)) >= 40
+    assert state["statuses"]["technique:coordination@Klavier"] == "difficulty"
+    assert state["statuses"]["technique:coordination@Gitarre"] == "difficulty"
+    assert all(not row.get("lessonId") for row in state["events"] + state["plan"])
+    assert all(row["id"].startswith("demo:") for key in ("blocks", "events", "items", "plan") for row in state[key])

@@ -65,8 +65,8 @@ export type ExistingBoardEntry={id:string;title:string;category:string;category_
 export type Appointment={id:string;date:string;status:string;summary?:string}
 export type Pupil={id:string;name:string;active:boolean}
 export type PupilProfile={id:string;name:string;avatar:string|null;instruments:string[];enrollment_date:string;teacher:string;next_lesson:string|null;next_appointment:Appointment|null;material_folder:string|null;lessons:Appointment[];materials:ExistingMaterial[];board:ExistingBoardEntry[];studio_blocks:Block[];templates:Block[]}
-export type Snapshot={state:ConceptState;revision:number}
-export type PupilSnapshot=Snapshot&{profile:PupilProfile}
+export type Snapshot={state:ConceptState;revision:number;generation?:string}
+export type PupilSnapshot=Snapshot&{profile:PupilProfile;demo_available?:boolean}
 export function scopedTechniqueId(id:string,instrument:string){return instrument&&id.startsWith('technique:')&&!id.includes('@')?id+'@'+encodeURIComponent(instrument):id}
 export function pupilTopics(profile:PupilProfile,state:ConceptState):Topic[]{
  const instruments=new Set(profile.instruments)

@@ -1,4 +1,6 @@
 """Admin-only workspace. Existing pupil, board, lesson and material data are read-only."""
+from uuid import uuid4
+
 from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
@@ -13,8 +15,9 @@ from apps.resources.access import resources_visible_to_student
 from apps.resources.models import Resource, ResourceFolder
 from apps.students.lesson_history import contract_start
 from .board_access import board_students
-from .models import Lesson, LessonParticipant, LessonPlan, StudentGoal, TeachingConceptProfile, TeachingConceptBlock
+from .models import Lesson, LessonParticipant, LessonPlan, StudentGoal, TeachingConceptProfile, TeachingConceptBlock, TeachingConceptDemo
 from .teaching_concept_serializers import BlockSerializer, SaveSerializer, empty_state
+from .teaching_concept_demo import example_state
 
 
 def require_admin(request):
@@ -103,7 +106,7 @@ class TeachingConceptViewSet(viewsets.ViewSet):
     def retrieve(self, request, pk=None):
         student = pupil(request, pk)
         profile = TeachingConceptProfile.objects.filter(student=student).first()
-        return Response({"profile": profile_data(student), **snapshot(profile)})
+        return Response({"profile": profile_data(student), "demo_available": TeachingConceptDemo.objects.filter(student=student).exists(), **snapshot(profile)})
 
     @transaction.atomic
     def update(self, request, pk=None):
@@ -116,6 +119,9 @@ class TeachingConceptViewSet(viewsets.ViewSet):
             return Response({"code": "revision_conflict"}, status=409)
         # Use the serializer's JSON representation, including ISO dates.
         state = serializer.data["state"]
+        # Never accept a disposable example dataset through the real profile endpoint.
+        if "generation" in request.data or any(row["id"].startswith("demo:") for key in ("topics", "blocks", "events", "items", "plan") for row in state[key]):
+            raise serializers.ValidationError({"state": "demo_data_not_allowed"})
         old_events = old["state"].get("events", [])
         new_events = {event["id"]: event for event in state["events"]}
         if any(new_events.get(event["id"]) != event for event in old_events):
@@ -140,3 +146,58 @@ class TeachingConceptViewSet(viewsets.ViewSet):
         serializer.is_valid(raise_exception=True)
         block = TeachingConceptBlock.objects.create(studio=student.studio, **serializer.validated_data)
         return Response(block_data(block), status=201)
+
+
+    @action(detail=True, methods=["get", "post", "put", "delete"], url_path="demo")
+    @transaction.atomic
+    def demo(self, request, pk=None):
+        student = pupil(request, pk, lock=True)
+        demo = TeachingConceptDemo.objects.select_for_update().filter(student=student).first()
+        if request.method == "GET":
+            if demo is None:
+                return Response({"code": "demo_missing"}, status=404)
+        elif request.method == "POST":
+            # Creating and resetting are explicit, distinct actions. A stale
+            # reset request cannot silently discard another tab's changes.
+            operation = request.data.get("operation")
+            if operation not in ("load", "reset"):
+                raise serializers.ValidationError({"operation": "invalid_operation"})
+            if operation == "load" and demo is not None:
+                pass
+            else:
+                if operation == "reset" and (demo is None or str(demo.generation) != request.data.get("generation") or demo.revision != request.data.get("revision")):
+                    return Response({"code": "revision_conflict"}, status=409)
+                if demo is None:
+                    demo = TeachingConceptDemo(student=student)
+                instruments = [s for s in (student.instruments or []) if isinstance(s, str) and s] or ([student.instrument] if student.instrument else [])
+                demo.state = example_state(instruments, timezone.localdate(), request.data.get("language"))
+                demo.generation = uuid4()
+                demo.revision = 0
+                demo.save()
+        elif request.method == "DELETE":
+            if demo is None:
+                return Response(status=204)
+            if str(demo.generation) != request.data.get("generation") or demo.revision != request.data.get("revision"):
+                return Response({"code": "revision_conflict"}, status=409)
+            demo.delete()
+            return Response(status=204)
+        elif request.method == "PUT":
+            if demo is None or str(demo.generation) != request.data.get("generation"):
+                return Response({"code": "revision_conflict"}, status=409)
+            serializer = SaveSerializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            if serializer.validated_data["revision"] != demo.revision:
+                return Response({"code": "revision_conflict"}, status=409)
+            state = serializer.data["state"]
+            if any(row.get("lessonId") for row in state["events"] + state["plan"]):
+                raise serializers.ValidationError({"state": "demo_lesson_reference"})
+            demo.state = state
+            demo.revision += 1
+            demo.save()
+            return Response({**snapshot(demo), "generation": str(demo.generation)})
+        # Only identity and instrument metadata are shared with the real pupil.
+        # No real lesson, resource, board or studio block is shown or mutated.
+        profile = profile_data(student)
+        profile.update({"board": [], "lessons": [], "next_lesson": None, "next_appointment": None,
+                        "material_folder": None, "materials": [], "studio_blocks": [], "templates": []})
+        return Response({"profile": profile, "demo_available": True, **snapshot(demo), "generation": str(demo.generation)})

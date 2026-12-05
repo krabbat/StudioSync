@@ -3387,6 +3387,18 @@
     }
   },
   "TeachingConcept": {
+    "demoActive": "SAMPLE DATA – Test mode",
+    "demoActiveHint": "All entries in this view are test data. Real lesson data remain unchanged.",
+    "realMode": "Real student data",
+    "demoHint": "Load a separate example year to try the workspace.",
+    "demoLoad": "Load sample data",
+    "demoResume": "Open sample data",
+    "demoReturn": "Return to real data",
+    "demoReset": "Reset sample data",
+    "demoDelete": "Remove sample data",
+    "demoResetConfirm": "Regenerate the sample year? All test-mode changes will be discarded. Real data will be preserved.",
+    "demoDeleteConfirm": "Permanently remove this pupil's sample data including test entries? Real data will be preserved.",
+    "demoError": "The operation failed or the test version has changed. Reload the saved version and try again.",
     "linkedAppointment": "Linked to appointment",
     "chooseStudent": "Choose student",
     "inactive": "Inactive",

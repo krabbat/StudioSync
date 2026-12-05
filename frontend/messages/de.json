@@ -3387,6 +3387,18 @@
     }
   },
   "TeachingConcept": {
+    "demoActive": "BEISPIELDATEN – Testmodus",
+    "demoActiveHint": "Alle Eingaben in dieser Ansicht sind Testdaten. Reale Unterrichtsdaten bleiben unverändert.",
+    "realMode": "Reale Schülerdaten",
+    "demoHint": "Ein getrenntes Beispieljahr zur Erprobung laden.",
+    "demoLoad": "Beispieldaten laden",
+    "demoResume": "Beispieldaten öffnen",
+    "demoReturn": "Zu realen Daten",
+    "demoReset": "Beispieldaten zurücksetzen",
+    "demoDelete": "Beispieldaten entfernen",
+    "demoResetConfirm": "Das Beispieljahr neu erzeugen? Alle Änderungen im Testmodus werden verworfen. Reale Schülerdaten bleiben erhalten.",
+    "demoDeleteConfirm": "Alle Beispieldaten dieses Schülers einschließlich der Testeingaben endgültig entfernen? Reale Schülerdaten bleiben erhalten.",
+    "demoError": "Der Vorgang ist fehlgeschlagen oder der Teststand wurde zwischenzeitlich geändert. Bitte gespeicherten Stand neu laden und erneut versuchen.",
     "linkedAppointment": "Mit Unterrichtstermin verknüpft",
     "chooseStudent": "Schüler auswählen",
     "inactive": "Inaktiv",

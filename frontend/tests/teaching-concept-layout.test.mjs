@@ -18,5 +18,15 @@ test('pupil persistence is scoped and retains repeated exercise events',()=>{
  assert.match(storage,/while\(active\.current&&latest\.current!==saved\.current\)/)
  assert.doesNotMatch(page+storage,/localStorage|sessionStorage/)
  assert.match(page,/events:\[entry,\.\.\.s\.events\]/)
- assert.match(page,/key=\{selected\+': '\+retryToken\}|key=\{selected\+':'\+retryToken\}/)
+ assert.match(page,/key=\{selected\+':'\+retryToken\+':'\+mode\}/)
+})
+
+test('example mode uses its own endpoint and does not create shared blocks',()=>{
+ const page=read('app/dashboard/teaching-concept/ConceptWorkspace.tsx')
+ const storage=read('app/dashboard/teaching-concept/useConceptPersistence.ts')
+ assert.match(storage,/generation\?'\/demo\/'/)
+ assert.match(page,/if\(demo\)\{const block=\{\.\.\.payload,id:uid\(\)\};setState/)
+ assert.match(page,/api\.delete\(url,\{data:\{generation,revision\}\}\)/)
+ assert.match(page,/demo\?'demo:':''/)
+ assert.match(page,/!demo&&view==='repertoire'/)
 })
