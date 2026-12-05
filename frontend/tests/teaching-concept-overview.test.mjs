@@ -1,0 +1,26 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+const root=new URL('../',import.meta.url)
+const read=p=>readFileSync(new URL(p,root),'utf8')
+test('overview topic aliases cover both catalog translations without changing full labels',()=>{
+ for(const lang of ['de','en']){
+  const t=JSON.parse(read('messages/'+lang+'.json')).TeachingConcept
+  assert.deepEqual(Object.keys(t.overviewAlias).sort(),Object.keys(t.topic).sort())
+  for(const name of Object.values(t.overviewAlias))assert.ok(name.length&& !name.includes('\n'))
+ }
+})
+test('overview contains bounded lists and single-line topic controls',()=>{
+ const s=read('app/dashboard/teaching-concept/ConceptWorkspace.tsx')
+ assert.match(s,/max-h-\[8\.5rem\] overflow-y-auto/)
+ assert.match(s,/flex flex-nowrap gap-1/)
+ assert.match(s,/whitespace-nowrap">\{overviewAlias\(x\)\}/)
+ assert.match(s,/overviewAlias\.'\+topic\.labelKey/)
+})
+test('current pieces require a recorded working event for a duration',()=>{
+ const s=read('app/dashboard/teaching-concept/OverviewPieces.tsx')
+ assert.match(s,/e\.itemId===i\.id&&e\.itemStatus==='working'/)
+ assert.match(s,/start:starts\[0\]\?\?null/)
+ assert.match(s,/start:null,legacy:true/)
+ assert.doesNotMatch(s,/b\.created|b\.updated/)
+})
