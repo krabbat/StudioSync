@@ -30,7 +30,7 @@ type Family = {
 type Draft = Pick<Family, 'name' | 'address_line1' | 'postal_code' | 'city' | 'ha_zone_entity_id' | 'contacts' | 'billing_recipient_name' | 'billing_email' | 'payment_method' | 'individual_billing'>
 const empty: Draft = { name: '', address_line1: '', postal_code: '', city: '', ha_zone_entity_id: '', contacts: [], billing_recipient_name: '', billing_email: '', payment_method: 'bank_transfer', individual_billing: false }
 const toDraft = (f: Family): Draft => ({ name: f.name || f.display_name, address_line1: f.address_line1, postal_code: f.postal_code, city: f.city, ha_zone_entity_id: f.ha_zone_entity_id, contacts: (f.contacts || []).map(c=>({...c,first_name:c.first_name??(c.name.includes(' ')?c.name.split(' ')[0]:''),last_name:c.last_name??(c.name.includes(' ')?c.name.substring(c.name.indexOf(' ')+1):c.name)})), billing_recipient_name: f.billing_recipient_name, billing_email: f.billing_email, payment_method: f.payment_method, individual_billing: f.individual_billing ?? false })
-const inputClass = 'w-full rounded-design-control border border-border bg-card px-3 py-2 text-sm text-card-foreground'
+const inputClass = 'w-full min-w-0 box-border rounded-design-control border border-border bg-card px-3 py-2 text-sm text-card-foreground'
 const err = (e: any) => {
     const data = e?.response?.data
     if (typeof data?.detail === 'string') return data.detail
@@ -181,7 +181,7 @@ export default function FamilyManagement() {
             setAvailable(data); toast.success(t('membersSaved'))
         } catch (e) { toast.error(err(e)) } finally { setSaving(false) }
     }
-    const field = (label: string, key: keyof Draft, type = 'text') => <label className="block space-y-1"><span className="text-sm font-semibold text-secondary-foreground">{label}</span><input type={type==='email'?'text':type} inputMode={type==='email'?'email':undefined} className={inputClass} value={String(draft?.[key] ?? '')} onChange={e => change(key,e.target.value)} /></label>
+    const field = (label: string, key: keyof Draft, type = 'text') => <label className="block min-w-0 space-y-1"><span className="text-sm font-semibold text-secondary-foreground">{label}</span><input type={type==='email'?'text':type} inputMode={type==='email'?'email':undefined} className={inputClass} value={String(draft?.[key] ?? '')} onChange={e => change(key,e.target.value)} /></label>
 
     if (loading) return <div className="p-8 flex gap-3 text-muted-foreground"><Loader2 className="animate-spin" /> {t('loading')}</div>
     if (loadError) return <div className="p-8"><p>{studentT('familyLoadFailed')}</p><Button onClick={() => void load()}>{shellT('retry')}</Button></div>
@@ -207,7 +207,7 @@ export default function FamilyManagement() {
     const importPanel=(kind:'contacts'|'billing')=><div className="min-w-0 space-y-2">
         <label className="block text-sm font-semibold" htmlFor="family-import-source">{t('importFamilyMember')}</label>
         <div className="flex flex-wrap gap-2">
-            <select id="family-import-source" className={inputClass+' min-w-0 flex-1'} value={importId} disabled={importLoading||importError} onChange={e=>setImportId(e.target.value)}>
+            <select id="family-import-source" className={inputClass+' flex-1'} value={importId} disabled={importLoading||importError} onChange={e=>setImportId(e.target.value)}>
                 <option value="">{importLoading?t('loadingStudents'):t('chooseStudent')}</option>
                 {(kind==='billing'?billingSources:importSources).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}
             </select>
@@ -220,7 +220,7 @@ export default function FamilyManagement() {
         {kind==='billing'&&billingSource?.guardian&&!billingSource.billing?.recipient_email&&<p className="text-sm text-muted-foreground">{t('recipientEmailMissing')}</p>}
         <p className="text-xs text-muted-foreground">{kind==='contacts'?contactT('hint'):t('billingImportHint')}</p>
     </div>
-    return <section className="w-full max-w-3xl mx-auto space-y-5">
+    return <section className="w-full min-w-0 max-w-3xl mx-auto space-y-5">
         <button className="flex items-center gap-2 text-sm text-secondary-foreground" onClick={()=>{setDraft(null);setSelected(null)}}><ArrowLeft className="w-4 h-4"/>{t('backToFamilies')}</button>
         <h2 className="text-2xl font-bold">{selected?.display_name || t('addFamily')}</h2>
         <ResponsiveProfileTabs label={t('familyProfile')} tabs={tabs.map(([id,label])=>({id,label,disabled:!selected && id!=='overview'}))} active={tab} onChange={setTab}/>

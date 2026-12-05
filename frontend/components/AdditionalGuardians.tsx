@@ -39,7 +39,7 @@ export default function AdditionalGuardians({ value, onChange, canAdd, reference
                                     maxLength={type === 'tel' ? 20 : type === 'email' ? 254 : 100}
                                     required={key !== 'email'} value={guardian[key] || ''}
                                     onChange={e => onChange(value.map((g, j) => i === j ? { ...g, [key]: e.target.value } : g))}
-                                    className={"block w-full rounded-design-control border border-border px-4 py-3 text-foreground"+(referenceForm?" bg-card":"")} />
+                                    className={"block w-full rounded-design-control border border-border px-4 py-3 text-foreground"+(referenceForm?" bg-card min-w-0 box-border":"")} />
                             </label>
                         ))}
                     </div>

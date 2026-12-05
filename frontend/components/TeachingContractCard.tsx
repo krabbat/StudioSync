@@ -146,7 +146,7 @@ export default function TeachingContractCard({ studentId, readOnly, referenceFor
     const inputClass = 'block w-full rounded-design-control border border-input px-4 py-3 text-foreground outline-none ' +
         (readOnly
             ? 'bg-muted/40 cursor-default'
-            : (referenceForm ? 'bg-card' : 'bg-background') + ' focus:border-primary focus:ring-1 focus:ring-primary')
+            : (referenceForm ? 'bg-card min-w-0 box-border' : 'bg-background') + ' focus:border-primary focus:ring-1 focus:ring-primary')
 
     const editable = !readOnly
 

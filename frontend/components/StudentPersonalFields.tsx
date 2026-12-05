@@ -79,7 +79,7 @@ export default function StudentPersonalFields({ value, onChange, referenceForm =
         key: Exclude<keyof StudentPersonalData, 'additional_guardians'>, type: 'text' | 'email' | 'tel' = 'text',
         required = false, autoComplete?: string
     ) => (
-        <label key={key} className="block space-y-1 text-sm font-medium text-secondary-foreground">
+        <label key={key} className={"block space-y-1 text-sm font-medium text-secondary-foreground"+(referenceForm?" min-w-0":"")}>
             {key==='emergency_contact_first_name'?contactT('contactFirstName'):key==='emergency_contact_last_name'?contactT('contactLastName'):t(key)}
             <input type={type === 'email' ? 'text' : type} name={key} value={value[key] || ''} required={required}
                 inputMode={type === 'email' ? 'email' : undefined}
@@ -87,7 +87,7 @@ export default function StudentPersonalFields({ value, onChange, referenceForm =
                 title={type === 'email' ? common('internationalEmailHint') : undefined}
                 autoComplete={autoComplete}
                 onChange={event => onChange({ [key]: event.target.value })}
-                className={"block w-full rounded-design-control border border-border px-4 py-3 text-foreground"+(referenceForm?" bg-card":"")}
+                className={"block w-full rounded-design-control border border-border px-4 py-3 text-foreground"+(referenceForm?" bg-card min-w-0 box-border":"")}
             />
         </label>
     )

@@ -59,10 +59,10 @@ export default function StudentProspects({ initial }: { initial?: Prospect['stat
             setDraft(null); await refresh()
         } catch { setFailure(t('failed')) } finally { setBusy(false) }
     }
-    const renderFields = (draft: Prospect, keys: (keyof Omit<Prospect, 'id' | 'status' | 'notes' | 'trial_date'>)[]) => keys.map(key => <label key={key} className="text-sm">{t(key)}<input className={field} required={key === 'first_name' || key === 'last_name'} maxLength={key === 'phone' || key === 'postal_code' ? 20 : key === 'email' ? 254 : key === 'address_line1' ? 200 : 100} type={key === 'phone' ? 'tel' : 'text'} value={draft[key]} onChange={e => setDraft({...draft, [key]: e.target.value})}/></label>)
-    return <section className="space-y-4">
+    const renderFields = (draft: Prospect, keys: (keyof Omit<Prospect, 'id' | 'status' | 'notes' | 'trial_date'>)[]) => keys.map(key => <label key={key} className="block min-w-0 text-sm">{t(key)}<input className={field} required={key === 'first_name' || key === 'last_name'} maxLength={key === 'phone' || key === 'postal_code' ? 20 : key === 'email' ? 254 : key === 'address_line1' ? 200 : 100} type={key === 'phone' ? 'tel' : 'text'} value={draft[key]} onChange={e => setDraft({...draft, [key]: e.target.value})}/></label>)
+    return <section className={draft ? "w-full min-w-0 max-w-3xl mx-auto space-y-4" : "space-y-4"}>
         <PageHeading title={t('title')} actions={<><PageAction onClick={() => setDraft(empty('inquiry'))}>{t('newInquiry')}</PageAction><PageAction variant="secondary" onClick={() => setDraft(empty('trial'))}>{t('newTrial')}</PageAction></>} />
-        {draft && <form onSubmit={save} className="w-full max-w-3xl mx-auto bg-card text-card-foreground rounded-design-control shadow-design border border-border p-8 space-y-8">
+        {draft && <form onSubmit={save} className="w-full min-w-0 bg-card text-card-foreground rounded-design-control shadow-design border border-border p-8 space-y-8">
             <div className="rounded-design-control border border-border bg-muted p-6 space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {renderFields(draft, ['first_name','last_name'])}
@@ -78,9 +78,9 @@ export default function StudentProspects({ initial }: { initial?: Prospect['stat
             </div>
             <div className="rounded-design-control border border-border bg-muted p-6 space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="text-sm">{t('status')}<select className={field} value={draft.status} onChange={e => setDraft({...draft, status: e.target.value as Prospect['status']})}><option value="inquiry">{t('inquiry')}</option><option value="trial">{t('trial')}</option></select></label>
+                <label className="min-w-0 text-sm">{t('status')}<select className={field} value={draft.status} onChange={e => setDraft({...draft, status: e.target.value as Prospect['status']})}><option value="inquiry">{t('inquiry')}</option><option value="trial">{t('trial')}</option></select></label>
                     {renderFields(draft, ['instrument'])}
-                {draft.status === 'trial' && <label className="text-sm">{t('trialDate')}<input className={field+' max-w-[12rem] box-border'} type="date" value={draft.trial_date || ''} onChange={e => setDraft({...draft, trial_date: e.target.value || null})}/></label>}
+                {draft.status === 'trial' && <label className="min-w-0 text-sm">{t('trialDate')}<input className={field+' block max-w-[12rem] box-border'} type="date" value={draft.trial_date || ''} onChange={e => setDraft({...draft, trial_date: e.target.value || null})}/></label>}
                 </div>
             <label className="block text-sm">{t('notes')}<textarea className={field} rows={3} value={draft.notes} onChange={e => setDraft({...draft, notes: e.target.value})}/></label>
             </div>

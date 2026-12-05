@@ -218,11 +218,11 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
         )
     }
 
-    const inputClass = 'w-full px-4 py-3 bg-card border-2 border-input focus:bg-card focus:border-primary rounded-design-group font-bold text-card-foreground outline-none transition-all'
+    const inputClass = 'block w-full min-w-0 box-border px-4 py-3 bg-card border-2 border-input focus:bg-card focus:border-primary rounded-design-group font-bold text-card-foreground outline-none transition-all'
 
     return (
         <div className="min-h-screen p-6">
-            <div className="max-w-5xl mx-auto space-y-8">
+            <div className="w-full min-w-0 max-w-4xl mx-auto space-y-8">
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
                     <div className="space-y-2">
@@ -251,7 +251,6 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                     allowed={currentUser?.role === 'admin'
                         ? ['personal', 'contract', 'lessons', 'billing', 'communication']
                         : ['personal']} />
-                <div className="w-full max-w-3xl mx-auto">
                 {section === 'personal' ? (
                 <div className="bg-card text-card-foreground rounded-design-control shadow-design border border-border p-8">
                     <form onSubmit={handleSubmit} className="space-y-8">
@@ -325,7 +324,7 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                         <section className="space-y-6">
                             <h2 className="text-xs font-black text-muted-foreground uppercase tracking-[0.3em]">{ts('enrollment')}</h2>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div className="space-y-2">
+                                <div className="min-w-0 space-y-2">
                                     <label htmlFor="edit-student-enrollment-date" className="text-xs font-bold text-muted-foreground">{ts('enrollmentDate')}</label>
                                     <input
                                         id="edit-student-enrollment-date"
@@ -333,10 +332,10 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                                         name="enrollment_date"
                                         value={formData.enrollment_date}
                                         onChange={handleChange}
-                                        className={inputClass}
+                                        className={inputClass + ' max-w-[12rem]'}
                                     />
                                 </div>
-                                <div className="space-y-2">
+                                <div className="min-w-0 space-y-2">
                                     <label htmlFor="edit-student-teacher" className="text-xs font-bold text-muted-foreground">{ts('teacherColumn')}</label>
                                     <select
                                         id="edit-student-teacher"
@@ -395,7 +394,6 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                 ) : section === 'communication' && currentUser?.role === 'admin' ? (
                     <StudentCommunicationPanel referenceForm studentId={studentId} />
                 ) : null}
-                </div>
             </div>
             {cropImage && (
                 <ImageCropper imageSrc={cropImage} onCropComplete={handlePhotoCrop} onCancel={() => setCropImage(null)} />

@@ -181,7 +181,7 @@ export default function StudentBillingDetailsCard({
         }
     }
 
-    const inputClass = 'block w-full rounded-design-control border border-input px-4 py-3 text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary '+(referenceForm?'bg-card':'bg-background')
+    const inputClass = 'block w-full rounded-design-control border border-input px-4 py-3 text-foreground outline-none focus:border-primary focus:ring-1 focus:ring-primary '+(referenceForm?'bg-card min-w-0 box-border':'bg-background')
     const labelClass = 'block space-y-1.5 text-sm font-medium text-foreground'
     const groupClass = referenceForm ? 'rounded-design-control border border-border bg-muted p-6 space-y-4' : 'rounded-design-control border border-border bg-muted/20 p-4 sm:p-6 space-y-4'
 

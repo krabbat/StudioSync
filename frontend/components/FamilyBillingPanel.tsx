@@ -96,7 +96,7 @@ export default function FamilyBillingPanel({familyId,individualBilling,members}:
         <div className="divide-y">{members.map(s=><div key={s.id} className="flex justify-between py-2"><Link href={'/dashboard/students/'+s.id}>{s.name}</Link><span>{s.monthly_amount?money(s.monthly_amount):t('noContract')}</span></div>)}</div>
         </div>
         <div className="rounded-design-control border border-border bg-muted p-6 space-y-4">
-            <div className="flex flex-wrap items-end gap-3"><label className="text-sm space-y-1"><span>{t('month')}</span><input type="month" className="block rounded-design-control border border-input bg-card text-card-foreground px-3 py-2" value={month} onChange={e=>setMonth(e.target.value)}/></label><Button disabled={busy||loading||!month} onClick={()=>void generate()}>{t('generate')}</Button></div>
+            <div className="flex flex-wrap items-end gap-3"><label className="min-w-0 max-w-full text-sm space-y-1"><span>{t('month')}</span><input type="month" className="block w-full min-w-0 max-w-[12rem] box-border rounded-design-control border border-input bg-card text-card-foreground px-3 py-2" value={month} onChange={e=>setMonth(e.target.value)}/></label><Button disabled={busy||loading||!month} onClick={()=>void generate()}>{t('generate')}</Button></div>
             <p className="text-xs text-muted-foreground">{t('generateHint')}</p>
             {skipped.map(s=><p key={s.student} className="text-sm">{members.find(m=>m.id===s.student)?.name||s.student}: {t(s.code==='partial_start'?'partialStart':'alreadyBilled')}</p>)}
         </div>
