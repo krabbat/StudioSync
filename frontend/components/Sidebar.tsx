@@ -137,6 +137,7 @@ export default function Sidebar({ isOpen, onClose, onOpen }: SidebarProps) {
             items: [
                 { name: t('students'), href: '/dashboard/students', icon: Users, roles: ['admin', 'teacher'] },
                 { name: t(currentUser?.role === 'student' ? 'lessonNotebook' : 'lessonBoard'), href: '/dashboard/goals', icon: Target, roles: ['admin', 'teacher', 'student'], featureFlag: 'goals_enabled' },
+                { name: t('teachingConcept'), href: '/dashboard/teaching-concept', icon: BookOpen, roles: ['admin'] },
                 { name: t('bands'), href: '/dashboard/bands', icon: Music, roles: ['admin', 'teacher', 'student'], featureFlag: 'bands_enabled' },
                 { name: t('gigs'), href: '/dashboard/gigs', icon: MapPin, roles: ['admin', 'teacher', 'student'], featureFlag: 'gigs_enabled' },
                 { name: t('instructors'), href: '/dashboard/teachers', icon: UserCheck, roles: ['admin'], featureFlag: 'teachers_enabled' },
