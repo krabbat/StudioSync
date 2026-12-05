@@ -6,7 +6,10 @@ export const statuses = ['open','introduced','working','secure','difficulty'] as
 export type Status = typeof statuses[number]
 export const statusClass: Record<Status,string> = {open:'bg-muted-foreground/40',introduced:'bg-information',working:'bg-warning',secure:'bg-success',difficulty:'bg-error'}
 export const itemStatuses = ['planned','working','paused','done','abandoned'] as const
-export type ItemStatus = typeof itemStatuses[number]
+export type ItemStatus = typeof itemStatuses[number] | 'begun'
+export const repertoireStatuses = ['planned','begun','working','done','paused','abandoned'] as const
+export type PiecePart={id:string;parentId?:string;title:string;kind:'section'|'movement';bars:string;status:Status;note:string}
+
 export type Topic = {id:string; domain:Domain; labelKey?:string; title?:string; instrument?:string}
 export const topicKeys: Record<Domain,string[]> = {
  repertoire:['pieces','review','performance'],reading:['clefTreble','clefBass','ledger','accidentals','sight','rhythmNotation'],
@@ -49,8 +52,8 @@ export const starterBlocks:Block[] = [
  {id:'piece',labelKey:'pieceBlock',instructionsKey:'pieceText',minutes:10,topics:['repertoire:pieces']},
  {id:'project',labelKey:'projectBlock',instructionsKey:'projectText',minutes:5,topics:['projects:projectTheme']}
 ]
-export type Entry = {id:string;date:string;kind:'attempt'|'status'|'item';topics:string[];domains:Domain[];blockId?:string;title?:string;rating?:number;status?:Status;itemStatus?:ItemStatus;note?:string;itemId?:string;lessonId?:string}
-export type Item = {id:string;domain:Domain;title:string;status:ItemStatus;note:string;instrument?:string}
+export type Entry = {id:string;date:string;kind:'attempt'|'status'|'item'|'play'|'part';topics:string[];domains:Domain[];blockId?:string;title?:string;rating?:number;status?:Status;itemStatus?:ItemStatus;note?:string;itemId?:string;lessonId?:string;partIds?:string[]}
+export type Item = {id:string;domain:Domain;title:string;status:ItemStatus;note:string;instrument?:string;composer?:string;startDate?:string;completionDate?:string;legacyId?:string;parts?:PiecePart[];materialIds?:string[]}
 export type PlanItem = {id:string;title:string;topics:string[];blockId?:string;done:boolean;lessonId?:string}
 export type Point={x:number;y:number}
 export type Stroke={points:Point[];color:string;width:number;marker:boolean}
@@ -61,7 +64,7 @@ export function resolveView(value:string):View {return (views as readonly string
 export function domainForTopics(ids:string[],topics:Topic[]):Domain[]{return [...new Set(topics.filter(t=>ids.includes(t.id)).map(t=>t.domain))]}
 
 export type ExistingMaterial={id:string;title:string;resource_type?:string}
-export type ExistingBoardEntry={id:string;title:string;category:string;category_name:string;status:string;archived:boolean;created:string;updated:string;work_id:string|null;work_title:string|null;materials:ExistingMaterial[]}
+export type ExistingBoardEntry={id:string;title:string;category:string;category_name:string;status:string;archived:boolean;created:string;updated:string;work_id:string|null;work_title:string|null;composer?:string;achieved_date?:string|null;materials:ExistingMaterial[]}
 export type Appointment={id:string;date:string;status:string;summary?:string}
 export type Pupil={id:string;name:string;active:boolean}
 export type PupilProfile={id:string;name:string;avatar:string|null;instruments:string[];enrollment_date:string;teacher:string;next_lesson:string|null;next_appointment:Appointment|null;material_folder:string|null;lessons:Appointment[];materials:ExistingMaterial[];board:ExistingBoardEntry[];studio_blocks:Block[];templates:Block[]}

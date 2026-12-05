@@ -72,6 +72,7 @@ def profile_data(student):
             "status": entry.status, "archived": entry.archived,
             "created": entry.created_at, "updated": entry.updated_at,
             "work_id": work.pk if work else None, "work_title": work.title if work else None,
+            "composer": work.creator.display_name if work else "", "achieved_date": entry.achieved_date,
             "materials": [{"id": m.pk, "title": m.title} for m in entry.materials.all() if m.studio_id == student.studio_id],
         })
     return {
@@ -122,6 +123,16 @@ class TeachingConceptViewSet(viewsets.ViewSet):
         # Never accept a disposable example dataset through the real profile endpoint.
         if "generation" in request.data or any(row["id"].startswith("demo:") for key in ("topics", "blocks", "events", "items", "plan") for row in state[key]):
             raise serializers.ValidationError({"state": "demo_data_not_allowed"})
+        if any(part["id"].startswith("demo:") for item in state["items"] for part in item.get("parts", [])):
+            raise serializers.ValidationError({"state": "demo_data_not_allowed"})
+        old_legacy = {i.get("legacyId") for i in old["state"].get("items", [])}
+        new_legacy = {i["legacyId"] for i in state["items"] if i.get("legacyId")} - old_legacy
+        if new_legacy and StudentGoal.objects.filter(student=student, pk__in=new_legacy).count() != len(new_legacy):
+            raise serializers.ValidationError({"state": "invalid_legacy_piece"})
+        old_materials = {m for i in old["state"].get("items", []) for m in i.get("materialIds", [])}
+        new_materials = {m for i in state["items"] for m in i.get("materialIds", [])} - old_materials
+        if new_materials and resources_visible_to_student(Resource.objects.all(), student).filter(pk__in=new_materials).distinct().count() != len(new_materials):
+            raise serializers.ValidationError({"state": "invalid_piece_material"})
         old_events = old["state"].get("events", [])
         new_events = {event["id"]: event for event in state["events"]}
         if any(new_events.get(event["id"]) != event for event in old_events):
@@ -189,6 +200,8 @@ class TeachingConceptViewSet(viewsets.ViewSet):
             if serializer.validated_data["revision"] != demo.revision:
                 return Response({"code": "revision_conflict"}, status=409)
             state = serializer.data["state"]
+            if any(i.get("legacyId") or i.get("materialIds") for i in state["items"]):
+                raise serializers.ValidationError({"state": "demo_legacy_reference"})
             if any(row.get("lessonId") for row in state["events"] + state["plan"]):
                 raise serializers.ValidationError({"state": "demo_lesson_reference"})
             demo.state = state

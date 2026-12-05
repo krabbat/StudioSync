@@ -12,17 +12,17 @@ test('overview topic aliases cover both catalog translations without changing fu
 })
 test('overview contains bounded lists and single-line topic controls',()=>{
  const s=read('app/dashboard/teaching-concept/ConceptWorkspace.tsx')
- assert.match(s,/max-h-\[8\.5rem\] overflow-y-auto/)
+ assert.match(s,/h-\[8\.5rem\] overflow-y-auto/)
  assert.match(s,/flex flex-nowrap gap-1/)
  assert.match(s,/whitespace-nowrap">\{overviewAlias\(x\)\}/)
  assert.match(s,/overviewAlias\.'\+topic\.labelKey/)
 })
-test('current pieces require a recorded working event for a duration',()=>{
+test('current pieces use recorded start or actual play, never board creation dates',()=>{
  const s=read('app/dashboard/teaching-concept/OverviewPieces.tsx')
- assert.match(s,/e\.itemId===i\.id&&e\.itemStatus==='working'/)
- assert.match(s,/start:starts\[0\]\?\?null/)
- assert.match(s,/start:null,legacy:true/)
- assert.doesNotMatch(s,/b\.created|b\.updated/)
+ const model=read('app/dashboard/teaching-concept/repertoire.ts')
+ assert.match(s,/pieceDates\(i,pieceHistory\(state,i.id\)\)/)
+ assert.match(model,/item\.startDate\|\|/)
+ assert.doesNotMatch(s+model,/b\.created|b\.updated/)
 })
 
 test('overview uses the lesson planning group styles and matching scroll heights',()=>{

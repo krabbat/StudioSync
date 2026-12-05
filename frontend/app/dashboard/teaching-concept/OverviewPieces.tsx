@@ -6,17 +6,16 @@ import {ChevronRight} from 'lucide-react'
 import {FilterGroup,WorkspacePanel} from '@/components/ui/workspace'
 import {Button} from '@/components/ui/button'
 import type {ConceptState,ExistingBoardEntry} from './concept'
+import {isCurrentPiece,repertoireItems,pieceDates,pieceHistory} from './repertoire'
 
 export type OverviewPiece={id:string;title:string;start:string|null;legacy:boolean}
 
 // Entry creation/update dates are not evidence of when a piece was first played.
 export function currentOverviewPieces(state:ConceptState,board:ExistingBoardEntry[],today:string):OverviewPiece[]{
- const local=state.items.filter(i=>i.domain==='repertoire'&&i.status==='working').map(i=>{
-  const starts=state.events.filter(e=>e.kind==='item'&&e.itemId===i.id&&e.itemStatus==='working'&&isValid(parseISO(e.date))&&e.date<=today).map(e=>e.date).sort()
-  return {id:i.id,title:i.title,start:starts[0]??null,legacy:false}
+ return repertoireItems(state,board).filter(i=>isCurrentPiece(i.status)).map(i=>{
+  const start=pieceDates(i,pieceHistory(state,i.id)).start
+  return {id:i.id,title:i.title,start:start&&isValid(parseISO(start))&&start<=today?start:null,legacy:i.id.startsWith('legacy:')}
  })
- const existing=board.filter(b=>!b.archived&&(b.category==='currentPieces'||(Boolean(b.work_id)&&b.status==='active'&&b.category!=='plannedPieces'&&b.category!=='wishes'))&&!['planned','achieved','abandoned','paused'].includes(b.status)).map(b=>({id:b.id,title:b.title,start:null,legacy:true}))
- return [...local,...existing]
 }
 
 export function OverviewPieces({pieces,onOpen,onRepertoire}:{pieces:OverviewPiece[];onOpen:(piece:OverviewPiece)=>void;onRepertoire:()=>void}){

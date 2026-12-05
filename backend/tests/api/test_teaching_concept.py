@@ -190,3 +190,61 @@ def test_demo_seed_spans_year_and_has_distinct_instruments():
     assert state["statuses"]["technique:coordination@Gitarre"] == "difficulty"
     assert all(not row.get("lessonId") for row in state["events"] + state["plan"])
     assert all(row["id"].startswith("demo:") for key in ("blocks", "events", "items", "plan") for row in state[key])
+
+
+def test_repertoire_structure_and_performance_history(authenticated_client, student):
+    client = authenticated_client
+    state = empty_state()
+    piece_id, movement, passage = map(str, (uuid4(), uuid4(), uuid4()))
+    state["items"] = [{"id": piece_id, "domain": "repertoire", "title": "Sonatina", "composer": "Clementi",
+                       "status": "done", "note": "", "startDate": "2026-02-01", "completionDate": "2026-03-01",
+                       "parts": [{"id": movement, "title": "First movement", "kind": "movement", "bars": "", "note": "", "status": "secure"},
+                                 {"id": passage, "parentId": movement, "title": "Development", "kind": "section", "bars": "16–23", "note": "", "status": "difficulty"}]}]
+    def play(rating, parts):
+        return {"id": str(uuid4()), "date": "2026-12-05", "kind": "play", "topics": [],
+                "domains": ["repertoire"], "title": "Sonatina", "itemId": piece_id, "partIds": parts, "rating": rating}
+    state["events"] = [play(4, [])]
+    response = save(client, student, state, 0)
+    assert response.status_code == 200, response.data
+    state["events"].insert(0, play(2, [passage]))
+    response = save(client, student, state, 1)
+    assert response.status_code == 200, response.data
+    stored = response.data["state"]
+    assert stored["items"][0]["status"] == "done"
+    assert [e["rating"] for e in stored["events"]] == [2, 4]
+    assert stored["events"][0]["partIds"] == [passage]
+    cycle = deepcopy(state)
+    cycle["items"][0]["parts"][0]["parentId"] = passage
+    assert save(client, student, cycle, 2).status_code == 400
+    missing = deepcopy(state)
+    missing["items"][0]["parts"].pop()
+    assert save(client, student, missing, 2).status_code == 400
+    wrong = deepcopy(state)
+    wrong["events"].insert(0, play(2, [str(uuid4())]))
+    assert save(client, student, wrong, 2).status_code == 400
+    assert client.get(url(student)).data["state"]["items"][0]["parts"][1]["parentId"] == movement
+
+
+def test_repertoire_legacy_reference_is_scoped(authenticated_client, student, studio, teacher):
+    other = new_student(studio, "repertoire-other")
+    foreign = StudentGoal.objects.create(student=other, teacher=teacher, title="Other pupil")
+    state = empty_state()
+    state["items"] = [{"id":str(uuid4()), "domain":"repertoire", "title":"Piece", "status":"working", "note":"", "legacyId":str(foreign.pk)}]
+    assert save(authenticated_client, student, state, 0).status_code == 400
+    own = StudentGoal.objects.create(student=student, teacher=teacher, title="Original")
+    state["items"][0]["legacyId"] = str(own.pk)
+    response = save(authenticated_client, student, state, 0)
+    assert response.status_code == 200, response.data
+    own.refresh_from_db()
+    assert own.title == "Original"
+
+
+def test_old_non_repertoire_items_round_trip(authenticated_client, student):
+    state = empty_state()
+    state["items"] = [{"id":str(uuid4()), "domain":"projects", "title":"Existing project", "status":"working", "note":""}]
+    first = save(authenticated_client, student, state, 0)
+    assert first.status_code == 200, first.data
+    assert "startDate" not in first.data["state"]["items"][0]
+    assert "parts" not in first.data["state"]["items"][0]
+    second = save(authenticated_client, student, first.data["state"], 1)
+    assert second.status_code == 200, second.data

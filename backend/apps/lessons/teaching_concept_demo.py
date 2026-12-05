@@ -125,7 +125,6 @@ def example_state(instruments, today, language="de"):
         (triads, [20,24,30,35,41,48,50], [1,2,2,3,3,4,4]),
         (improv, [14,19,26,34,38,45,50], [1,2,2,3,3,3,4]),
         (compose, [12,17,25,29,35,42,48,51], [1,2,3,3,4,3,3,4]),
-        (piece, [2,6,11,17,22,29,36,43,49,51], [1,2,3,4,2,3,4,2,3,3]),
         (project, [35,39,44,49,51], [1,2,2,3,3]),
     ]
     for row in technique:
@@ -154,6 +153,65 @@ def example_state(instruments, today, language="de"):
         state["items"].append(item)
         for week, status in steps:
             event(week, "item", [], [domain], title=item["title"], itemStatus=status, itemId=item["id"])
+
+    # Repertoire-specific samples: concrete works, hierarchical parts, and actual play events.
+    for index, composer, parts, plays in [
+        (0, "Ludwig van Beethoven", [("A", "A", "1–8", "secure", None), ("B", "B", "9–16", "secure", None)], [(3,1,[]),(7,3,[]),(11,4,[]),(45,2,[]),(47,4,[]),(50,3,[])]),
+        (1, "", [("A", "A", "1–16", "secure", None), ("B", "B", "17–32", "secure", None)], [(12,1,[]),(18,3,[]),(23,4,[]),(35,3,[])]),
+        (2, "Robert Schumann", [("Anfang","Beginning","1–8","secure",None),("Mittelteil","Middle","9–16","working",None),("Schluss","Ending","17–24","difficulty",None)], [(25,1,[0]),(28,3,[0]),(43,2,[1]),(49,2,[2]),(51,3,[0,1])]),
+    ]:
+        item = state["items"][index]
+        item["composer"] = composer
+        item["parts"] = [{"id":f"{item['id']}:part:{n}", "title":label(de,en), "kind":"section", "bars":bars, "status":status, "note":""} for n,(de,en,bars,status,parent) in enumerate(parts)]
+        for week,rating,selection in plays:
+            part_ids=[item["parts"][n]["id"] for n in selection]
+            event(week,"play",[],["repertoire"],itemId=item["id"],partIds=part_ids,title=item["title"]+(" · "+", ".join(item["parts"][n]["title"] for n in selection) if selection else ""),rating=rating)
+    sonata={"id":"demo:item:sonata","domain":"repertoire","title":label("Sonatine C-Dur","Sonatina in C major"),"composer":"Muzio Clementi","status":"working","note":label("Fiktiver Beispieldatensatz.","Fictional example."),"parts":[]}
+    for idx,(de,en,parent,bars,stage) in enumerate([
+        ("I. Satz","I. Movement",None,"","working"),("Exposition","Exposition",0,"1–15","secure"),
+        ("Durchführung","Development",0,"16–23","difficulty"),("Reprise","Recapitulation",0,"24–38","introduced"),
+        ("II. Satz","II. Movement",None,"","open"),("III. Satz","III. Movement",None,"","open")
+    ]):
+        sonata["parts"].append({"id":f"demo:sonata:part:{idx}","title":label(de,en),"kind":"movement" if parent is None else "section","bars":bars,"status":stage,"note":"",**({"parentId":f"demo:sonata:part:{parent}"} if parent is not None else {})})
+    state["items"].append(sonata)
+    event(39,"item",[],["repertoire"],title=sonata["title"],itemStatus="working",itemId=sonata["id"])
+    for week,part_idx,rating in [(40,1,1),(43,1,3),(46,1,4),(48,2,1),(50,2,2),(51,3,2)]:
+        part=sonata["parts"][part_idx]
+        event(week,"play",[],["repertoire"],title=sonata["title"]+" · "+part["title"],itemId=sonata["id"],partIds=[part["id"]],rating=rating)
+    # A song-form example using the same editable sections shown in the UI proposal.
+    song = {"id":"demo:item:song","domain":"repertoire","title":"Earth Song","composer":"Michael Jackson",
+            "instrument":instruments[0] if instruments else "", "status":"working",
+            "note":label("Fiktive Erarbeitung und beispielhafte Taktangaben; keine tatsächliche Schülerleistung.",
+                         "Fictional practice history and illustrative bar references; not actual student performance."),"parts":[]}
+    for idx,(de,en,bars,stage) in enumerate([
+        ("Intro","Intro","1–8","secure"),("Strophe 1","Verse 1","9–24","secure"),
+        ("Refrain","Chorus","25–40","working"),("Bridge","Bridge","41–48","difficulty"),
+        ("Schlussteil","Ending","49–64","open")
+    ]):
+        song["parts"].append({"id":f"demo:song:part:{idx}","title":label(de,en),"kind":"section","bars":bars,"status":stage,"note":""})
+    state["items"].append(song)
+    event(39,"item",[],["repertoire"],itemId=song["id"],title=song["title"],itemStatus="working")
+    for idx, stages in enumerate([[(39,"introduced"),(42,"working"),(44,"secure")],
+                                  [(41,"introduced"),(45,"working"),(47,"secure")],
+                                  [(45,"introduced"),(49,"working")],
+                                  [(48,"introduced"),(51,"difficulty")]]):
+        part = song["parts"][idx]
+        for week,status in stages:
+            event(week,"part",[],["repertoire"],itemId=song["id"],partIds=[part["id"]],
+                  title=song["title"]+" · "+part["title"],status=status)
+    for week,selection,rating in [(39,[0],1),(41,[0],2),(44,[0],4),(45,[1],2),(47,[1],4),(49,[2],2),(50,[2],3),(51,[3],1),(51,[0,1,2],3)]:
+        selected = [song["parts"][n] for n in selection]
+        event(week,"play",[],["repertoire"],itemId=song["id"],partIds=[p["id"] for p in selected],
+              title=song["title"]+" · "+", ".join(p["title"] for p in selected),rating=rating)
+    for key,title,composer,status,steps in [
+        ("paused","River Flows in You","Yiruma","paused",[(27,"working"),(34,"paused")]),
+        ("abandoned",label("Kleine Etüde","Little étude"),"","abandoned",[(14,"working"),(20,"abandoned")]),
+        ("planned","I Just Can't Stop Loving You","Michael Jackson","planned",[(51,"planned")])
+    ]:
+        item={"id":f"demo:item:{key}","domain":"repertoire","title":title,"composer":composer,"status":status,"note":"","parts":[]}
+        state["items"].append(item)
+        for week,stage in steps:
+            event(week,"item",[],["repertoire"],itemId=item["id"],title=title,itemStatus=stage)
 
     for idx, row in enumerate([bass,dotted,interval,triads,compose,project]):
         state["plan"].append({"id": f"demo:plan:{idx}", "title": row["title"], "topics": row["topics"],

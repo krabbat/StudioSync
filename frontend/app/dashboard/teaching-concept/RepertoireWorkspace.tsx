@@ -1,0 +1,183 @@
+'use client'
+
+import {useState,type ReactNode} from 'react'
+import {useLocale,useTranslations} from 'next-intl'
+import Link from 'next/link'
+import {differenceInCalendarDays,format,parseISO} from 'date-fns'
+import {ArrowDown,ArrowUp,ChevronRight,FileText,Headphones,Pencil,Plus} from 'lucide-react'
+import {Button} from '@/components/ui/button'
+import {Dialog,DialogContent,DialogFooter,DialogHeader} from '@/components/ui/dialog'
+import {FilterGroup,WorkspacePanel,WorkspaceTable} from '@/components/ui/workspace'
+import {type ConceptState,type Entry,type Item,type ItemStatus,type PiecePart,type PupilProfile,type ExistingMaterial,type Status,repertoireStatuses,statusClass,statuses} from './concept'
+import {flattenParts,isCurrentPiece,pieceDates,pieceHistory,repertoireItems} from './repertoire'
+
+type T=ReturnType<typeof useTranslations<'TeachingConcept'>>
+type Context={date:string;lessonId?:string}
+type Update=(update:ConceptState|((old:ConceptState)=>ConceptState))=>void
+type Props={state:ConceptState;setState:Update;profile:PupilProfile;selected:string|null;onSelect:(id:string|null)=>void;uid:()=>string;eventContext:()=>Context}
+const control='workspace-control block w-full min-w-0 max-w-full box-border'
+const header='bg-muted/50 border-b border-border px-3 py-2 flex flex-wrap items-center gap-2 min-h-11 text-design-10 font-black uppercase tracking-widest text-muted-foreground'
+const filterClass='workspace-filter px-2 text-design-10 font-black uppercase tracking-wide'
+const cell='px-3 py-2 text-sm align-middle'
+const th='px-3 py-2 text-design-10 font-black uppercase tracking-widest text-left'
+const ratingClasses=['','bg-error-soft text-error','bg-warning-soft text-warning','bg-information-soft text-information','bg-success-soft text-success']
+const stageLabels:Record<Status,string>={open:'repPartOpen',introduced:'repPartIntroduced',working:'repPartWorking',secure:'repPartSecure',difficulty:'repPartDifficulty'}
+const stageText:Record<Status,string>={open:'text-muted-foreground',introduced:'text-information',working:'text-warning',secure:'text-success',difficulty:'text-error'}
+const presetKeys=['Intro','Verse','Chorus','Bridge','Outro','Exposition','Development','Recap','Coda','Start','Middle','End','Passage','Movement'] as const
+const today=()=>format(new Date(),'yyyy-MM-dd')
+
+function Header({title,count,actions}:{title:string;count?:number;actions?:ReactNode}){
+ return <div className={header}><h2 className="flex-1 min-w-0">{title}{count!==undefined?' · '+count:''}</h2>{actions}</div>
+}
+function Dot({status}:{status:Status}){return <span aria-hidden className={'inline-block h-2.5 w-2.5 shrink-0 rounded-full '+statusClass[status]}/>}
+function Quality({rating,t}:{rating?:number;t:T}){return rating?<span className={'inline-flex rounded-design-control px-2 py-1 text-xs '+ratingClasses[rating]}>{t('r'+rating)}</span>:<span className="text-xs text-muted-foreground">{t('repNotRated')}</span>}
+
+export default function RepertoireWorkspace({state,setState,profile,selected,onSelect,uid,eventContext}:Props){
+ const t=useTranslations('TeachingConcept'),locale=useLocale()
+ const [search,setSearch]=useState(''),[sort,setSort]=useState<'title'|'last'|'start'>('last'),[other,setOther]=useState<'all'|'planned'|'paused'|'abandoned'>('all')
+ const [editing,setEditing]=useState<Item|null>(null)
+ const pieces=repertoireItems(state,profile.board)
+ const current=pieces.find(p=>p.id===selected)
+ const legacy=current?.id.startsWith('legacy:')
+ const dateLabel=(value?:string|null)=>value?new Intl.DateTimeFormat(locale,{day:'2-digit',month:'2-digit',year:'numeric'}).format(parseISO(value)):t('repUnknown')
+ const history=(p:Item)=>pieceHistory(state,p.id)
+ const matches=pieces.filter(p=>[p.title,p.composer,p.instrument].filter(Boolean).join(' ').toLocaleLowerCase(locale).includes(search.trim().toLocaleLowerCase(locale)))
+ const sorted=(items:Item[])=>[...items].sort((a,b)=>{
+  const ad=pieceDates(a,history(a)),bd=pieceDates(b,history(b))
+  return (sort==='title'?0:sort==='last'?(bd.last?.date??'').localeCompare(ad.last?.date??''):(bd.start??'').localeCompare(ad.start??''))||a.title.localeCompare(b.title,locale)
+ })
+ function savePiece(draft:Item){
+  const existing=state.items.find(i=>i.id===draft.id)
+  const adopted=draft.id.startsWith('legacy:')
+  const item={...draft,id:adopted?uid():draft.id}
+  const createStatus=!adopted&&(!existing||existing.status!==item.status)
+  const event:Entry={id:uid(),...eventContext(),kind:'item',topics:[],domains:['repertoire'],itemId:item.id,title:item.title,itemStatus:item.status}
+  setState(old=>({...old,items:existing?old.items.map(i=>i.id===item.id?item:i):[...old.items,item],events:createStatus?[event,...old.events]:old.events}))
+  setEditing(null);onSelect(item.id)
+ }
+ function newPiece(){setEditing({id:uid(),domain:'repertoire',title:'',composer:'',instrument:profile.instruments.length===1?profile.instruments[0]:'',status:'planned',note:'',parts:[]})}
+ function table(items:Item[],group:'current'|'completed'|'other'){
+  return <div className="overflow-x-auto max-w-full"><WorkspaceTable className="min-w-[34rem]"><thead><tr><th className={th}>{t('repTitle')}</th><th className={th}>{t(group==='completed'?'repCompletedDate':'repStart')}</th><th className={th}>{t('repLast')}</th><th className={th}>{t(group==='other'?'status':'repLastQuality')}</th>{group==='current'&&<th className={th}>{t('repParts')}</th>}<th className={th}><span className="sr-only">{t('details')}</span></th></tr></thead><tbody>
+  {sorted(items).map(p=>{const dates=pieceDates(p,history(p)),parts=p.parts??[],roots=parts.filter(x=>!x.parentId);return <tr key={p.id} className="hover:bg-muted/20">
+   <td className={cell}><button type="button" className="text-left w-full min-h-10" onClick={()=>onSelect(p.id)}><span className="font-bold block break-words">{p.title}</span><span className="text-xs text-muted-foreground block">{[p.composer,p.instrument,group==='current'?t(p.status):''].filter(Boolean).join(' · ')}</span>{p.id.startsWith('legacy:')&&<span className="text-xs text-muted-foreground">{t('repLegacy')}</span>}</button></td>
+   <td className={cell+' whitespace-nowrap'}>{dateLabel(group==='completed'?dates.completed:dates.start)}</td>
+   <td className={cell+' whitespace-nowrap'}>{dateLabel(dates.last?.date)}{dates.last?.partIds?.length? <span className="block text-xs text-muted-foreground">{t('repSelected')}</span>:null}</td>
+   <td className={cell}>{group==='other'?t(p.status):<Quality rating={dates.last?.rating} t={t}/>}</td>
+   {group==='current'&&<td className={cell}><button type="button" onClick={()=>onSelect(p.id)} aria-label={t('repParts')+' · '+p.title} className="w-full min-w-[6rem] min-h-8">{roots.length?<span className="flex gap-1">{roots.map(part=><span key={part.id} className={'flex-1 h-2 rounded-full '+statusClass[part.status]} aria-label={part.title+' · '+t(stageLabels[part.status])}/>)}</span>:<span className="text-muted-foreground">–</span>}</button></td>}
+   <td className={cell}><Button type="button" size="icon" variant="ghost" aria-label={t('details')+' · '+p.title} onClick={()=>onSelect(p.id)}><ChevronRight size={16}/></Button></td>
+  </tr>})}
+  {!items.length&&<tr><td className="p-3 text-sm text-muted-foreground" colSpan={group==='current'?6:5}>{t('empty')}</td></tr>}
+  </tbody></WorkspaceTable></div>
+ }
+ return <>
+ {current?legacy?<WorkspacePanel className="overflow-hidden"><Header title={current.title} actions={<Button type="button" onClick={()=>setEditing(current)}><Plus size={16}/>{t('repAdopt')}</Button>}/><div className="p-3 space-y-3"><p className="text-sm">{current.composer}</p><p className="text-sm text-muted-foreground">{t('repLegacyHint')}</p><p className="text-sm">{t('status')}: {t(current.status)} · {t('repStart')}: {dateLabel(current.startDate)}</p><Link className="text-sm text-primary-text underline" href={'/dashboard/goals?student='+profile.id+'&entry='+current.legacyId} target="_blank" rel="noopener noreferrer">{t('repLegacyOriginal')}</Link></div></WorkspacePanel>:<PieceDetail key={current.id} item={current} history={history(current)} profile={profile} uid={uid} eventContext={eventContext} setState={setState} onEdit={()=>setEditing(current)}/>:<>
+  <WorkspacePanel className="p-3 flex flex-wrap items-center gap-2">
+   <input aria-label={t('repSearch')} placeholder={t('repSearch')} className="workspace-control flex-1 min-w-[12rem] max-w-full" value={search} onChange={e=>setSearch(e.target.value)}/>
+   <label className="flex items-center gap-2 text-xs text-muted-foreground">{t('repSort')}<select className="workspace-control max-w-full" value={sort} onChange={e=>setSort(e.target.value as typeof sort)}><option value="last">{t('repSortLast')}</option><option value="title">{t('repSortTitle')}</option><option value="start">{t('repSortStart')}</option></select></label>
+   <Button type="button" onClick={newPiece}><Plus size={16}/>{t('repAdd')}</Button>
+  </WorkspacePanel>
+  <WorkspacePanel className="overflow-hidden"><Header title={t('currentPieces')} count={matches.filter(p=>isCurrentPiece(p.status)).length}/>{table(matches.filter(p=>isCurrentPiece(p.status)),'current')}</WorkspacePanel>
+  <WorkspacePanel className="overflow-hidden"><Header title={t('repCompleted')} count={matches.filter(p=>p.status==='done').length}/>{table(matches.filter(p=>p.status==='done'),'completed')}</WorkspacePanel>
+  <WorkspacePanel className="overflow-hidden"><Header title={t('repOther')} count={matches.filter(p=>!isCurrentPiece(p.status)&&p.status!=='done').length} actions={<FilterGroup role="group" aria-label={t('status')}>{(['all','planned','paused','abandoned'] as const).map(x=><button type="button" key={x} className={filterClass} aria-pressed={other===x} onClick={()=>setOther(x)}>{t(x)}</button>)}</FilterGroup>}/>{table(matches.filter(p=>!isCurrentPiece(p.status)&&p.status!=='done'&&(other==='all'||p.status===other)),'other')}</WorkspacePanel>
+ </>}
+ {editing&&<PieceEditor key={editing.id} item={editing} instruments={profile.instruments} materials={profile.materials} onClose={()=>setEditing(null)} onSave={savePiece}/>}
+ </>
+}
+
+function PieceEditor({item,instruments,materials,onClose,onSave}:{item:Item;instruments:string[];materials:ExistingMaterial[];onClose:()=>void;onSave:(item:Item)=>void}){
+ const t=useTranslations('TeachingConcept')
+ const [draft,setDraft]=useState(item)
+ const set=(change:Partial<Item>)=>setDraft(p=>({...p,...change}))
+ const invalid=Boolean(draft.startDate&&draft.completionDate&&draft.startDate>draft.completionDate)
+ const future=Boolean((draft.startDate&&draft.startDate>today())||(draft.completionDate&&draft.completionDate>today()))
+ const submit=()=>{if(draft.title.trim()&&!invalid&&!future)onSave({...draft,title:draft.title.trim()})}
+ return <Dialog open onOpenChange={v=>{if(!v)onClose()}} size="lg"><DialogHeader title={t(item.title?'repEdit':'repAdd')}/><DialogContent className="space-y-3">
+  <label className="block text-sm">{t('repTitle')}<input className={control} maxLength={200} value={draft.title} onChange={e=>set({title:e.target.value})}/></label>
+  <label className="block text-sm">{t('repComposer')}<input className={control} maxLength={200} value={draft.composer??''} onChange={e=>set({composer:e.target.value})}/></label>
+  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3"><label className="block min-w-0 text-sm">{t('instrument')}<select className={control} value={draft.instrument??''} onChange={e=>set({instrument:e.target.value})}><option value="">{t('repNoInstrument')}</option>{[...new Set([...instruments,...(draft.instrument?[draft.instrument]:[])])].map(i=><option key={i}>{i}</option>)}</select></label><label className="block min-w-0 text-sm">{t('status')}<select className={control} value={draft.status} onChange={e=>set({status:e.target.value as ItemStatus})}>{repertoireStatuses.map(s=><option key={s} value={s}>{t(s)}</option>)}</select></label></div>
+  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3"><label className="block min-w-0 text-sm">{t('repStartDate')}<input type="date" max={today()} className={control} value={draft.startDate??''} onChange={e=>set({startDate:e.target.value||undefined})}/></label><label className="block min-w-0 text-sm">{t('repCompletedDate')}<input type="date" max={today()} className={control} value={draft.completionDate??''} onChange={e=>set({completionDate:e.target.value||undefined})}/></label></div>
+  <p className="text-xs text-muted-foreground">{t('repDateHint')}</p>{(invalid||future)&&<p role="alert" className="text-sm text-error">{t(invalid?'repDateError':'repFutureError')}</p>}
+  {materials.length>0&&<details className="border border-border rounded-design-control p-2"><summary className="cursor-pointer text-sm font-medium">{t('repLinkMaterials')} ({draft.materialIds?.length??0})</summary><div className="max-h-40 overflow-y-auto space-y-1 pt-2">{materials.map(m=><label key={m.id} className="flex gap-2 min-h-8 items-center text-sm"><input type="checkbox" checked={draft.materialIds?.includes(m.id)??false} onChange={e=>set({materialIds:e.target.checked?[...(draft.materialIds??[]),m.id]:(draft.materialIds??[]).filter(id=>id!==m.id)})}/>{m.title}</label>)}</div></details>}
+  <label className="block text-sm">{t('repNotes')}<textarea className={control} rows={3} maxLength={16000} value={draft.note} onChange={e=>set({note:e.target.value})}/></label>
+ </DialogContent><DialogFooter><Button type="button" variant="outline" onClick={onClose}>{t('cancel')}</Button><Button type="button" disabled={!draft.title.trim()||invalid||future} onClick={submit}>{t('save')}</Button></DialogFooter></Dialog>
+}
+
+function PieceDetail({item,history,profile,uid,eventContext,setState,onEdit}:{item:Item;history:Entry[];profile:PupilProfile;uid:()=>string;eventContext:()=>Context;setState:Update;onEdit:()=>void}){
+ const t=useTranslations('TeachingConcept'),locale=useLocale()
+ const parts=item.parts??[],rows=flattenParts(parts)
+ const [selectedPart,setSelectedPart]=useState<string|null>(null),[partEditor,setPartEditor]=useState<PiecePart|null>(null),[showPlay,setShowPlay]=useState(false)
+ const chosen=parts.find(p=>p.id===selectedPart)
+ const dates=pieceDates(item,history)
+ const plays=history.filter(e=>e.kind==='play')
+ const [playFilter,setPlayFilter]=useState<'all'|'whole'|'parts'|'selected'>('all')
+ const shownPlays=plays.filter(e=>playFilter==='all'||(playFilter==='whole'&&!e.partIds?.length)||(playFilter==='parts'&&Boolean(e.partIds?.length))||(playFilter==='selected'&&selectedPart&&e.partIds?.includes(selectedPart)))
+ const dateLabel=(value?:string|null)=>value?new Intl.DateTimeFormat(locale,{day:'2-digit',month:'2-digit',year:'numeric'}).format(parseISO(value)):t('repUnknown')
+ const lastPart=(id:string)=>history.find(e=>e.kind==='play'&&e.partIds?.includes(id))??null
+ const material=[...new Map([...(profile.board.find(b=>b.id===item.legacyId)?.materials??[]),...profile.materials.filter(m=>item.materialIds?.includes(m.id))].map(m=>[m.id,m] as const)).values()]
+ function changeParts(update:(parts:PiecePart[])=>PiecePart[],event?:Entry){setState(old=>({...old,items:old.items.map(p=>p.id===item.id?{...p,parts:update(p.parts??[])}:p),events:event?[event,...old.events]:old.events}))}
+ function partEvent(part:PiecePart):Entry{return {id:uid(),...eventContext(),kind:'part',topics:[],domains:['repertoire'],title:(item.title+' · '+part.title).slice(0,300),itemId:item.id,partIds:[part.id],status:part.status}}
+ function setPartStatus(part:PiecePart,status:Status){if(part.status===status)return;const next={...part,status};changeParts(a=>a.map(p=>p.id===part.id?next:p),partEvent(next))}
+ function savePart(part:PiecePart){
+  const old=parts.find(p=>p.id===part.id)
+  changeParts(a=>old?a.map(p=>p.id===part.id?part:p):[...a,part],!old||old.status!==part.status?partEvent(part):undefined)
+  setSelectedPart(part.id);setPartEditor(null)
+ }
+ function move(part:PiecePart,delta:number){changeParts(a=>{const siblings=a.filter(p=>p.parentId===part.parentId),index=siblings.findIndex(p=>p.id===part.id),other=siblings[index+delta];if(!other)return a;const next=[...a],i=next.findIndex(p=>p.id===part.id),j=next.findIndex(p=>p.id===other.id);[next[i],next[j]]=[next[j],next[i]];return next})}
+ function record(rating:number,partIds:string[],date:string,note:string){
+  const ctx=eventContext()
+  const scope=partIds.map(id=>parts.find(p=>p.id===id)?.title).filter(Boolean).join(', ')
+  const e:Entry={id:uid(),date,...(ctx.date===date&&ctx.lessonId?{lessonId:ctx.lessonId}:{}),kind:'play',topics:[],domains:['repertoire'],itemId:item.id,partIds,title:(item.title+(scope?' · '+scope:'')).slice(0,300),rating,...(note.trim()?{note:note.trim()}:{})}
+  setState(old=>({...old,events:[e,...old.events]}));setShowPlay(false)
+ }
+ const scopeLabel=(e:Entry)=>e.partIds?.length?e.partIds.map(id=>parts.find(p=>p.id===id)?.title??id).join(', '):t('repWhole')
+ const days=dates.start?Math.max(0,differenceInCalendarDays(new Date(),parseISO(dates.start))):null
+ return <>
+  <WorkspacePanel className="p-3 space-y-3"><div className="flex flex-wrap items-center gap-2"><div className="flex-1 min-w-0"><p className="text-sm text-muted-foreground">{[item.composer,item.instrument,t(item.status)].filter(Boolean).join(' · ')}</p></div><Button type="button" variant="outline" onClick={onEdit}><Pencil size={16}/>{t('repEdit')}</Button><Button type="button" onClick={()=>setShowPlay(true)}>{t('repPlay')}</Button></div>
+   <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 border-y border-border py-3">{[[t('repStartDate'),dateLabel(dates.start)],[t('repCompletedDate'),dateLabel(dates.completed)],[t('repLast'),dateLabel(dates.last?.date)],[t('repLastWhole'),dateLabel(dates.whole?.date)],[t('repDuration'),days===null?t('repUnknown'):days<14?t('pieceDays',{count:days}):t('pieceWeeks',{count:Math.floor(days/7)})]].map(([label,value])=><div key={label} className="min-w-0"><p className="text-xs text-muted-foreground">{label}</p><strong className="text-sm tabular-nums">{value}</strong></div>)}</div>
+   <div className="flex flex-wrap items-center gap-3 text-sm">{material.length?material.map(m=><Link className="inline-flex items-center gap-1.5 underline text-primary-text" key={m.id} href={'/dashboard/resources?resource='+encodeURIComponent(m.id)} target="_blank" rel="noopener noreferrer">{/\.(mp3|wav|m4a|ogg|flac)$/i.test(m.title)?<Headphones size={16}/>:<FileText size={16}/>} {m.title}</Link>):<span className="text-muted-foreground">{t('repNoMedia')}</span>}{item.legacyId&&<Link className="text-primary-text underline" href={'/dashboard/goals?student='+profile.id+'&entry='+item.legacyId} target="_blank" rel="noopener noreferrer">{t('repLegacyOriginal')}</Link>}{item.note&&<details className="w-full"><summary className="cursor-pointer font-medium">{t('repNotes')}</summary><p className="whitespace-pre-wrap pt-2">{item.note}</p></details>}</div>
+  </WorkspacePanel>
+  <WorkspacePanel className="overflow-hidden"><Header title={t('repParts')} count={parts.length} actions={<Button type="button" size="icon" variant="ghost" aria-label={t('repPartAdd')} onClick={()=>setPartEditor({id:uid(),title:'',kind:'section',bars:'',status:'open',note:''})}><Plus size={18}/></Button>}/>
+   {parts.length?<><div className="p-3 overflow-x-auto overscroll-x-contain"><div className="flex flex-nowrap gap-1 min-w-full w-max">{parts.filter(p=>!p.parentId).map(p=><button type="button" key={p.id} onClick={()=>setSelectedPart(p.id)} className={'flex-1 min-w-[5rem] p-1 rounded-design-control border '+(selectedPart===p.id?'border-primary':'border-transparent')} aria-pressed={selectedPart===p.id}><span className={'block w-full h-3 rounded-full '+statusClass[p.status]}/><span className="block text-xs whitespace-nowrap pt-1">{p.title}</span></button>)}</div></div>
+   <div className="max-h-[22rem] overflow-y-auto overscroll-contain divide-y divide-border border-t border-border">{rows.map(({part,depth})=><button type="button" key={part.id} aria-pressed={selectedPart===part.id} className={'w-full flex items-center gap-2 px-3 py-2 min-h-12 text-left '+(selectedPart===part.id?'bg-muted':'')} onClick={()=>setSelectedPart(part.id)}><span aria-hidden style={{width:Math.min(depth,8)*14}} className="shrink-0"/><Dot status={part.status}/><span className="min-w-0 flex-1"><span className="block text-sm font-bold break-words">{part.title}</span>{(part.bars||part.kind==='movement')&&<span className="block text-xs text-muted-foreground">{[part.kind==='movement'?t('repMovement'):'',part.bars].filter(Boolean).join(' · ')}</span>}</span><span className="text-right shrink-0"><span className={'block text-xs '+stageText[part.status]}>{t(stageLabels[part.status])}</span><span className="block text-xs text-muted-foreground">{dateLabel(lastPart(part.id)?.date)}</span></span><ChevronRight size={14} className="shrink-0"/></button>)}</div></>:<p className="p-3 text-sm text-muted-foreground">{t('repNoParts')}</p>}
+  </WorkspacePanel>
+  {chosen&&<WorkspacePanel className="overflow-hidden"><Header title={chosen.title} actions={<><Button type="button" size="icon" variant="ghost" aria-label={t('repUp')} disabled={parts.filter(p=>p.parentId===chosen.parentId)[0]?.id===chosen.id} onClick={()=>move(chosen,-1)}><ArrowUp size={16}/></Button><Button type="button" size="icon" variant="ghost" aria-label={t('repDown')} disabled={parts.filter(p=>p.parentId===chosen.parentId).at(-1)?.id===chosen.id} onClick={()=>move(chosen,1)}><ArrowDown size={16}/></Button><Button type="button" size="icon" variant="ghost" aria-label={t('repPartEdit')} onClick={()=>setPartEditor(chosen)}><Pencil size={16}/></Button><Button type="button" size="sm" variant="outline" onClick={()=>setPartEditor({id:uid(),parentId:chosen.id,title:'',kind:'section',bars:'',status:'open',note:''})}><Plus size={14}/>{t('repPartAdd')}</Button></>}/>
+   <div className="p-3 space-y-2"><p className="text-sm text-muted-foreground">{chosen.bars}</p><p className="text-sm">{t('repSectionStatus')}</p><div className="overflow-x-auto"><FilterGroup role="group" aria-label={t('repSectionStatus')} className="w-max min-w-0">{statuses.map(status=><button type="button" className={filterClass+' inline-flex items-center gap-1.5 whitespace-nowrap'} key={status} aria-pressed={chosen.status===status} onClick={()=>setPartStatus(chosen,status)}><Dot status={status}/>{t(stageLabels[status])}</button>)}</FilterGroup></div>{chosen.note&&<p className="text-sm whitespace-pre-wrap">{chosen.note}</p>}<Quality rating={lastPart(chosen.id)?.rating} t={t}/><p className="text-xs text-muted-foreground">{t('repLast')}: {dateLabel(lastPart(chosen.id)?.date)}</p><div className="flex flex-wrap gap-2"><Button type="button" size="sm" variant="outline" onClick={()=>setShowPlay(true)}>{t('repPlay')}</Button><Button type="button" size="sm" variant="outline" onClick={()=>{setPlayFilter('selected');document.getElementById('repertoire-play-history')?.scrollIntoView({block:'start'})}}>{t('repPartHistory')}</Button></div></div>
+  </WorkspacePanel>}
+  <WorkspacePanel id="repertoire-play-history" className="overflow-hidden"><Header title={t('repPlayed')} count={plays.length} actions={<Button type="button" size="sm" variant="outline" onClick={()=>setShowPlay(true)}>{t('repPlay')}</Button>}/>
+   <div className="p-3 space-y-2"><div className="overflow-x-auto"><FilterGroup role="group" aria-label={t('repScope')} className="w-max">{(['all','whole','parts','selected'] as const).filter(f=>f!=='selected'||chosen).map(f=><button type="button" key={f} className={filterClass} aria-pressed={playFilter===f} onClick={()=>setPlayFilter(f)}>{f==='selected'?chosen?.title:t(f==='whole'?'repWhole':f==='parts'?'repSelected':'all')}</button>)}</FilterGroup></div>{shownPlays.length?<><p className="text-xs text-muted-foreground">{t('repHistoryGraph')} · {t('repWholeHint')}</p><div className="flex items-end gap-2 overflow-x-auto max-w-full" aria-label={t('repHistoryGraph')}>{[...shownPlays.slice(0,16)].reverse().map(e=><div className="flex flex-col items-center shrink-0 min-w-[3rem]" key={e.id}><div className="h-16 flex items-end"><span className={'w-6 rounded-t text-center text-xs '+ratingClasses[e.rating??0]} style={{height:(e.rating??0)*16}}>{e.rating}</span></div><span className="text-[10px] text-muted-foreground">{format(parseISO(e.date),'dd.MM.')}</span><span className="text-[10px] text-muted-foreground max-w-[8rem] text-center break-words">{scopeLabel(e)}</span></div>)}</div></>:<p className="text-sm text-muted-foreground">{t('repNoRating')}</p>}</div>
+   {shownPlays.length>0&&<div className="overflow-x-auto max-w-full max-h-[20rem] overflow-y-auto overscroll-contain"><WorkspaceTable className="min-w-[28rem]"><thead><tr>{['repDate','repScope','repQuality'].map(k=><th key={k} className={th}>{t(k)}</th>)}</tr></thead><tbody>{shownPlays.map(e=><tr key={e.id}><td className={cell+' whitespace-nowrap'}>{dateLabel(e.date)}</td><td className={cell}>{scopeLabel(e)}{e.note&&<p className="text-xs text-muted-foreground whitespace-pre-wrap">{e.note}</p>}</td><td className={cell}><Quality rating={e.rating} t={t}/></td></tr>)}</tbody></WorkspaceTable></div>}
+  </WorkspacePanel>
+  {history.some(e=>e.kind==='item'||e.kind==='part')&&<WorkspacePanel className="overflow-hidden"><Header title={t('repStatusHistory')}/><div className="max-h-40 overflow-y-auto divide-y divide-border">{history.filter(e=>e.kind==='item'||e.kind==='part').map(e=><div key={e.id} className="flex flex-wrap items-center gap-2 px-3 py-2 text-sm"><span className="text-muted-foreground">{dateLabel(e.date)}</span><span className="flex-1 min-w-0 break-words">{e.title}</span><span className="text-xs">{e.status?t(stageLabels[e.status]):e.itemStatus?t(e.itemStatus):''}</span></div>)}</div></WorkspacePanel>}
+  {partEditor&&<PartEditor key={partEditor.id} draft={partEditor} parts={parts} onClose={()=>setPartEditor(null)} onSave={savePart}/>}
+  {showPlay&&<PlayEditor item={item} parts={parts} selectedPart={selectedPart} date={eventContext().date} onClose={()=>setShowPlay(false)} onSave={record}/>}
+ </>
+}
+
+function PartEditor({draft,parts,onClose,onSave}:{draft:PiecePart;parts:PiecePart[];onClose:()=>void;onSave:(part:PiecePart)=>void}){
+ const t=useTranslations('TeachingConcept'),existing=parts.some(p=>p.id===draft.id)
+ const [part,setPart]=useState(draft),[mode,setMode]=useState<'preset'|'own'>(existing?'own':'preset')
+ const update=(v:Partial<PiecePart>)=>setPart(p=>({...p,...v}))
+ const descendants=new Set<string>([part.id])
+ for(let i=0;i<parts.length;i++)for(const p of parts)if(p.parentId&&descendants.has(p.parentId))descendants.add(p.id)
+ const parentOptions=flattenParts(parts).filter(x=>!descendants.has(x.part.id))
+ return <Dialog open onOpenChange={v=>{if(!v)onClose()}} size="lg"><DialogHeader title={t(existing?'repPartEdit':'repPartAdd')}/><DialogContent className="space-y-3">
+  {!existing&&<><FilterGroup role="group" aria-label={t('repPartAdd')} className="flex-wrap">{(['preset','own'] as const).map(m=><button type="button" key={m} className={filterClass} aria-pressed={mode===m} onClick={()=>setMode(m)}>{t(m==='preset'?'repPreset':'repOwn')}</button>)}</FilterGroup>{mode==='preset'&&<div className="flex flex-wrap gap-1.5">{presetKeys.map(k=><Button type="button" size="sm" variant="outline" key={k} onClick={()=>update({title:t('repPreset'+k),kind:k==='Movement'?'movement':'section'})}>{t('repPreset'+k)}</Button>)}</div>}</>}
+  <label className="block text-sm">{t('repCustomTitle')}<input className={control} maxLength={200} value={part.title} onChange={e=>update({title:e.target.value})}/></label>
+  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3"><label className="block min-w-0 text-sm">{t('repFormType')}<select className={control} value={part.kind} onChange={e=>update({kind:e.target.value as PiecePart['kind']})}><option value="section">{t('repPart')}</option><option value="movement">{t('repMovement')}</option></select></label><label className="block min-w-0 text-sm">{t('repParent')}<select className={control} value={part.parentId??''} onChange={e=>update({parentId:e.target.value||undefined})}><option value="">{t('repRoot')}</option>{parentOptions.map(({part:p,depth})=><option key={p.id} value={p.id}>{'– '.repeat(depth)+p.title}</option>)}</select></label></div>
+  <label className="block text-sm">{t('repBars')}<input className={control} maxLength={100} value={part.bars} onChange={e=>update({bars:e.target.value})}/></label>
+  <label className="block text-sm">{t('repPartStatus')}<select className={control} value={part.status} onChange={e=>update({status:e.target.value as Status})}>{statuses.map(s=><option key={s} value={s}>{t(stageLabels[s])}</option>)}</select></label>
+  <label className="block text-sm">{t('notes')}<textarea className={control} rows={2} maxLength={16000} value={part.note} onChange={e=>update({note:e.target.value})}/></label>
+ </DialogContent><DialogFooter><Button type="button" variant="outline" onClick={onClose}>{t('cancel')}</Button><Button type="button" disabled={!part.title.trim()||(!existing&&parts.length>=200)} onClick={()=>onSave({...part,title:part.title.trim()})}>{t('save')}</Button></DialogFooter></Dialog>
+}
+
+function PlayEditor({item,parts,selectedPart,date,onClose,onSave}:{item:Item;parts:PiecePart[];selectedPart:string|null;date:string;onClose:()=>void;onSave:(rating:number,partIds:string[],date:string,note:string)=>void}){
+ const t=useTranslations('TeachingConcept')
+ const [scope,setScope]=useState<'all'|'parts'>(selectedPart?'parts':'all'),[ids,setIds]=useState<string[]>(selectedPart?[selectedPart]:[]),[rating,setRating]=useState<number|null>(null),[day,setDay]=useState(date),[note,setNote]=useState('')
+ return <Dialog open onOpenChange={v=>{if(!v)onClose()}} size="lg"><DialogHeader title={item.title+' – '+t('repPlay')}/><DialogContent className="space-y-3">
+  <label className="block text-sm max-w-[14rem]">{t('repDate')}<input className={control} type="date" max={today()} value={day} onChange={e=>setDay(e.target.value)}/></label>
+  <FilterGroup role="group" aria-label={t('repScope')}>{(['all','parts'] as const).map(m=><button type="button" key={m} className={filterClass} aria-pressed={scope===m} disabled={m==='parts'&&!parts.length} onClick={()=>setScope(m)}>{t(m==='all'?'repWhole':'repSelected')}</button>)}</FilterGroup>
+  {scope==='parts'&&<div className="max-h-40 overflow-y-auto border border-border rounded-design-control p-2 space-y-1">{flattenParts(parts).map(({part,depth})=><label key={part.id} className="flex gap-2 items-center min-h-8 text-sm" style={{paddingLeft:Math.min(depth,8)*14}}><input type="checkbox" checked={ids.includes(part.id)} onChange={e=>setIds(a=>e.target.checked?[...a,part.id]:a.filter(i=>i!==part.id))}/>{part.title}</label>)}</div>}
+  <p className="text-sm font-bold">{t('repQuality')}</p><div className="grid grid-cols-2 sm:grid-cols-4 gap-2">{[1,2,3,4].map(n=><button type="button" key={n} aria-pressed={rating===n} onClick={()=>setRating(n)} className={'min-h-16 rounded-design-control border p-2 '+ratingClasses[n]+' '+(rating===n?'border-primary ring-1 ring-primary':'border-border')}><strong className="block text-lg">{n}</strong><span className="text-xs">{t('r'+n)}</span></button>)}</div>
+  <label className="block text-sm">{t('note')}<textarea className={control} rows={2} maxLength={16000} value={note} onChange={e=>setNote(e.target.value)}/></label>
+ </DialogContent><DialogFooter><Button type="button" variant="outline" onClick={onClose}>{t('cancel')}</Button><Button type="button" disabled={rating===null||!day||day>today()||(scope==='parts'&&!ids.length)} onClick={()=>{if(rating!==null)onSave(rating,scope==='parts'?ids:[],day,note)}}>{t('repPlay')}</Button></DialogFooter></Dialog>
+}

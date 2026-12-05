@@ -28,5 +28,5 @@ test('example mode uses its own endpoint and does not create shared blocks',()=>
  assert.match(page,/if\(demo\)\{const block=\{\.\.\.payload,id:uid\(\)\};setState/)
  assert.match(page,/api\.delete\(url,\{data:\{generation,revision\}\}\)/)
  assert.match(page,/demo\?'demo:':''/)
- assert.match(page,/!demo&&view==='repertoire'/)
+ assert.match(page,/view==='repertoire'&&<RepertoireWorkspace/)
 })

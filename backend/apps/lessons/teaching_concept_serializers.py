@@ -7,7 +7,7 @@ from rest_framework import serializers
 
 DOMAINS = ("repertoire", "reading", "rhythm", "harmony", "technique", "ear", "improvisation", "composition", "projects")
 STATUSES = ("open", "introduced", "working", "secure", "difficulty")
-ITEM_STATUSES = ("planned", "working", "paused", "done", "abandoned")
+ITEM_STATUSES = ("planned", "begun", "working", "paused", "done", "abandoned")
 STATE_FIELDS = ("topics", "blocks", "statuses", "events", "items", "plan", "drawings")
 STARTER = {
     "repertoire": "pieces review performance",
@@ -62,7 +62,7 @@ class StoredBlockSerializer(BlockSerializer):
 class EventSerializer(serializers.Serializer):
     id = ident()
     date = serializers.DateField()
-    kind = serializers.ChoiceField(choices=("attempt", "status", "item"))
+    kind = serializers.ChoiceField(choices=("attempt", "status", "item", "play", "part"))
     topics = serializers.ListField(child=ident(), max_length=30)
     domains = serializers.ListField(child=serializers.ChoiceField(choices=DOMAINS), min_length=1, max_length=len(DOMAINS))
     blockId = ident(required=False)
@@ -72,6 +72,7 @@ class EventSerializer(serializers.Serializer):
     itemStatus = serializers.ChoiceField(choices=ITEM_STATUSES, required=False)
     note = serializers.CharField(max_length=16000, required=False, allow_blank=True)
     itemId = ident(required=False)
+    partIds = serializers.ListField(child=ident(), max_length=200, required=False)
     lessonId = serializers.CharField(max_length=36, required=False)
 
     def validate(self, value):
@@ -82,7 +83,26 @@ class EventSerializer(serializers.Serializer):
             raise serializers.ValidationError("invalid_status")
         if kind == "item" and not ("itemStatus" in value and value.get("title")):
             raise serializers.ValidationError("invalid_item")
+        if kind in ("play", "part"):
+            if not value.get("itemId") or not value.get("title") or value["domains"] != ["repertoire"] or value["topics"]:
+                raise serializers.ValidationError("invalid_piece_event")
+            if kind == "part" and ("status" not in value or len(value.get("partIds", [])) != 1):
+                raise serializers.ValidationError("invalid_part_event")
+            if kind == "play" and "rating" not in value:
+                raise serializers.ValidationError("invalid_play_rating")
+            if len(set(value.get("partIds", []))) != len(value.get("partIds", [])):
+                raise serializers.ValidationError("duplicate_part")
         return value
+
+
+class PiecePartSerializer(serializers.Serializer):
+    id = ident()
+    parentId = ident(required=False)
+    title = serializers.CharField(max_length=200)
+    kind = serializers.ChoiceField(choices=("section", "movement"))
+    bars = serializers.CharField(max_length=100, allow_blank=True)
+    status = serializers.ChoiceField(choices=STATUSES)
+    note = serializers.CharField(max_length=16000, allow_blank=True)
 
 
 class ItemSerializer(serializers.Serializer):
@@ -92,6 +112,34 @@ class ItemSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=ITEM_STATUSES)
     note = serializers.CharField(max_length=16000, allow_blank=True)
     instrument = serializers.CharField(max_length=100, required=False, allow_blank=True)
+    composer = serializers.CharField(max_length=200, required=False, allow_blank=True)
+    startDate = serializers.DateField(required=False)
+    completionDate = serializers.DateField(required=False)
+    legacyId = serializers.UUIDField(required=False)
+    parts = PiecePartSerializer(many=True, max_length=200, required=False)
+    materialIds = serializers.ListField(child=serializers.UUIDField(), max_length=100, required=False)
+
+    def validate(self, value):
+        if value["domain"] != "repertoire":
+            if value["status"] == "begun" or any(k in value for k in ("composer", "startDate", "completionDate", "legacyId", "parts", "materialIds")):
+                raise serializers.ValidationError("piece_fields_on_non_piece")
+        if value.get("startDate") and value.get("completionDate") and value["startDate"] > value["completionDate"]:
+            raise serializers.ValidationError("invalid_piece_dates")
+        if len(set(value.get("materialIds", []))) != len(value.get("materialIds", [])):
+            raise serializers.ValidationError("duplicate_material")
+        parts = value.get("parts", [])
+        by_id = {p["id"]: p for p in parts}
+        if len(by_id) != len(parts):
+            raise serializers.ValidationError("duplicate_part")
+        for part in parts:
+            seen = {part["id"]}
+            parent = part.get("parentId")
+            while parent:
+                if parent not in by_id or parent in seen:
+                    raise serializers.ValidationError("invalid_part_parent")
+                seen.add(parent)
+                parent = by_id[parent].get("parentId")
+        return value
 
 
 class PlanSerializer(serializers.Serializer):
@@ -173,8 +221,17 @@ class StateSerializer(serializers.Serializer):
             domain_of(key)
         for row in value["events"] + value["plan"] + value["blocks"]:
             domains = {domain_of(k) for k in row["topics"]}
-            if "domains" in row and row["kind"] != "item" and domains != set(row["domains"]):
+            if "domains" in row and row["kind"] not in ("item", "play", "part") and domains != set(row["domains"]):
                 raise serializers.ValidationError("invalid_event_domains")
+        pieces = {i["id"]: i for i in value["items"] if i["domain"] == "repertoire"}
+        legacy = [i["legacyId"] for i in pieces.values() if "legacyId" in i]
+        if len(legacy) != len(set(legacy)):
+            raise serializers.ValidationError("duplicate_legacy_piece")
+        for event in value["events"]:
+            if event["kind"] in ("play", "part"):
+                piece = pieces.get(event["itemId"])
+                if not piece or not set(event.get("partIds", [])).issubset({p["id"] for p in piece.get("parts", [])}):
+                    raise serializers.ValidationError("invalid_piece_reference")
         if len(value["drawings"]) > 1000:
             raise serializers.ValidationError("too_many_drawings")
         for key in value["drawings"]:
