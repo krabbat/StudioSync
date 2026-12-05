@@ -186,10 +186,10 @@ export default function AddStudentPage() {
     const family = families.find(f=>f.id===familyId)
     const person = family?.contacts?.[Number(personIndex)]
     const personNames = (p:NonNullable<typeof person>) => ({first_name:p.first_name??(p.name.includes(' ')?p.name.split(' ')[0]:''),last_name:p.last_name??(p.name.includes(' ')?p.name.substring(p.name.indexOf(' ')+1):p.name)})
-    const inputClass = 'w-full px-3 py-2 border border-input rounded-design-control focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition'
+    const inputClass = 'w-full px-3 py-2 border border-input bg-card text-card-foreground rounded-design-control focus:ring-2 focus:ring-ring focus:border-transparent outline-none transition'
 
     return (
-        <div className="min-h-screen bg-muted p-6">
+        <div className="min-h-screen p-6">
             <div className="max-w-3xl mx-auto">
                 {/* Header */}
                 <div className="mb-6">
@@ -208,212 +208,221 @@ export default function AddStudentPage() {
                 {mode !== 'student' && currentUser?.role === 'admin' ? <StudentProspects key={mode} initial={mode}/> : <div className="bg-card rounded-design-control shadow-design border border-border p-8">
                     <form method="post" onSubmit={handleSubmit} className="space-y-8">
 
-                        {/* ── Personal Information ── */}
-                        <section>
-                            <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-                                <User className="w-5 h-5 text-primary-text" />
-                                {tr('theBasics')}
-                            </h2>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                <div>
-                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">
-                                        {tr('firstName')} <span className="text-error">*</span>
-                                    </label>
-                                    <input type="text" name="first_name" required value={formData.first_name} onChange={handleChange} className={inputClass} placeholder={tr('john')} />
+                        <div className="rounded-design-control border border-border bg-muted p-6 space-y-8">
+                            {/* ── Optional profile photo ── */}
+                            <section>
+                                <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+                                    <Camera className="w-5 h-5 text-primary-text" />
+                                    {tr('profilePhoto')}
+                                </h2>
+                                <div className="flex flex-wrap items-center gap-4">
+                                    <div className="h-20 w-20 overflow-hidden rounded-full border border-border bg-muted flex items-center justify-center">
+                                        {avatarPreview ? (
+                                            <img src={avatarPreview} alt={tr('photoPreview')} className="w-full h-full object-cover" />
+                                        ) : (
+                                            <User className="w-8 h-8 text-muted-foreground" />
+                                        )}
+                                    </div>
+                                    <div className="flex flex-wrap items-center gap-3">
+                                        <label htmlFor="student-avatar" className="inline-flex cursor-pointer items-center gap-2 rounded-design-control border border-input px-4 py-2.5 text-sm font-medium text-secondary-foreground hover:bg-accent">
+                                            <Camera className="w-4 h-4" /> {tr('choosePhoto')}
+                                        </label>
+                                        <input id="student-avatar" type="file" accept="image/png,image/jpeg,image/webp" onChange={handlePhotoSelection} className="hidden" />
+                                        {avatar && (
+                                            <button type="button" onClick={() => { setAvatar(null); setAvatarPreview(null) }} className="inline-flex items-center gap-1 text-sm text-error hover:underline">
+                                                <X className="w-4 h-4" /> {tr('removePhoto')}
+                                            </button>
+                                        )}
+                                        <p className="w-full text-xs text-muted-foreground">{tr('photoInfo')}</p>
+                                    </div>
                                 </div>
-                                <div>
-                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">
-                                        {tr('lastName')} <span className="text-error">*</span>
-                                    </label>
-                                    <input type="text" name="last_name" required value={formData.last_name} onChange={handleChange} className={inputClass} placeholder={tr('doe')} />
-                                </div>
-                            </div>
-                        </section>
+                            </section>
 
-                        {/* ── Optional profile photo ── */}
-                        <section>
-                            <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-                                <Camera className="w-5 h-5 text-primary-text" />
-                                {tr('profilePhoto')}
-                            </h2>
-                            <div className="flex flex-wrap items-center gap-4">
-                                <div className="h-20 w-20 overflow-hidden rounded-full border border-border bg-muted flex items-center justify-center">
-                                    {avatarPreview ? (
-                                        <img src={avatarPreview} alt={tr('photoPreview')} className="w-full h-full object-cover" />
-                                    ) : (
-                                        <User className="w-8 h-8 text-muted-foreground" />
-                                    )}
-                                </div>
-                                <div className="flex flex-wrap items-center gap-3">
-                                    <label htmlFor="student-avatar" className="inline-flex cursor-pointer items-center gap-2 rounded-design-control border border-input px-4 py-2.5 text-sm font-medium text-secondary-foreground hover:bg-accent">
-                                        <Camera className="w-4 h-4" /> {tr('choosePhoto')}
-                                    </label>
-                                    <input id="student-avatar" type="file" accept="image/png,image/jpeg,image/webp" onChange={handlePhotoSelection} className="hidden" />
-                                    {avatar && (
-                                        <button type="button" onClick={() => { setAvatar(null); setAvatarPreview(null) }} className="inline-flex items-center gap-1 text-sm text-error hover:underline">
-                                            <X className="w-4 h-4" /> {tr('removePhoto')}
-                                        </button>
-                                    )}
-                                    <p className="w-full text-xs text-muted-foreground">{tr('photoInfo')}</p>
-                                </div>
-                            </div>
-                        </section>
-
-                        {/* ── Contact & Login ── */}
-                        <section>
-                            <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-                                <Mail className="w-5 h-5 text-primary-text" />
-                                {tr('contactDetails')}
-                            </h2>
-                            <div className="space-y-4">
-                                <div>
-                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">
-                                        Kontakt-E-Mail
-                                    </label>
-                                    <input type="text" inputMode="email" autoComplete="email" name="email" pattern={INTERNATIONAL_EMAIL_PATTERN} title={common('internationalEmailHint')} value={formData.email} onChange={handleChange} className={inputClass} placeholder={tr('exampleEmail')} />
-                                    <p className="text-xs text-muted-foreground mt-1">{tr('minorEmailHint')}</p>
-                                </div>
+                            {/* ── Personal Information ── */}
+                            <section>
+                                <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+                                    <User className="w-5 h-5 text-primary-text" />
+                                    {tr('theBasics')}
+                                </h2>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                     <div>
                                         <label className="block text-sm font-medium text-secondary-foreground mb-1">
-                                            {tr('studentPhoneNumber')}
+                                            {tr('firstName')} <span className="text-error">*</span>
                                         </label>
-                                        <input type="tel" name="phone" value={formData.phone} onChange={handleChange} className={inputClass} placeholder={tr('examplePhone')} />
-                                        <p className="text-xs text-muted-foreground mt-1">{tr('directLineForTheStudent')}</p>
+                                        <input type="text" name="first_name" required value={formData.first_name} onChange={handleChange} className={inputClass} placeholder={tr('john')} />
                                     </div>
                                     <div>
                                         <label className="block text-sm font-medium text-secondary-foreground mb-1">
-                                            {tr('birthDate')}
+                                            {tr('lastName')} <span className="text-error">*</span>
                                         </label>
-                                        <input type="date" name="birth_date" value={formData.birth_date} onChange={handleChange} className={inputClass} />
-                                        {age !== null && (
-                                            <p className="text-xs mt-1 font-medium" style={{ color: isMinor ? 'hsl(var(--warning))' : 'hsl(var(--success))' }}>
-                                                {isMinor ? tr('minorAge', {age}) : tr('adultAge', {age})}
-                                            </p>
-                                        )}
+                                        <input type="text" name="last_name" required value={formData.last_name} onChange={handleChange} className={inputClass} placeholder={tr('doe')} />
                                     </div>
                                 </div>
-                            </div>
-                        </section>
+                            </section>
+                        </div>
 
-                        {/* ── Student login ── */}
-                        <section className="space-y-4">
-                            <h2 className="text-lg font-semibold text-foreground">{tr('studentLogin')}</h2>
-                            <select className={inputClass} value={accessMode} onChange={e=>setAccessMode(e.target.value as 'none'|'own')}><option value="none">{tr('noPersonalLogin')}</option><option value="own">{tr('personalLogin')}</option></select>
-                            {accessMode==='own' && <><label className="block text-sm">{tr('alternateLoginEmail')}<input type="text" inputMode="email" className={inputClass} value={loginEmail} onChange={e=>setLoginEmail(e.target.value)}/></label>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div className="rounded-design-control border border-border bg-muted p-6 space-y-8">
+                            {/* ── Home teaching address ── */}
+                            <section className="space-y-4">
+                                <h2 className="text-lg font-semibold text-foreground">{tr('teachingAddress')}</h2>
                                 <div>
-                                    <label htmlFor="new-student-password" className="block text-sm font-medium text-secondary-foreground mb-1">{tr('newPassword')}</label>
-                                    <input id="new-student-password" type="password" autoComplete="new-password"
-                                        required value={password} onChange={e => setPassword(e.target.value)}
-                                        className={inputClass} />
+                                    <label htmlFor="student-street" className="block text-sm font-medium text-secondary-foreground mb-1">{tr('streetAddress')}</label>
+                                    <input id="student-street" type="text" name="address_line1" value={formData.address_line1} onChange={handleChange} className={inputClass} autoComplete="street-address" />
                                 </div>
-                                <div>
-                                    <label htmlFor="new-student-confirm-password" className="block text-sm font-medium text-secondary-foreground mb-1">{tr('confirmPassword')}</label>
-                                    <input id="new-student-confirm-password" type="password" autoComplete="new-password"
-                                        required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}
-                                        className={inputClass} />
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label htmlFor="student-postal" className="block text-sm font-medium text-secondary-foreground mb-1">{tr('postalCode')}</label>
+                                        <input id="student-postal" type="text" name="postal_code" value={formData.postal_code} onChange={handleChange} className={inputClass} autoComplete="postal-code" />
+                                    </div>
+                                    <div>
+                                        <label htmlFor="student-city" className="block text-sm font-medium text-secondary-foreground mb-1">{tr('city')}</label>
+                                        <input id="student-city" type="text" name="city" value={formData.city} onChange={handleChange} className={inputClass} autoComplete="address-level2" />
+                                    </div>
                                 </div>
-                            </div>
-                            </>}
-                        </section>
+                            </section>
 
-                        {/* ── Musical Details ── */}
-                        <section>
-                            <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
-                                <Music className="w-5 h-5 text-primary-text" />
-                                {tr('learningFocus')}
-                            </h2>
-                            <div>
-                                <label className="block text-sm font-medium text-secondary-foreground mb-1">{tr('focusAreas')}</label>
-                                <div className="flex flex-wrap gap-2 mb-3">
-                                    {formData.instruments.map(inst => (
-                                        <div key={inst} className="flex items-center gap-2 px-3 py-1.5 bg-information-soft border border-information/30 rounded-design-control text-xs font-bold text-information cursor-pointer hover:bg-error-soft hover:text-error hover:border-error/30" onClick={() => {
-                                            setFormData({ ...formData, instruments: formData.instruments.filter(i => i !== inst) })
-                                        }}>
-                                            {inst}
-                                            <Plus className="w-3 h-3 rotate-45" />
+                            {/* ── Contact & Login ── */}
+                            <section>
+                                <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+                                    <Mail className="w-5 h-5 text-primary-text" />
+                                    {tr('contactDetails')}
+                                </h2>
+                                <div className="space-y-4">
+                                    <div>
+                                        <label className="block text-sm font-medium text-secondary-foreground mb-1">
+                                            Kontakt-E-Mail
+                                        </label>
+                                        <input type="text" inputMode="email" autoComplete="email" name="email" pattern={INTERNATIONAL_EMAIL_PATTERN} title={common('internationalEmailHint')} value={formData.email} onChange={handleChange} className={inputClass} placeholder={tr('exampleEmail')} />
+                                        <p className="text-xs text-muted-foreground mt-1">{tr('minorEmailHint')}</p>
+                                    </div>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                            <label className="block text-sm font-medium text-secondary-foreground mb-1">
+                                                {tr('studentPhoneNumber')}
+                                            </label>
+                                            <input type="tel" name="phone" value={formData.phone} onChange={handleChange} className={inputClass} placeholder={tr('examplePhone')} />
+                                            <p className="text-xs text-muted-foreground mt-1">{tr('directLineForTheStudent')}</p>
                                         </div>
-                                    ))}
+                                        <div>
+                                            <label className="block text-sm font-medium text-secondary-foreground mb-1">
+                                                {tr('birthDate')}
+                                            </label>
+                                            <input type="date" name="birth_date" value={formData.birth_date} onChange={handleChange} className={inputClass + ' min-w-0 max-w-[12rem] box-border'} />
+                                            {age !== null && (
+                                                <p className="text-xs mt-1 font-medium" style={{ color: isMinor ? 'hsl(var(--warning))' : 'hsl(var(--success))' }}>
+                                                    {isMinor ? tr('minorAge', {age}) : tr('adultAge', {age})}
+                                                </p>
+                                            )}
+                                        </div>
+                                    </div>
                                 </div>
-                                <input
-                                    type="text"
-                                    name="instrument"
-                                    value={formData.instrument}
-                                    onChange={handleChange}
-                                    onKeyDown={e => {
-                                        if (e.key === 'Enter' && formData.instrument) {
-                                            e.preventDefault()
-                                            if (!formData.instruments.includes(formData.instrument)) {
-                                                setFormData({ ...formData, instruments: [...formData.instruments, formData.instrument], instrument: '' })
+                            </section>
+                        </div>
+
+                        <div className="rounded-design-control border border-border bg-muted p-6 space-y-8">
+                            {currentUser?.role === 'admin' && <section>
+                                <label htmlFor="student-family" className="block text-sm font-medium mb-2">{tr('familyMembership')}</label>
+                                <select id="student-family" className={inputClass} value={familyId} onChange={e=>{setFamilyId(e.target.value);setPersonIndex('')}}>
+                                    <option value="">{tr('noFamily')}</option>
+                                    {families.map(f=><option key={f.id} value={f.id}>{f.display_name}</option>)}
+                                </select>
+                                {family && <div className="space-y-3 mt-3">
+                                    <button type="button" className="border rounded-design-control p-2" onClick={()=>setFormData(o=>({...o,address_line1:family.address_line1,postal_code:family.postal_code,city:family.city}))}>{tr('useFamilyAddress')}</button>
+                                    <select className={inputClass} value={personIndex} onChange={e=>setPersonIndex(e.target.value)}><option value="">{tr('chooseFamilyPerson')}</option>{(family.contacts||[]).map((p,i)=><option key={i} value={i}>{p.name}</option>)}</select>
+                                    {personIndex!=='' && person && <div className="flex flex-wrap gap-2">
+                                        <button type="button" className="border rounded-design-control p-2" onClick={()=>setFormData(o=>({...o,...personNames(person),email:person.email,phone:person.phone,address_line1:family.address_line1,postal_code:family.postal_code,city:family.city}))}>{tr('useAsStudent')}</button>
+                                        <button type="button" className="border rounded-design-control p-2" onClick={()=>{const n=personNames(person);setFormData(o=>({...o,emergency_contact_first_name:n.first_name,emergency_contact_last_name:n.last_name,emergency_contact_phone:person.phone,email:person.email||o.email}))}}>{tr('useAsContact')}</button>
+                                    </div>}
+                                </div>}
+                            </section>}
+
+                            {/* ── Musical Details ── */}
+                            <section>
+                                <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
+                                    <Music className="w-5 h-5 text-primary-text" />
+                                    {tr('learningFocus')}
+                                </h2>
+                                <div>
+                                    <label className="block text-sm font-medium text-secondary-foreground mb-1">{tr('focusAreas')}</label>
+                                    <div className="flex flex-wrap gap-2 mb-3">
+                                        {formData.instruments.map(inst => (
+                                            <div key={inst} className="flex items-center gap-2 px-3 py-1.5 bg-information-soft border border-information/30 rounded-design-control text-xs font-bold text-information cursor-pointer hover:bg-error-soft hover:text-error hover:border-error/30" onClick={() => {
+                                                setFormData({ ...formData, instruments: formData.instruments.filter(i => i !== inst) })
+                                            }}>
+                                                {inst}
+                                                <Plus className="w-3 h-3 rotate-45" />
+                                            </div>
+                                        ))}
+                                    </div>
+                                    <input
+                                        type="text"
+                                        name="instrument"
+                                        value={formData.instrument}
+                                        onChange={handleChange}
+                                        onKeyDown={e => {
+                                            if (e.key === 'Enter' && formData.instrument) {
+                                                e.preventDefault()
+                                                if (!formData.instruments.includes(formData.instrument)) {
+                                                    setFormData({ ...formData, instruments: [...formData.instruments, formData.instrument], instrument: '' })
+                                                }
                                             }
-                                        }
+                                        }}
+                                        className={inputClass}
+                                        placeholder={tr('typeAnInstrumentAndPressEnter')}
+                                    />
+                                </div>
+                            </section>
+
+                            {/* ── Teacher assignment ── */}
+                            <section>
+                                <label htmlFor="new-student-teacher" className="block text-sm font-medium text-secondary-foreground mb-2">
+                                    {tr('assignedTeacher')}
+                                </label>
+                                <select
+                                    id="new-student-teacher"
+                                    value={primaryTeacherId}
+                                    onChange={(e) => {
+                                        setPrimaryTeacherId(e.target.value)
+                                        setTeacherChoiceTouched(true)
                                     }}
                                     className={inputClass}
-                                    placeholder={tr('typeAnInstrumentAndPressEnter')}
-                                />
-                            </div>
-                        </section>
+                                >
+                                    <option value="">{tr('noTeacher')}</option>
+                                    {teachers.filter((teacher: any) => teacher.is_active).map((teacher: any) => (
+                                        <option key={teacher.id} value={teacher.id}>
+                                            {teacher.first_name} {teacher.last_name}
+                                        </option>
+                                    ))}
+                                </select>
+                                {currentUser?.studio?.settings?.solo_teacher_mode && (
+                                    <p className="mt-2 text-xs text-muted-foreground">{tr('soloTeacherHint')}</p>
+                                )}
+                            </section>
+                        </div>
 
-                        {/* ── Home teaching address ── */}
-                        <section className="space-y-4">
-                            <h2 className="text-lg font-semibold text-foreground">{tr('teachingAddress')}</h2>
-                            <div>
-                                <label htmlFor="student-street" className="block text-sm font-medium text-secondary-foreground mb-1">{tr('streetAddress')}</label>
-                                <input id="student-street" type="text" name="address_line1" value={formData.address_line1} onChange={handleChange} className={inputClass} autoComplete="street-address" />
-                            </div>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                                <div>
-                                    <label htmlFor="student-postal" className="block text-sm font-medium text-secondary-foreground mb-1">{tr('postalCode')}</label>
-                                    <input id="student-postal" type="text" name="postal_code" value={formData.postal_code} onChange={handleChange} className={inputClass} autoComplete="postal-code" />
+                        <div className="rounded-design-control border border-border bg-muted p-6 space-y-8">
+                            {/* ── Student login ── */}
+                            <section className="space-y-4">
+                                <h2 className="text-lg font-semibold text-foreground">{tr('studentLogin')}</h2>
+                                <select className={inputClass} value={accessMode} onChange={e=>setAccessMode(e.target.value as 'none'|'own')}><option value="none">{tr('noPersonalLogin')}</option><option value="own">{tr('personalLogin')}</option></select>
+                                {accessMode==='own' && <><label className="block text-sm">{tr('alternateLoginEmail')}<input type="text" inputMode="email" className={inputClass} value={loginEmail} onChange={e=>setLoginEmail(e.target.value)}/></label>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div>
+                                        <label htmlFor="new-student-password" className="block text-sm font-medium text-secondary-foreground mb-1">{tr('newPassword')}</label>
+                                        <input id="new-student-password" type="password" autoComplete="new-password"
+                                            required value={password} onChange={e => setPassword(e.target.value)}
+                                            className={inputClass} />
+                                    </div>
+                                    <div>
+                                        <label htmlFor="new-student-confirm-password" className="block text-sm font-medium text-secondary-foreground mb-1">{tr('confirmPassword')}</label>
+                                        <input id="new-student-confirm-password" type="password" autoComplete="new-password"
+                                            required value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}
+                                            className={inputClass} />
+                                    </div>
                                 </div>
-                                <div>
-                                    <label htmlFor="student-city" className="block text-sm font-medium text-secondary-foreground mb-1">{tr('city')}</label>
-                                    <input id="student-city" type="text" name="city" value={formData.city} onChange={handleChange} className={inputClass} autoComplete="address-level2" />
-                                </div>
-                            </div>
-                        </section>
-
-                        {currentUser?.role === 'admin' && <section>
-                            <label htmlFor="student-family" className="block text-sm font-medium mb-2">{tr('familyMembership')}</label>
-                            <select id="student-family" className={inputClass} value={familyId} onChange={e=>{setFamilyId(e.target.value);setPersonIndex('')}}>
-                                <option value="">{tr('noFamily')}</option>
-                                {families.map(f=><option key={f.id} value={f.id}>{f.display_name}</option>)}
-                            </select>
-                            {family && <div className="space-y-3 mt-3">
-                                <button type="button" className="border rounded-design-control p-2" onClick={()=>setFormData(o=>({...o,address_line1:family.address_line1,postal_code:family.postal_code,city:family.city}))}>{tr('useFamilyAddress')}</button>
-                                <select className={inputClass} value={personIndex} onChange={e=>setPersonIndex(e.target.value)}><option value="">{tr('chooseFamilyPerson')}</option>{(family.contacts||[]).map((p,i)=><option key={i} value={i}>{p.name}</option>)}</select>
-                                {personIndex!=='' && person && <div className="flex flex-wrap gap-2">
-                                    <button type="button" className="border rounded-design-control p-2" onClick={()=>setFormData(o=>({...o,...personNames(person),email:person.email,phone:person.phone,address_line1:family.address_line1,postal_code:family.postal_code,city:family.city}))}>{tr('useAsStudent')}</button>
-                                    <button type="button" className="border rounded-design-control p-2" onClick={()=>{const n=personNames(person);setFormData(o=>({...o,emergency_contact_first_name:n.first_name,emergency_contact_last_name:n.last_name,emergency_contact_phone:person.phone,email:person.email||o.email}))}}>{tr('useAsContact')}</button>
-                                </div>}
-                            </div>}
-                        </section>}
-                        {/* ── Teacher assignment ── */}
-                        <section>
-                            <label htmlFor="new-student-teacher" className="block text-sm font-medium text-secondary-foreground mb-2">
-                                {tr('assignedTeacher')}
-                            </label>
-                            <select
-                                id="new-student-teacher"
-                                value={primaryTeacherId}
-                                onChange={(e) => {
-                                    setPrimaryTeacherId(e.target.value)
-                                    setTeacherChoiceTouched(true)
-                                }}
-                                className={inputClass}
-                            >
-                                <option value="">{tr('noTeacher')}</option>
-                                {teachers.filter((teacher: any) => teacher.is_active).map((teacher: any) => (
-                                    <option key={teacher.id} value={teacher.id}>
-                                        {teacher.first_name} {teacher.last_name}
-                                    </option>
-                                ))}
-                            </select>
-                            {currentUser?.studio?.settings?.solo_teacher_mode && (
-                                <p className="mt-2 text-xs text-muted-foreground">{tr('soloTeacherHint')}</p>
-                            )}
-                        </section>
+                                </>}
+                            </section>
+                        </div>
 
                         {/* ── Parent / Guardian — conditional ── */}
                         {showParentSection && (

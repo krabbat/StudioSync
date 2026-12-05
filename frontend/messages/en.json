@@ -774,7 +774,7 @@
     "studentPhoneNumber": "Student Phone Number",
     "directLineForTheStudent": "Direct line for the student",
     "birthDate": "Birth Date",
-    "learningFocus": "Learning Focus",
+    "learningFocus": "Subject",
     "focusAreas": "Focus Areas",
     "requiredForMinors": "Required for minors",
     "enterABirthDateAboveToAutomaticallyShowOrHideThisSectionBasedOnTheStudentSA": "Enter a birth date above to automatically show or hide this section based on the student's age. You can still fill it in now if needed.",

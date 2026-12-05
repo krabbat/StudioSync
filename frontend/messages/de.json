@@ -774,7 +774,7 @@
     "studentPhoneNumber": "Telefonnummer des Schülers",
     "directLineForTheStudent": "Direkte Telefonnummer des Schülers",
     "birthDate": "Geburtsdatum",
-    "learningFocus": "Unterrichtsschwerpunkte",
+    "learningFocus": "Unterrichtsfach",
     "focusAreas": "Instrumente / Schwerpunkte",
     "requiredForMinors": "Bei Minderjährigen erforderlich",
     "enterABirthDateAboveToAutomaticallyShowOrHideThisSectionBasedOnTheStudentSA": "Trage oben das Geburtsdatum ein. Dieser Bereich wird dann altersabhängig angezeigt. Du kannst ihn auch jetzt schon ausfüllen.",
