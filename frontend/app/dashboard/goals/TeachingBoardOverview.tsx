@@ -4,7 +4,8 @@ import Link from 'next/link'
 import {useEffect,useState} from 'react'
 import {useRouter} from 'next/navigation'
 import {useFormatter,useTranslations} from 'next-intl'
-import {ArrowRight,Plus} from 'lucide-react'
+import {ArrowRight,Plus,Music,ListMusic,Clock,Music2} from 'lucide-react'
+import MetricCard from '@/components/ui/MetricCard'
 import {PageHeading,PageAction} from '@/components/ui/workspace'
 import {useDashboardSubsection} from '@/contexts/DashboardLocationContext'
 import api from '@/services/api'
@@ -38,7 +39,15 @@ export default function TeachingBoardOverview(){
   },()=>{if(!abort.signal.aborted){setFailed(true);setLoading(false)}})
   return()=>abort.abort()
  },[retry])
- const filtered=rows.filter(row=>(!selected||row.student===selected)&&(!status||(status==='working'?isCurrentPiece(row.status):row.status===status)))
+ const studentRows=rows.filter(row=>!selected||row.student===selected)
+ const counts={
+  current:studentRows.filter(row=>isCurrentPiece(row.status)).length,
+  planned:studentRows.filter(row=>row.status==='planned').length,
+  deferred:studentRows.filter(row=>row.status==='abandoned').length,
+  begun:studentRows.filter(row=>row.status==='begun').length,
+ }
+ const metricValue=(value:number)=>loading||failed?'–':value
+ const filtered=studentRows.filter(row=>!status||(status==='working'?isCurrentPiece(row.status):row.status===status))
  const visible=filtered.slice((page-1)*pageSize,page*pageSize)
  return <section className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-8 space-y-4 pt-4">
   <PageHeading title={t('overview')} actions={<PageAction disabled={students.length===0} onClick={()=>router.push(profileHref(selected,'repertoire',undefined,true))}><Plus size={16}/>{t('newEntry')}</PageAction>}/>
@@ -52,6 +61,12 @@ export default function TeachingBoardOverview(){
    <div className="flex flex-wrap items-center gap-1 p-1 bg-muted rounded-design-group border border-border" aria-label={t('status')}>
     {statuses.map(item=><button key={item} type="button" aria-pressed={status===item} className={`px-3 py-2 rounded-design-control text-design-10 font-black uppercase tracking-wide whitespace-nowrap transition-colors ${status===item?'bg-card text-primary-text shadow-design':'text-muted-foreground hover:text-foreground'}`} onClick={()=>{setStatus(item);setPage(1)}}>{item?tc(item):t('allStatuses')}</button>)}
    </div>
+  </div>
+  <div className="grid auto-rows-fr items-stretch grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+   <MetricCard title={tc('currentPieces')} value={metricValue(counts.current)} icon={<Music size={24}/>} color="blue"/>
+   <MetricCard title={t('statPlannedPieces')} value={metricValue(counts.planned)} icon={<ListMusic size={24}/>} color="purple"/>
+   <MetricCard title={t('statDeferredPieces')} value={metricValue(counts.deferred)} icon={<Clock size={24}/>} color="orange"/>
+   <MetricCard title={t('statBegunPieces')} value={metricValue(counts.begun)} subtitle={tc('begun')} icon={<Music2 size={24}/>} color="green"/>
   </div>
   {loading?<p role="status" className="text-sm text-secondary-foreground">{t('loading')}</p>:failed?<div className="space-y-2"><p role="alert" className="text-sm text-error">{t('loadFailed')}</p><button className={button} onClick={()=>setRetry(x=>x+1)}>{tc('retry')}</button></div>:visible.length===0?<p className="rounded-design-panel border border-border bg-card p-4 text-sm shadow-design">{t('noEntries')}</p>:
    <div className="overflow-x-auto rounded-design-panel border border-border bg-card shadow-design-raised"><div className="min-w-[34rem]">

@@ -947,6 +947,9 @@
     "unreadOnly": "unread only"
   },
   "LessonBoard": {
+    "statPlannedPieces": "Planned pieces",
+    "statDeferredPieces": "Deferred pieces",
+    "statBegunPieces": "Newly started pieces",
     "overview": "Lesson board",
     "notebook": "Lesson notebook",
     "loading": "Loading…",

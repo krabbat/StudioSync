@@ -947,6 +947,9 @@
     "unreadOnly": "nur ungelesene"
   },
   "LessonBoard": {
+    "statPlannedPieces": "Geplante Stücke",
+    "statDeferredPieces": "Zurückgestellte Stücke",
+    "statBegunPieces": "Neu begonnene Stücke",
     "overview": "Unterrichtsboard",
     "notebook": "Unterrichtsheft",
     "loading": "Wird geladen …",
