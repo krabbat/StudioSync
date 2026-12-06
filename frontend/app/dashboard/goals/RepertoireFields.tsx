@@ -7,8 +7,10 @@ import { STUDENTS, control, button, type Material, type RepertoireCreator, type 
 export const blankRepertoire: RepertoireDraft = {kind:'person',first_name:'',last_name:'',group_name:'',title:''}
 export const repertoireName = (value: RepertoireDraft) => value.kind === 'group' ? value.group_name.trim() : [value.first_name.trim(),value.last_name.trim()].filter(Boolean).join(' ')
 
-export default function RepertoireFields({student, value, changed, materials, addMaterial, onWorkSelected}: {
-    student: string; value: RepertoireDraft; changed: (v: RepertoireDraft) => void; materials: Material[]; addMaterial: (m: Material) => void; onWorkSelected?: (w: RepertoireWork) => void
+export const materialDisplayName=(m:{title:string;file_extension?:string})=>m.file_extension&&!m.title.toLowerCase().endsWith(m.file_extension.toLowerCase())?m.title+m.file_extension:m.title
+
+export default function RepertoireFields({student, value, changed, materials, addMaterial, onWorkSelected,showFileTypes=false}: {
+    student: string; value: RepertoireDraft; changed: (v: RepertoireDraft) => void; materials: Material[]; addMaterial: (m: Material) => void; onWorkSelected?: (w: RepertoireWork) => void; showFileTypes?:boolean
 }) {
     const t = useTranslations('Repertoire')
     const [creators,setCreators] = useState<RepertoireCreator[]>([])
@@ -60,7 +62,7 @@ export default function RepertoireFields({student, value, changed, materials, ad
         <label className="grid gap-1 text-sm font-medium">{t('creatorType')}<select className={control} value={value.kind} onChange={e=>{setActiveField(null);setCreatorId('');setCreators([]);setWorks([]);changed({...blankRepertoire,kind:e.target.value as RepertoireDraft['kind'],title:value.title})}}><option value="person">{t('person')}</option><option value="group">{t('group')}</option></select></label>
         {value.kind==='person'?<div className="grid grid-cols-2 gap-2">{inputField('first_name',t('firstName'),100)}{inputField('last_name',t('lastName'),100)}</div>:inputField('group_name',t('groupName'),200)}
         {inputField('title',t('workTitle'),200)}
-        {suggested.length>0&&<div className="space-y-1"><p className="font-medium text-sm">{t('materials')}</p>{suggested.map(m=><button type="button" className={button+' w-full justify-start text-left'} key={m.id} disabled={materials.some(old=>old.id===m.id)} onClick={()=>addMaterial(m)}>+ {m.title}</button>)}</div>}
+        {suggested.length>0&&<div className="space-y-1"><p className="font-medium text-sm">{t('materials')}</p>{suggested.map(m=><button type="button" className={button+' w-full justify-start text-left'} key={m.id} disabled={materials.some(old=>old.id===m.id)} onClick={()=>addMaterial(m)}>+ <span className="min-w-0 break-words">{showFileTypes?materialDisplayName(m):m.title}</span></button>)}</div>}
         {failed&&<p role="status" className="text-sm text-muted-foreground">{t('failed')}</p>}
     </section>
 }

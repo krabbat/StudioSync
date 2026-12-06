@@ -1,4 +1,4 @@
-import type {ConceptState,Entry,ExistingBoardEntry,Item,ItemStatus,PiecePart} from './concept'
+import type {ConceptState,Entry,ExistingBoardEntry,Item,ItemStatus,PiecePart,PartStatus} from './concept'
 export const isCurrentPiece=(status:ItemStatus)=>status==='begun'||status==='working'
 export const isLegacyPiece=(b:ExistingBoardEntry)=>Boolean(b.work_id)||['currentPieces','plannedPieces','wishes'].includes(b.category)
 export function legacyItem(b:ExistingBoardEntry):Item {
@@ -16,6 +16,15 @@ export function pieceDates(item:Item,history:Entry[]){
  const start=item.startDate||[...history.filter(e=>e.kind==='play'||(e.kind==='item'&&isCurrentPiece(e.itemStatus??'planned'))).map(e=>e.date)].sort()[0]||null
  const completed=item.completionDate||history.filter(e=>e.kind==='item'&&e.itemStatus==='done').map(e=>e.date).sort()[0]||null
  return {start,completed,last:plays[0]??null,whole:whole??null}
+}
+// A real dated section play takes precedence; legacy manual status remains a fallback.
+export function lastPartPlay(id:string,history:Entry[]){
+ return history.filter(e=>e.kind==='play'&&e.partIds?.includes(id)&&typeof e.rating==='number'&&e.rating>=1&&e.rating<=4).sort((a,b)=>b.date.localeCompare(a.date))[0]??null
+}
+const sectionStatus:Record<number,PartStatus>={1:'difficulty',2:'assisted',3:'independent',4:'secure'}
+export function effectivePartStatus(part:PiecePart,history:Entry[]):PartStatus{
+ const play=lastPartPlay(part.id,history)
+ return play?.rating?sectionStatus[play.rating]??part.status:part.status
 }
 export function flattenParts(parts:PiecePart[]){
  const rows:{part:PiecePart;depth:number}[]=[]
@@ -35,9 +44,10 @@ export function repertoireSegments(state:ConceptState,board:ExistingBoardEntry[]
  const pieces=repertoireItems(state,board).filter(p=>!p.isExercise&&(isCurrentPiece(p.status)||p.status==='done'||p.status==='paused'))
  const ordered=[...sortRepertoire(pieces.filter(p=>isCurrentPiece(p.status)),state,sort,locale),...sortRepertoire(pieces.filter(p=>p.status==='done'),state,sort,locale),...sortRepertoire(pieces.filter(p=>p.status==='paused'),state,sort,locale)]
  return ordered.map(piece=>{
-  const whole=pieceDates(piece,pieceHistory(state,piece.id)).whole
+  const history=pieceHistory(state,piece.id)
+  const whole=pieceDates(piece,history).whole
   const rating=whole?.rating
-  const color=rating===5?'ready':rating===4?'secure':rating===3?'safe':rating===1?'difficulty':rating===2?'refresh':piece.parts?.some(p=>p.status==='difficulty')?'difficulty':'unrated'
+  const color=rating===5?'ready':rating===4?'secure':rating===3?'safe':rating===1?'difficulty':rating===2?'refresh':piece.parts?.some(p=>effectivePartStatus(p,history)==='difficulty')?'difficulty':'unrated'
   return {piece,color} as const
  })
 }

@@ -54,7 +54,7 @@ export type Entry = {
     editable: boolean
 }
 
-export type Material = { id: string; title: string; resource_type: string }
+export type Material = { id: string; title: string; resource_type: string; file_extension?:string }
 
 export type Comment = {
     id: string

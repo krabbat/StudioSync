@@ -16,7 +16,7 @@ from apps.students.lesson_history import contract_start
 from .board_access import board_students
 from .models import Lesson, LessonParticipant, LessonPlan, StudentGoal, TeachingConceptProfile, TeachingConceptBlock, RepertoireWork
 from .teaching_concept_serializers import BlockSerializer, SaveSerializer, empty_state
-from .repertoire import RepertoireInput, save_work, work_data, normalize
+from .repertoire import RepertoireInput, save_work, work_data, normalize, material_file_extension
 
 
 def require_admin(request):
@@ -96,7 +96,7 @@ def profile_data(student):
             "created": entry.created_at, "updated": entry.updated_at,
             "work_id": work.pk if work else None, "work_title": work.title if work else None,
             "composer": work.creator.display_name if work else "", "achieved_date": entry.achieved_date,
-            "materials": [{"id": m.pk, "title": m.title} for m in entry.materials.all() if m.studio_id == student.studio_id],
+            "materials": [{"id": m.pk, "title": m.title, "resource_type": m.resource_type, "file_extension": material_file_extension(m.file)} for m in entry.materials.all() if m.studio_id == student.studio_id],
         })
     return {
         "id": student.pk, "name": student.user.get_full_name(), "avatar": student.user.avatar.url if student.user.avatar else None,
@@ -108,7 +108,7 @@ def profile_data(student):
         "lessons": [{"id": lesson.pk, "date": lesson.scheduled_start,
                      "status": participant_status.get(lesson.pk) if participant_status.get(lesson.pk) not in (None, "inherit") else lesson.status,
                      "summary": lesson.summary} for lesson in past],
-        "materials": list(materials.values("id", "title", "resource_type")[:100]),
+        "materials": [{"id": m.pk, "title": m.title, "resource_type": m.resource_type, "file_extension": material_file_extension(m.file)} for m in materials[:100]],
         "board": board,
         "studio_blocks": [block_data(b) for b in TeachingConceptBlock.objects.filter(studio=student.studio)],
         "templates": [{"id": f"template:{p.pk}", "title": p.title,

@@ -772,6 +772,16 @@ button {
     @apply border-t border-border;
   }
 
+  .workspace-table.repertoire-table tbody tr + tr {
+    border-top-width: 0;
+  }
+
+  /* Only the shared add/edit-piece dialog: constrain intrinsic iPad date widths. */
+  .repertoire-piece-editor { min-width: 0; max-width: 100%; overflow-x: hidden; overscroll-behavior-x: none; }
+  .repertoire-piece-editor .repertoire-date-grid > label { min-width: 0; max-width: 100%; }
+  .repertoire-piece-editor .repertoire-date-grid input[type='date'] { display: block; width: 100%; min-width: 0; max-width: 100%; box-sizing: border-box; -webkit-appearance: none; appearance: none; }
+  .repertoire-piece-editor .repertoire-date-grid input[type='date']::-webkit-date-and-time-value { min-width: 0; max-width: 100%; }
+
   .workspace-stat {
     @apply flex min-w-0 items-center gap-2 border border-border bg-card px-2 py-1.5 text-card-foreground;
     border-radius: var(--design-control-radius, 0.75rem);

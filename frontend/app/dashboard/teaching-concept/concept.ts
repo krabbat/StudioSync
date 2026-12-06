@@ -64,7 +64,7 @@ export const emptyState=():ConceptState=>({topics:[],blocks:[],statuses:{},event
 export function resolveView(value:string):View {return (views as readonly string[]).includes(value)?value as View:'overview'}
 export function domainForTopics(ids:string[],topics:Topic[]):Domain[]{return [...new Set(topics.filter(t=>ids.includes(t.id)).map(t=>t.domain))]}
 
-export type ExistingMaterial={id:string;title:string;resource_type?:string}
+export type ExistingMaterial={id:string;title:string;resource_type?:string;file_extension?:string}
 export type ExistingBoardEntry={id:string;title:string;category:string;category_name:string;status:string;archived:boolean;created:string;updated:string;work_id:string|null;work_title:string|null;composer?:string;achieved_date?:string|null;materials:ExistingMaterial[]}
 export type Appointment={id:string;date:string;status:string;summary?:string}
 export type Pupil={id:string;name:string;active:boolean}

@@ -79,6 +79,11 @@ def suggestions(student, creator_query="", work_query="", creator_id=None):
     return {"creators": [creator_data(c) for c in creators[:50]], "works": [work_data(w) for w in works[:50]]}
 
 
+def material_file_extension(file):
+    from pathlib import PurePosixPath
+    return PurePosixPath(str(file)).suffix.lower() if file else ""
+
+
 def material_suggestions(request, student, creator, title, surname=""):
     # Match both the title and musical name; never inspect a foreign student's personal folder.
     if not creator.strip() or not title.strip():
@@ -101,7 +106,7 @@ def material_suggestions(request, student, creator, title, surname=""):
         title_tokens = words(row["title"] + " " + str(row["file"]))
         creator_tokens = title_tokens | words(row["composer"])
         if title_words <= title_tokens and (creator_words <= creator_tokens or (surname_words and surname_words <= creator_tokens)):
-            matches.append({k: row[k] for k in ("id","title","resource_type")})
+            matches.append({**{k: row[k] for k in ("id","title","resource_type")}, "file_extension": material_file_extension(row["file"])})
             if len(matches) == 30:
                 break
     return matches
