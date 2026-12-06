@@ -116,3 +116,14 @@ test('repertoire headings outrank table labels and the detail uses the dashboard
  assert.doesNotMatch(page,/scrollIntoView/)
  assert.match(page,/closest\('\.dashboard-main'\)/)
 })
+
+test('main header surfaces are distinct and note/history default disclosure is correct',()=>{
+ const main=read('app/dashboard/teaching-concept/ConceptWorkspace.tsx')
+ const page=read('app/dashboard/teaching-concept/RepertoireWorkspace.tsx')
+ assert.match(main,/bg-secondary text-secondary-foreground rounded-t-\[var\(--design-panel-radius\)\]/)
+ assert.match(page,/bg-secondary text-secondary-foreground rounded-t-\[var\(--design-panel-radius\)\]/)
+ assert.match(page,/const header='bg-muted\/50/)
+ assert.match(page,/\[notesOpen,setNotesOpen\]=useState\(true\)/)
+ assert.match(page,/<details open=\{notesOpen\}/)
+ assert.match(page,/<details className="group border-t border-border"><summary[^>]*><span[^>]*>\{t\('repStatusHistory'\)\}/)
+})
