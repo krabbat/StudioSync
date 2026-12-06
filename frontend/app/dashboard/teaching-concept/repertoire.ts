@@ -1,4 +1,4 @@
-import type {ConceptState,Entry,ExistingBoardEntry,Item,ItemStatus,PiecePart,PartStatus} from './concept'
+import type {ConceptState,Entry,ExistingBoardEntry,Item,ItemStatus,PiecePart} from './concept'
 export const isCurrentPiece=(status:ItemStatus)=>status==='begun'||status==='working'
 export const isLegacyPiece=(b:ExistingBoardEntry)=>Boolean(b.work_id)||['currentPieces','plannedPieces','wishes'].includes(b.category)
 export function legacyItem(b:ExistingBoardEntry):Item {
@@ -37,17 +37,7 @@ export function repertoireSegments(state:ConceptState,board:ExistingBoardEntry[]
  return ordered.map(piece=>{
   const whole=pieceDates(piece,pieceHistory(state,piece.id)).whole
   const rating=whole?.rating
-  const color=rating===5?'ready':rating===4?'secure':rating===3?'safe':rating===1?'difficulty':rating===2?'refresh':piece.parts?.some(p=>effectivePartStatus(p,pieceHistory(state,piece.id))==='difficulty')?'difficulty':'unrated'
+  const color=rating===5?'ready':rating===4?'secure':rating===3?'safe':rating===1?'difficulty':rating===2?'refresh':piece.parts?.some(p=>p.status==='difficulty')?'difficulty':'unrated'
   return {piece,color} as const
  })
-}
-
-// A dated section play is the single source of the displayed current rating.
-// Keep old manual states as a fallback; never fabricate dates or overwrite history.
-export function lastPartPlay(history:Entry[],id:string){
- return history.find(e=>e.kind==='play'&&e.partIds?.includes(id))??null
-}
-export function effectivePartStatus(part:PiecePart,history:Entry[]):PartStatus{
- const rating=lastPartPlay(history,part.id)?.rating
- return rating===1?'difficulty':rating===2?'assisted':rating===3?'independent':rating===4?'secure':part.status
 }
