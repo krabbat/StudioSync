@@ -254,3 +254,24 @@ def test_repertoire_classification_round_trip(authenticated_client, student):
     result = save(client, student, state, 1)
     assert result.status_code == 200, result.data
     assert result.data["state"]["items"][0]["performanceReady"] is True
+
+
+def test_performance_ready_rating_requires_entire_piece(authenticated_client, student):
+    client = authenticated_client
+    work = client.post(url(student)+"works/", {"kind":"person","last_name":"Bach","title":"Prelude"}, format="json").data
+    item_id, part_id = map(str, (uuid4(), uuid4()))
+    state = empty_state()
+    state["items"] = [{"id":item_id,"domain":"repertoire","workId":work["id"],"title":"Prelude","status":"done","note":"",
+                       "parts":[{"id":part_id,"title":"A","kind":"section","bars":"","status":"secure","note":""}]}]
+    event = {"id":str(uuid4()),"date":"2026-12-05","kind":"play","domains":["repertoire"],"topics":[],
+             "title":"Prelude","itemId":item_id,"partIds":[part_id],"rating":5}
+    state["events"] = [event]
+    assert save(client, student, state, 0).status_code == 400
+    event["partIds"] = []
+    result = save(client, student, state, 0)
+    assert result.status_code == 200, result.data
+    assert client.get(url(student)).data["state"]["events"][0]["rating"] == 5
+    state["events"].insert(0, {**event,"id":str(uuid4()),"rating":3})
+    result = save(client, student, state, 1)
+    assert result.status_code == 200, result.data
+    assert [e["rating"] for e in result.data["state"]["events"]] == [3,5]

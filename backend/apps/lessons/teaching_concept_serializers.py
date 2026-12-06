@@ -67,7 +67,7 @@ class EventSerializer(serializers.Serializer):
     domains = serializers.ListField(child=serializers.ChoiceField(choices=DOMAINS), min_length=1, max_length=len(DOMAINS))
     blockId = ident(required=False)
     title = serializers.CharField(max_length=300, required=False, allow_blank=True)
-    rating = serializers.IntegerField(min_value=1, max_value=4, required=False)
+    rating = serializers.IntegerField(min_value=1, max_value=5, required=False)
     status = serializers.ChoiceField(choices=STATUSES, required=False)
     itemStatus = serializers.ChoiceField(choices=ITEM_STATUSES, required=False)
     note = serializers.CharField(max_length=16000, required=False, allow_blank=True)
@@ -77,6 +77,8 @@ class EventSerializer(serializers.Serializer):
 
     def validate(self, value):
         kind = value["kind"]
+        if value.get("rating") == 5 and (kind != "play" or value.get("partIds")):
+            raise serializers.ValidationError("performance_ready_requires_whole_piece")
         if kind == "attempt" and not ("rating" in value and value.get("blockId") and value["topics"]):
             raise serializers.ValidationError("invalid_attempt")
         if kind == "status" and not ("status" in value and len(value["topics"]) == 1):

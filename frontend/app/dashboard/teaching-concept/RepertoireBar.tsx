@@ -4,8 +4,10 @@ import {ChevronRight} from 'lucide-react'
 import type {ConceptState,ExistingBoardEntry} from './concept'
 import {repertoireSegments,type RepertoireSort} from './repertoire'
 
-const colors={ready:'bg-success',safe:'bg-information',refresh:'bg-warning',difficulty:'bg-error',unrated:'bg-muted-foreground/40'} as const
-const labels={ready:'repReady',safe:'repBarSafe',refresh:'repBarRefresh',difficulty:'difficulty',unrated:'repNotRated'} as const
+import {securePlayColor} from './playRatings'
+
+const colors={secure:securePlayColor,ready:'bg-success',safe:'bg-information',refresh:'bg-warning',difficulty:'bg-error',unrated:'bg-muted-foreground/40'} as const
+const labels={secure:'r4',ready:'repReady',safe:'repBarSafe',refresh:'repBarRefresh',difficulty:'difficulty',unrated:'repNotRated'} as const
 
 export default function RepertoireBar({state,board,sort,onOpen,onList}:{state:ConceptState;board:ExistingBoardEntry[];sort:RepertoireSort;onOpen:(id:string)=>void;onList:()=>void}){
  const t=useTranslations('TeachingConcept'),locale=useLocale()
@@ -24,7 +26,7 @@ export default function RepertoireBar({state,board,sort,onOpen,onList}:{state:Co
    </div>
   </div>
   <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-   {(['ready','safe','refresh','difficulty',...(segments.some(s=>s.color==='unrated')?['unrated' as const]:[])] as const).map(color=><span key={color} className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className={'inline-block w-2.5 h-2.5 rounded-full '+colors[color]}/>{t(labels[color])}</span>)}
+   {(['ready','secure','safe','refresh','difficulty',...(segments.some(s=>s.color==='unrated')?['unrated' as const]:[])] as const).map(color=><span key={color} className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className={'inline-block w-2.5 h-2.5 rounded-full '+colors[color]}/>{t(labels[color])}</span>)}
   </div>
  </div>
 }

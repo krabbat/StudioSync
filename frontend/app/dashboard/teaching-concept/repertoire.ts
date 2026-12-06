@@ -37,7 +37,7 @@ export function repertoireSegments(state:ConceptState,board:ExistingBoardEntry[]
  return ordered.map(piece=>{
   const whole=pieceDates(piece,pieceHistory(state,piece.id)).whole
   const rating=whole?.rating
-  const color=piece.performanceReady?'ready':rating===1?'difficulty':rating===2?'refresh':rating===3||rating===4?'safe':piece.parts?.some(p=>p.status==='difficulty')?'difficulty':'unrated'
+  const color=rating===5?'ready':rating===4?'secure':rating===3?'safe':rating===1?'difficulty':rating===2?'refresh':piece.parts?.some(p=>p.status==='difficulty')?'difficulty':'unrated'
   return {piece,color} as const
  })
 }
