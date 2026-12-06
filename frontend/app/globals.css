@@ -772,6 +772,10 @@ button {
     @apply border-t border-border;
   }
 
+  .workspace-table.repertoire-table tbody tr + tr {
+    border-top-width: 0;
+  }
+
   .workspace-stat {
     @apply flex min-w-0 items-center gap-2 border border-border bg-card px-2 py-1.5 text-card-foreground;
     border-radius: var(--design-control-radius, 0.75rem);
