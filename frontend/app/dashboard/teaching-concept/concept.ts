@@ -4,11 +4,12 @@ export const views = ['overview','chronology',...domains,'planning','blocks'] as
 export type View = typeof views[number]
 export const statuses = ['open','introduced','working','secure','difficulty'] as const
 export type Status = typeof statuses[number]
+export type PartStatus = Status | 'assisted' | 'independent'
 export const statusClass: Record<Status,string> = {open:'bg-muted-foreground/40',introduced:'bg-information',working:'bg-warning',secure:'bg-success',difficulty:'bg-error'}
 export const itemStatuses = ['planned','working','paused','done','abandoned'] as const
 export type ItemStatus = typeof itemStatuses[number] | 'begun'
 export const repertoireStatuses = ['planned','begun','working','done','paused','abandoned'] as const
-export type PiecePart={id:string;parentId?:string;title:string;kind:'section'|'movement';bars:string;status:Status;note:string}
+export type PiecePart={id:string;parentId?:string;title:string;kind:'section'|'movement';bars:string;status:PartStatus;note:string}
 
 export type Topic = {id:string; domain:Domain; labelKey?:string; title?:string; instrument?:string}
 export const topicKeys: Record<Domain,string[]> = {
@@ -52,7 +53,7 @@ export const starterBlocks:Block[] = [
  {id:'piece',labelKey:'pieceBlock',instructionsKey:'pieceText',minutes:10,topics:['repertoire:pieces']},
  {id:'project',labelKey:'projectBlock',instructionsKey:'projectText',minutes:5,topics:['projects:projectTheme']}
 ]
-export type Entry = {id:string;date:string;kind:'attempt'|'status'|'item'|'play'|'part';topics:string[];domains:Domain[];blockId?:string;title?:string;rating?:number;status?:Status;itemStatus?:ItemStatus;note?:string;itemId?:string;lessonId?:string;partIds?:string[]}
+export type Entry = {id:string;date:string;kind:'attempt'|'status'|'item'|'play'|'part';topics:string[];domains:Domain[];blockId?:string;title?:string;rating?:number;status?:PartStatus;itemStatus?:ItemStatus;note?:string;itemId?:string;lessonId?:string;partIds?:string[]}
 export type Item = {id:string;domain:Domain;title:string;status:ItemStatus;note:string;instrument?:string;composer?:string;startDate?:string;completionDate?:string;legacyId?:string;workId?:string;isExercise?:boolean;performanceReady?:boolean;parts?:PiecePart[];materialIds?:string[]}
 export type PlanItem = {id:string;title:string;topics:string[];blockId?:string;done:boolean;lessonId?:string}
 export type Point={x:number;y:number}

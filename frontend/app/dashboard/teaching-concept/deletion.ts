@@ -10,7 +10,7 @@ export function removeEvent(state:ConceptState,id:string):ConceptState{
   const topic=event.topics[0]
   if(state.events.find(e=>e.kind==='status'&&e.topics[0]===topic)?.id===id){
    const previous=events.find(e=>e.kind==='status'&&e.topics[0]===topic)
-   if(previous?.status)statuses[topic]=previous.status
+   if(previous?.status&&previous.status!=='assisted'&&previous.status!=='independent')statuses[topic]=previous.status
    else delete statuses[topic]
   }
  }

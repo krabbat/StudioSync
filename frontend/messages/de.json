@@ -3387,6 +3387,10 @@
     }
   },
   "TeachingConcept": {
+    "repRating1": "Schwierigkeiten",
+    "repRating2": "Mit Hilfestellung",
+    "repRating3": "Selbstständig",
+    "repRating4": "Sicher",
     "repExercise": "Übungsstück",
     "repReady": "Vortragsreif",
     "repBarSafe": "Überwiegend sicher",

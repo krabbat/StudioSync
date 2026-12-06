@@ -7,6 +7,7 @@ from rest_framework import serializers
 
 DOMAINS = ("repertoire", "reading", "rhythm", "harmony", "technique", "ear", "improvisation", "composition", "projects")
 STATUSES = ("open", "introduced", "working", "secure", "difficulty")
+PART_STATUSES = STATUSES + ("assisted", "independent")
 ITEM_STATUSES = ("planned", "begun", "working", "paused", "done", "abandoned")
 STATE_FIELDS = ("topics", "blocks", "statuses", "events", "items", "plan", "drawings")
 STARTER = {
@@ -68,7 +69,7 @@ class EventSerializer(serializers.Serializer):
     blockId = ident(required=False)
     title = serializers.CharField(max_length=300, required=False, allow_blank=True)
     rating = serializers.IntegerField(min_value=1, max_value=5, required=False)
-    status = serializers.ChoiceField(choices=STATUSES, required=False)
+    status = serializers.ChoiceField(choices=PART_STATUSES, required=False)
     itemStatus = serializers.ChoiceField(choices=ITEM_STATUSES, required=False)
     note = serializers.CharField(max_length=16000, required=False, allow_blank=True)
     itemId = ident(required=False)
@@ -77,6 +78,8 @@ class EventSerializer(serializers.Serializer):
 
     def validate(self, value):
         kind = value["kind"]
+        if kind != "part" and value.get("status") in ("assisted", "independent"):
+            raise serializers.ValidationError("invalid_status")
         if value.get("rating") == 5 and (kind != "play" or value.get("partIds")):
             raise serializers.ValidationError("performance_ready_requires_whole_piece")
         if kind == "attempt" and not ("rating" in value and value.get("blockId") and value["topics"]):
@@ -103,7 +106,7 @@ class PiecePartSerializer(serializers.Serializer):
     title = serializers.CharField(max_length=200)
     kind = serializers.ChoiceField(choices=("section", "movement"))
     bars = serializers.CharField(max_length=100, allow_blank=True)
-    status = serializers.ChoiceField(choices=STATUSES)
+    status = serializers.ChoiceField(choices=PART_STATUSES)
     note = serializers.CharField(max_length=16000, allow_blank=True)
 
 

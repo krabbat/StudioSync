@@ -4,10 +4,10 @@ import {ChevronRight} from 'lucide-react'
 import type {ConceptState,ExistingBoardEntry} from './concept'
 import {repertoireSegments,type RepertoireSort} from './repertoire'
 
-import {securePlayColor} from './playRatings'
+import {playRatingColors,playRatingLabel} from './playRatings'
 
-const colors={secure:securePlayColor,ready:'bg-success',safe:'bg-information',refresh:'bg-warning',difficulty:'bg-error',unrated:'bg-muted-foreground/40'} as const
-const labels={secure:'r4',ready:'repReady',safe:'repBarSafe',refresh:'repBarRefresh',difficulty:'difficulty',unrated:'repNotRated'} as const
+const ratings={difficulty:1,refresh:2,safe:3,secure:4,ready:5,unrated:0} as const
+const label=(color:keyof typeof ratings)=>color==='unrated'?'repNotRated':playRatingLabel(ratings[color])
 
 export default function RepertoireBar({state,board,sort,onOpen,onList}:{state:ConceptState;board:ExistingBoardEntry[];sort:RepertoireSort;onOpen:(id:string)=>void;onList:()=>void}){
  const t=useTranslations('TeachingConcept'),locale=useLocale()
@@ -21,12 +21,12 @@ export default function RepertoireBar({state,board,sort,onOpen,onList}:{state:Co
   </div>
   <div className="rounded-design-control bg-muted p-1 overflow-x-auto overscroll-x-contain" aria-label={t('repertoire')}>
    <div className="grid gap-1 min-w-full" style={{gridTemplateColumns:'repeat('+Math.max(capacity,segments.length)+', minmax(0, 1fr))',width:Math.max(100,segments.length/capacity*100)+'%'}}>
-    {segments.map(({piece,color})=><button type="button" key={piece.id} className={'h-6 sm:h-7 rounded-design-control focus-visible:ring-2 focus-visible:ring-ring '+colors[color]} aria-label={piece.title+' · '+t(labels[color])} title={piece.title+' · '+t(labels[color])} onClick={()=>onOpen(piece.id)}/>)}
+    {segments.map(({piece,color})=><button type="button" key={piece.id} className={'h-6 sm:h-7 rounded-design-control focus-visible:ring-2 focus-visible:ring-ring '+playRatingColors[ratings[color]]} aria-label={piece.title+' · '+t(label(color))} title={piece.title+' · '+t(label(color))} onClick={()=>onOpen(piece.id)}/>)}
     {!segments.length&&<div className="h-6 sm:h-7" aria-hidden/>}
    </div>
   </div>
   <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-   {(['ready','secure','safe','refresh','difficulty',...(segments.some(s=>s.color==='unrated')?['unrated' as const]:[])] as const).map(color=><span key={color} className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className={'inline-block w-2.5 h-2.5 rounded-full '+colors[color]}/>{t(labels[color])}</span>)}
+   {(['difficulty','refresh','safe','secure','ready',...(segments.some(s=>s.color==='unrated')?['unrated' as const]:[])] as const).map(color=><span key={color} className="flex items-center gap-1.5 text-xs text-muted-foreground"><span className={'inline-block w-2.5 h-2.5 rounded-full '+playRatingColors[ratings[color]]}/>{t(label(color))}</span>)}
   </div>
  </div>
 }

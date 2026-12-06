@@ -88,3 +88,18 @@ test('performance readiness is a whole-piece play rating, not a separate checkbo
  assert.match(ratings,/rating===5\?'repReady'/)
  assert.match(main,/e.kind==='play'\?playRatingLabel/)
 })
+
+test('repertoire uses one ordered color and label scale for sections and playing',()=>{
+ const scale=read('app/dashboard/teaching-concept/playRatings.ts')
+ const page=read('app/dashboard/teaching-concept/RepertoireWorkspace.tsx')
+ const bar=read('app/dashboard/teaching-concept/RepertoireBar.tsx')
+ assert.match(scale,/partStatusOrder:PartStatus\[\]=\['open','difficulty','assisted','independent','secure'\]/)
+ assert.match(page,/partStatusOrder\.map/)
+ assert.match(page,/partStatusColor\(part.status\)/)
+ assert.match(bar,/playRatingColors\[ratings\[color\]\]/)
+ assert.match(bar,/\['difficulty','refresh','safe','secure','ready'/)
+ for(const lang of ['de','en']){
+  const t=JSON.parse(read('messages/'+lang+'.json')).TeachingConcept
+  for(const key of ['repRating1','repRating2','repRating3','repRating4','repReady'])assert.ok(t[key])
+ }
+})

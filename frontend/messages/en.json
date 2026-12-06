@@ -3387,6 +3387,10 @@
     }
   },
   "TeachingConcept": {
+    "repRating1": "Difficulties",
+    "repRating2": "With help",
+    "repRating3": "Independent",
+    "repRating4": "Secure",
     "repExercise": "Practice piece",
     "repReady": "Performance-ready",
     "repBarSafe": "Mostly secure",
