@@ -13,7 +13,6 @@ import api from '@/services/api'
 import {Metronome,DrawingPad} from './ConceptTools'
 import {OverviewPieces,currentOverviewPieces,type OverviewPiece} from './OverviewPieces'
 import RepertoireWorkspace from './RepertoireWorkspace'
-import {repertoireItems} from './repertoire'
 import {domains,views,statuses,statusClass,itemStatuses,starterBlocks,resolveView,domainForTopics,type View,type Domain,type Status,type Topic,type Block,type Entry,type ItemStatus} from './concept'
 import PrivateImage from '@/components/PrivateImage'
 import {useConceptPersistence,endpoint} from './useConceptPersistence'
@@ -87,7 +86,7 @@ function StudentWorkspace({children,initial,selector,onPending,reload,demoBusy,d
  const stage=(id:string)=>state.statuses[id]??'open'
  const dateLabel=(date:string)=>new Intl.DateTimeFormat(locale,{day:'2-digit',month:'2-digit',year:'numeric'}).format(parseISO(date))
 
- function go(next:View,topic?:string,block?:string){if(next!=='repertoire')setPieceFocus(null);const target=topic?getTopic(topic):undefined;if(target?.instrument)setInstrument(target.instrument);setSelectedTopic(topic??'');setSelectedBlock(block??'');setNote('');setQuery('');setNewTitle('');setNewNote('');setTopicDraft('');router.push(root+'/'+next)}
+ function go(next:View,topic?:string,block?:string,pieceId:string|null=null){setPieceFocus(next==='repertoire'?pieceId:null);const target=topic?getTopic(topic):undefined;if(target?.instrument)setInstrument(target.instrument);setSelectedTopic(topic??'');setSelectedBlock(block??'');setNote('');setQuery('');setNewTitle('');setNewNote('');setTopicDraft('');router.push(root+'/'+next)}
  const domain=(domains as readonly string[]).includes(view)&&view!=='repertoire'?view as Domain:null
  const domainTopics=domain?topics.filter(x=>x.domain===domain&&(domain!=='technique'||!x.instrument||x.instrument===instrument)):[]
  const chosen=domainTopics.find(x=>x.id===selectedTopic)??domainTopics[0]
@@ -102,9 +101,8 @@ function StudentWorkspace({children,initial,selector,onPending,reload,demoBusy,d
  const otherActiveItems=state.items.filter(i=>i.status==='working'&&i.domain!=='repertoire'&&i.domain!=='projects')
  const techniqueInstruments=[...new Set(topics.filter(x=>x.domain==='technique'&&x.instrument).map(x=>x.instrument!))]
  const [pieceFocus,setPieceFocus]=useState<string|null>(null)
- const focusedPiece=view==='repertoire'?repertoireItems(state,profile.board).find(p=>p.id===pieceFocus):undefined
- useEffect(()=>{if(view==='repertoire')document.getElementById('concept-repertoire-heading')?.scrollIntoView({block:'start'})},[view,pieceFocus])
- function openOverviewPiece(piece:OverviewPiece){setPieceFocus(piece.id);go('repertoire')}
+
+ function openOverviewPiece(piece:OverviewPiece){go('repertoire',undefined,undefined,piece.id)}
  const overviewBack=()=>{if((saveStatus==='saved'&&!blockSaving)||window.confirm(t('leaveWarning')))router.push('/dashboard/goals')}
  const overviewAlias=(topic:Topic)=>topic.title??t('overviewAlias.'+topic.labelKey)
  const overviewPanel='p-3 sm:p-3 min-w-0 space-y-2'
@@ -127,7 +125,7 @@ function StudentWorkspace({children,initial,selector,onPending,reload,demoBusy,d
  const weeks=Array.from({length:chronologyCount},(_,i)=>addWeeks(startWeek,i))
  const cellEvents=cell?state.events.filter(e=>e.domains.includes(cell.domain)&&weekKey(e.date)===cell.week):[]
  return <section inert={demoBusy} aria-busy={demoBusy} className="w-full min-w-0 max-w-[1600px] mx-auto px-3 sm:px-5 pb-8 pt-4 space-y-4">
-  <PageHeading title={view==='overview'||view==='repertoire'?<span id={view==='repertoire'?'concept-repertoire-heading':undefined} className="flex items-center gap-2"><button type="button" className="workspace-button inline-flex h-10 w-10 shrink-0 items-center justify-center bg-foreground text-background hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" aria-label={t(view==='repertoire'?(pieceFocus?'repBack':'repOverview'):'overviewBack')} onClick={()=>view==='repertoire'?(pieceFocus?setPieceFocus(null):go('overview')):overviewBack()}><ArrowLeft size={18}/></button><span>{focusedPiece?.title??t(view)}</span></span>:t(view)} actions={<><span role="status" className={'text-xs '+(saveStatus==='saved'?'text-success':saveStatus==='saving'?'text-muted-foreground':'text-error')}>{t('save_'+saveStatus)}</span><Button variant="outline" onClick={()=>setMetro(true)}><Clock size={16}/>{t('metronome')}</Button></>}/>
+  <PageHeading title={view==='overview'||view==='repertoire'?<span className="flex items-center gap-2"><button type="button" className="workspace-button inline-flex h-10 w-10 shrink-0 items-center justify-center bg-foreground text-background hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring" aria-label={t(view==='repertoire'?(pieceFocus?'repBack':'repOverview'):'overviewBack')} onClick={()=>view==='repertoire'?(pieceFocus?setPieceFocus(null):go('overview')):overviewBack()}><ArrowLeft size={18}/></button><span>{t(view)}</span></span>:t(view)} actions={<><span role="status" className={'text-xs '+(saveStatus==='saved'?'text-success':saveStatus==='saving'?'text-muted-foreground':'text-error')}>{t('save_'+saveStatus)}</span><Button variant="outline" onClick={()=>setMetro(true)}><Clock size={16}/>{t('metronome')}</Button></>}/>
   <WorkspacePanel className="p-3 space-y-3"><div className="flex flex-wrap items-center gap-3">{profile.avatar?<PrivateImage src={profile.avatar} alt="" className="w-12 h-12 object-cover rounded-design-control"/>:null}<div className="flex-1 min-w-[10rem]"><strong>{profile.name}</strong><p className="text-sm text-muted-foreground">{[profile.instruments.join(', '),profile.teacher].filter(Boolean).join(' · ')}</p><p className="text-xs text-muted-foreground">{t('enrolled')} {dateLabel(profile.enrollment_date)}</p></div>{view==='overview'&&<div className="min-w-0 text-sm"><p className="text-xs text-muted-foreground">{t('next')}</p><p className="font-medium">{profile.next_lesson?appointmentDate(profile.next_lesson):t('noAppointment')}</p></div>}<div className="w-full sm:w-64 min-w-0">{selector}</div></div>
   <div className={'rounded-design-control border p-2 text-sm '+(demo?'border-warning bg-warning-soft':'border-border')}>{view==='overview'?<details><summary className="cursor-pointer font-medium">{t(demo?'demoActive':'realMode')}</summary><div className="flex flex-wrap items-center gap-2 pt-2">
    <div className="flex-1 min-w-[12rem]"><p className="text-xs text-muted-foreground">{t(demo?'demoActiveHint':'demoHint')}</p></div>
@@ -156,7 +154,7 @@ function StudentWorkspace({children,initial,selector,onPending,reload,demoBusy,d
      <div className={overviewFixedList} tabIndex={0} aria-label={t('problems')}>{difficulties.length?difficulties.map(x=><button type="button" className="flex w-full items-center gap-2 text-sm text-left min-h-7 px-2" key={x.id} onClick={()=>go(x.domain,x.id)}><StatusDot status="difficulty"/><span className="flex-1 min-w-0 break-words">{topicLabel(t,x)}</span><ChevronRight className="shrink-0 text-muted-foreground" size={14}/></button>):<Empty t={t}/>}</div>
     </WorkspacePanel>
    </div>
-   <OverviewPieces pieces={overviewPieces} onOpen={openOverviewPiece} onRepertoire={()=>{setPieceFocus(null);go('repertoire')}}/>
+   <OverviewPieces pieces={overviewPieces} onOpen={openOverviewPiece} onRepertoire={()=>go('repertoire')}/>
    <WorkspacePanel className={overviewPanel+' overflow-hidden'}><div className={overviewSectionHeader}><h2>{t('profile')}</h2></div>
     <div className="space-y-1">
     {domains.map(d=><div key={d} className="grid grid-cols-[minmax(9rem,15%)_minmax(0,1fr)] items-start gap-2 min-w-0">

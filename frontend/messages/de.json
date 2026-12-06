@@ -3387,6 +3387,7 @@
     }
   },
   "TeachingConcept": {
+    "repListTitle": "Stückübersicht",
     "repLinkMaterials": "Vorhandene Materialien zuordnen",
     "repSearch": "Stück oder Komponist suchen …",
     "repAdd": "Stück hinzufügen",

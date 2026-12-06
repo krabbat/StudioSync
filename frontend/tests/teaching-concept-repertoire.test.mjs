@@ -17,3 +17,20 @@ test('dedicated repertoire workspace and bilingual structural presets',()=>{
   for(const key of ['repPresetIntro','repPresetVerse','repPresetChorus','repPresetMovement','repPlayed','repLastWhole','repAdopt'])assert.ok(t[key])
  }
 })
+
+test('repertoire tab always opens list; only explicit piece selection opens detail',()=>{
+ const main=read('app/dashboard/teaching-concept/ConceptWorkspace.tsx')
+ const page=read('app/dashboard/teaching-concept/RepertoireWorkspace.tsx')
+ assert.match(main,/setPieceFocus\(next==='repertoire'\?pieceId:null\)/)
+ assert.match(main,/go\('repertoire',undefined,undefined,piece\.id\)/)
+ assert.match(main,/onChange=\{id=>go\(resolveView\(id\)\)\}/)
+ assert.doesNotMatch(main,/concept-repertoire-heading/)
+ assert.match(page,/data-repertoire-view=\{current\?'detail':'list'\}/)
+ assert.match(page,/onBack=\{\(\)=>onSelect\(null\)\}/)
+ const detail=page.slice(page.indexOf('function PieceDetail('),page.indexOf('function PartEditor('))
+ assert.equal((detail.match(/<WorkspacePanel\b/g)||[]).length,1)
+ assert.equal((detail.match(/<\/WorkspacePanel>/g)||[]).length,1)
+ assert.match(detail,/<WorkspaceTable/)
+ assert.match(page,/t\('repCompleted'\)/)
+ assert.match(page,/t\('repLastWhole'\)/)
+})

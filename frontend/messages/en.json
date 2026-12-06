@@ -3387,6 +3387,7 @@
     }
   },
   "TeachingConcept": {
+    "repListTitle": "Piece overview",
     "repLinkMaterials": "Link existing materials",
     "repSearch": "Search piece or composer …",
     "repAdd": "Add piece",
