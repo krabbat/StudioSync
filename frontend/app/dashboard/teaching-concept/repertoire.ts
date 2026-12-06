@@ -22,3 +22,22 @@ export function flattenParts(parts:PiecePart[]){
  function walk(parent:string|undefined,depth:number){for(const p of parts.filter(p=>p.parentId===parent)){rows.push({part:p,depth});walk(p.id,depth+1)}}
  walk(undefined,0);return rows
 }
+
+export type RepertoireSort='title'|'last'|'start'
+export function sortRepertoire(items:Item[],state:ConceptState,sort:RepertoireSort,locale:string){
+ return [...items].sort((a,b)=>{
+  const ad=pieceDates(a,pieceHistory(state,a.id)),bd=pieceDates(b,pieceHistory(state,b.id))
+  return (sort==='title'?0:sort==='last'?(bd.last?.date??'').localeCompare(ad.last?.date??''):(bd.start??'').localeCompare(ad.start??''))||a.title.localeCompare(b.title,locale)
+ })
+}
+// Same group order and sorting as the unfiltered repertoire tables.
+export function repertoireSegments(state:ConceptState,board:ExistingBoardEntry[],sort:RepertoireSort,locale:string){
+ const pieces=repertoireItems(state,board).filter(p=>!p.isExercise&&(isCurrentPiece(p.status)||p.status==='done'||p.status==='paused'))
+ const ordered=[...sortRepertoire(pieces.filter(p=>isCurrentPiece(p.status)),state,sort,locale),...sortRepertoire(pieces.filter(p=>p.status==='done'),state,sort,locale),...sortRepertoire(pieces.filter(p=>p.status==='paused'),state,sort,locale)]
+ return ordered.map(piece=>{
+  const whole=pieceDates(piece,pieceHistory(state,piece.id)).whole
+  const rating=whole?.rating
+  const color=piece.performanceReady?'ready':rating===1?'difficulty':rating===2?'refresh':rating===3||rating===4?'safe':piece.parts?.some(p=>p.status==='difficulty')?'difficulty':'unrated'
+  return {piece,color} as const
+ })
+}

@@ -235,3 +235,22 @@ def test_explicit_repertoire_deletion_and_note_removal(authenticated_client, stu
     assert response.data["state"]["items"][0]["parts"] == []
     assert save(client, student, empty_state(), 3).status_code == 200
     assert RepertoireWork.objects.filter(pk=work["id"]).exists()
+
+
+def test_repertoire_classification_round_trip(authenticated_client, student):
+    client = authenticated_client
+    work = client.post(url(student)+"works/", {"kind":"person","last_name":"Bach","title":"Prelude"}, format="json").data
+    state = empty_state()
+    state["items"] = [{"id":str(uuid4()),"domain":"repertoire","workId":work["id"],"title":"Prelude",
+                       "status":"done","note":"","isExercise":True,"performanceReady":False}]
+    result = save(client, student, state, 0)
+    assert result.status_code == 200, result.data
+    item = client.get(url(student)).data["state"]["items"][0]
+    assert item["isExercise"] is True
+    assert item["performanceReady"] is False
+    state["items"][0]["performanceReady"] = True
+    assert save(client, student, state, 1).status_code == 400
+    state["items"][0]["isExercise"] = False
+    result = save(client, student, state, 1)
+    assert result.status_code == 200, result.data
+    assert result.data["state"]["items"][0]["performanceReady"] is True

@@ -3387,6 +3387,11 @@
     }
   },
   "TeachingConcept": {
+    "repExercise": "Übungsstück",
+    "repReady": "Vortragsreif",
+    "repBarSafe": "Überwiegend sicher",
+    "repBarRefresh": "Auffrischen",
+    "repBarCount": "{count, plural, one {# Stück} other {# Stücke}} · {ready} vortragsreif",
     "deleteEntry": "Eintrag löschen",
     "deleteNote": "Notiz löschen",
     "deleteDrawing": "Zeichnung löschen",

@@ -3387,6 +3387,11 @@
     }
   },
   "TeachingConcept": {
+    "repExercise": "Practice piece",
+    "repReady": "Performance-ready",
+    "repBarSafe": "Mostly secure",
+    "repBarRefresh": "Needs refreshing",
+    "repBarCount": "{count, plural, one {# piece} other {# pieces}} · {ready} performance-ready",
     "deleteEntry": "Delete entry",
     "deleteNote": "Delete note",
     "deleteDrawing": "Delete drawing",
