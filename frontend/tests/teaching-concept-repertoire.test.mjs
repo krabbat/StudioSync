@@ -103,3 +103,16 @@ test('repertoire uses one ordered color and label scale for sections and playing
   for(const key of ['repRating1','repRating2','repRating3','repRating4','repReady'])assert.ok(t[key])
  }
 })
+
+test('repertoire headings outrank table labels and the detail uses the dashboard scroll container',()=>{
+ const page=read('app/dashboard/teaching-concept/RepertoireWorkspace.tsx')
+ const detail=page.slice(page.indexOf('function PieceDetail('),page.indexOf('function PartEditor('))
+ assert.match(page,/const header=.*text-lg font-bold text-secondary-foreground/)
+ assert.match(page,/const th=.*text-xs font-medium text-muted-foreground/)
+ assert.match(detail,/data-repertoire-piece-detail/)
+ assert.match(detail,/h-auto max-h-none overflow-visible/)
+ assert.match(detail,/<summary className=\{header/)
+ assert.doesNotMatch(detail,/max-h-\[22rem\]|max-h-\[20rem\]|max-h-40|overflow-y-auto|scrollIntoView/)
+ assert.doesNotMatch(page,/scrollIntoView/)
+ assert.match(page,/closest\('\.dashboard-main'\)/)
+})
