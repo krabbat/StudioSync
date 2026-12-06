@@ -460,7 +460,7 @@
     "terms": "Nutzungsbedingungen"
   },
   "Sidebar": {
-    "teachingConcept": "Unterrichtskonzept",
+    "teachingConcept": "Unterrichtsboard",
     "mainNavigation": "StudioSync-Hauptnavigation",
     "mainMenu": "Hauptmenü",
     "collapseMenu": "Menü einklappen",
@@ -3629,7 +3629,7 @@
     "appointment_teacher_cancelled": "Lehrerabsage",
     "selectAppointment": "Für Erfassung auswählen",
     "materialsHint": "Vorhandene Materialien des ausgewählten Schülers; die Freigaben bleiben unverändert.",
-    "title": "Unterrichtskonzept",
+    "title": "Unterrichtsboard",
     "preview": "Oberflächenentwurf · Sitzung ohne Datenspeicherung",
     "studentPlaceholder": "Schüleranbindung folgt in Schritt 2",
     "accessDenied": "Nur für Administratoren verfügbar.",

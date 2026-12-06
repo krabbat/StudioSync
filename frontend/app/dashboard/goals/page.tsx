@@ -13,13 +13,30 @@ import api from '@/services/api'
 import BoardEntryDetail from './BoardEntryDetail'
 import BoardEntryEditor from './BoardEntryEditor'
 import BoardProfile from './BoardProfile'
+import TeachingBoardOverview, {profileHref} from './TeachingBoardOverview'
 import {
     STATUSES, STUDENTS, boardHref, button, control, entryCategory, fetchEntries, fetchProfile, primary,
     type Entry, type EntryPage, type Profile, type Student,
 } from './board'
 
 export default function GoalsPage() {
-    return <Suspense fallback={null}><LessonBoard /></Suspense>
+    return <Suspense fallback={null}><BoardRoute /></Suspense>
+}
+
+function BoardRoute() {
+    const { currentUser, isLoading } = useUser()
+    const params = useSearchParams()
+    const router = useRouter()
+    const t = useTranslations('LessonBoard')
+    const student = params.get('student') ?? ''
+    const entry = params.get('entry')
+    useEffect(() => {
+        if (currentUser?.role === 'admin' && student) {
+            router.replace(profileHref(student, entry ? 'repertoire' : 'overview', undefined, false, entry ?? undefined))
+        }
+    }, [currentUser?.role, student, entry, router])
+    if (isLoading || (currentUser?.role === 'admin' && student)) return <p className="p-3 text-sm" role="status">{t('loading')}</p>
+    return currentUser?.role === 'admin' ? <TeachingBoardOverview /> : <LessonBoard />
 }
 
 function LessonBoard() {

@@ -7,7 +7,7 @@ export function dashboardLocationKeys(pathname: string, student: boolean): [stri
         'my-account': 'Sidebar.myAccount', family: 'FamilyAccess.portal',
         overview: 'Sidebar.dashboard', studios: 'Sidebar.studio', students: 'Sidebar.students',
         goals: student ? 'Sidebar.lessonNotebook' : 'Sidebar.lessonBoard',
-        'teaching-concept': 'Sidebar.teachingConcept',
+        'teaching-concept': 'Sidebar.lessonBoard',
         bands: 'Sidebar.bands', gigs: 'Sidebar.gigs', teachers: 'Sidebar.instructors',
         schedule: 'Sidebar.schedule', lessons: 'Sidebar.lessons', billing: 'Sidebar.billing',
         resources: 'Sidebar.resources', messages: 'Sidebar.messages',

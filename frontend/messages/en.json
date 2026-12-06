@@ -460,7 +460,7 @@
     "terms": "Terms of Service"
   },
   "Sidebar": {
-    "teachingConcept": "Teaching concept",
+    "teachingConcept": "Lesson board",
     "mainNavigation": "StudioSync main navigation",
     "mainMenu": "Main menu",
     "collapseMenu": "Collapse menu",
@@ -3629,7 +3629,7 @@
     "appointment_teacher_cancelled": "Teacher cancellation",
     "selectAppointment": "Select for recording",
     "materialsHint": "Existing materials for the selected student; sharing permissions are unchanged.",
-    "title": "Teaching concept",
+    "title": "Lesson board",
     "preview": "Interface prototype · session only, no persistence",
     "studentPlaceholder": "Student connection follows in step 2",
     "accessDenied": "Available to administrators only.",

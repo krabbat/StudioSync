@@ -127,6 +127,31 @@ class TeachingConceptViewSet(viewsets.ViewSet):
         return Response([{"id": s.pk, "name": s.user.get_full_name(), "active": s.is_active}
                          for s in board_students(request).select_related("user").order_by("user__last_name", "user__first_name", "pk")])
 
+    @action(detail=False, methods=["get"], url_path="board-overview")
+    def board_overview(self, request):
+        require_admin(request)
+        profiles = TeachingConceptProfile.objects.filter(
+            student__in=board_students(request)
+        ).select_related("student__user")
+        rows = []
+        for profile in profiles:
+            state = canonical_state(snapshot(profile)["state"], profile.student)
+            last_played = {}
+            for event in state["events"]:
+                if event.get("kind") == "play" and event.get("itemId") and event.get("date"):
+                    item_id = event["itemId"]
+                    last_played[item_id] = max(last_played.get(item_id, ""), event["date"])
+            for item in state["items"]:
+                if item["domain"] == "repertoire":
+                    rows.append({
+                        "id": item["id"], "student": str(profile.student_id),
+                        "student_name": profile.student.user.get_full_name(),
+                        "title": item["title"], "composer": item.get("composer", ""),
+                        "status": item["status"], "last_played": last_played.get(item["id"]),
+                    })
+        rows.sort(key=lambda row: (row["student_name"].casefold(), row["title"].casefold(), row["id"]))
+        return Response(rows)
+
     def retrieve(self, request, pk=None):
         student = pupil(request, pk)
         profile = TeachingConceptProfile.objects.filter(student=student).first()

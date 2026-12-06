@@ -20,7 +20,7 @@ import {playRatingClasses as ratingClasses,playRatingLabel,partStatusLabel,partS
 type T=ReturnType<typeof useTranslations<'TeachingConcept'>>
 type Context={date:string;lessonId?:string}
 type Update=(update:ConceptState|((old:ConceptState)=>ConceptState))=>void
-type Props={state:ConceptState;setState:Update;profile:PupilProfile;selected:string|null;onSelect:(id:string|null)=>void;uid:()=>string;eventContext:()=>Context;sort:RepertoireSort;onSort:(sort:RepertoireSort)=>void}
+type Props={state:ConceptState;setState:Update;profile:PupilProfile;selected:string|null;onSelect:(id:string|null)=>void;uid:()=>string;eventContext:()=>Context;sort:RepertoireSort;onSort:(sort:RepertoireSort)=>void;openNew?:boolean}
 const control='workspace-control block w-full min-w-0 max-w-full box-border'
 const header='bg-muted/70 border-b border-border px-3 py-2 flex flex-wrap items-center gap-2 min-h-11 text-lg font-bold text-secondary-foreground'
 const headingText='min-w-0 break-words font-bold'
@@ -37,7 +37,7 @@ function Header({title,count,actions}:{title:string;count?:number;actions?:React
 function Dot({status}:{status:PartStatus}){return <span aria-hidden className={'inline-block h-2.5 w-2.5 shrink-0 rounded-full '+partStatusColor(status)}/>}
 function Quality({rating,t}:{rating?:number;t:T}){return rating?<span className={'inline-flex rounded-design-control px-2 py-1 text-xs '+ratingClasses[rating]}>{t(playRatingLabel(rating))}</span>:<span className="text-xs text-muted-foreground">{t('repNotRated')}</span>}
 
-export default function RepertoireWorkspace({state,setState,profile,selected,onSelect,uid,eventContext,sort,onSort}:Props){
+export default function RepertoireWorkspace({state,setState,profile,selected,onSelect,uid,eventContext,sort,onSort,openNew=false}:Props){
  const t=useTranslations('TeachingConcept'),locale=useLocale()
  const [search,setSearch]=useState(''),[other,setOther]=useState<'all'|'planned'|'paused'|'abandoned'>('all')
  const [editing,setEditing]=useState<Item|null>(null)
@@ -62,6 +62,8 @@ export default function RepertoireWorkspace({state,setState,profile,selected,onS
   setEditing(null);onSelect(item.id)
  }
  function newPiece(){setEditing({id:uid(),domain:'repertoire',title:'',composer:'',instrument:profile.instruments.length===1?profile.instruments[0]:'',status:'planned',note:'',parts:[]})}
+ const consumedNew=useRef(false)
+ useEffect(()=>{if(openNew&&!consumedNew.current){consumedNew.current=true;newPiece()}},[openNew])
  function table(items:Item[],group:'current'|'completed'|'other'){
   return <div className="overflow-x-auto max-w-full"><WorkspaceTable className="repertoire-table min-w-[34rem]"><thead className="bg-card"><tr><th className={th}>{t('repTitle')}</th><th className={th}>{t(group==='completed'?'repCompletedDate':'repStart')}</th><th className={th}>{t('repLast')}</th><th className={th}>{t(group==='other'?'status':'repLastQuality')}</th>{group==='current'&&<th className={th}>{t('repParts')}</th>}<th className={th+' w-px text-right'}><span className="sr-only">{t('details')}</span></th></tr></thead><tbody>
   {sorted(items).map(p=>{const events=history(p),dates=pieceDates(p,events),parts=p.parts??[],roots=parts.filter(x=>!x.parentId);return <tr key={p.id} className="hover:bg-muted/20">
