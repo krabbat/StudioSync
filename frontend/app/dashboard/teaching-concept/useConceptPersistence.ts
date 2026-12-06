@@ -11,7 +11,6 @@ export function useConceptPersistence(studentId:string,initial:Snapshot,onPendin
  const [state,renderState]=useState(initial.state)
  const [saveStatus,setSaveStatus]=useState<'saved'|'saving'|'error'|'conflict'>('saved')
  const latest=useRef(initial.state),saved=useRef(initial.state),revision=useRef(initial.revision)
- const generation=initial.generation
  const inFlight=useRef(false),failed=useRef(false),active=useRef(true)
  const pump=useCallback(async()=>{
   if(inFlight.current||failed.current||latest.current===saved.current||!active.current)return
@@ -20,7 +19,11 @@ export function useConceptPersistence(studentId:string,initial:Snapshot,onPendin
   try{
    while(active.current&&latest.current!==saved.current){
     const value=latest.current
-    const response=await api.put<Snapshot>(endpoint+studentId+(generation?'/demo/':'/'),{revision:revision.current,state:value,...(generation?{generation}:{})})
+    const previous=saved.current
+    const nextEvents=new Map(value.events.map(e=>[e.id,e]))
+    const deletedEventIds=previous.events.filter(e=>!nextEvents.has(e.id)).map(e=>e.id)
+    const clearedNoteIds=previous.events.filter(e=>e.note&&nextEvents.has(e.id)&&!nextEvents.get(e.id)?.note).map(e=>e.id)
+    const response=await api.put<Snapshot>(endpoint+studentId+'/',{revision:revision.current,state:value,deletedEventIds,clearedNoteIds})
     revision.current=response.data.revision
     saved.current=value
    }
@@ -33,7 +36,7 @@ export function useConceptPersistence(studentId:string,initial:Snapshot,onPendin
     onPending(true)
    }
   }finally{inFlight.current=false}
- },[studentId,onPending,generation])
+ },[studentId,onPending])
  const setState=useCallback((update:ConceptState|((old:ConceptState)=>ConceptState))=>{
   const value=typeof update==='function'?update(latest.current):update
   if(value===latest.current)return
@@ -58,5 +61,5 @@ export function useConceptPersistence(studentId:string,initial:Snapshot,onPendin
   window.addEventListener('beforeunload',warn);document.addEventListener('click',guard,true)
   return()=>{active.current=false;window.removeEventListener('beforeunload',warn);document.removeEventListener('click',guard,true)}
  },[leaveWarning])
- return {state,setState,saveStatus,retry,getRevision:()=>revision.current}
+ return {state,setState,saveStatus,retry}
 }

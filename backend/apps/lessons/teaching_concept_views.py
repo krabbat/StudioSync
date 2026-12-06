@@ -1,6 +1,5 @@
 """Admin-only workspace. Existing pupil, board, lesson and material data are read-only."""
-from uuid import uuid4
-
+from copy import deepcopy
 from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
@@ -15,9 +14,9 @@ from apps.resources.access import resources_visible_to_student
 from apps.resources.models import Resource, ResourceFolder
 from apps.students.lesson_history import contract_start
 from .board_access import board_students
-from .models import Lesson, LessonParticipant, LessonPlan, StudentGoal, TeachingConceptProfile, TeachingConceptBlock, TeachingConceptDemo
+from .models import Lesson, LessonParticipant, LessonPlan, StudentGoal, TeachingConceptProfile, TeachingConceptBlock, RepertoireWork
 from .teaching_concept_serializers import BlockSerializer, SaveSerializer, empty_state
-from .teaching_concept_demo import example_state
+from .repertoire import RepertoireInput, save_work, work_data, normalize
 
 
 def require_admin(request):
@@ -37,6 +36,30 @@ def pupil(request, pk, *, lock=False):
 
 def snapshot(profile):
     return {"state": profile.state or empty_state(), "revision": profile.revision} if profile else {"state": empty_state(), "revision": 0}
+
+
+def canonical_state(state, student):
+    state = deepcopy(state)
+    items = [i for i in state["items"] if i["domain"] == "repertoire"]
+    if not items:
+        return state
+    works = RepertoireWork.objects.filter(creator__studio_id=student.studio_id).select_related("creator")
+    by_id = {str(w.pk): w for w in works}
+    by_name = {}
+    for w in by_id.values():
+        by_name.setdefault((normalize(w.title), normalize(w.creator.display_name)), []).append(w)
+    sources = {str(b.pk): str(b.repertoire_work_id) for b in StudentGoal.objects.filter(student=student, repertoire_work__isnull=False)}
+    for item in items:
+        work = by_id.get(str(item.get("workId", "")))
+        if not work and not item.get("workId"):
+            work = by_id.get(sources.get(item.get("legacyId")))
+            if not work and item.get("composer"):
+                matches = by_name.get((normalize(item["title"]), normalize(item["composer"])), [])
+                if len(matches) == 1:
+                    work = matches[0]
+        if work:
+            item.update(workId=str(work.pk), title=work.title, composer=work.creator.display_name)
+    return state
 
 
 def block_data(block):
@@ -107,7 +130,7 @@ class TeachingConceptViewSet(viewsets.ViewSet):
     def retrieve(self, request, pk=None):
         student = pupil(request, pk)
         profile = TeachingConceptProfile.objects.filter(student=student).first()
-        return Response({"profile": profile_data(student), "demo_available": TeachingConceptDemo.objects.filter(student=student).exists(), **snapshot(profile)})
+        return Response({"profile": profile_data(student), **snapshot(profile), "state": canonical_state(snapshot(profile)["state"], student)})
 
     @transaction.atomic
     def update(self, request, pk=None):
@@ -120,6 +143,16 @@ class TeachingConceptViewSet(viewsets.ViewSet):
             return Response({"code": "revision_conflict"}, status=409)
         # Use the serializer's JSON representation, including ISO dates.
         state = serializer.data["state"]
+        old_items = {i["id"]: i for i in old["state"]["items"]}
+        for item in state["items"]:
+            if item["domain"] != "repertoire":
+                continue
+            if item.get("workId"):
+                if not RepertoireWork.objects.filter(pk=item["workId"], creator__studio_id=student.studio_id).exists() and old_items.get(item["id"], {}).get("workId") != item["workId"]:
+                    raise serializers.ValidationError({"state": "invalid_work_reference"})
+            elif item["id"] not in old_items or any(item.get(k) != old_items[item["id"]].get(k) for k in ("title", "composer")):
+                raise serializers.ValidationError({"state": "work_reference_required"})
+        state = canonical_state(state, student)
         # Never accept a disposable example dataset through the real profile endpoint.
         if "generation" in request.data or any(row["id"].startswith("demo:") for key in ("topics", "blocks", "events", "items", "plan") for row in state[key]):
             raise serializers.ValidationError({"state": "demo_data_not_allowed"})
@@ -135,8 +168,24 @@ class TeachingConceptViewSet(viewsets.ViewSet):
             raise serializers.ValidationError({"state": "invalid_piece_material"})
         old_events = old["state"].get("events", [])
         new_events = {event["id"]: event for event in state["events"]}
-        if any(new_events.get(event["id"]) != event for event in old_events):
+        # Explicit deletions and note removal only; other historical values remain protected.
+        deleted = set(serializer.validated_data["deletedEventIds"])
+        cleared = set(serializer.validated_data["clearedNoteIds"])
+        old_ids = {event["id"] for event in old_events}
+        if deleted != old_ids - set(new_events) or not cleared.issubset(old_ids & set(new_events)):
             return Response({"code": "history_immutable"}, status=409)
+        for event in old_events:
+            if event["id"] in deleted:
+                continue
+            expected = dict(event)
+            if event["id"] in cleared:
+                expected.pop("note", None)
+            if new_events.get(event["id"]) != expected:
+                return Response({"code": "history_immutable"}, status=409)
+        excluded = set(state.get("excludedLegacyIds", []))
+        added_excluded = excluded - set(old["state"].get("excludedLegacyIds", []))
+        if added_excluded and StudentGoal.objects.filter(student=student, pk__in=added_excluded).count() != len(added_excluded):
+            raise serializers.ValidationError({"state": "invalid_legacy_piece"})
         previous_refs = {row.get("lessonId") for row in old["state"]["events"] + old["state"]["plan"]}
         refs = {row["lessonId"] for row in state["events"] + state["plan"] if row.get("lessonId")} - previous_refs
         if refs:
@@ -150,6 +199,19 @@ class TeachingConceptViewSet(viewsets.ViewSet):
         profile.save()
         return Response(snapshot(profile))
 
+    @action(detail=True, methods=["post"], url_path="works")
+    def works(self, request, pk=None):
+        student = pupil(request, pk)
+        serializer = RepertoireInput(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return Response(work_data(save_work(student.studio_id, serializer.validated_data)))
+
+    @action(detail=True, methods=["get"], url_path=r"works/(?P<work_id>[^/.]+)")
+    def work(self, request, pk=None, work_id=None):
+        student = pupil(request, pk)
+        work_id = serializers.UUIDField().run_validation(work_id)
+        return Response(work_data(get_object_or_404(RepertoireWork.objects.select_related("creator"), pk=work_id, creator__studio_id=student.studio_id)))
+
     @action(detail=True, methods=["post"], url_path="blocks")
     def blocks(self, request, pk=None):
         student = pupil(request, pk)
@@ -159,58 +221,10 @@ class TeachingConceptViewSet(viewsets.ViewSet):
         return Response(block_data(block), status=201)
 
 
-    @action(detail=True, methods=["get", "post", "put", "delete"], url_path="demo")
-    @transaction.atomic
-    def demo(self, request, pk=None):
-        student = pupil(request, pk, lock=True)
-        demo = TeachingConceptDemo.objects.select_for_update().filter(student=student).first()
-        if request.method == "GET":
-            if demo is None:
-                return Response({"code": "demo_missing"}, status=404)
-        elif request.method == "POST":
-            # Creating and resetting are explicit, distinct actions. A stale
-            # reset request cannot silently discard another tab's changes.
-            operation = request.data.get("operation")
-            if operation not in ("load", "reset"):
-                raise serializers.ValidationError({"operation": "invalid_operation"})
-            if operation == "load" and demo is not None:
-                pass
-            else:
-                if operation == "reset" and (demo is None or str(demo.generation) != request.data.get("generation") or demo.revision != request.data.get("revision")):
-                    return Response({"code": "revision_conflict"}, status=409)
-                if demo is None:
-                    demo = TeachingConceptDemo(student=student)
-                instruments = [s for s in (student.instruments or []) if isinstance(s, str) and s] or ([student.instrument] if student.instrument else [])
-                demo.state = example_state(instruments, timezone.localdate(), request.data.get("language"))
-                demo.generation = uuid4()
-                demo.revision = 0
-                demo.save()
-        elif request.method == "DELETE":
-            if demo is None:
-                return Response(status=204)
-            if str(demo.generation) != request.data.get("generation") or demo.revision != request.data.get("revision"):
-                return Response({"code": "revision_conflict"}, status=409)
-            demo.delete()
-            return Response(status=204)
-        elif request.method == "PUT":
-            if demo is None or str(demo.generation) != request.data.get("generation"):
-                return Response({"code": "revision_conflict"}, status=409)
-            serializer = SaveSerializer(data=request.data)
-            serializer.is_valid(raise_exception=True)
-            if serializer.validated_data["revision"] != demo.revision:
-                return Response({"code": "revision_conflict"}, status=409)
-            state = serializer.data["state"]
-            if any(i.get("legacyId") or i.get("materialIds") for i in state["items"]):
-                raise serializers.ValidationError({"state": "demo_legacy_reference"})
-            if any(row.get("lessonId") for row in state["events"] + state["plan"]):
-                raise serializers.ValidationError({"state": "demo_lesson_reference"})
-            demo.state = state
-            demo.revision += 1
-            demo.save()
-            return Response({**snapshot(demo), "generation": str(demo.generation)})
-        # Only identity and instrument metadata are shared with the real pupil.
-        # No real lesson, resource, board or studio block is shown or mutated.
-        profile = profile_data(student)
-        profile.update({"board": [], "lessons": [], "next_lesson": None, "next_appointment": None,
-                        "material_folder": None, "materials": [], "studio_blocks": [], "templates": []})
-        return Response({"profile": profile, "demo_available": True, **snapshot(demo), "generation": str(demo.generation)})
+    @action(detail=True, methods=["delete"], url_path=r"blocks/(?P<block_id>[^/.]+)")
+    def delete_block(self, request, pk=None, block_id=None):
+        student = pupil(request, pk)
+        block_id = serializers.UUIDField().run_validation(block_id)
+        block = get_object_or_404(TeachingConceptBlock, studio=student.studio, pk=block_id)
+        block.delete()
+        return Response(status=204)

@@ -7,7 +7,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from apps.core.models import Student, Studio, User
-from apps.lessons.models import Lesson, LessonPlan, StudentGoal, TeachingConceptProfile, TeachingConceptDemo, TeachingConceptBlock
+from apps.lessons.models import Lesson, LessonPlan, StudentGoal, TeachingConceptProfile, TeachingConceptBlock, RepertoireWork
 from apps.lessons.teaching_concept_serializers import empty_state
 
 pytestmark = pytest.mark.django_db
@@ -82,9 +82,11 @@ def test_repeated_ratings_and_revision_conflict(authenticated_client, student, s
     modified = deepcopy(state)
     modified["events"] = modified["events"][:1]
     assert save(admin, student, modified, 2).status_code == 409
+    deleted = state["events"][1]["id"]
+    assert admin.put(url(student), {"revision":2,"state":modified,"deletedEventIds":[deleted]}, format="json").status_code == 200
     other = new_student(studio, "other")
     assert admin.get(url(other)).data["state"] == empty_state()
-    assert len(admin.get(url(student)).data["state"]["events"]) == 2
+    assert len(admin.get(url(student)).data["state"]["events"]) == 1
 
 
 def test_studio_blocks_and_validated_appointment(authenticated_client, student, studio, teacher):
@@ -121,82 +123,18 @@ def test_instrument_specific_state_and_handwriting(authenticated_client, student
     assert response.data["state"]["drawings"] == state["drawings"]
 
 
-def test_demo_lifecycle_isolated_from_real_data(authenticated_client, student, studio):
-    admin = authenticated_client
-    real = empty_state()
-    real["events"] = [attempt(2)]
-    assert save(admin, student, real, 0).status_code == 200
-    demo_url = url(student) + "demo/"
-    assert admin.get(demo_url).status_code == 404
-    response = admin.post(demo_url, {"operation": "load", "language": "de"}, format="json")
-    assert response.status_code == 200, response.data
-    sample = response.data
-    state = deepcopy(sample["state"])
-    assert len(state["events"]) > 150
-    assert {d for event in state["events"] for d in event["domains"]} == {"repertoire","reading","rhythm","harmony","technique","ear","improvisation","composition","projects"}
-    assert state["drawings"] and state["plan"] and state["blocks"]
-    assert sample["profile"]["board"] == [] and sample["profile"]["materials"] == []
-    assert sample["profile"]["studio_blocks"] == [] and sample["profile"]["lessons"] == []
-    assert sample["profile"]["next_appointment"] is None
-    assert admin.get(url(student)).data["state"] == real
-    assert admin.get(url(student)).data["demo_available"] is True
-    assert save(admin, student, state, 1).status_code == 400
-    assert not TeachingConceptBlock.objects.filter(studio=studio).exists()
-    state["events"].insert(0, attempt(4, id="demo:manual-test"))
-    state["blocks"].append({"id":"demo:custom", "title":"Test block","instructions":"","minutes":5,"topics":["ear:rhythmicEar"]})
-    request = {"state":state,"revision":0,"generation":sample["generation"]}
-    changed = admin.put(demo_url, request, format="json")
-    assert changed.status_code == 200, changed.data
-    assert changed.data["revision"] == 1
-    assert admin.post(demo_url, {"operation":"load"}, format="json").data["state"]["events"][0]["id"] == "demo:manual-test"
-    assert admin.post(demo_url, {"operation":"reset","generation":sample["generation"],"revision":0}, format="json").status_code == 409
-    reset = admin.post(demo_url, {"operation":"reset","generation":sample["generation"],"revision":1}, format="json")
-    assert reset.status_code == 200, reset.data
-    assert reset.data["generation"] != sample["generation"]
-    assert admin.put(demo_url, request, format="json").status_code == 409
-    assert admin.delete(demo_url, {"generation":reset.data["generation"],"revision":0}, format="json").status_code == 204
-    assert not TeachingConceptDemo.objects.filter(student=student).exists()
-    assert admin.get(demo_url).status_code == 404
-    assert admin.get(url(student)).data["demo_available"] is False
-    assert admin.get(url(student)).data["state"] == real
-    assert admin.get(url(student)).data["revision"] == 1
-    assert not TeachingConceptBlock.objects.filter(studio=studio).exists()
-
-
-def test_demo_access_and_other_pupil_are_separate(authenticated_client, student, studio, teacher):
-    admin = authenticated_client
-    other = new_student(studio, "demo-peer")
-    response = admin.post(url(student)+"demo/", {"operation":"load"}, format="json")
-    assert response.status_code == 200, response.data
-    assert admin.get(url(other)+"demo/").status_code == 404
-    assert client_for(student.user).get(url(student)+"demo/").status_code == 403
-    assert client_for(teacher.user).get(url(student)+"demo/").status_code == 403
-    outside = User.objects.create_user(email="demo-outside@example.test", role="admin")
-    outside_studio = Studio.objects.create(owner=outside, name="Outside demo")
-    outsider = new_student(outside_studio,"demo-outside-student")
-    assert admin.post(url(outsider)+"demo/", {"operation":"load"}, format="json").status_code == 404
-    assert client_for(outside).get(url(student)+"demo/").status_code == 404
-
-
-def test_demo_seed_spans_year_and_has_distinct_instruments():
-    from datetime import date
-    from apps.lessons.teaching_concept_demo import example_state
-    state = example_state(["Klavier", "Gitarre"], date(2026, 12, 5), "de")
-    dates = [date.fromisoformat(row["date"]) for row in state["events"]]
-    assert (max(dates) - min(dates)).days == 51 * 7
-    assert max(dates) <= date(2026, 12, 5)
-    assert len(set(dates)) >= 40
-    assert state["statuses"]["technique:coordination@Klavier"] == "difficulty"
-    assert state["statuses"]["technique:coordination@Gitarre"] == "difficulty"
-    assert all(not row.get("lessonId") for row in state["events"] + state["plan"])
-    assert all(row["id"].startswith("demo:") for key in ("blocks", "events", "items", "plan") for row in state[key])
+def test_demo_endpoint_removed(authenticated_client, student):
+    assert authenticated_client.post(url(student)+"demo/", {"operation":"load"}, format="json").status_code in (404, 405)
+    assert "demo_available" not in authenticated_client.get(url(student)).data
 
 
 def test_repertoire_structure_and_performance_history(authenticated_client, student):
     client = authenticated_client
     state = empty_state()
     piece_id, movement, passage = map(str, (uuid4(), uuid4(), uuid4()))
-    state["items"] = [{"id": piece_id, "domain": "repertoire", "title": "Sonatina", "composer": "Clementi",
+    work = client.post(url(student)+"works/", {"kind":"person","last_name":"Clementi","title":"Sonatina"}, format="json").data
+    assert work["id"]
+    state["items"] = [{"id": piece_id, "domain": "repertoire", "title": "Sonatina", "composer": "Clementi", "workId":work["id"],
                        "status": "done", "note": "", "startDate": "2026-02-01", "completionDate": "2026-03-01",
                        "parts": [{"id": movement, "title": "First movement", "kind": "movement", "bars": "", "note": "", "status": "secure"},
                                  {"id": passage, "parentId": movement, "title": "Development", "kind": "section", "bars": "16–23", "note": "", "status": "difficulty"}]}]
@@ -229,7 +167,8 @@ def test_repertoire_legacy_reference_is_scoped(authenticated_client, student, st
     other = new_student(studio, "repertoire-other")
     foreign = StudentGoal.objects.create(student=other, teacher=teacher, title="Other pupil")
     state = empty_state()
-    state["items"] = [{"id":str(uuid4()), "domain":"repertoire", "title":"Piece", "status":"working", "note":"", "legacyId":str(foreign.pk)}]
+    work = authenticated_client.post(url(student)+"works/", {"kind":"group","group_name":"Band","title":"Piece"}, format="json").data
+    state["items"] = [{"id":str(uuid4()), "domain":"repertoire", "workId":work["id"], "title":"Piece", "status":"working", "note":"", "legacyId":str(foreign.pk)}]
     assert save(authenticated_client, student, state, 0).status_code == 400
     own = StudentGoal.objects.create(student=student, teacher=teacher, title="Original")
     state["items"][0]["legacyId"] = str(own.pk)
@@ -248,3 +187,51 @@ def test_old_non_repertoire_items_round_trip(authenticated_client, student):
     assert "parts" not in first.data["state"]["items"][0]
     second = save(authenticated_client, student, first.data["state"], 1)
     assert second.status_code == 200, second.data
+
+
+def test_catalogue_identity_and_deletion_are_independent(authenticated_client, student, studio):
+    client = authenticated_client
+    data = {"kind":"person","first_name":"Johann Sebastian","last_name":"Bach","title":"Prelude"}
+    a = client.post(url(student)+"works/", data, format="json")
+    b = client.post(url(student)+"works/", data, format="json")
+    assert a.status_code == b.status_code == 200
+    assert a.data["id"] == b.data["id"]
+    work_id = a.data["id"]
+    state = empty_state()
+    item = {"id":str(uuid4()),"domain":"repertoire","workId":work_id,"title":"Wrong title","composer":"Wrong name","status":"working","note":""}
+    state["items"] = [item]
+    result = save(client, student, state, 0)
+    assert result.status_code == 200, result.data
+    assert result.data["state"]["items"][0]["title"] == "Prelude"
+    assert result.data["state"]["items"][0]["composer"] == "Johann Sebastian Bach"
+    peer = new_student(studio, "catalogue-peer")
+    assert save(client, peer, state, 0).status_code == 200
+    RepertoireWork.objects.filter(pk=work_id).update(title="Corrected prelude")
+    assert client.get(url(student)).data["state"]["items"][0]["title"] == "Corrected prelude"
+    assert save(client, student, empty_state(), 1).status_code == 200
+    assert RepertoireWork.objects.filter(pk=work_id).exists()
+    assert len(client.get(url(peer)).data["state"]["items"]) == 1
+
+
+def test_explicit_repertoire_deletion_and_note_removal(authenticated_client, student):
+    client = authenticated_client
+    work = client.post(url(student)+"works/", {"kind":"person","last_name":"Bach","title":"Prelude"}, format="json").data
+    item_id, part_id, play_id = map(str, (uuid4(), uuid4(), uuid4()))
+    state = empty_state()
+    state["items"] = [{"id":item_id,"domain":"repertoire","workId":work["id"],"title":"Prelude","status":"working","note":"",
+                       "parts":[{"id":part_id,"title":"A","kind":"section","bars":"","status":"working","note":""}]}]
+    state["events"] = [{"id":play_id,"date":"2026-12-05","kind":"play","domains":["repertoire"],"topics":[],
+                        "title":"Prelude · A","itemId":item_id,"partIds":[part_id],"rating":2,"note":"Mistake"}]
+    assert save(client, student, state, 0).status_code == 200
+    del state["events"][0]["note"]
+    response = client.put(url(student), {"revision":1,"state":state,"clearedNoteIds":[play_id]}, format="json")
+    assert response.status_code == 200, response.data
+    assert "note" not in response.data["state"]["events"][0]
+    state["events"] = []
+    state["items"][0]["parts"] = []
+    response = client.put(url(student), {"revision":2,"state":state,"deletedEventIds":[play_id]}, format="json")
+    assert response.status_code == 200, response.data
+    assert response.data["state"]["events"] == []
+    assert response.data["state"]["items"][0]["parts"] == []
+    assert save(client, student, empty_state(), 3).status_code == 200
+    assert RepertoireWork.objects.filter(pk=work["id"]).exists()

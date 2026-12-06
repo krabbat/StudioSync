@@ -7,8 +7,8 @@ import { STUDENTS, control, button, type Material, type RepertoireCreator, type 
 export const blankRepertoire: RepertoireDraft = {kind:'person',first_name:'',last_name:'',group_name:'',title:''}
 export const repertoireName = (value: RepertoireDraft) => value.kind === 'group' ? value.group_name.trim() : [value.first_name.trim(),value.last_name.trim()].filter(Boolean).join(' ')
 
-export default function RepertoireFields({student, value, changed, materials, addMaterial}: {
-    student: string; value: RepertoireDraft; changed: (v: RepertoireDraft) => void; materials: Material[]; addMaterial: (m: Material) => void
+export default function RepertoireFields({student, value, changed, materials, addMaterial, onWorkSelected}: {
+    student: string; value: RepertoireDraft; changed: (v: RepertoireDraft) => void; materials: Material[]; addMaterial: (m: Material) => void; onWorkSelected?: (w: RepertoireWork) => void
 }) {
     const t = useTranslations('Repertoire')
     const [creators,setCreators] = useState<RepertoireCreator[]>([])
@@ -39,7 +39,7 @@ export default function RepertoireFields({student, value, changed, materials, ad
         return () => {abort.abort();window.clearTimeout(timer)}
     },[student,name,value.title,value.kind,value.last_name])
     const selectCreator = (c: RepertoireCreator) => {setCreatorId(c.id);changed({...value,kind:c.kind,first_name:c.first_name,last_name:c.last_name,group_name:c.group_name})}
-    const selectWork = (w: RepertoireWork) => {setCreatorId(w.creator.id);changed({kind:w.creator.kind,first_name:w.creator.first_name,last_name:w.creator.last_name,group_name:w.creator.group_name,title:w.title})}
+    const selectWork = (w: RepertoireWork) => {setCreatorId(w.creator.id);changed({kind:w.creator.kind,first_name:w.creator.first_name,last_name:w.creator.last_name,group_name:w.creator.group_name,title:w.title});onWorkSelected?.(w)}
     const edit = (field: keyof RepertoireDraft, text: string) => {if(field!=='title')setCreatorId('');changed({...value,[field]:text})}
     return <section className="space-y-3 rounded-design-group border border-border p-3">
         <label className="grid gap-1 text-sm font-medium">{t('creatorType')}<select className={control} value={value.kind} onChange={e=>{setCreatorId('');changed({...blankRepertoire,kind:e.target.value as RepertoireDraft['kind'],title:value.title})}}><option value="person">{t('person')}</option><option value="group">{t('group')}</option></select></label>

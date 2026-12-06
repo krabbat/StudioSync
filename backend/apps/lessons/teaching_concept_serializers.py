@@ -116,12 +116,13 @@ class ItemSerializer(serializers.Serializer):
     startDate = serializers.DateField(required=False)
     completionDate = serializers.DateField(required=False)
     legacyId = serializers.UUIDField(required=False)
+    workId = serializers.UUIDField(required=False)
     parts = PiecePartSerializer(many=True, max_length=200, required=False)
     materialIds = serializers.ListField(child=serializers.UUIDField(), max_length=100, required=False)
 
     def validate(self, value):
         if value["domain"] != "repertoire":
-            if value["status"] == "begun" or any(k in value for k in ("composer", "startDate", "completionDate", "legacyId", "parts", "materialIds")):
+            if value["status"] == "begun" or any(k in value for k in ("composer", "startDate", "completionDate", "legacyId", "workId", "parts", "materialIds")):
                 raise serializers.ValidationError("piece_fields_on_non_piece")
         if value.get("startDate") and value.get("completionDate") and value["startDate"] > value["completionDate"]:
             raise serializers.ValidationError("invalid_piece_dates")
@@ -186,9 +187,10 @@ class StateSerializer(serializers.Serializer):
     items = ItemSerializer(many=True, max_length=2000)
     plan = PlanSerializer(many=True, max_length=1000)
     drawings = serializers.DictField(child=DrawingSerializer())
+    excludedLegacyIds = serializers.ListField(child=serializers.UUIDField(), max_length=2000, required=False)
 
     def to_internal_value(self, data):
-        if not isinstance(data, dict) or set(data) != set(STATE_FIELDS):
+        if not isinstance(data, dict) or not set(STATE_FIELDS).issubset(data) or set(data) - set(STATE_FIELDS) - {'excludedLegacyIds'}:
             raise serializers.ValidationError("invalid_state_fields")
         try:
             if len(json.dumps(data, ensure_ascii=False, allow_nan=False).encode("utf-8")) > 2_000_000:
@@ -242,3 +244,5 @@ class StateSerializer(serializers.Serializer):
 class SaveSerializer(serializers.Serializer):
     revision = serializers.IntegerField(min_value=0, max_value=2147483646)
     state = StateSerializer()
+    deletedEventIds = serializers.ListField(child=ident(), max_length=20000, required=False, default=list)
+    clearedNoteIds = serializers.ListField(child=ident(), max_length=20000, required=False, default=list)

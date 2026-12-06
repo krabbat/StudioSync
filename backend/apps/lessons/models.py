@@ -625,11 +625,3 @@ class TeachingConceptBlock(models.Model):
 
     class Meta:
         ordering = ["title", "id"]
-
-class TeachingConceptDemo(models.Model):
-    """Disposable, isolated example workspace; never shares real profile rows."""
-    student = models.OneToOneField(Student, on_delete=models.CASCADE, related_name="teaching_concept_demo")
-    state = models.JSONField(default=dict, blank=True)
-    revision = models.PositiveIntegerField(default=0)
-    generation = models.UUIDField(default=uuid.uuid4, editable=False)
-    updated_at = models.DateTimeField(auto_now=True)

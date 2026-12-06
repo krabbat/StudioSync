@@ -53,12 +53,12 @@ export const starterBlocks:Block[] = [
  {id:'project',labelKey:'projectBlock',instructionsKey:'projectText',minutes:5,topics:['projects:projectTheme']}
 ]
 export type Entry = {id:string;date:string;kind:'attempt'|'status'|'item'|'play'|'part';topics:string[];domains:Domain[];blockId?:string;title?:string;rating?:number;status?:Status;itemStatus?:ItemStatus;note?:string;itemId?:string;lessonId?:string;partIds?:string[]}
-export type Item = {id:string;domain:Domain;title:string;status:ItemStatus;note:string;instrument?:string;composer?:string;startDate?:string;completionDate?:string;legacyId?:string;parts?:PiecePart[];materialIds?:string[]}
+export type Item = {id:string;domain:Domain;title:string;status:ItemStatus;note:string;instrument?:string;composer?:string;startDate?:string;completionDate?:string;legacyId?:string;workId?:string;parts?:PiecePart[];materialIds?:string[]}
 export type PlanItem = {id:string;title:string;topics:string[];blockId?:string;done:boolean;lessonId?:string}
 export type Point={x:number;y:number}
 export type Stroke={points:Point[];color:string;width:number;marker:boolean}
 export type Drawing={paper:'blank'|'grid'|'lined'|'staff';strokes:Stroke[]}
-export type ConceptState={topics:Topic[];blocks:Block[];statuses:Record<string,Status>;events:Entry[];items:Item[];plan:PlanItem[];drawings:Record<string,Drawing>}
+export type ConceptState={topics:Topic[];blocks:Block[];statuses:Record<string,Status>;events:Entry[];items:Item[];plan:PlanItem[];drawings:Record<string,Drawing>;excludedLegacyIds?:string[]}
 export const emptyState=():ConceptState=>({topics:[],blocks:[],statuses:{},events:[],items:[],plan:[],drawings:{}})
 export function resolveView(value:string):View {return (views as readonly string[]).includes(value)?value as View:'overview'}
 export function domainForTopics(ids:string[],topics:Topic[]):Domain[]{return [...new Set(topics.filter(t=>ids.includes(t.id)).map(t=>t.domain))]}
@@ -68,8 +68,8 @@ export type ExistingBoardEntry={id:string;title:string;category:string;category_
 export type Appointment={id:string;date:string;status:string;summary?:string}
 export type Pupil={id:string;name:string;active:boolean}
 export type PupilProfile={id:string;name:string;avatar:string|null;instruments:string[];enrollment_date:string;teacher:string;next_lesson:string|null;next_appointment:Appointment|null;material_folder:string|null;lessons:Appointment[];materials:ExistingMaterial[];board:ExistingBoardEntry[];studio_blocks:Block[];templates:Block[]}
-export type Snapshot={state:ConceptState;revision:number;generation?:string}
-export type PupilSnapshot=Snapshot&{profile:PupilProfile;demo_available?:boolean}
+export type Snapshot={state:ConceptState;revision:number}
+export type PupilSnapshot=Snapshot&{profile:PupilProfile}
 export function scopedTechniqueId(id:string,instrument:string){return instrument&&id.startsWith('technique:')&&!id.includes('@')?id+'@'+encodeURIComponent(instrument):id}
 export function pupilTopics(profile:PupilProfile,state:ConceptState):Topic[]{
  const instruments=new Set(profile.instruments)
