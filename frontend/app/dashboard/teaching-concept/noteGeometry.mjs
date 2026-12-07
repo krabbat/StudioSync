@@ -11,7 +11,9 @@ export function paperLines(paper, height = 450) {
  if(paper==='piano')for(let i=0;i<Math.max(1,Math.floor((height-166)/210)+1);i++){
   const y=28+i*210
   for(const start of [y,y+90])for(let j=0;j<5;j++)line(32,start+j*12,980,start+j*12)
-  line(32,y,32,y+138);line(20,y,20,y+138);line(20,y,28,y);line(20,y+138,28,y+138)
+  line(32,y,32,y+138)
+  const brace=[[28,0],[24,4],[22,12],[22,40],[18,56],[12,69],[18,82],[22,98],[22,126],[24,134],[28,138]]
+  for(let j=1;j<brace.length;j++)line(brace[j-1][0],y+brace[j-1][1],brace[j][0],y+brace[j][1])
  }
  return result
 }

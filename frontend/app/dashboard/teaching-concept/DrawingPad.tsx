@@ -76,7 +76,7 @@ export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLe
    if(abort.signal.aborted)return
    setNotes(data)
    const recovered=recovering.get(scope)
-   adopt(recovered??fresh(data.length?empty(initial.current?.paper):initial.current??empty(),!data.length&&!!initial.current?.strokes.length))
+   adopt(recovered??fresh(initial.current?.strokes.length?initial.current:empty(initial.current?.paper),!!initial.current?.strokes.length))
    setLoad('ready')
    if(recovered){report('dirty');void flushLatest.current()}else report('saved')
   },()=>{if(!abort.signal.aborted)setLoad('error')})
@@ -122,7 +122,7 @@ export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLe
   else{recovering.delete(scope);clearTimer();report('saved')}
  }
  async function leaveFullscreen(){if(await flush()){setExpanded(false);setMenu(null)}}
- async function newNote(){if(disabled)return;setSwitching(true);try{if(await flush()){adopt(fresh(empty(drawing.paper)));report('saved')}}finally{setSwitching(false)}}
+ async function newNote(){if(disabled)return;setSwitching(true);try{const d=draft.current;if(d?.legacy&&d.drawing.strokes.length)d.saved=null;if(await flush()){adopt(fresh(empty(drawing.paper)));report('saved')}}finally{setSwitching(false)}}
  async function openNote(note:Note){if(disabled||selected===note.id)return;setSwitching(true)
   try{if(!await flush())return;const {data}=await api.get<Note&{drawing:Drawing}>(url+note.id+'/',{params:{topic:topicId}});adopt({id:data.id,version:data.version,drawing:data.drawing,saved:data.drawing,actions:0,note:data});report('saved')}
   catch{setActionError('noteOpenError')}finally{setSwitching(false)}}

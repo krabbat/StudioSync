@@ -2,6 +2,7 @@
 import io
 import json
 import uuid
+from zoneinfo import ZoneInfo
 
 from django.core.files.base import ContentFile
 from django.db import transaction
@@ -75,10 +76,10 @@ def paper_lines(paper, height=450):
                     y = y0 + j * 12
                     yield (32, y, 980, y, "#555555")
             yield (32, top, 32, top + 138, "#555555")
-            # A bracket joins the two staves into a piano system.
-            yield (20, top, 20, top + 138, "#555555")
-            yield (20, top, 28, top, "#555555")
-            yield (20, top + 138, 28, top + 138, "#555555")
+            # Brace joins the two staves of a grand staff.
+            brace = [(28,0),(24,4),(22,12),(22,40),(18,56),(12,69),(18,82),(22,98),(22,126),(24,134),(28,138)]
+            for (x1,y1),(x2,y2) in zip(brace, brace[1:]):
+                yield (x1, top+y1, x2, top+y2, "#555555")
 
 
 def render_note(drawing):
@@ -227,7 +228,7 @@ def save_note(student, actor, data):
             return Response({"code": "note_conflict"}, status=409)
         resource = Resource(id=data["id"], studio_id=student.studio_id, folder=folder, uploaded_by=actor,
             category=CATEGORY, tags=[data["topic"]], resource_type="image", mime_type="image/png",
-            title=f"{data['title']} – {timezone.localtime():%d.%m.%Y %H:%M}",
+            title=f"{data['title']} – {timezone.localtime(timezone=ZoneInfo('Europe/Berlin')):%d.%m.%Y %H:%M}",
             is_public=False, inherits_folder_access=False)
     content = render_note(data["drawing"])
     resource.file.save(f"notiz-{uuid.uuid4()}.png", ContentFile(content), save=False)
