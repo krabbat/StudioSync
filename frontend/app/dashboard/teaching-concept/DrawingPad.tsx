@@ -1,5 +1,5 @@
 'use client'
-import {useCallback,useEffect,useRef,useState,type MouseEvent,type PointerEvent,type ReactNode} from 'react'
+import {useCallback,useEffect,useLayoutEffect,useRef,useState,type MouseEvent,type PointerEvent,type ReactNode} from 'react'
 import {createPortal} from 'react-dom'
 import {useLocale,useTranslations} from 'next-intl'
 import {useRouter} from 'next/navigation'
@@ -32,7 +32,7 @@ const recovering=new Map<string,Draft>()
 export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLegacy,onPending,registerSave}:Props){
  const t=useTranslations('TeachingConcept'),locale=useLocale(),router=useRouter(),{currentUser}=useUser()
  const url=endpoint+studentId+'/notes/',scope=(currentUser?.id??'')+':'+studentId+':'+topicId
- const initial=useRef(value),draft=useRef<Draft|null>(null),mounted=useRef(false),timer=useRef<ReturnType<typeof setTimeout>|null>(null),press=useRef<ReturnType<typeof setTimeout>|null>(null),held=useRef(false),pressType=useRef(''),toolbar=useRef<HTMLDivElement>(null),popover=useRef<HTMLDivElement>(null),fullRoot=useRef<HTMLDivElement>(null)
+ const initial=useRef(value),draft=useRef<Draft|null>(null),mounted=useRef(false),timer=useRef<ReturnType<typeof setTimeout>|null>(null),press=useRef<ReturnType<typeof setTimeout>|null>(null),held=useRef(false),pressType=useRef(''),toolbar=useRef<HTMLDivElement>(null),popover=useRef<HTMLDivElement>(null),fullRoot=useRef<HTMLDialogElement>(null)
  const [drawing,setDrawing]=useState<Drawing>(value??empty()),[notes,setNotes]=useState<Note[]>([]),[selected,setSelected]=useState(''),[load,setLoad]=useState<'loading'|'ready'|'error'>('loading'),[retry,setRetry]=useState(0),[switching,setSwitching]=useState(false),[status,setStatus]=useState<Status>('saved'),[limit,setLimit]=useState(false),[actionError,setActionError]=useState<'noteOpenError'|'noteDeleteError'|null>(null)
  const [expanded,setExpanded]=useState(false),[pen,setPen]=useState<PenKind>('fountain'),[eraser,setEraser]=useState(false),[color,setColor]=useState('#252525'),[width,setWidth]=useState(3),[opacity,setOpacity]=useState(1),[pencilOnly,setPencilOnly]=useState(true),[menu,setMenu]=useState<{name:Menu;left:number;top:number}|null>(null)
  const [undo,setUndo]=useState<Drawing[]>([]),[redo,setRedo]=useState<Drawing[]>([]),[surfaceKey,setSurfaceKey]=useState(0)
@@ -101,19 +101,22 @@ export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLe
   const outside=(e:globalThis.PointerEvent)=>{if(e.target instanceof Node&&!toolbar.current?.contains(e.target)&&!popover.current?.contains(e.target))setMenu(null)}
   document.addEventListener('pointerdown',outside,true);return()=>document.removeEventListener('pointerdown',outside,true)
  },[menu])
- useEffect(()=>{
+ useLayoutEffect(()=>{
   if(!expanded)return
-  const shell=document.querySelector<HTMLElement>('.dashboard-shell'),wasInert=shell?.inert??false
-  const previous=document.activeElement instanceof HTMLElement?document.activeElement:null
-  if(shell)shell.inert=true
-  fullRoot.current?.querySelector<HTMLElement>('button:not([disabled])')?.focus({preventScroll:true})
-  return()=>{if(shell)shell.inert=wasInert;previous?.focus({preventScroll:true})}
+  const dialog=fullRoot.current
+  if(!dialog)return
+  // Use the browser top layer, like the material viewer. The dashboard rail
+  // has its own stacking context and must never cover the exit control.
+  const roots=[document.documentElement,document.body]
+  const saved=roots.map(root=>({overflow:root.style.overflow,overscroll:root.style.overscrollBehavior}))
+  if(!dialog.open)dialog.showModal()
+  roots.forEach(root=>{root.style.overflow='hidden';root.style.overscrollBehavior='none'})
+  dialog.querySelector<HTMLElement>('button:not([disabled])')?.focus({preventScroll:true})
+  return()=>{
+   if(dialog.open)dialog.close()
+   roots.forEach((root,i)=>{root.style.overflow=saved[i].overflow;root.style.overscrollBehavior=saved[i].overscroll})
+  }
  },[expanded])
- useEffect(()=>{
-  if(!expanded)return
-  const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'){event.preventDefault();if(menu)setMenu(null);else void leaveFullscreen()}}
-  document.addEventListener('keydown',escape);return()=>document.removeEventListener('keydown',escape)
- },[expanded,menu,flush])
  function change(next:Drawing,history=true){
   const d=draft.current;if(!d||disabled)return
   if(history){setUndo(a=>[...a,d.drawing].slice(-50));setRedo([])}
@@ -177,7 +180,7 @@ export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLe
  </div>
  const notice=limit||actionError||status==='error'||status==='conflict'?<div role="alert" className="absolute z-20 bottom-2 left-2 right-2 bg-card text-error rounded-design-control border border-border px-2 py-1 text-xs shadow-design"><span>{t(limit?'noteLimit':actionError??(status==='conflict'?'noteConflict':'noteSaveError'))}</span>{status==='conflict'&&drawing.strokes.length>0&&<Button type="button" size="sm" variant="outline" className="ml-2" onClick={()=>void saveCopy()}>{t('noteSaveCopy')}</Button>}</div>:null
  const editor=<><div className={expanded?'shrink-0':'rounded-t-design-control'}>{bar}</div><div className={'relative min-w-0 '+(expanded?'flex flex-col flex-1 min-h-0':'')}>{load==='error'?<div className="p-3 text-sm text-error">{t('noteLoadError')} <Button type="button" variant="outline" size="sm" onClick={()=>setRetry(x=>x+1)}>{t('retry')}</Button></div>:<NoteSurface key={surfaceKey} drawing={drawing} expanded={expanded} tool={eraser?'eraser':pen} color={color} width={width} opacity={opacity} pencilOnly={pencilOnly} disabled={disabled} label={t('handwriting')} onChange={change} onLimit={()=>setLimit(true)}/>} {notice}</div></>
- if(expanded)return <>{createPortal(<div ref={fullRoot} role="dialog" aria-modal="true" aria-label={t('handwriting')} className="fixed inset-0 z-[100] flex h-[100dvh] min-w-0 flex-col overflow-hidden bg-card text-card-foreground [--design-utility-density:var(--design-density,1)] [--design-utility-type-scale:var(--design-type-scale,1)]">{editor}</div>,document.body)}</>
+ if(expanded)return <>{createPortal(<dialog ref={fullRoot} aria-label={t('handwriting')} className="fixed inset-0 m-0 h-[100dvh] max-h-none w-full min-w-0 max-w-none overflow-hidden overscroll-none border-0 p-0 bg-card text-card-foreground backdrop:bg-card [--design-utility-density:var(--design-density,1)] [--design-utility-type-scale:var(--design-type-scale,1)]" onCancel={e=>{e.preventDefault();if(menu)setMenu(null);else void leaveFullscreen()}} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();if(menu)setMenu(null);else void leaveFullscreen()}}}><div className="flex h-full w-full min-w-0 min-h-0 flex-col overflow-hidden">{editor}</div></dialog>,document.body)}</>
  return <div className="min-w-0 space-y-2"><div className="min-w-0 rounded-design-control border border-border">{editor}</div>
   <div className="flex items-center gap-1 min-w-0">
    <div className="flex shrink-0 flex-col gap-1">{toolButton(t('newNote'),<Plus size={19}/>,()=>void newNote())}{toolButton(t('deleteDrawing'),<Trash2 size={17}/>,()=>void removeNote(),false,!selected&&!drawing.strokes.length)}</div>
