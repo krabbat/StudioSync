@@ -499,7 +499,7 @@ export default function LessonBookingDialog({
                   <div className="min-w-0 space-y-2">
                     <label className="text-xs font-bold text-secondary-foreground">{tr('repeatUntilOptional')}</label>
                     <input type="date" value={newBooking.recurrence_until}
-                      style={{ WebkitAppearance: "none", appearance: "none", display: "block", width: "100%", minWidth: 0, maxWidth: "100%", boxSizing: "border-box" }}
+                      style={{ WebkitAppearance: "none", appearance: "none", display: "block", width: "100%", minWidth: 0, maxWidth: "100%", boxSizing: "border-box", minHeight: "2.5rem" }}
                       min={newBooking.date || undefined}
                       onChange={e => setNewBooking({ ...newBooking, recurrence_until: e.target.value })}
                       className="w-full min-w-0 max-w-full box-border rounded-design-control border border-border bg-card px-3 py-2 text-sm" />
