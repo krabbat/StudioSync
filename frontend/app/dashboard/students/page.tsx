@@ -104,11 +104,13 @@ export default function StudentsPage() {
     const [searchQuery, setSearchQuery] = useState('')
     const [filterInstrument, setFilterInstrument] = useState('all')
     const [showAllStudents, setShowAllStudents] = useState(false)
+    const [activeOnly, setActiveOnly] = useState(true)
     const [page, setPage] = useState(1)
 
     // Data Fetching
     const { students, meta, loading, refresh } = useStudents({
         page,
+        include_inactive: !activeOnly,
         search: searchQuery,
         instrument: filterInstrument !== 'all' ? filterInstrument : undefined,
         teacher_id: (currentUser?.role === 'teacher' && !showAllStudents && (currentUser as any).teacher_profile?.id)
@@ -240,6 +242,7 @@ export default function StudentsPage() {
                         {allInstruments.map(inst => <option key={inst} value={inst}>{inst}</option>)}
                     </select>
 
+                    <label className="flex shrink-0 items-center gap-2 text-sm font-medium text-foreground"><input type="checkbox" className="size-4 accent-primary" checked={activeOnly} onChange={e => { setActiveOnly(e.target.checked); setPage(1) }} />{t('activeOnly')}</label>
                     {currentUser?.role === 'teacher' && (
                         <div className="flex p-1 bg-muted rounded-design-group border border-border">
                             <Button

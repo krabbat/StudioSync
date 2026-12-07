@@ -49,6 +49,9 @@ class StudentViewSet(viewsets.ModelViewSet):
             user__role="student", studio__in=studios_for_request(self.request)
         )
 
+        if self.action == "list":
+            if self.request.query_params.get("include_inactive") != "true" or user.role not in ("admin", "teacher"):
+                queryset = queryset.filter(is_active=True)
         if user.role == "admin":
             return queryset
 
@@ -248,7 +251,7 @@ class StudentViewSet(viewsets.ModelViewSet):
         qs = self.get_queryset()
         total = qs.count()
         active = qs.filter(is_active=True).count()
-        unassigned = qs.filter(primary_teacher__isnull=True).count()
+        unassigned = qs.filter(primary_teacher__isnull=True, is_active=True).count()
         from .prospects import prospects_for_request
         prospects = prospects_for_request(request)
         return Response(

@@ -40,8 +40,13 @@ def next_lesson(student):
 
 def history_response(student):
     start = contract_start(student)
+    imported = list(student.alumni_imports.all())
+    imported_total = sum(row.lesson_count for row in imported)
+    historical_start = min((row.first_date for row in imported), default=None)
+    historical_end = max((row.last_date for row in imported), default=None)
     return {
         "contract_start_date": start,
-        "shared_lessons_total": max(0, completed_lessons(student, start) + student.shared_lessons_delta) if start else None,
+        "shared_lessons_total": max(0, completed_lessons(student, start) + student.shared_lessons_delta) if start else (imported_total if imported else None),
+        "alumni_history": {"first_date": historical_start, "last_date": historical_end, "lesson_count": imported_total} if imported else None,
         "next_lesson": next_lesson(student),
     }

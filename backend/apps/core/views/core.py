@@ -807,6 +807,9 @@ class StudentViewSet(viewsets.ModelViewSet):
         elif user.role != "admin":
             queryset = Student.objects.none()
 
+        # Lists used by operational selectors exclude inactive pupils by default.
+        if self.action == "list" and (self.request.query_params.get("include_inactive") != "true" or user.role not in ("admin", "teacher")):
+            queryset = queryset.filter(is_active=True)
         # Apply Manual Filters
         instrument = self.request.query_params.get("instrument")
         if instrument and instrument != "all":

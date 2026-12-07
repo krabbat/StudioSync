@@ -284,6 +284,8 @@ class LessonCreateSerializer(serializers.ModelSerializer):
         """Require a subject and reject overlapping teacher, student, or room times."""
         instance = getattr(self, "instance", None)
         student = _lesson_value(data, instance, "student")
+        if student and not student.is_active and (not instance or student.pk != instance.student_id):
+            raise serializers.ValidationError({"student": "Inaktive Schüler können nicht für neue Termine ausgewählt werden."})
         band = _lesson_value(data, instance, "band")
         room = _lesson_value(data, instance, "room")
         guest_name = (_lesson_value(data, instance, "guest_name") or "").strip()

@@ -33,7 +33,19 @@ def safe_cell(value):
     return value
 
 
-def calendar_rows(calendar, students, *, now=None, from_date=None):
+# Names cannot be proven from free text. Reject obvious non-person events.
+NON_PERSON = re.compile(r"\b(?:geburtstag|birthday|geburtstage|ferien|urlaub|feiertag|arzt|zahnarzt|einkauf|meeting|besprechung|termin|probe|konzert|feier|hochzeit|weihnachten|ostern|unterricht|musikunterricht|klavierunterricht|gitarrenunterricht|test|studio|privat|sport|schule|unterrichtsfrei|jubiläum|party|fahrt|reparatur|friseur|werkstatt|impfung|urlaubstag|mittagessen|arbeit|bank|einkaufen|training|unterrichtsplanung|musikschule|klavier|gitarre|saxophon|akkordeon|geige|violine|blockflöte|querflöte)\b", re.I)
+NAME_TOKEN = re.compile(r"[^\W\d_]+(?:[-’'][^\W\d_]+)*\.?$", re.UNICODE)
+
+
+def name_candidate(title):
+    parts = title.split()
+    return bool(1 <= len(parts) <= 5 and not NON_PERSON.search(title)
+                and not GROUP.search(title) and not CANCEL.search(title)
+                and all(NAME_TOKEN.fullmatch(p) for p in parts))
+
+
+def calendar_rows(calendar, students, *, now=None, from_date=None, details=None, names_only=False):
     now = now or timezone.now()
     low = datetime.combine(from_date or date(1900, 1, 1), datetime.min.time(), LOCAL_TZ)
     stats = Counter()
@@ -76,6 +88,9 @@ def calendar_rows(calendar, students, *, now=None, from_date=None):
             title = " ".join(occ["title"].split())
             if not title or normal(title).startswith("studiosync verbindungstest"):
                 stats["empty_or_test"] += 1
+                continue
+            if names_only and not name_candidate(title) and normal(title) not in roster:
+                stats["non_name"] += 1
                 continue
             cancelled = bool(occ["cancelled"] or CANCEL.search(title))
             # Remove exact duplicate slots, but do not merge different names.
@@ -137,8 +152,8 @@ def calendar_rows(calendar, students, *, now=None, from_date=None):
             hints.append("Name/Unterrichtsbezug prüfen")
             # Suggestions only, not a claim that arbitrary calendar titles are names.
             parts = title.split()
-            if len(parts) == 2 and all(re.fullmatch(r"[^\W\d_]+(?:[-’'][^\W\d_]+)*", p) for p in parts) and not GROUP.search(title) and not CANCEL.search(title):
-                first, last = parts
+            if name_candidate(title):
+                first, last = parts[0], " ".join(parts[1:])
         if GROUP.search(title):
             hints.append("Familie/Gruppe: Teilnehmer manuell aufteilen")
             if not matches:
@@ -172,6 +187,8 @@ def calendar_rows(calendar, students, *, now=None, from_date=None):
             fmt(addresses[ordered[0]]) if ordered else "", " | ".join(instruments),
             status, pupil_id, "; ".join(hints),
         ])
+        if details is not None:
+            details.append({"key": key, "slots": [[_key(r["start"]), _key(r["end"])] for r in held], "row": dict(zip(HEADERS, result[-1]))})
         stats["past_occurrences"] += len(held)
         stats["cancelled"] += cancelled
     stats["rows"] = len(result)

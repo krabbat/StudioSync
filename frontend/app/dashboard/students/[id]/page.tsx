@@ -29,6 +29,7 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
     const [student, setStudent] = useState<any>(null)
     const [loading, setLoading] = useState(true)
     const [photoOpen, setPhotoOpen] = useState(false)
+    const alumniT = useTranslations('AlumniImport')
     const [editingTotal, setEditingTotal] = useState(false)
     const [totalDraft, setTotalDraft] = useState('')
     const [savingTotal, setSavingTotal] = useState(false)
@@ -319,6 +320,15 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                             </div>
                         </section>
 
+                        {student.alumni_history && <section className="workspace-panel p-design-6 space-y-3">
+                            <h2 className="text-sm font-bold text-foreground">{alumniT('history')}</h2>
+                            <div className="grid grid-cols-3 gap-3 text-sm">
+                                <div><p className="text-muted-foreground">{alumniT('first')}</p><strong>{new Date(student.alumni_history.first_date+'T00:00:00').toLocaleDateString(locale)}</strong></div>
+                                <div><p className="text-muted-foreground">{alumniT('last')}</p><strong>{new Date(student.alumni_history.last_date+'T00:00:00').toLocaleDateString(locale)}</strong></div>
+                                <div><p className="text-muted-foreground">{alumniT('count')}</p><strong>{student.alumni_history.lesson_count}</strong></div>
+                            </div>
+                            {student.contract_start_date && <p className="text-xs text-muted-foreground">{alumniT('separateHistory')}</p>}
+                        </section>}
                         {/* Student address / home-lesson destination */}
                         <section className="workspace-panel p-design-6 space-y-design-4">
                             <h2 className="text-xs font-black uppercase tracking-widest text-muted-foreground">{tr('teachingAddress')}</h2>

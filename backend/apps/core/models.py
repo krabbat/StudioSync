@@ -475,6 +475,23 @@ class Student(models.Model):
         return f"{self.user.get_full_name()} - {self.instrument}"
 
 
+class AlumniImport(models.Model):
+    """Reviewed source batches, distinct from scheduled lessons and contracts."""
+    studio = models.ForeignKey(Studio, on_delete=models.CASCADE, related_name="alumni_imports")
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="alumni_imports")
+    source = models.CharField(max_length=64)
+    title = models.CharField(max_length=500)
+    slots = models.JSONField(default=list)
+    first_date = models.DateField()
+    last_date = models.DateField()
+    lesson_count = models.PositiveIntegerField()
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "alumni_imports"
+        indexes = [models.Index(fields=["studio", "source"], name="alumni_studio_source_idx")]
+
+
 class StudentProspect(models.Model):
     """Pre-enrollment record; deliberately independent of User and Student."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)

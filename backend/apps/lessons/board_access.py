@@ -34,9 +34,9 @@ def board_students(request, *, include_legacy=False):
     user = request.user
     studios = studios_for_request(request)
     if user.role == "admin":
-        return Student.objects.filter(studio__in=studios.filter(owner=user))
+        return Student.objects.filter(studio__in=studios.filter(owner=user), is_active=True)
     if user.role == "student":
-        return Student.objects.filter(studio__in=studios, user=user)
+        return Student.objects.filter(studio__in=studios, user=user, is_active=True)
     if user.role == "teacher":
         teacher = getattr(user, "teacher_profile", None)
         if teacher:
@@ -51,7 +51,7 @@ def board_students(request, *, include_legacy=False):
                 goals = StudentGoal.objects.filter(teacher=teacher, legacy=True, is_private=False)
                 assigned |= Q(pk__in=goals.values("student_id"))
             return (
-                Student.objects.filter(studio__in=studios, studio_id=teacher.studio_id)
+                Student.objects.filter(studio__in=studios, studio_id=teacher.studio_id, is_active=True)
                 .filter(assigned)
                 .distinct()
             )

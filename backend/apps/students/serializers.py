@@ -71,6 +71,7 @@ class StudentDetailSerializer(serializers.ModelSerializer):
     login_email = serializers.SerializerMethodField()
     contract_start_date = serializers.SerializerMethodField()
     shared_lessons_total = serializers.SerializerMethodField()
+    alumni_history = serializers.SerializerMethodField()
     next_lesson = serializers.SerializerMethodField()
 
     def get_fields(self):
@@ -95,6 +96,9 @@ class StudentDetailSerializer(serializers.ModelSerializer):
 
     def get_shared_lessons_total(self, obj):
         return self._history(obj)["shared_lessons_total"]
+
+    def get_alumni_history(self, obj):
+        return self._history(obj)["alumni_history"]
 
     def get_next_lesson(self, obj):
         value = self._history(obj)["next_lesson"]

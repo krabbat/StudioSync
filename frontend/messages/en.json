@@ -579,6 +579,7 @@
     "empty": "No inquiries or trial students."
   },
   "Students": {
+    "activeOnly": "Active",
     "saved": "Changes saved",
     "saveFailed": "Failed to update member",
     "active": "Active",
@@ -877,6 +878,8 @@
     "savePassword": "Activate student login"
   },
   "SettingsHub": {
+    "sectionAlumniImportDescription": "Review historical Apple calendar data and import former students.",
+    "sectionAlumniImport": "Former student import",
     "language": "Language",
     "languageSaveFailed": "The language preference could not be saved.",
     "sectionAccount": "Account",
@@ -3878,5 +3881,47 @@
       "projectBlock": "Break project into steps",
       "projectText": "Set a goal and identify the next concrete musical step."
     }
+  },
+  "AlumniImport": {
+    "title": "Former student import",
+    "back": "Back to settings",
+    "from": "From date",
+    "calendar": "Apple teaching calendar",
+    "chooseCalendar": "Choose calendar",
+    "query": "Run query",
+    "filterNote": "Select the original blue teaching calendar. All-day, future, cancelled and clearly non-person events are excluded. Names derived from free text need review.",
+    "loading": "Loading calendars …",
+    "loadError": "Could not load calendars.",
+    "queryError": "Query failed.",
+    "importError": "Import failed.",
+    "forbidden": "Studio administrators only.",
+    "discard": "Discard unsubmitted edits?",
+    "confirm": "Import {count} selected entries? New students are inactive without login access.",
+    "result": "Imported {done} of {total} entries.",
+    "results": "Query results ({count})",
+    "search": "Search names",
+    "transfer": "Import selection ({count})",
+    "name": "Name",
+    "first": "First lesson",
+    "last": "Last lesson",
+    "count": "Lessons",
+    "existingAddress": "Existing address",
+    "address": "Address",
+    "addTo": "Add to",
+    "select": "Import",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "otherAddresses": "Other addresses",
+    "new": "Create new (inactive)",
+    "active": "Active",
+    "inactive": "Inactive",
+    "keepActive": "Active status is retained.",
+    "keepInactive": "Inactive status is retained.",
+    "imported": "Imported",
+    "partial": "Partially imported — review date range",
+    "empty": "No matching entries.",
+    "reviewNote": "Review names, dates, counts and addresses before importing. A calendar does not establish actual attendance. Imported appointments are not counted again. Unsubmitted edits remain on this page only.",
+    "history": "Imported lesson history",
+    "separateHistory": "Historical calendar counts are shown separately from previously adjusted contract and quota figures to avoid double counting."
   }
 }

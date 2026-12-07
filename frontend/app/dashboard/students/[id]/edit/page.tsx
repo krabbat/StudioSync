@@ -356,7 +356,7 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                                         checked={formData.is_active}
                                         onChange={e => setFormData(prev => ({ ...prev, is_active: e.target.checked }))}
                                     />
-                                    {formData.is_active ? ts('active') : ts('inactive')}
+                                    {ts('active')}
                                 </label>
                             </div>
                         </section>

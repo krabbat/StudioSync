@@ -19,6 +19,7 @@ import {
     Layers,
     ShieldAlert,
     MapPin,
+    History,
 } from 'lucide-react';
 
 
@@ -106,6 +107,13 @@ const SECTIONS = [
         description: tr('sectionTechnicalDescription'),
         icon: Server,
         href: '/dashboard/settings/general/?tab=technical',
+        roles: ['admin'],
+    },
+    {
+        title: tr('sectionAlumniImport'),
+        description: tr('sectionAlumniImportDescription'),
+        icon: History,
+        href: '/dashboard/settings/alumni-import/',
         roles: ['admin'],
     },
     {

@@ -25,6 +25,7 @@ export function dashboardLocationKeys(pathname: string, student: boolean): [stri
         const subsections: Record<string,string> = {
             'api-keys': 'SettingsHub.sectionApiKeys', features: 'SettingsHub.sectionFeatures',
             'gig-venues': 'SettingsHub.sectionGigVenues', general: 'SettingsHub.sectionAccount',
+            'alumni-import': 'SettingsHub.sectionAlumniImport',
         }
         return [primary, detail ? subsections[detail] : undefined]
     }

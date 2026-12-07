@@ -579,6 +579,7 @@
     "empty": "Keine Anfragen oder Probeschüler."
   },
   "Students": {
+    "activeOnly": "Aktiv",
     "saved": "Änderungen gespeichert",
     "saveFailed": "Schülerprofil konnte nicht aktualisiert werden",
     "active": "Aktiv",
@@ -877,6 +878,8 @@
     "savePassword": "Schülerzugang aktivieren"
   },
   "SettingsHub": {
+    "sectionAlumniImportDescription": "Historische Apple-Kalenderdaten prüfen und ehemalige Schüler übernehmen.",
+    "sectionAlumniImport": "Ehemaligenimport",
     "language": "Sprache",
     "languageSaveFailed": "Die Sprache konnte nicht gespeichert werden.",
     "sectionAccount": "Konto",
@@ -3878,5 +3881,47 @@
       "projectBlock": "Projekt in Schritte gliedern",
       "projectText": "Ein Ziel festlegen und den nächsten konkreten musikalischen Schritt bestimmen."
     }
+  },
+  "AlumniImport": {
+    "title": "Ehemaligenimport",
+    "back": "Zurück zu Einstellungen",
+    "from": "Ab Datum",
+    "calendar": "Apple-Unterrichtskalender",
+    "chooseCalendar": "Kalender auswählen",
+    "query": "Abfrage starten",
+    "filterNote": "Bitte den ursprünglichen blauen Unterrichtskalender auswählen. Ganztägige, zukünftige, abgesagte und erkennbar nicht personenbezogene Termine werden ausgeschlossen. Namen aus freiem Text müssen geprüft werden.",
+    "loading": "Kalender werden geladen …",
+    "loadError": "Kalender konnten nicht geladen werden.",
+    "queryError": "Abfrage fehlgeschlagen.",
+    "importError": "Übernahme fehlgeschlagen.",
+    "forbidden": "Nur für Studio-Administratoren.",
+    "discard": "Noch nicht übernommene Bearbeitungen verwerfen?",
+    "confirm": "{count} ausgewählte Einträge übernehmen? Neue Schüler werden inaktiv ohne Zugang angelegt.",
+    "result": "{done} von {total} Einträgen übernommen.",
+    "results": "Abfrageergebnisse ({count})",
+    "search": "Name suchen",
+    "transfer": "Auswahl übernehmen ({count})",
+    "name": "Name",
+    "first": "Erster Termin",
+    "last": "Letzter Termin",
+    "count": "Unterrichtseinheiten",
+    "existingAddress": "Vorhandene Anschrift",
+    "address": "Anschrift",
+    "addTo": "Hinzufügen zu",
+    "select": "Übernahme",
+    "firstName": "Vorname",
+    "lastName": "Nachname",
+    "otherAddresses": "Weitere Anschriften",
+    "new": "Neu anlegen (inaktiv)",
+    "active": "Aktiv",
+    "inactive": "Inaktiv",
+    "keepActive": "Aktivitätsstatus bleibt aktiv.",
+    "keepInactive": "Aktivitätsstatus bleibt inaktiv.",
+    "imported": "Übernommen",
+    "partial": "Teilweise übernommen – Zeitraum prüfen",
+    "empty": "Keine passenden Einträge.",
+    "reviewNote": "Vor der Übernahme Namen, Zeitraum, Einheiten und Anschriften prüfen. Der Kalender belegt nicht zwingend die tatsächliche Durchführung. Bereits übernommene Termine werden nicht nochmals gezählt. Nicht übernommene Korrekturen bleiben nur auf dieser Seite.",
+    "history": "Importierte Unterrichtshistorie",
+    "separateHistory": "Die historische Kalenderzahl wird getrennt von bereits korrigierten Vertrags- und Kontingentdaten angezeigt, um Doppelzählungen zu vermeiden."
   }
 }

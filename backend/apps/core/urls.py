@@ -52,6 +52,7 @@ from apps.core.views.icloud_sync import (
     ICloudSeriesResolveView, ICloudSeriesNoticeView,
 )
 from apps.core.views.icloud_history import ICloudHistoryView
+from apps.core.views.alumni_import import AlumniImportView
 from config.routers import OptionalSlashRouter
 
 router = OptionalSlashRouter()
@@ -89,6 +90,7 @@ urlpatterns = (
         re_path(r"^calendar/icloud/test/?$", ICloudCalendarWriteTestView.as_view(), name="icloud-write-test"),
         re_path(r"^calendar/icloud/sync/?$", ICloudSyncView.as_view(), name="icloud-sync"),
         re_path(r"^calendar/icloud/history/?$", ICloudHistoryView.as_view(), name="icloud-history"),
+        re_path(r"^calendar/icloud/alumni-import/?$", AlumniImportView.as_view(), name="alumni-import"),
         re_path(r"^calendar/icloud/series/(?P<series_id>[0-9a-fA-F-]{36})/notice/?$", ICloudSeriesNoticeView.as_view(), name="icloud-series-notice"),
         re_path(r"^calendar/icloud/series/?$", ICloudSeriesView.as_view(), name="icloud-series"),
         re_path(r"^calendar/icloud/series/create/?$", ICloudSeriesCreateView.as_view(), name="icloud-series-create"),

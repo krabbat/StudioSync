@@ -254,7 +254,7 @@ def _student_from_title(studio, title):
     """Link only unambiguous full names, never fuzzy surname-only matches."""
     folded = title.casefold()
     matches = []
-    for student in Student.objects.filter(studio=studio).select_related("user"):
+    for student in Student.objects.filter(studio=studio, is_active=True).select_related("user"):
         name = student.user.get_full_name().strip()
         if name and re.search(r"(?<!\w)" + re.escape(name.casefold()) + r"(?!\w)", folded):
             matches.append(student)
