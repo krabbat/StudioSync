@@ -1,7 +1,7 @@
 'use client'
 import {memo,useEffect,useId,useLayoutEffect,useMemo,useRef,useState,type PointerEvent,type ReactNode} from 'react'
 import type {Drawing,Point,Stroke,PenKind} from './concept'
-import {clamp,lineCandidate,paperLines,strokePath} from './noteGeometry.mjs'
+import {clamp,lineCandidate,paperLines,strokePath,musicSystemStarts,twoFingerTap} from './noteGeometry.mjs'
 
 type Tool=PenKind|'eraser'
 const StrokeView=memo(function StrokeView({stroke,erase=false}:{stroke:Stroke;erase?:boolean}){
@@ -37,18 +37,19 @@ const Ink=memo(function Ink({strokes,active,height}:{strokes:Stroke[];active:Str
  },[prefix,strokes,active,height])
  return <g pointerEvents="none">{layers}</g>
 })
-const Paper=memo(function Paper({paper,height}:{paper:Drawing['paper'];height:number}){
- return <g pointerEvents="none">{paperLines(paper,height).map(({color,...line},i)=><line key={i} {...line} stroke={color} strokeWidth={1}/>)}{paper==='tab'&&Array.from({length:Math.max(1,Math.floor((height-82)/108)+1)},(_,i)=><text key={i} x="10" y={44+i*108} fontSize="12" fontWeight="bold" fill="#555">{['T','A','B'].map((c,j)=><tspan key={j} x="10" dy={j?18:0}>{c}</tspan>)}</text>)}</g>
+const Paper=memo(function Paper({paper,height,musicHeader}:{paper:Drawing['paper'];height:number;musicHeader:boolean}){
+ return <g pointerEvents="none">{paperLines(paper,height,musicHeader).map(({color,...line},i)=><line key={i} {...line} stroke={color} strokeWidth={1}/>)}{paper==='tab'&&musicSystemStarts('tab',height,musicHeader).map(start=><text key={start} x="10" y={start+14} fontSize="12" fontWeight="bold" fill="#555">{['T','A','B'].map((c,j)=><tspan key={j} x="10" dy={j?18:0}>{c}</tspan>)}</text>)}</g>
 })
 type Touch={x:number;y:number}
-type Props={drawing:Drawing;expanded:boolean;tool:Tool;color:string;width:number;opacity:number;pencilOnly:boolean;disabled:boolean;label:string;onChange:(drawing:Drawing)=>void;onLimit:()=>void}
+type Props={drawing:Drawing;expanded:boolean;tool:Tool;color:string;width:number;opacity:number;pencilOnly:boolean;disabled:boolean;label:string;onChange:(drawing:Drawing)=>void;onUndo:()=>void;onLimit:()=>void}
 const defaults={pencil:.8,fountain:1,felt:1.6,marker:4}
 const MAX_POINTS=14000
-export default function NoteSurface({drawing,expanded,tool,color,width,opacity,pencilOnly,disabled,label,onChange,onLimit}:Props){
+export default function NoteSurface({drawing,expanded,tool,color,width,opacity,pencilOnly,disabled,label,onChange,onUndo,onLimit}:Props){
  const viewport=useRef<HTMLDivElement>(null)
  const [size,setSize]=useState({w:0,h:0}),[zoom,setZoom]=useState(1),[active,setActive]=useState<Stroke|null>(null),[eraserCursor,setEraserCursor]=useState<Point|null>(null)
  const live=useRef<Stroke|null>(null),pointer=useRef<number|null>(null),hold=useRef<ReturnType<typeof setTimeout>|null>(null),straight=useRef(false),raw=useRef<Point|null>(null),holdAnchor=useRef<Point|null>(null)
  const touches=useRef(new Map<number,Touch>()),gesture=useRef<{distance:number;center:Touch;zoom:number;left:number;top:number}|null>(null)
+ const tap=useRef<{start:number;origins:Map<number,Touch>;contacts:number;maxMovement:number;cancelled:boolean}|null>(null)
  const zoomRef=useRef(1),scrollTarget=useRef<{left:number;top:number}|null>(null),gestureBlocked=useRef(false)
  const height=Math.min(3000,Math.max(drawing.height??450,expanded&&size.w?Math.ceil(size.h*1000/size.w):450))
  useLayoutEffect(()=>{const el=viewport.current;if(!el)return;const observer=new ResizeObserver(()=>setSize({w:el.clientWidth,h:el.clientHeight}));observer.observe(el);setSize({w:el.clientWidth,h:el.clientHeight});return()=>observer.disconnect()},[expanded])
@@ -61,11 +62,43 @@ export default function NoteSurface({drawing,expanded,tool,color,width,opacity,p
   return {x:Math.round(clamp((source.clientX-rect.left)*1000/rect.width,0,1000)*10)/10,y:Math.round(clamp((source.clientY-rect.top)*height/rect.height,0,height)*10)/10,...(source.pointerType==='pen'&&tool!=='eraser'&&tool!=='marker'&&tool!=='felt'?{pressure:Math.round(clamp(source.pressure,0,1)*100)/100}:{})}
  }
  function armLine(p:Point){cancelHold();holdAnchor.current=p;if(tool==='eraser'||tool==='marker'||straight.current)return;hold.current=setTimeout(()=>{const s=live.current;if(s&&lineCandidate(s.points)){straight.current=true;const next={...s,points:[s.points[0],s.points[s.points.length-1]].map(p=>({x:p.x,y:p.y}))};live.current=next;setActive(next)}},450)}
- function touchStart(e:PointerEvent<SVGSVGElement>){touches.current.set(e.pointerId,{x:e.clientX,y:e.clientY});const points=[...touches.current.values()];if(points.length===2){if(pointer.current!==null&&touches.current.has(pointer.current)){resetInk();setEraserCursor(null)}gestureBlocked.current=true;const [a,b]=points;const el=viewport.current;if(el)gesture.current={distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),center:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},zoom:zoomRef.current,left:el.scrollLeft,top:el.scrollTop}}}
- function touchMove(e:PointerEvent<SVGSVGElement>){const last=touches.current.get(e.pointerId);if(!last)return;touches.current.set(e.pointerId,{x:e.clientX,y:e.clientY});const el=viewport.current,points=[...touches.current.values()],g=gesture.current;if(!el)return;if(points.length===2&&g&&!(pointer.current!==null&&!touches.current.has(pointer.current))){const [a,b]=points,c={x:(a.x+b.x)/2,y:(a.y+b.y)/2},next=clamp(g.zoom*Math.hypot(a.x-b.x,a.y-b.y)/g.distance,1,4),rect=el.getBoundingClientRect(),ratio=next/g.zoom;const target={left:(g.left+g.center.x-rect.left)*ratio-(c.x-rect.left),top:(g.top+g.center.y-rect.top)*ratio-(c.y-rect.top)};if(Math.abs(next-zoomRef.current)>.001){scrollTarget.current=target;zoomRef.current=next;setZoom(next)}else{el.scrollLeft=target.left;el.scrollTop=target.top}}
-  else if(points.length===1&&pencilOnly&&!gestureBlocked.current&&pointer.current===null){el.scrollLeft-=e.clientX-last.x;el.scrollTop-=e.clientY-last.y}}
+ function touchStart(e:PointerEvent<SVGSVGElement>){
+  const pos={x:e.clientX,y:e.clientY}
+  if(!touches.current.size)tap.current={start:performance.now(),origins:new Map(),contacts:0,maxMovement:0,cancelled:pointer.current!==null}
+  touches.current.set(e.pointerId,pos)
+  const t=tap.current
+  if(t){t.contacts++;t.origins.set(e.pointerId,pos);if(t.contacts>2)t.cancelled=true}
+  const points=[...touches.current.values()]
+  if(points.length===2){
+   if(pointer.current!==null&&touches.current.has(pointer.current)){resetInk();setEraserCursor(null)}
+   else if(pointer.current!==null&&t)t.cancelled=true
+   gestureBlocked.current=true
+   const [a,b]=points,el=viewport.current
+   if(el)gesture.current={distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),center:{x:(a.x+b.x)/2,y:(a.y+b.y)/2},zoom:zoomRef.current,left:el.scrollLeft,top:el.scrollTop}
+  }
+ }
+ function touchMove(e:PointerEvent<SVGSVGElement>){
+  const last=touches.current.get(e.pointerId);if(!last)return
+  const t=tap.current,origin=t?.origins.get(e.pointerId)
+  if(t&&origin)t.maxMovement=Math.max(t.maxMovement,Math.hypot(e.clientX-origin.x,e.clientY-origin.y))
+  touches.current.set(e.pointerId,{x:e.clientX,y:e.clientY})
+  const el=viewport.current,points=[...touches.current.values()],g=gesture.current
+  if(!el)return
+  if(points.length===2&&g&&!(pointer.current!==null&&!touches.current.has(pointer.current))){
+   const [a,b]=points,c={x:(a.x+b.x)/2,y:(a.y+b.y)/2},next=clamp(g.zoom*Math.hypot(a.x-b.x,a.y-b.y)/g.distance,1,4),rect=el.getBoundingClientRect(),ratio=next/g.zoom
+   if(t&&!t.cancelled&&t.maxMovement<=10)return
+   if(t)t.cancelled=true
+   const target={left:(g.left+g.center.x-rect.left)*ratio-(c.x-rect.left),top:(g.top+g.center.y-rect.top)*ratio-(c.y-rect.top)}
+   if(Math.abs(next-zoomRef.current)>.001){scrollTarget.current=target;zoomRef.current=next;setZoom(next)}else{el.scrollLeft=target.left;el.scrollTop=target.top}
+  }else if(points.length===1&&pencilOnly&&!gestureBlocked.current&&pointer.current===null){
+   if(t&&!t.cancelled&&t.maxMovement<=10)return
+   if(t)t.cancelled=true
+   el.scrollLeft-=e.clientX-last.x;el.scrollTop-=e.clientY-last.y
+  }
+ }
  function down(e:PointerEvent<SVGSVGElement>){if(disabled||e.button!==0)return;e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId)
   if(e.pointerType==='touch'){touchStart(e);if(pencilOnly||gestureBlocked.current||touches.current.size>1||pointer.current!==null)return}
+  if(e.pointerType!=='touch'&&tap.current)tap.current.cancelled=true
   // A real pen supersedes accidental touch input. Mouse always works on PC.
   if(pointer.current!==null){if(e.pointerType==='pen'&&touches.current.has(pointer.current))resetInk();else return}
   const p=point(e)
@@ -92,7 +125,18 @@ export default function NoteSurface({drawing,expanded,tool,color,width,opacity,p
   if(!holdAnchor.current||Math.hypot(p.x-holdAnchor.current.x,p.y-holdAnchor.current.y)>3)armLine(p)
   const next={...s,points:pts};live.current=next;setActive(next)
  }
- function end(e:PointerEvent<SVGSVGElement>,cancel=false){if(e.pointerType==='touch'){touches.current.delete(e.pointerId);if(touches.current.size<2)gesture.current=null;if(!touches.current.size)gestureBlocked.current=false}
+ function end(e:PointerEvent<SVGSVGElement>,cancel=false){
+  if(e.pointerType==='touch'&&touches.current.has(e.pointerId)){
+   const t=tap.current,origin=t?.origins.get(e.pointerId)
+   if(t){if(cancel)t.cancelled=true;if(origin)t.maxMovement=Math.max(t.maxMovement,Math.hypot(e.clientX-origin.x,e.clientY-origin.y))}
+   touches.current.delete(e.pointerId)
+   if(touches.current.size<2)gesture.current=null
+   if(!touches.current.size){
+    const undo=!!t&&gestureBlocked.current&&pointer.current===null&&!disabled&&twoFingerTap(t.start,performance.now(),t.contacts,t.maxMovement,t.cancelled)
+    gestureBlocked.current=false;tap.current=null
+    if(undo){onUndo();return}
+   }
+  }
   if(pointer.current!==e.pointerId){if(pointer.current===null&&e.pointerType!=='mouse')setEraserCursor(null);return}
   let s=live.current
   if(s?.tool==='eraser'&&!cancel){const p=point(e),last=s.points[s.points.length-1];if(Math.hypot(p.x-last.x,p.y-last.y)>=.5&&s.points.length<3500)s={...s,points:[...s.points,p]}}
@@ -104,7 +148,7 @@ export default function NoteSurface({drawing,expanded,tool,color,width,opacity,p
  useEffect(()=>{const el=viewport.current;if(!el)return;const wheel=(e:WheelEvent)=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();const next=clamp(zoomRef.current*Math.exp(-e.deltaY*.008),1,4),ratio=next/zoomRef.current,rect=el.getBoundingClientRect();scrollTarget.current={left:(el.scrollLeft+e.clientX-rect.left)*ratio-(e.clientX-rect.left),top:(el.scrollTop+e.clientY-rect.top)*ratio-(e.clientY-rect.top)};zoomRef.current=next;setZoom(next)};el.addEventListener('wheel',wheel,{passive:false});return()=>el.removeEventListener('wheel',wheel)},[expanded])
  return <div ref={viewport} className={'min-w-0 overflow-auto bg-[#fffdf8] overscroll-contain '+(expanded?'flex-1 min-h-0':'rounded-design-control border border-border')} style={expanded?undefined:{aspectRatio:'1000 / 450'}}>
   <svg aria-label={label} width="1000" height={height} viewBox={'0 0 1000 '+height} className="block max-w-none touch-none select-none" style={{width:zoom*100+'%',height:'auto',touchAction:'none',cursor:disabled?'default':tool==='eraser'?'none':'crosshair'}} onContextMenu={e=>e.preventDefault()} onPointerDown={down} onPointerEnter={e=>{if(tool==='eraser'&&!disabled&&e.pointerType!=='touch')setEraserCursor(point(e))}} onPointerLeave={()=>setEraserCursor(null)} onPointerMove={move} onPointerUp={e=>end(e)} onPointerCancel={e=>end(e,true)} onLostPointerCapture={e=>end(e,true)}>
-   <Paper paper={drawing.paper} height={height}/><Ink strokes={drawing.strokes} active={active} height={height}/>{tool==='eraser'&&!disabled&&eraserCursor&&<g pointerEvents="none"><circle cx={eraserCursor.x} cy={eraserCursor.y} r={width/2} fill="none" stroke="white" strokeWidth="3" vectorEffect="non-scaling-stroke"/><circle cx={eraserCursor.x} cy={eraserCursor.y} r={width/2} fill="none" stroke="#303030" strokeWidth="1" vectorEffect="non-scaling-stroke"/></g>}
+   <Paper paper={drawing.paper} height={height} musicHeader={drawing.musicHeader??false}/><Ink strokes={drawing.strokes} active={active} height={height}/>{tool==='eraser'&&!disabled&&eraserCursor&&<g pointerEvents="none"><circle cx={eraserCursor.x} cy={eraserCursor.y} r={width/2} fill="none" stroke="white" strokeWidth="3" vectorEffect="non-scaling-stroke"/><circle cx={eraserCursor.x} cy={eraserCursor.y} r={width/2} fill="none" stroke="#303030" strokeWidth="1" vectorEffect="non-scaling-stroke"/></g>}
   </svg>
  </div>
 }

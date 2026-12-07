@@ -56,7 +56,17 @@ def encode_drawing(drawing):
     return raw
 
 
-def paper_lines(paper, height=450):
+def music_system_starts(paper, height=450, music_header=False):
+    piano = paper == "piano"
+    first = (28 if piano else 30) + (48 if music_header else 0)
+    last = 138 if piano else 50 if paper == "tab" else 48
+    step = 210 if piano else 108
+    if not music_header:
+        return [first + i*step for i in range(max(1, (height - (166 if piano else 82))//step + 1))]
+    return range(first, height - last - 3, step)
+
+
+def paper_lines(paper, height=450, music_header=False):
     if paper == "grid":
         for x in range(0, 1001, 20):
             yield (x, 0, x, height, "#dce1e5")
@@ -64,13 +74,12 @@ def paper_lines(paper, height=450):
         for y in range(0, height + 1, 20):
             yield (0, y, 1000, y, "#dce1e5")
     if paper in ("staff", "tab"):
-        for i in range(max(1, (height - 82)//108 + 1)):
+        for start in music_system_starts(paper, height, music_header):
             for j in range(5 if paper == "staff" else 6):
-                y = 30 + i * 108 + j * (12 if paper == "staff" else 10)
+                y = start + j * (12 if paper == "staff" else 10)
                 yield (20 if paper == "staff" else 40, y, 980, y, "#555555")
     if paper == "piano":
-        for i in range(max(1, (height - 166)//210 + 1)):
-            top = 28 + i * 210
+        for top in music_system_starts(paper, height, music_header):
             for y0 in (top, top + 90):
                 for j in range(5):
                     y = y0 + j * 12
@@ -88,12 +97,12 @@ def render_note(drawing):
     height = drawing.get("height", 450)
     image = Image.new("RGB", (2000, height*scale), "#fffdf8")
     draw = ImageDraw.Draw(image)
-    for x1, y1, x2, y2, color in paper_lines(drawing["paper"], height):
+    for x1, y1, x2, y2, color in paper_lines(drawing["paper"], height, drawing.get("musicHeader", False)):
         draw.line((x1*scale, y1*scale, x2*scale, y2*scale), fill=color, width=scale)
     if drawing["paper"] == "tab":
-        for i in range(max(1, (height - 82)//108 + 1)):
+        for start in music_system_starts("tab", height, drawing.get("musicHeader", False)):
             for j, char in enumerate("TAB"):
-                draw.text((10*scale, (32+i*108+j*18)*scale), char, fill="#555555", font_size=20)
+                draw.text((10*scale, (start+2+j*18)*scale), char, fill="#555555", font_size=20)
     # Erase only ink, not the paper template. Keep operations in drawing order.
     ink = Image.new('RGBA', image.size) if any(s.get('tool') == 'eraser' for s in drawing['strokes']) else None
     rasterized_area = 0

@@ -3,7 +3,7 @@ import {useCallback,useEffect,useLayoutEffect,useRef,useState,type MouseEvent,ty
 import {createPortal} from 'react-dom'
 import {useLocale,useTranslations} from 'next-intl'
 import {useRouter} from 'next/navigation'
-import {Pencil,PenTool,Pen,Highlighter,Eraser,Undo2,Redo2,Layers,Maximize2,Minimize2,Droplet,SlidersHorizontal,Hand,Check,LoaderCircle,AlertCircle,CloudUpload,Plus,Trash2,FileImage,Music,Grid3X3,AlignJustify,File,Keyboard,ListMusic} from 'lucide-react'
+import {Pencil,PenTool,Pen,Highlighter,Eraser,Undo2,Redo2,Layers,Maximize2,Minimize2,Droplet,Hand,Check,LoaderCircle,AlertCircle,CloudUpload,Plus,Trash2,FileImage,Music,Grid3X3,AlignJustify,File,Keyboard,ListMusic} from 'lucide-react'
 import {Button} from '@/components/ui/button'
 import {useUser} from '@/contexts/UserContext'
 import api from '@/services/api'
@@ -22,7 +22,7 @@ type Props={studentId:string;topicId:string;topicTitle:string;value?:Drawing;onC
 const pens=[{id:'pencil',Icon:Pencil},{id:'fountain',Icon:PenTool},{id:'felt',Icon:Pen},{id:'marker',Icon:Highlighter}] as const
 const papers=[{id:'blank',Icon:File},{id:'grid',Icon:Grid3X3},{id:'lined',Icon:AlignJustify},{id:'staff',Icon:Music},{id:'piano',Icon:Keyboard},{id:'tab',Icon:ListMusic}] as const
 const colors=['#252525','#214cb0','#bf2739','#21824d','#e9ae19','#713da5']
-const empty=(paper:Drawing['paper']='blank'):Drawing=>({paper,strokes:[]})
+const empty=(paper:Drawing['paper']='blank'):Drawing=>({paper,strokes:[],musicHeader:true})
 function fresh(drawing:Drawing,legacy=false):Draft{return {id:crypto.randomUUID(),version:'',drawing,saved:legacy?drawing:null,actions:0,legacy}}
 function dirty(d:Draft){return Boolean(d.queued||((d.version||d.drawing.strokes.length)&&d.drawing!==d.saved))}
 function statusCode(error:unknown){return (error as {response?:{status?:number}})?.response?.status}
@@ -151,21 +151,22 @@ export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLe
  function penClick(e:MouseEvent<HTMLButtonElement>){clearPress();if(held.current){held.current=false;return}
   if(pressType.current==='mouse'||e.detail===0)show('pen',e.currentTarget);else if(menu?.name==='pen')setMenu(null);setEraser(false)}
  function choosePen(id:PenKind){setPen(id);setEraser(false);setPenOpacity(id==='marker' ? .35 : 1);setMenu(null)}
+ function undoLast(){const p=undo.at(-1);if(p&&!disabled){setUndo(a=>a.slice(0,-1));setRedo(a=>[...a,drawing].slice(-50));change(p,false)}}
  const PenIcon=pens.find(p=>p.id===pen)!.Icon
  const PaperIcon=papers.find(p=>p.id===drawing.paper)!.Icon
  const toolButton=(label:string,icon:ReactNode,action:()=>void,active=false,off=false)=><Button type="button" size="icon" variant={active?'default':'ghost'} className="h-9 w-9 shrink-0" title={label} aria-label={label} aria-pressed={active||undefined} disabled={disabled||off} onClick={action}>{icon}</Button>
  const menuButton=(name:Menu,label:string,icon:ReactNode)=><Button type="button" size="icon" variant={menu?.name===name?'default':'ghost'} className="h-9 w-9 shrink-0" aria-label={label} title={label} aria-expanded={menu?.name===name} disabled={disabled} onClick={e=>show(name,e.currentTarget)}>{icon}</Button>
  const bar=<div ref={toolbar} className="relative shrink-0 bg-card text-card-foreground border-b border-border">
-  <div className="flex h-11 min-w-0 items-center gap-0.5 px-1 overflow-x-auto scrollbar-hide">
+  <div className={'flex h-11 min-w-0 items-center overflow-x-auto scrollbar-hide '+(expanded?'gap-3 px-3':'gap-1.5 px-1')}>
    {expanded&&toolButton(t('close'),<Minimize2 size={19}/>,()=>void leaveFullscreen())}
    <Button type="button" size="icon" variant={!eraser?'default':'ghost'} className="h-9 w-9 shrink-0 touch-none select-none [-webkit-touch-callout:none]" disabled={disabled} aria-label={t('penChoice')} aria-expanded={menu?.name==='pen'} title={t('penChoice')} onPointerDown={penDown} onPointerUp={clearPress} onPointerCancel={clearPress} onPointerLeave={clearPress} onClick={penClick} onContextMenu={e=>{e.preventDefault();clearPress();held.current=true;show('pen',e.currentTarget,false)}}><PenIcon size={19}/></Button>
    {toolButton(t('eraser'),<Eraser size={19}/>,()=>{setEraser(true);setMenu(null)},eraser)}
    {menuButton('color',t('color'),<span className="block h-5 w-5 rounded-full border border-border" style={{background:color}}/>)}
-   {menuButton('width',t('width'),<SlidersHorizontal size={19}/>)}
+   {menuButton('width',t('width'),<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 19V17L21 5V19Z"/></svg>)}
    {menuButton('opacity',t('opacity'),<Droplet size={19}/>)}
    {menuButton('paper',t('paperChoice'),<PaperIcon size={19}/>)}
    <span className="mx-0.5 h-5 shrink-0 border-l border-border"/>
-   {toolButton(t('undo'),<Undo2 size={18}/>,()=>{const p=undo.at(-1);if(p){setUndo(a=>a.slice(0,-1));setRedo(a=>[...a,drawing].slice(-50));change(p,false)}},false,!undo.length)}
+   {toolButton(t('undo'),<Undo2 size={18}/>,undoLast,false,!undo.length)}
    {toolButton(t('redo'),<Redo2 size={18}/>,()=>{const n=redo.at(-1);if(n){setRedo(a=>a.slice(0,-1));setUndo(a=>[...a,drawing].slice(-50));change(n,false)}},false,!redo.length)}
    {toolButton(t(pencilOnly?'pencilOnly':'fingerDrawing'),<Hand size={19}/>,()=>setPencilOnly(p=>!p),!pencilOnly)}
    <span className="flex-1"/>
@@ -174,14 +175,14 @@ export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLe
   </div>
   {menu&&<div ref={popover} className="fixed z-[110] workspace-panel bg-card text-card-foreground p-2 shadow-design-raised overflow-y-auto" style={{left:menu.left,top:menu.top,width:menu.name==='color'?216:196,maxHeight:'calc(100dvh - '+(menu.top+6)+'px)'}}>
    {menu.name==='pen'&&pens.map(({id,Icon})=><button type="button" key={id} onClick={()=>choosePen(id)} className={'flex min-h-10 w-full items-center gap-2 rounded-design-control px-2 text-sm '+(id===pen?'bg-accent text-accent-foreground':'hover:bg-muted')}><Icon size={18}/><span className="flex-1 text-left">{t(id)}</span>{id===pen&&<Check size={14}/>}</button>)}
-   {menu.name==='paper'&&papers.map(({id,Icon})=><button type="button" key={id} onClick={()=>{change({...drawing,paper:id});setMenu(null)}} className={'flex min-h-10 w-full items-center gap-2 rounded-design-control px-2 text-sm '+(id===drawing.paper?'bg-accent text-accent-foreground':'hover:bg-muted')}><Icon size={18}/><span className="flex-1 text-left">{t(id)}</span>{id===drawing.paper&&<Check size={14}/>}</button>)}
+   {menu.name==='paper'&&papers.map(({id,Icon})=><button type="button" key={id} onClick={()=>{change({...drawing,paper:id,...(!drawing.strokes.length?{musicHeader:true}:{})});setMenu(null)}} className={'flex min-h-10 w-full items-center gap-2 rounded-design-control px-2 text-sm '+(id===drawing.paper?'bg-accent text-accent-foreground':'hover:bg-muted')}><Icon size={18}/><span className="flex-1 text-left">{t(id)}</span>{id===drawing.paper&&<Check size={14}/>}</button>)}
    {menu.name==='width'&&<div className="space-y-2"><div className="flex justify-between text-xs"><span>{t('width')}</span><span>{width}</span></div><input aria-label={t('width')} type="range" min={1} max={eraser?100:10} step={eraser?1:.5} value={width} className="block w-full accent-primary" onChange={e=>setWidth(Number(e.target.value))}/>{eraser?<svg viewBox="0 0 160 108" className="w-full h-20"><circle cx="80" cy="54" r={width/2} fill="none" stroke="currentColor" strokeWidth="1.5"/></svg>:<svg viewBox="0 0 160 18" className="w-full h-4"><line x1="10" x2="150" y1="9" y2="9" stroke="currentColor" strokeWidth={width} strokeLinecap="round"/></svg>}</div>}
    {menu.name==='opacity'&&<div className="space-y-2"><div className="flex justify-between text-xs"><span>{t('opacity')}</span><span>{Math.round(opacity*100)}%</span></div><input aria-label={t('opacity')} type="range" min={.05} max={1} step={.05} value={opacity} className="block w-full accent-primary" onChange={e=>setOpacity(Number(e.target.value))}/></div>}
    {menu.name==='color'&&<div className="flex items-center gap-1 flex-wrap">{colors.map(c=><button type="button" key={c} aria-label={c} className={'h-7 w-7 rounded-full border '+(c===color?'ring-2 ring-primary':'border-border')} style={{background:c}} onClick={()=>{setColor(c);setMenu(null)}}/>)}<input type="color" aria-label={t('color')} value={color} className="h-8 w-full" onChange={e=>setColor(e.target.value)}/></div>}
   </div>}
  </div>
  const notice=limit||actionError||status==='error'||status==='conflict'?<div role="alert" className="absolute z-20 bottom-2 left-2 right-2 bg-card text-error rounded-design-control border border-border px-2 py-1 text-xs shadow-design"><span>{t(limit?'noteLimit':actionError??(status==='conflict'?'noteConflict':'noteSaveError'))}</span>{status==='conflict'&&drawing.strokes.length>0&&<Button type="button" size="sm" variant="outline" className="ml-2" onClick={()=>void saveCopy()}>{t('noteSaveCopy')}</Button>}</div>:null
- const editor=<><div className={expanded?'shrink-0':'rounded-t-design-control'}>{bar}</div><div className={'relative min-w-0 '+(expanded?'flex flex-col flex-1 min-h-0':'')}>{load==='error'?<div className="p-3 text-sm text-error">{t('noteLoadError')} <Button type="button" variant="outline" size="sm" onClick={()=>setRetry(x=>x+1)}>{t('retry')}</Button></div>:<NoteSurface key={surfaceKey} drawing={drawing} expanded={expanded} tool={eraser?'eraser':pen} color={color} width={width} opacity={opacity} pencilOnly={pencilOnly} disabled={disabled} label={t('handwriting')} onChange={change} onLimit={()=>setLimit(true)}/>} {notice}</div></>
+ const editor=<><div className={expanded?'shrink-0':'rounded-t-design-control'}>{bar}</div><div className={'relative min-w-0 '+(expanded?'flex flex-col flex-1 min-h-0':'')}>{load==='error'?<div className="p-3 text-sm text-error">{t('noteLoadError')} <Button type="button" variant="outline" size="sm" onClick={()=>setRetry(x=>x+1)}>{t('retry')}</Button></div>:<NoteSurface key={surfaceKey} drawing={drawing} expanded={expanded} tool={eraser?'eraser':pen} color={color} width={width} opacity={opacity} pencilOnly={pencilOnly} disabled={disabled} label={t('handwriting')} onChange={change} onUndo={undoLast} onLimit={()=>setLimit(true)}/>} {notice}</div></>
  if(expanded)return <>{createPortal(<dialog ref={fullRoot} aria-label={t('handwriting')} className="fixed inset-0 m-0 h-[100dvh] max-h-none w-full min-w-0 max-w-none overflow-hidden overscroll-none border-0 p-0 bg-card text-card-foreground backdrop:bg-card [--design-utility-density:var(--design-density,1)] [--design-utility-type-scale:var(--design-type-scale,1)]" onCancel={e=>{e.preventDefault();if(menu)setMenu(null);else void leaveFullscreen()}} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();if(menu)setMenu(null);else void leaveFullscreen()}}}><div className="flex h-full w-full min-w-0 min-h-0 flex-col overflow-hidden">{editor}</div></dialog>,document.body)}</>
  return <div className="min-w-0 space-y-2"><div className="min-w-0 rounded-design-control border border-border">{editor}</div>
   <div className="flex items-center gap-1 min-w-0">

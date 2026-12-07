@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {paperLines,lineCandidate,hitStroke,pressureWidth,strokePath} from '../app/dashboard/teaching-concept/noteGeometry.mjs'
+import {paperLines,lineCandidate,hitStroke,pressureWidth,strokePath,musicSystemStarts,twoFingerTap} from '../app/dashboard/teaching-concept/noteGeometry.mjs'
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
 test('musical paper preserves five-line, piano and six-string systems',()=>{
  assert.equal(paperLines('staff').length,20)
@@ -56,11 +56,36 @@ test('area eraser records ordered paths, masks only preceding ink and shows its 
  assert.match(surface,/applyErasures\(\)\s+run\.push/)
  assert.match(surface,/maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse"/)
  assert.match(surface,/<g mask=\{'url\(#'\+id\+'\)'\} key=\{id\}>\{before\}\{run\}<\/g>/)
- assert.match(surface,/<Paper paper=\{drawing\.paper\} height=\{height\}\/><Ink strokes=/)
+ assert.match(surface,/<Paper paper=\{drawing\.paper\} height=\{height\} musicHeader=\{drawing\.musicHeader\?\?false\}\/><Ink strokes=/)
  assert.match(surface,/r=\{width\/2\} fill="none"/)
  assert.match(surface,/cursor:disabled\?'default':tool==='eraser'\?'none'/)
  assert.match(surface,/strokes:\[\.\.\.drawing\.strokes,s\]/)
  assert.match(pad,/width=eraser\?eraserWidth:penWidth,opacity=eraser\?eraserOpacity:penOpacity/)
  assert.match(pad,/max=\{eraser\?100:10\}/)
  assert.match(pad,/setWidth=eraser\?setEraserWidth:setPenWidth/)
+})
+
+test('music headers reserve writing room without moving legacy notes',()=>{
+ for(const paper of ['staff','piano','tab']){
+  const old=musicSystemStarts(paper,450,false),next=musicSystemStarts(paper,450,true)
+  assert.equal(next[0]-old[0],48)
+  assert.ok(paperLines(paper,450,true).every(l=>Math.min(l.y1,l.y2)>=76))
+  assert.ok(paperLines(paper,450,true).every(l=>Math.max(l.y1,l.y2)<=446))
+  assert.deepEqual(paperLines(paper,450),paperLines(paper,450,false))
+ }
+ assert.deepEqual(paperLines('grid',450,true),paperLines('grid',450,false))
+})
+test('two-finger undo accepts only brief stationary two-contact gestures',()=>{
+ assert.ok(twoFingerTap(100,300,2,4,false))
+ assert.ok(!twoFingerTap(100,390,2,4,false))
+ assert.ok(!twoFingerTap(100,200,2,11,false))
+ assert.ok(!twoFingerTap(100,200,3,4,false))
+ assert.ok(!twoFingerTap(100,200,1,4,false))
+ assert.ok(!twoFingerTap(100,200,2,4,true))
+ const pad=read('app/dashboard/teaching-concept/DrawingPad.tsx')
+ const surface=read('app/dashboard/teaching-concept/NoteSurface.tsx')
+ assert.match(pad,/onUndo=\{undoLast\}/)
+ assert.match(pad,/gap-3 px-3/)
+ assert.match(pad,/M3 19V17L21 5V19Z/)
+ assert.match(surface,/if\(undo\)\{onUndo\(\);return\}/)
 })

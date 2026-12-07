@@ -1,15 +1,28 @@
 // Paper coordinates are stable across embedded, full-screen and zoomed views.
 export const clamp = (n, min, max) => Math.max(min, Math.min(max, n))
-export function paperLines(paper, height = 450) {
+// Existing ink keeps its original template coordinates unless the note opts in.
+export function musicSystemStarts(paper,height=450,musicHeader=false){
+ const offset=musicHeader?48:0
+ const piano=paper==='piano'
+ const first=(piano?28:30)+offset,step=piano?210:108
+ const last=piano?138:paper==='tab'?50:48
+ if(!musicHeader)return Array.from({length:Math.max(1,Math.floor((height-(piano?166:82))/step)+1)},(_,i)=>first+i*step)
+ const starts=[]
+ for(let y=first;y+last+4<=height;y+=step)starts.push(y)
+ return starts
+}
+export function twoFingerTap(start,end,contacts,maxMovement,cancelled){
+ return !cancelled&&contacts===2&&end>=start&&end-start<=280&&maxMovement<=10
+}
+export function paperLines(paper, height = 450, musicHeader=false) {
  const result = []
  const line = (x1,y1,x2,y2,color='#555555') => result.push({x1,y1,x2,y2,color})
  if(paper==='grid')for(let x=0;x<=1000;x+=20)line(x,0,x,height,'#dce1e5')
  if(paper==='grid'||paper==='lined')for(let y=0;y<=height;y+=20)line(0,y,1000,y,'#dce1e5')
- if(paper==='staff'||paper==='tab')for(let i=0;i<Math.max(1,Math.floor((height-82)/108)+1);i++){
-  for(let j=0;j<(paper==='staff'?5:6);j++){const y=30+i*108+j*(paper==='staff'?12:10);line(paper==='staff'?20:40,y,980,y)}
+ if(paper==='staff'||paper==='tab')for(const start of musicSystemStarts(paper,height,musicHeader)){
+  for(let j=0;j<(paper==='staff'?5:6);j++){const y=start+j*(paper==='staff'?12:10);line(paper==='staff'?20:40,y,980,y)}
  }
- if(paper==='piano')for(let i=0;i<Math.max(1,Math.floor((height-166)/210)+1);i++){
-  const y=28+i*210
+ if(paper==='piano')for(const y of musicSystemStarts(paper,height,musicHeader)){
   for(const start of [y,y+90])for(let j=0;j<5;j++)line(32,start+j*12,980,start+j*12)
   line(32,y,32,y+138)
   const brace=[[28,0],[24,4],[22,12],[22,40],[18,56],[12,69],[18,82],[22,98],[22,126],[24,134],[28,138]]

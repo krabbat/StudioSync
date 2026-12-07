@@ -10,7 +10,7 @@ from rest_framework.test import APIClient
 from apps.core.models import Student, Studio, User
 from apps.lessons.models import TeachingConceptProfile
 from apps.lessons.teaching_concept_serializers import empty_state, DrawingSerializer
-from apps.lessons.handwritten_notes import render_note
+from apps.lessons.handwritten_notes import render_note, paper_lines, music_system_starts
 from apps.resources.models import Resource, ResourceFolder
 
 pytestmark = pytest.mark.django_db
@@ -197,3 +197,19 @@ def test_eraser_archive_roundtrip(authenticated_client, student, settings, tmp_p
     resource = Resource.objects.get(pk=note["id"])
     with resource.file.open("rb") as f, Image.open(f) as image:
         assert image.getpixel((400,200)) == (0,0,0)
+
+
+@pytest.mark.parametrize("paper", ["staff", "piano", "tab"])
+def test_music_header_preserves_old_coordinates_and_reserves_title_space(paper):
+    old = list(music_system_starts(paper, 450, False))
+    new = list(music_system_starts(paper, 450, True))
+    assert new[0] - old[0] == 48
+    assert list(paper_lines(paper)) == list(paper_lines(paper, 450, False))
+    assert all(min(y1,y2) >= 76 and max(y1,y2) <= 446
+               for _,y1,_,y2,_ in paper_lines(paper, 450, True))
+    drawing = {"paper": paper, "strokes": [], "musicHeader": True}
+    serializer = DrawingSerializer(data=drawing)
+    assert serializer.is_valid(), serializer.errors
+    assert serializer.validated_data["musicHeader"] is True
+    image = raster(drawing)
+    assert image.crop((0,0,2000,140)).getcolors(1) == [(280000,(255,253,248))]

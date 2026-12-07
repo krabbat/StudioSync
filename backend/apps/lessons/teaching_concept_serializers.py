@@ -202,6 +202,7 @@ class StrokeSerializer(serializers.Serializer):
 class DrawingSerializer(serializers.Serializer):
     paper = serializers.ChoiceField(choices=("blank", "grid", "lined", "staff", "piano", "tab"))
     height = serializers.IntegerField(min_value=450, max_value=3000, required=False)
+    musicHeader = serializers.BooleanField(required=False)
     strokes = StrokeSerializer(many=True, max_length=1000)
 
     def validate(self, value):
