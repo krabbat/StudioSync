@@ -169,7 +169,7 @@ test('agreed repertoire corrections preserve a permanent pair of actions and one
 test('history uses the full list and limits the viewport to eight measured rows',()=>{
  const page=read('app/dashboard/teaching-concept/RepertoireWorkspace.tsx')
  const list=read('app/dashboard/teaching-concept/HistoryList.tsx')
- assert.match(page,/shownPlays.length>1\?/)
+ assert.match(page,/shownPlays.length>0\?/)
  assert.match(page,/shownPlays.map\(e=>/)
  assert.doesNotMatch(page,/showAllPlays|visiblePlays/)
  assert.equal((page.match(/<HistoryList count=/g)||[]).length,2)
