@@ -58,7 +58,7 @@ def _hash(value):
     return sha256(value.encode("utf-8")).hexdigest()
 
 
-def _lesson_signature(lesson, *, legacy=False):
+def _lesson_signature(lesson, *, legacy=False, include_online=True):
     values = [
         lesson.scheduled_start.astimezone(utc_timezone.utc).isoformat(),
         lesson.scheduled_end.astimezone(utc_timezone.utc).isoformat(),
@@ -75,6 +75,8 @@ def _lesson_signature(lesson, *, legacy=False):
         if not legacy:
             values.append(sorted((str(p.student_id), p.instrument_snapshot, p.first_name_snapshot)
                                  for p in lesson.participants.all()))
+    if include_online:
+        values.append(bool(lesson.is_online))
     return _hash(json.dumps(values, ensure_ascii=False))
 
 
@@ -82,7 +84,9 @@ def _signature_matches(link):
     lesson = link.lesson
     return bool(lesson and link.synced_signature and (
         link.synced_signature == _lesson_signature(lesson) or
-        link.synced_signature == _lesson_signature(lesson, legacy=True)))
+        link.synced_signature == _lesson_signature(lesson, legacy=True) or
+        link.synced_signature == _lesson_signature(lesson, include_online=False) or
+        link.synced_signature == _lesson_signature(lesson, legacy=True, include_online=False)))
 
 
 def group_snapshot(lesson):
@@ -223,6 +227,7 @@ def _expand(content, now=None, *, low=None, high=None, historical_wall_clock=Fal
             "location": _raw(candidate.get("LOCATION", master.get("LOCATION", ""))),
             "description": _raw(candidate.get("DESCRIPTION", master.get("DESCRIPTION", ""))),
             "structured_notes": bool(candidate.get("X-STUDIOSYNC-NOTES-FORMAT", master.get("X-STUDIOSYNC-NOTES-FORMAT"))),
+            "online_marker": candidate.get("X-STUDIOSYNC-ONLINE", master.get("X-STUDIOSYNC-ONLINE")),
         }
 
     # An exception can move a remote occurrence into this window even if its
@@ -240,6 +245,7 @@ def _expand(content, now=None, *, low=None, high=None, historical_wall_clock=Fal
                 "location": _raw(override.get("LOCATION", master.get("LOCATION", ""))),
                 "description": _raw(override.get("DESCRIPTION", master.get("DESCRIPTION", ""))),
                 "structured_notes": bool(override.get("X-STUDIOSYNC-NOTES-FORMAT", master.get("X-STUDIOSYNC-NOTES-FORMAT"))),
+                "online_marker": override.get("X-STUDIOSYNC-ONLINE", master.get("X-STUDIOSYNC-ONLINE")),
             }
     return [result[key] for key in sorted(result)]
 
@@ -548,7 +554,7 @@ def _import_series(user, studio, calendar_url, remote_event, stats):
                     guest_name=guest_name, guest_address=guest_address,
                     scheduled_start=start, scheduled_end=end, status="scheduled",
                     location=entry["location"][:200], summary=summary[:5000],
-                    **(entry_fields if grouped else {"lesson_type":"private"}),
+                    **(entry_fields if grouped else {"lesson_type":"private", "is_online": str(entry.get("online_marker")) == "1"}),
                 )
                 # Never call save(): that would send one email per imported lesson.
                 with transaction.atomic():
@@ -587,6 +593,8 @@ def _import_series(user, studio, calendar_url, remote_event, stats):
                     "guest_address": guest_address,
                     "status": "scheduled",
                 }
+                if not grouped and entry.get("online_marker") is not None:
+                    changes["is_online"] = str(entry["online_marker"]) == "1"
                 if grouped and (structured_master or entry.get("structured_notes")):
                     try:
                         _replace_group_members(lesson, entry_booking)
@@ -621,6 +629,29 @@ def _import_series(user, studio, calendar_url, remote_event, stats):
     return series
 
 
+def _postal_address(person):
+    if person is None:
+        return ""
+    return ", ".join(part for part in (
+        (person.address_line1 or "").strip(),
+        " ".join(v.strip() for v in (person.postal_code, person.city) if v and v.strip()),
+    ) if part)
+
+
+def teaching_location(*, student=None, family=None, guest_address="", location="", zone="", is_online=False):
+    """Use a real teaching address, retaining explicit alternate locations."""
+    if is_online:
+        return ""
+    return (guest_address or location or _postal_address(family or student) or zone or "").strip()
+
+
+def lesson_calendar_location(lesson):
+    return teaching_location(student=lesson.student if lesson.student_id else None,
+        family=lesson.teaching_family if lesson.teaching_family_id else None,
+        guest_address=lesson.guest_address, location=lesson.location,
+        zone=lesson.group_ha_zone, is_online=lesson.is_online)
+
+
 def _ical_for_lesson(lesson):
     ical = Calendar()
     ical.add("prodid", "-//MUSart StudioSync//iCloud//DE")
@@ -631,7 +662,8 @@ def _ical_for_lesson(lesson):
     event.add("dtstart", lesson.scheduled_start.astimezone(LOCAL_TZ))
     event.add("dtend", lesson.scheduled_end.astimezone(LOCAL_TZ))
     event.add("summary", lesson.student.user.get_full_name() if lesson.student_id else (lesson_group_title(lesson) or lesson.guest_name or "MUSart Unterricht"))
-    event.add("location", lesson.guest_address or lesson.location or lesson.group_ha_zone or "")
+    event.add("location", lesson_calendar_location(lesson))
+    event.add("X-STUDIOSYNC-ONLINE", "1" if lesson.is_online else "0")
     if lesson.guest_name and not lesson.student_id:
         event.add("X-STUDIOSYNC-GUEST-NAME", lesson.guest_name)
         if lesson.guest_address:
@@ -748,7 +780,9 @@ def _push_changes(series, remote, stats):
                 return
             _set_property(target, "DTSTART", lesson.scheduled_start.astimezone(LOCAL_TZ))
             _set_property(target, "DTEND", lesson.scheduled_end.astimezone(LOCAL_TZ))
-            _set_property(target, "LOCATION", lesson.guest_address or lesson.location or lesson.group_ha_zone or "")
+            _set_property(target, "LOCATION", lesson_calendar_location(lesson))
+            if lesson.is_online or target.get("X-STUDIOSYNC-ONLINE") or master.get("X-STUDIOSYNC-ONLINE"):
+                _set_property(target, "X-STUDIOSYNC-ONLINE", "1" if lesson.is_online else "0")
             if lesson.teaching_family_id or lesson.teaching_group_id:
                 _set_property(target, "SUMMARY", lesson_group_title(lesson))
             description, structured = _description_for_lesson(lesson)
@@ -1149,7 +1183,7 @@ def permanently_delete_lesson(lesson):
                     ])
 
 
-def create_icloud_series(user, *, student, teacher, start, end, frequency, until=None, summary="", group_booking=None):
+def create_icloud_series(user, *, student, teacher, start, end, frequency, until=None, summary="", group_booking=None, is_online=False):
     """Create a real VEVENT recurrence in Apple and import its instances."""
     if frequency not in {"weekly", "biweekly", "monthly"}:
         raise ICloudSetupError("Ungültige Wiederholungsregel.")
@@ -1177,11 +1211,15 @@ def create_icloud_series(user, *, student, teacher, start, end, frequency, until
         event.add("description", description)
     if instrument:
         event.add("X-STUDIOSYNC-NOTES-FORMAT", "1")
+    family = Family.objects.filter(pk=group_booking["family"], studio=studio).first() if group_booking.get("family") else None
+    online = group_booking.get("is_online", False) if group_booking else is_online
+    location = teaching_location(student=student, family=family, zone=group_booking.get("zone", ""), is_online=online)
+    if location:
+        event.add("location", location)
+    event.add("X-STUDIOSYNC-ONLINE", "1" if online else "0")
     if group_booking:
         if instrument:
             group_booking = {**group_booking, "notes_format": 1}
-        if group_booking.get("zone"):
-            event.add("location", group_booking["zone"])
         event.add("X-STUDIOSYNC-GROUP-BOOKING", "1")
     else:
         event.add("X-STUDIOSYNC-STUDENT-ID", str(student.id))

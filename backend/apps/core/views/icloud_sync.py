@@ -173,6 +173,7 @@ class ICloudSeriesCreateView(_AdminICloudView):
                 request.user, student=student, teacher=teacher, start=start,
                 end=end, frequency=str(request.data.get("frequency", "")), until=until,
                 summary=str(request.data.get("summary") or ""),
+                is_online=request.data.get("is_online") is True,
                 **({"group_booking":booking} if booking else {}),
             )
         except ICloudSetupError as exc:

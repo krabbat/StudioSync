@@ -488,7 +488,7 @@ export default function LessonBookingDialog({
                   <label className="text-xs font-bold text-secondary-foreground">{tr('appleRecurrence')}</label>
                   <select value={newBooking.recurrence}
                     onChange={e => setNewBooking({ ...newBooking, recurrence: e.target.value as LessonBookingData['recurrence'] })}
-                    className="w-full min-w-0 max-w-full box-border rounded-design-control border border-border bg-card px-3 py-2 text-sm">
+                    className="w-full min-w-0 max-w-full box-border min-h-10 rounded-design-control border border-border bg-card px-3 py-2 text-sm">
                     <option value="none">{tr('singleAppointment')}</option>
                     <option value="weekly">{tr('weekly')}</option>
                     <option value="biweekly">{tr('everyTwoWeeks')}</option>
