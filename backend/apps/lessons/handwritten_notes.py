@@ -166,10 +166,12 @@ def folder_for(student, *, create=False, actor=None):
         personal, _ = _personal(student, _roster(student.studio_id))
     if personal is None:
         return None
-    qs = ResourceFolder.objects.filter(studio_id=student.studio_id, parent=personal, kind="normal", name="Notizen")
+    lookup = {"studio_id": student.studio_id, "parent": personal, "kind": "normal", "name": "Notizen"}
     if create:
-        return qs.get_or_create(defaults={"audience": "inherit", "created_by": actor})[0]
-    return qs.first()
+        return ResourceFolder.objects.get_or_create(
+            **lookup, defaults={"audience": "inherit", "created_by": actor}
+        )[0]
+    return ResourceFolder.objects.filter(**lookup).first()
 
 
 def archive_resources(student, folder):

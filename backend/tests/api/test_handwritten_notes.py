@@ -44,6 +44,9 @@ def test_archive_is_real_personal_material_and_round_trips(authenticated_client,
     resource = Resource.objects.get(pk=item["id"])
     assert resource.folder.name == "Notizen"
     assert resource.folder.parent_id == student.material_folder.pk
+    assert resource.folder.studio_id == student.studio_id
+    assert resource.folder.kind == "normal"
+    assert resource.folder.audience == "inherit"
     assert resource.resource_type == "image" and resource.file.name.endswith(".png")
     with resource.file.open("rb") as f, Image.open(f) as image:
         assert image.size == (2000, 1800)
@@ -54,6 +57,7 @@ def test_archive_is_real_personal_material_and_round_trips(authenticated_client,
     retry = api.post(url(student), data, format="json")
     assert retry.status_code == 200 and retry.data["id"] == item["id"]
     assert Resource.objects.filter(folder=resource.folder).count() == 1
+    assert ResourceFolder.objects.filter(studio_id=student.studio_id, parent=student.material_folder, name="Notizen").count() == 1
     data["version"] = item["version"]
     data["drawing"]["paper"] = "tab"
     update = api.post(url(student), data, format="json")
