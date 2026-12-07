@@ -3898,7 +3898,7 @@
     "queryError": "Query failed.",
     "importError": "Import failed.",
     "forbidden": "Studio administrators only.",
-    "discard": "Discard unsubmitted edits?",
+    "discard": "Discard unsaved changes?",
     "confirm": "Import {count} selected entries? New students are inactive without login access.",
     "result": "Imported {done} of {total} entries.",
     "results": "Query results ({count})",
@@ -3923,8 +3923,19 @@
     "imported": "Imported",
     "partial": "Partially imported — review date range",
     "empty": "No matching entries.",
-    "reviewNote": "Review names, dates, counts and addresses before importing. A calendar does not establish actual attendance. Imported appointments are not counted again. Unsubmitted edits remain on this page only.",
+    "reviewNote": "Review names, dates, counts and addresses before importing. Progress is saved automatically and can be resumed without another calendar query. Previously imported lessons are not counted again.",
     "history": "Imported lesson history",
-    "separateHistory": "Historical calendar counts are shown separately from previously adjusted contract and quota figures to avoid double counting."
+    "separateHistory": "Historical calendar counts are shown separately from previously adjusted contract and quota figures to avoid double counting.",
+    "saveDraft": "Save progress",
+    "draftSaving": "Saving progress …",
+    "draftDirty": "Unsaved changes",
+    "draftSaved": "Saved: {time}",
+    "draftNotSaved": "Not yet saved",
+    "draftLoadError": "Could not load saved progress. Do not start a new query.",
+    "draftSaveError": "Could not save progress. Try saving again; keep this page open.",
+    "replaceDraft": "Replace the current workspace with a new calendar query? Unimported edits will be replaced.",
+    "countShort": "Lessons",
+    "selectShort": "Import",
+    "hiddenShort": "Hide"
   }
 }

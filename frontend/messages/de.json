@@ -3898,7 +3898,7 @@
     "queryError": "Abfrage fehlgeschlagen.",
     "importError": "Übernahme fehlgeschlagen.",
     "forbidden": "Nur für Studio-Administratoren.",
-    "discard": "Noch nicht übernommene Bearbeitungen verwerfen?",
+    "discard": "Ungespeicherte Änderungen verwerfen?",
     "confirm": "{count} ausgewählte Einträge übernehmen? Neue Schüler werden inaktiv ohne Zugang angelegt.",
     "result": "{done} von {total} Einträgen übernommen.",
     "results": "Abfrageergebnisse ({count})",
@@ -3923,8 +3923,19 @@
     "imported": "Übernommen",
     "partial": "Teilweise übernommen – Zeitraum prüfen",
     "empty": "Keine passenden Einträge.",
-    "reviewNote": "Vor der Übernahme Namen, Zeitraum, Einheiten und Anschriften prüfen. Der Kalender belegt nicht zwingend die tatsächliche Durchführung. Bereits übernommene Termine werden nicht nochmals gezählt. Nicht übernommene Korrekturen bleiben nur auf dieser Seite.",
+    "reviewNote": "Namen, Zeitraum, Einheiten und Anschriften vor der Übernahme prüfen. Der Arbeitsstand wird automatisch gespeichert; gespeicherte Einträge lassen sich ohne erneute Kalenderabfrage weiterbearbeiten. Bereits übernommene Termine werden nicht nochmals gezählt.",
     "history": "Importierte Unterrichtshistorie",
-    "separateHistory": "Die historische Kalenderzahl wird getrennt von bereits korrigierten Vertrags- und Kontingentdaten angezeigt, um Doppelzählungen zu vermeiden."
+    "separateHistory": "Die historische Kalenderzahl wird getrennt von bereits korrigierten Vertrags- und Kontingentdaten angezeigt, um Doppelzählungen zu vermeiden.",
+    "saveDraft": "Arbeitsstand speichern",
+    "draftSaving": "Arbeitsstand wird gespeichert …",
+    "draftDirty": "Ungespeicherte Änderungen",
+    "draftSaved": "Gespeichert: {time}",
+    "draftNotSaved": "Noch nicht gespeichert",
+    "draftLoadError": "Arbeitsstand konnte nicht geladen werden. Keine neue Abfrage starten.",
+    "draftSaveError": "Arbeitsstand konnte nicht gespeichert werden. Bitte erneut speichern; Seite geöffnet lassen.",
+    "replaceDraft": "Die bestehende Arbeitsliste durch eine neue Kalenderabfrage ersetzen? Noch nicht übernommene Bearbeitungen werden ersetzt.",
+    "countShort": "Einheiten",
+    "selectShort": "Übernahme",
+    "hiddenShort": "Ausbl."
   }
 }

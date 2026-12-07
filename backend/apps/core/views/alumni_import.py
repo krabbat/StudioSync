@@ -1,5 +1,6 @@
 """Temporary owner-only review interface for the historical Apple calendar."""
 from datetime import datetime
+import json
 from hashlib import sha256
 import re
 import uuid
@@ -13,7 +14,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
-from apps.core.models import AlumniImport, Student, Studio, User
+from apps.core.models import AlumniImport, AlumniImportDraft, Student, Studio, User
 from apps.core.views.icloud_calendar import (
     _AdminICloudView, _allowed_calendar_url, _connect, _credentials, _discover, _settings,
 )
@@ -23,6 +24,7 @@ from apps.lessons.icloud_sync import LOCAL_TZ, _key
 from apps.lessons.models import Lesson
 
 SALT = "studiosync.alumni.preview.v1"
+DRAFT_SALT = "studiosync.alumni.draft.v1"
 
 
 def studio_for_owner(request):
@@ -114,6 +116,121 @@ class ImportSerializer(serializers.Serializer):
         return attrs
 
 
+class DraftRowSerializer(serializers.Serializer):
+    id = serializers.RegexField(r"^[a-f0-9]{64}$")
+    token = serializers.CharField(max_length=2000000)
+    title = serializers.CharField(max_length=500)
+    first_name = serializers.CharField(max_length=100, allow_blank=True, trim_whitespace=False)
+    last_name = serializers.CharField(max_length=100, allow_blank=True, trim_whitespace=False)
+    first_date = serializers.CharField(max_length=10, allow_blank=True)
+    last_date = serializers.CharField(max_length=10, allow_blank=True)
+    lesson_count = serializers.IntegerField(min_value=0, max_value=999999)
+    address = serializers.CharField(max_length=500, allow_blank=True, trim_whitespace=False)
+    other_addresses = serializers.CharField(max_length=20000, allow_blank=True)
+    instrument = serializers.CharField(max_length=100, allow_blank=True)
+    hint = serializers.CharField(max_length=2000, allow_blank=True)
+    target = serializers.CharField(max_length=36, allow_blank=True)
+    selected = serializers.BooleanField(default=False)
+    imported = serializers.BooleanField(default=False)
+    partial = serializers.BooleanField(default=False)
+    edited = serializers.BooleanField(default=False)
+
+
+class DraftSerializer(serializers.Serializer):
+    revision = serializers.IntegerField(min_value=0)
+    calendar = serializers.CharField(max_length=2000)
+    from_date = serializers.DateField()
+    rows = DraftRowSerializer(many=True, max_length=10000)
+    hidden = serializers.ListField(child=serializers.RegexField(r"^[a-f0-9]{64}$"), max_length=20000)
+    search = serializers.CharField(max_length=500, allow_blank=True)
+    sort_key = serializers.ChoiceField(choices=("first_name", "last_name", "first_date", "last_date", "lesson_count", "address", "target", "selected", "hidden"))
+    sort_asc = serializers.BooleanField()
+    show_hidden = serializers.BooleanField()
+    scroll_top = serializers.IntegerField(min_value=0, max_value=100000000, required=False, default=0)
+
+
+def draft_response(draft, studio):
+    if not draft:
+        return None
+    state = dict(draft.state)
+    source = source_key(state["calendar"])
+    index = saved_index(studio, source)
+    hidden = set(state["hidden"])
+    rows = []
+    for original in state["rows"]:
+        row = dict(original)
+        # Reissue short-lived import tokens only from a server-verified saved draft.
+        payload = signing.loads(row["token"], salt=DRAFT_SALT)
+        row["token"] = signing.dumps(payload, salt=SALT, compress=True)
+        slots = payload["slots"]
+        known = [index.get(source_slot(payload["title"], slot)) for slot in slots]
+        ids = {str(batch.student_id) for batch in known if batch is not None}
+        complete = bool(slots) and all(known) and len(ids) == 1
+        row["imported"] = complete
+        row["partial"] = any(known) and not complete
+        if complete:
+            row["target"] = next(iter(ids))
+        if complete or row["partial"] or row["id"] in hidden:
+            row["selected"] = False
+        rows.append(row)
+    state["rows"] = rows
+    return {"state": state, "revision": draft.revision, "updated_at": draft.updated_at.isoformat()}
+
+
+@transaction.atomic
+def save_draft(studio, actor, data):
+    Studio.objects.select_for_update().get(pk=studio.pk)
+    draft = AlumniImportDraft.objects.filter(studio=studio, owner=actor).first()
+    if data["revision"] != (draft.revision if draft else 0):
+        return None
+    # Verify original row identities before saving. Existing trusted draft tokens
+    # may be old; use the verified stored payload instead of trusting an expired
+    # token from an unrelated row or extending arbitrary client data.
+    previous = {row["id"]: row for row in draft.state["rows"]} if draft else {}
+    source = source_key(data["calendar"])
+    seen = set()
+    rows = []
+    for original in data["rows"]:
+        row = dict(original)
+        if row["id"] in seen:
+            raise ValidationError("Doppelter Eintrag im Arbeitsstand.")
+        seen.add(row["id"])
+        try:
+            payload = signing.loads(row["token"], salt=SALT, max_age=86400)
+        except signing.SignatureExpired:
+            old = previous.get(row["id"])
+            if not old:
+                raise ValidationError("Abfrage abgelaufen. Bitte erneut abfragen.")
+            try:
+                payload = signing.loads(old["token"], salt=DRAFT_SALT)
+                expired = signing.loads(row["token"], salt=SALT)
+            except signing.BadSignature:
+                raise ValidationError("Ungültiger Arbeitsstand.")
+            if payload != expired:
+                raise ValidationError("Abfrage abgelaufen. Bitte erneut abfragen.")
+        except signing.BadSignature:
+            raise ValidationError("Ungültiger Arbeitsstand.")
+        if (payload.get("owner") != str(actor.pk) or payload.get("studio") != str(studio.pk)
+                or payload.get("source") != source or payload.get("title") != row["title"]
+                or sha256((source+normal(row["title"])).encode()).hexdigest() != row["id"]):
+            raise PermissionDenied("Arbeitsstand gehört nicht zu dieser Abfrage.")
+        row["token"] = signing.dumps(payload, salt=DRAFT_SALT, compress=True)
+        rows.append(row)
+    state = {key: value for key, value in data.items() if key != "revision"}
+    state["rows"] = rows
+    state["from_date"] = data["from_date"].isoformat()
+    state["hidden"] = list(dict.fromkeys(data["hidden"]))
+    if len(json.dumps(state, ensure_ascii=False).encode()) > 4 * 1024 * 1024:
+        raise ValidationError("Arbeitsstand zu groß zum Speichern.")
+    if draft:
+        draft.state = state
+        draft.revision += 1
+        draft.save(update_fields=["state", "revision", "updated_at"])
+    else:
+        draft = AlumniImportDraft.objects.create(studio=studio, owner=actor, state=state)
+    return draft
+
+
 def split_address(address):
     # Only split an explicit German postal code. Never invent address data.
     match = re.search(r"(?<!\d)(\d{5})\s+([^,]+)(?:,.*)?$", address)
@@ -130,6 +247,16 @@ def split_address(address):
 def import_one(studio, actor, data):
     try:
         payload = signing.loads(data["token"], salt=SALT, max_age=86400)
+    except signing.SignatureExpired:
+        # A saved workspace remains usable after a long editing session.
+        try:
+            payload = signing.loads(data["token"], salt=SALT)
+            draft = AlumniImportDraft.objects.filter(studio=studio, owner=actor).first()
+            if not draft or not any(signing.loads(row["token"], salt=DRAFT_SALT) == payload
+                                    for row in draft.state["rows"]):
+                raise signing.BadSignature()
+        except signing.BadSignature:
+            raise ValidationError("Abfrage abgelaufen oder ungültig. Bitte Arbeitsstand laden.")
     except signing.BadSignature:
         raise ValidationError("Abfrage abgelaufen oder ungültig. Bitte neu abfragen.")
     if payload.get("owner") != str(actor.pk) or payload.get("studio") != str(studio.pk):
@@ -202,6 +329,10 @@ def import_one(studio, actor, data):
 class AlumniImportView(_AdminICloudView):
     def get(self, request):
         studio = studio_for_owner(request)
+        if request.query_params.get("draft") == "1":
+            draft = AlumniImportDraft.objects.filter(studio=studio, owner=request.user).first()
+            return Response({"draft": draft_response(draft, studio),
+                             "students": choices(studio)})
         try:
             username, password = _credentials(request.user)
             with _connect(username, password) as client:
@@ -212,6 +343,13 @@ class AlumniImportView(_AdminICloudView):
 
     def post(self, request):
         studio = studio_for_owner(request)
+        if request.data.get("action") == "save_draft":
+            serializer = DraftSerializer(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            draft = save_draft(studio, request.user, serializer.validated_data)
+            if draft is None:
+                return Response({"detail": "Ein neuerer Arbeitsstand ist bereits gespeichert. Bitte Seite neu öffnen, um ihn zu laden."}, status=409)
+            return Response({"revision": draft.revision, "updated_at": draft.updated_at.isoformat()})
         if request.data.get("action") == "import":
             serializer = ImportSerializer(data=request.data)
             serializer.is_valid(raise_exception=True)

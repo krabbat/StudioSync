@@ -772,6 +772,7 @@ button {
     @apply border-t border-border;
   }
 
+  .workspace-table.alumni-table tbody tr + tr,
   .workspace-table.repertoire-table tbody tr + tr {
     border-top-width: 0;
   }

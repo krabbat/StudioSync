@@ -492,6 +492,19 @@ class AlumniImport(models.Model):
         indexes = [models.Index(fields=["studio", "source"], name="alumni_studio_source_idx")]
 
 
+class AlumniImportDraft(models.Model):
+    """One private, resumable review workspace per studio owner."""
+    studio = models.ForeignKey(Studio, on_delete=models.CASCADE, related_name="alumni_import_drafts")
+    owner = models.ForeignKey(User, on_delete=models.CASCADE, related_name="alumni_import_drafts")
+    state = models.JSONField(default=dict)
+    revision = models.PositiveIntegerField(default=1)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "alumni_import_drafts"
+        constraints = [models.UniqueConstraint(fields=["studio", "owner"], name="unique_alumni_import_draft")]
+
+
 class StudentProspect(models.Model):
     """Pre-enrollment record; deliberately independent of User and Student."""
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)

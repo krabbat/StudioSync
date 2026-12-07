@@ -122,3 +122,68 @@ def test_cross_studio_and_student_import_denied(authenticated_client, studio, st
     client = APIClient()
     client.force_authenticate(user=student.user)
     assert client.post(URL, payload(studio), format="json").status_code == 403
+
+
+def draft_payload(studio, title="Anna"):
+    from hashlib import sha256
+    from apps.core.views.alumni_import import source_key
+    from apps.lessons.icloud_notes import normal
+    calendar = "https://caldav.icloud.com/example/calendar/"
+    source = source_key(calendar)
+    data = payload(studio, title)
+    claims = signing.loads(data.pop("token"), salt=SALT)
+    claims["source"] = source
+    data.pop("action")
+    data.update(id=sha256((source+normal(title)).encode()).hexdigest(),
+                title=title, token=signing.dumps(claims, salt=SALT),
+                target="", other_addresses="", instrument="", hint="",
+                selected=True, imported=False, partial=False, edited=True)
+    return dict(action="save_draft", revision=0, calendar=calendar,
+                from_date="2012-01-01", rows=[data], hidden=[], search="Ann",
+                sort_key="address", sort_asc=False, show_hidden=False, scroll_top=450)
+
+
+@pytest.mark.django_db
+def test_draft_roundtrip_and_conflict(authenticated_client, studio):
+    data = draft_payload(studio)
+    data["rows"][0]["first_name"] = "Anne"
+    data["rows"][0]["address"] = "Korrigierte Anschrift"
+    saved = authenticated_client.post(URL, data, format="json")
+    assert saved.status_code == 200, saved.data
+    assert saved.data["revision"] == 1
+    loaded = authenticated_client.get(URL, {"draft": "1"})
+    assert loaded.status_code == 200, loaded.data
+    state = loaded.data["draft"]["state"]
+    assert state["rows"][0]["selected"]
+    assert state["rows"][0]["first_name"] == "Anne"
+    assert state["rows"][0]["address"] == "Korrigierte Anschrift"
+    assert state["sort_key"] == "address" and not state["sort_asc"]
+    assert state["scroll_top"] == 450
+    assert authenticated_client.post(URL, data, format="json").status_code == 409
+    data["revision"] = 1
+    data["hidden"] = [data["rows"][0]["id"]]
+    assert authenticated_client.post(URL, data, format="json").status_code == 200
+    state = authenticated_client.get(URL, {"draft": "1"}).data["draft"]["state"]
+    assert state["hidden"] == data["hidden"]
+    assert not state["rows"][0]["selected"]
+
+
+@pytest.mark.django_db
+def test_draft_restore_reconciles_real_import(authenticated_client, studio):
+    data = draft_payload(studio)
+    assert authenticated_client.post(URL, data, format="json").status_code == 200
+    row = authenticated_client.get(URL, {"draft": "1"}).data["draft"]["state"]["rows"][0]
+    response = authenticated_client.post(URL, dict(row, action="import", target=None), format="json")
+    assert response.status_code == 200, response.data
+    restored = authenticated_client.get(URL, {"draft": "1"}).data["draft"]["state"]["rows"][0]
+    assert restored["imported"] and not restored["selected"]
+    assert restored["target"] == response.data["student_id"]
+
+
+@pytest.mark.django_db
+def test_draft_rejects_tampered_identity(authenticated_client, studio):
+    data = draft_payload(studio)
+    data["rows"][0]["id"] = "f"*64
+    response = authenticated_client.post(URL, data, format="json")
+    assert response.status_code == 403
+    assert authenticated_client.get(URL, {"draft": "1"}).data["draft"] is None
