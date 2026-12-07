@@ -1,4 +1,5 @@
 from copy import deepcopy
+from io import BytesIO
 from uuid import uuid4
 from urllib.parse import urlencode
 
@@ -8,7 +9,8 @@ from rest_framework.test import APIClient
 
 from apps.core.models import Student, Studio, User
 from apps.lessons.models import TeachingConceptProfile
-from apps.lessons.teaching_concept_serializers import empty_state
+from apps.lessons.teaching_concept_serializers import empty_state, DrawingSerializer
+from apps.lessons.handwritten_notes import render_note
 from apps.resources.models import Resource, ResourceFolder
 
 pytestmark = pytest.mark.django_db
@@ -111,3 +113,87 @@ def test_legacy_drawings_untouched_and_invalid_geometry_rejected(authenticated_c
     assert authenticated_client.post(url(student), data, format="json").status_code == 201
     profile.refresh_from_db()
     assert profile.state == state
+
+
+def eraser_stroke(x=200, opacity=1, width=20, y=100):
+    return {"tool": "eraser", "color": "#000000", "marker": False, "width": width,
+            "opacity": opacity, "points": [{"x": x, "y": y}]}
+
+
+def ink_stroke(color="#000000"):
+    return {"tool": "felt", "color": color, "marker": False, "width": 20,
+            "opacity": 1, "points": [{"x": 100, "y": 100}, {"x": 300, "y": 100}]}
+
+
+def raster(drawing):
+    with Image.open(BytesIO(render_note(drawing))) as image:
+        return image.copy()
+
+
+def test_area_eraser_alpha_preserves_surrounding_ink_and_paper():
+    drawing = {"paper": "grid", "strokes": [ink_stroke()]}
+    original = raster(drawing)
+    paper = raster({"paper": "grid", "strokes": []})
+    drawing["strokes"].append(eraser_stroke(opacity=.5))
+    faded = raster(drawing)
+    # A single partial erase removes half of existing ink; nearby ink stays.
+    assert original.getpixel((400, 200)) == (0, 0, 0)
+    assert all(abs(v - p*.5) <= 2 for v,p in zip(faded.getpixel((400, 200)), paper.getpixel((400, 200))))
+    assert faded.getpixel((300, 200)) == original.getpixel((300, 200))
+    # A tip smaller than the ink thickness leaves both outer edges intact.
+    drawing["strokes"][-1] = eraser_stroke(width=6)
+    narrow = raster(drawing)
+    assert narrow.getpixel((400, 200)) == paper.getpixel((400, 200))
+    assert narrow.getpixel((400, 214)) == original.getpixel((400, 214))
+    drawing["strokes"][-1] = eraser_stroke(opacity=.5)
+    drawing["strokes"].append(eraser_stroke(opacity=.5))
+    twice = raster(drawing)
+    assert all(abs(v - p*.75) <= 2 for v,p in zip(twice.getpixel((400, 200)), paper.getpixel((400, 200))))
+    drawing["strokes"].append(eraser_stroke())
+    erased = raster(drawing)
+    assert erased.getpixel((400, 200)) == paper.getpixel((400, 200))
+    # New ink is not affected by an earlier erase.
+    drawing["strokes"].append(ink_stroke("#ff0000"))
+    assert raster(drawing).getpixel((400, 200)) == (255, 0, 0)
+
+
+def test_area_eraser_applies_to_composited_ink_not_each_line_separately():
+    drawing = {"paper": "blank", "strokes": [ink_stroke(), ink_stroke(), eraser_stroke(opacity=.5)]}
+    result = raster(drawing)
+    assert all(abs(v - p*.5) <= 2 for v,p in zip(result.getpixel((400, 200)), (255, 253, 248)))
+
+
+def test_eraser_width_and_opacity_validation_preserves_pen_limits():
+    drawing = {"paper": "blank", "strokes": [ink_stroke(), eraser_stroke(width=100, opacity=.25)]}
+    serializer = DrawingSerializer(data=drawing)
+    assert serializer.is_valid(), serializer.errors
+    assert serializer.validated_data["strokes"][-1]["opacity"] == .25
+    invalid = deepcopy(drawing)
+    invalid["strokes"][0]["width"] = 41
+    assert not DrawingSerializer(data=invalid).is_valid()
+    invalid = deepcopy(drawing)
+    invalid["strokes"][-1]["points"][0]["pressure"] = .5
+    assert not DrawingSerializer(data=invalid).is_valid()
+    invalid = deepcopy(drawing)
+    invalid["strokes"][-1]["opacity"] = 1.1
+    assert not DrawingSerializer(data=invalid).is_valid()
+
+
+def test_eraser_archive_roundtrip(authenticated_client, student, settings, tmp_path):
+    settings.MEDIA_ROOT = str(tmp_path)
+    data = payload("staff")
+    data["drawing"]["strokes"] = [ink_stroke(), eraser_stroke(opacity=.4, width=18)]
+    created = authenticated_client.post(url(student), data, format="json")
+    assert created.status_code == 201, created.data
+    note = created.data
+    detail = authenticated_client.get(url(student)+note["id"]+"/", {"topic": TOPIC})
+    assert detail.status_code == 200
+    assert detail.data["drawing"] == data["drawing"]
+    data["version"] = note["version"]
+    data["drawing"]["strokes"].pop()
+    updated = authenticated_client.post(url(student), data, format="json")
+    assert updated.status_code == 200, updated.data
+    assert updated.data["id"] == note["id"]
+    resource = Resource.objects.get(pk=note["id"])
+    with resource.file.open("rb") as f, Image.open(f) as image:
+        assert image.getpixel((400,200)) == (0,0,0)

@@ -58,7 +58,7 @@ export type Item = {id:string;domain:Domain;title:string;status:ItemStatus;note:
 export type PlanItem = {id:string;title:string;topics:string[];blockId?:string;done:boolean;lessonId?:string}
 export type PenKind='pencil'|'fountain'|'felt'|'marker'
 export type Point={x:number;y:number;pressure?:number}
-export type Stroke={points:Point[];color:string;width:number;marker:boolean;opacity?:number;tool?:PenKind}
+export type Stroke={points:Point[];color:string;width:number;marker:boolean;opacity?:number;tool?:PenKind|'eraser'}
 export type Drawing={paper:'blank'|'grid'|'lined'|'staff'|'piano'|'tab';strokes:Stroke[];height?:number}
 export type ConceptState={topics:Topic[];blocks:Block[];statuses:Record<string,Status>;events:Entry[];items:Item[];plan:PlanItem[];drawings:Record<string,Drawing>;excludedLegacyIds?:string[]}
 export const emptyState=():ConceptState=>({topics:[],blocks:[],statuses:{},events:[],items:[],plan:[],drawings:{}})

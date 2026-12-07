@@ -8,7 +8,7 @@ from django.core.files.base import ContentFile
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from PIL import Image, ImageDraw, ImageColor, PngImagePlugin
+from PIL import Image, ImageDraw, ImageColor, ImageChops, ImageOps, PngImagePlugin
 from rest_framework import serializers
 from rest_framework.response import Response
 
@@ -94,6 +94,8 @@ def render_note(drawing):
         for i in range(max(1, (height - 82)//108 + 1)):
             for j, char in enumerate("TAB"):
                 draw.text((10*scale, (32+i*108+j*18)*scale), char, fill="#555555", font_size=20)
+    # Erase only ink, not the paper template. Keep operations in drawing order.
+    ink = Image.new('RGBA', image.size) if any(s.get('tool') == 'eraser' for s in drawing['strokes']) else None
     rasterized_area = 0
     for stroke in drawing["strokes"]:
         points = [(round(p["x"]*scale), round(p["y"]*scale)) for p in stroke["points"]]
@@ -122,7 +124,19 @@ def render_note(drawing):
         for (x,y), w in zip(local, widths):
             radius = w/2
             pen.ellipse((x-radius,y-radius,x+radius,y+radius),fill=alpha)
-        image.paste(color, (left, top, right, bottom), mask)
+        if ink is None:
+            # Keep previous rendering byte-for-byte for notes without erasures.
+            image.paste(color, (left, top, right, bottom), mask)
+        elif stroke.get('tool') == 'eraser':
+            region = ink.crop((left, top, right, bottom))
+            region.putalpha(ImageChops.multiply(region.getchannel('A'), ImageOps.invert(mask)))
+            ink.paste(region, (left, top))
+        else:
+            layer = Image.new('RGBA', mask.size, color)
+            layer.putalpha(mask)
+            ink.alpha_composite(layer, dest=(left, top))
+    if ink is not None:
+        image.paste(ink, (0, 0), ink.getchannel('A'))
     metadata = PngImagePlugin.PngInfo()
     metadata.add_itxt(META_KEY, source, zip=True)
     stream = io.BytesIO()

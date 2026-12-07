@@ -34,8 +34,10 @@ export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLe
  const url=endpoint+studentId+'/notes/',scope=(currentUser?.id??'')+':'+studentId+':'+topicId
  const initial=useRef(value),draft=useRef<Draft|null>(null),mounted=useRef(false),timer=useRef<ReturnType<typeof setTimeout>|null>(null),press=useRef<ReturnType<typeof setTimeout>|null>(null),held=useRef(false),pressType=useRef(''),toolbar=useRef<HTMLDivElement>(null),popover=useRef<HTMLDivElement>(null),fullRoot=useRef<HTMLDialogElement>(null)
  const [drawing,setDrawing]=useState<Drawing>(value??empty()),[notes,setNotes]=useState<Note[]>([]),[selected,setSelected]=useState(''),[load,setLoad]=useState<'loading'|'ready'|'error'>('loading'),[retry,setRetry]=useState(0),[switching,setSwitching]=useState(false),[status,setStatus]=useState<Status>('saved'),[limit,setLimit]=useState(false),[actionError,setActionError]=useState<'noteOpenError'|'noteDeleteError'|null>(null)
- const [expanded,setExpanded]=useState(false),[pen,setPen]=useState<PenKind>('fountain'),[eraser,setEraser]=useState(false),[color,setColor]=useState('#252525'),[width,setWidth]=useState(3),[opacity,setOpacity]=useState(1),[pencilOnly,setPencilOnly]=useState(true),[menu,setMenu]=useState<{name:Menu;left:number;top:number}|null>(null)
+ const [expanded,setExpanded]=useState(false),[pen,setPen]=useState<PenKind>('fountain'),[eraser,setEraser]=useState(false),[color,setColor]=useState('#252525'),[penWidth,setPenWidth]=useState(3),[penOpacity,setPenOpacity]=useState(1),[eraserWidth,setEraserWidth]=useState(24),[eraserOpacity,setEraserOpacity]=useState(1),[pencilOnly,setPencilOnly]=useState(true),[menu,setMenu]=useState<{name:Menu;left:number;top:number}|null>(null)
  const [undo,setUndo]=useState<Drawing[]>([]),[redo,setRedo]=useState<Drawing[]>([]),[surfaceKey,setSurfaceKey]=useState(0)
+ const width=eraser?eraserWidth:penWidth,opacity=eraser?eraserOpacity:penOpacity
+ const setWidth=eraser?setEraserWidth:setPenWidth,setOpacity=eraser?setEraserOpacity:setPenOpacity
  const disabled=load!=='ready'||switching
  const clearTimer=()=>{if(timer.current!==null)clearTimeout(timer.current);timer.current=null}
  const report=useCallback((next:Status)=>{if(mounted.current){setStatus(next);onPending(next!=='saved')}},[onPending])
@@ -140,7 +142,7 @@ export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLe
  function show(name:Menu,el:HTMLElement,toggle=true){
   if(toggle&&menu?.name===name){setMenu(null);return}
   const rect=el.getBoundingClientRect(),w=name==='color'?216:196
-  const h=name==='paper'?264:name==='pen'?184:112
+  const h=name==='paper'?264:name==='pen'?184:name==='width'&&eraser?164:112
   setMenu({name,left:clamp(rect.left,6,Math.max(6,window.innerWidth-w-6)),top:rect.bottom+5+h<=window.innerHeight?rect.bottom+5:Math.max(6,rect.top-h-5)})
  }
  function penDown(e:PointerEvent<HTMLButtonElement>){clearPress();held.current=false;pressType.current=e.pointerType
@@ -148,7 +150,7 @@ export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLe
   const el=e.currentTarget;press.current=setTimeout(()=>{held.current=true;show('pen',el,false)},420)}
  function penClick(e:MouseEvent<HTMLButtonElement>){clearPress();if(held.current){held.current=false;return}
   if(pressType.current==='mouse'||e.detail===0)show('pen',e.currentTarget);else if(menu?.name==='pen')setMenu(null);setEraser(false)}
- function choosePen(id:PenKind){setPen(id);setEraser(false);setOpacity(id==='marker' ? .35 : 1);setMenu(null)}
+ function choosePen(id:PenKind){setPen(id);setEraser(false);setPenOpacity(id==='marker' ? .35 : 1);setMenu(null)}
  const PenIcon=pens.find(p=>p.id===pen)!.Icon
  const PaperIcon=papers.find(p=>p.id===drawing.paper)!.Icon
  const toolButton=(label:string,icon:ReactNode,action:()=>void,active=false,off=false)=><Button type="button" size="icon" variant={active?'default':'ghost'} className="h-9 w-9 shrink-0" title={label} aria-label={label} aria-pressed={active||undefined} disabled={disabled||off} onClick={action}>{icon}</Button>
@@ -173,7 +175,7 @@ export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLe
   {menu&&<div ref={popover} className="fixed z-[110] workspace-panel bg-card text-card-foreground p-2 shadow-design-raised overflow-y-auto" style={{left:menu.left,top:menu.top,width:menu.name==='color'?216:196,maxHeight:'calc(100dvh - '+(menu.top+6)+'px)'}}>
    {menu.name==='pen'&&pens.map(({id,Icon})=><button type="button" key={id} onClick={()=>choosePen(id)} className={'flex min-h-10 w-full items-center gap-2 rounded-design-control px-2 text-sm '+(id===pen?'bg-accent text-accent-foreground':'hover:bg-muted')}><Icon size={18}/><span className="flex-1 text-left">{t(id)}</span>{id===pen&&<Check size={14}/>}</button>)}
    {menu.name==='paper'&&papers.map(({id,Icon})=><button type="button" key={id} onClick={()=>{change({...drawing,paper:id});setMenu(null)}} className={'flex min-h-10 w-full items-center gap-2 rounded-design-control px-2 text-sm '+(id===drawing.paper?'bg-accent text-accent-foreground':'hover:bg-muted')}><Icon size={18}/><span className="flex-1 text-left">{t(id)}</span>{id===drawing.paper&&<Check size={14}/>}</button>)}
-   {menu.name==='width'&&<div className="space-y-2"><div className="flex justify-between text-xs"><span>{t('width')}</span><span>{width}</span></div><input aria-label={t('width')} type="range" min={1} max={10} step={.5} value={width} className="block w-full accent-primary" onChange={e=>setWidth(Number(e.target.value))}/><svg viewBox="0 0 160 18" className="w-full h-4"><line x1="10" x2="150" y1="9" y2="9" stroke="currentColor" strokeWidth={width} strokeLinecap="round"/></svg></div>}
+   {menu.name==='width'&&<div className="space-y-2"><div className="flex justify-between text-xs"><span>{t('width')}</span><span>{width}</span></div><input aria-label={t('width')} type="range" min={1} max={eraser?100:10} step={eraser?1:.5} value={width} className="block w-full accent-primary" onChange={e=>setWidth(Number(e.target.value))}/>{eraser?<svg viewBox="0 0 160 108" className="w-full h-20"><circle cx="80" cy="54" r={width/2} fill="none" stroke="currentColor" strokeWidth="1.5"/></svg>:<svg viewBox="0 0 160 18" className="w-full h-4"><line x1="10" x2="150" y1="9" y2="9" stroke="currentColor" strokeWidth={width} strokeLinecap="round"/></svg>}</div>}
    {menu.name==='opacity'&&<div className="space-y-2"><div className="flex justify-between text-xs"><span>{t('opacity')}</span><span>{Math.round(opacity*100)}%</span></div><input aria-label={t('opacity')} type="range" min={.05} max={1} step={.05} value={opacity} className="block w-full accent-primary" onChange={e=>setOpacity(Number(e.target.value))}/></div>}
    {menu.name==='color'&&<div className="flex items-center gap-1 flex-wrap">{colors.map(c=><button type="button" key={c} aria-label={c} className={'h-7 w-7 rounded-full border '+(c===color?'ring-2 ring-primary':'border-border')} style={{background:c}} onClick={()=>{setColor(c);setMenu(null)}}/>)}<input type="color" aria-label={t('color')} value={color} className="h-8 w-full" onChange={e=>setColor(e.target.value)}/></div>}
   </div>}

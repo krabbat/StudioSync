@@ -17,7 +17,7 @@ test('only nearly straight monotone strokes are eligible for hold-to-straighten'
  assert.ok(!lineCandidate([{x:0,y:0},{x:100,y:0},{x:40,y:0}]))
  assert.ok(!lineCandidate([{x:0,y:0},{x:5,y:0}]))
 })
-test('eraser hits the whole stroke and pen pressure changes width',()=>{
+test('segment hit testing and pen pressure geometry',()=>{
  const stroke={width:4,points:[{x:0,y:0},{x:100,y:0}]}
  assert.ok(hitStroke(stroke,{x:50,y:10}))
  assert.ok(!hitStroke(stroke,{x:50,y:40}))
@@ -45,4 +45,22 @@ test('fullscreen is a separate viewport, no gallery or modal frame; save thresho
   const t=JSON.parse(read('messages/'+lang+'.json')).TeachingConcept
   for(const key of ['pencil','fountain','felt','marker','piano','tab','opacity','noteSaveError','noteLoadError','previousNotes'])assert.ok(t[key])
  }
+})
+
+test('area eraser records ordered paths, masks only preceding ink and shows its actual tip',()=>{
+ const surface=read('app/dashboard/teaching-concept/NoteSurface.tsx')
+ const pad=read('app/dashboard/teaching-concept/DrawingPad.tsx')
+ assert.doesNotMatch(surface,/pendingErase|setErased|hitStroke\(/)
+ assert.match(surface,/tool:'eraser',color:'#000000',width:clamp\(width,1,100\),marker:false,opacity/)
+ assert.match(surface,/if\(s\.tool==='eraser'\)\{erasures\.push/)
+ assert.match(surface,/applyErasures\(\)\s+run\.push/)
+ assert.match(surface,/maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse"/)
+ assert.match(surface,/<g mask=\{'url\(#'\+id\+'\)'\} key=\{id\}>\{before\}\{run\}<\/g>/)
+ assert.match(surface,/<Paper paper=\{drawing\.paper\} height=\{height\}\/><Ink strokes=/)
+ assert.match(surface,/r=\{width\/2\} fill="none"/)
+ assert.match(surface,/cursor:disabled\?'default':tool==='eraser'\?'none'/)
+ assert.match(surface,/strokes:\[\.\.\.drawing\.strokes,s\]/)
+ assert.match(pad,/width=eraser\?eraserWidth:penWidth,opacity=eraser\?eraserOpacity:penOpacity/)
+ assert.match(pad,/max=\{eraser\?100:10\}/)
+ assert.match(pad,/setWidth=eraser\?setEraserWidth:setPenWidth/)
 })

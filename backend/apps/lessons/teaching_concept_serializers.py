@@ -175,14 +175,22 @@ class PointSerializer(serializers.Serializer):
 class StrokeSerializer(serializers.Serializer):
     points = PointSerializer(many=True, min_length=1, max_length=10000)
     color = serializers.RegexField(r"^#[0-9a-fA-F]{6}$")
-    width = serializers.FloatField(min_value=1, max_value=40)
+    width = serializers.FloatField(min_value=1, max_value=100)
     marker = serializers.BooleanField()
     opacity = serializers.FloatField(min_value=0, max_value=1, required=False)
-    tool = serializers.ChoiceField(choices=('pencil','fountain','felt','marker'), required=False)
+    tool = serializers.ChoiceField(choices=('pencil','fountain','felt','marker','eraser'), required=False)
 
     def validate_opacity(self, value):
         if not math.isfinite(value):
             raise serializers.ValidationError('invalid_opacity')
+        return value
+
+    def validate(self, value):
+        if value.get('tool') == 'eraser':
+            if 'opacity' not in value or value['marker'] or any('pressure' in p for p in value['points']):
+                raise serializers.ValidationError('invalid_eraser')
+        elif value['width'] > 40:
+            raise serializers.ValidationError('invalid_width')
         return value
 
     def validate_width(self, value):
