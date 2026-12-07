@@ -1,0 +1,42 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {paperLines,lineCandidate,hitStroke,pressureWidth,strokePath} from '../app/dashboard/teaching-concept/noteGeometry.mjs'
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
+test('musical paper preserves five-line, piano and six-string systems',()=>{
+ assert.equal(paperLines('staff').length,20)
+ assert.equal(paperLines('piano').filter(l=>l.y1===l.y2&&l.x1===32).length,20)
+ assert.equal(paperLines('tab').length,24)
+ assert.ok(paperLines('staff',900).length>20)
+ assert.equal(paperLines('blank').length,0)
+})
+test('only nearly straight monotone strokes are eligible for hold-to-straighten',()=>{
+ assert.ok(lineCandidate([{x:1,y:2},{x:20,y:4},{x:100,y:2}]))
+ assert.ok(lineCandidate([{x:12,y:4},{x:14,y:48},{x:12,y:90}]))
+ assert.ok(!lineCandidate([{x:0,y:0},{x:50,y:80},{x:100,y:0}]))
+ assert.ok(!lineCandidate([{x:0,y:0},{x:100,y:0},{x:40,y:0}]))
+ assert.ok(!lineCandidate([{x:0,y:0},{x:5,y:0}]))
+})
+test('eraser hits the whole stroke and pen pressure changes width',()=>{
+ const stroke={width:4,points:[{x:0,y:0},{x:100,y:0}]}
+ assert.ok(hitStroke(stroke,{x:50,y:10}))
+ assert.ok(!hitStroke(stroke,{x:50,y:40}))
+ assert.ok(pressureWidth(stroke,{pressure:.2})<pressureWidth(stroke,{pressure:.9}))
+ assert.equal(pressureWidth(stroke,{}),4)
+ assert.ok(strokePath({...stroke,points:[{x:0,y:0,pressure:.2},{x:20,y:10,pressure:.8}]}).length>30)
+})
+test('fullscreen is a separate viewport, no gallery or modal frame; save threshold and translations',()=>{
+ const p=read('app/dashboard/teaching-concept/DrawingPad.tsx')
+ const surface=read('app/dashboard/teaching-concept/NoteSurface.tsx')
+ assert.match(p,/d\.actions>=5/)
+ assert.match(p,/async function leaveFullscreen\(\)\{if\(await flush\(\)\)/)
+ assert.match(p,/fixed inset-0 z-\[100\] flex h-\[100dvh\]/)
+ assert.doesNotMatch(p,/DialogContent|DialogHeader/)
+ assert.ok(p.indexOf('if(expanded)return')<p.indexOf('notes.map(note=>'))
+ assert.match(surface,/pencilOnly\|\|gestureBlocked\.current/)
+ assert.match(surface,/lineCandidate\(s\.points\)/)
+ for(const lang of ['de','en']){
+  const t=JSON.parse(read('messages/'+lang+'.json')).TeachingConcept
+  for(const key of ['pencil','fountain','felt','marker','piano','tab','opacity','noteSaveError','noteLoadError','previousNotes'])assert.ok(t[key])
+ }
+})

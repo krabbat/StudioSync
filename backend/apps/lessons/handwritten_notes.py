@@ -1,0 +1,250 @@
+"""Editable handwritten notes as normal PNG materials in a pupil's own folder."""
+import io
+import json
+import uuid
+
+from django.core.files.base import ContentFile
+from django.db import transaction
+from django.shortcuts import get_object_or_404
+from django.utils import timezone
+from PIL import Image, ImageDraw, ImageColor, PngImagePlugin
+from rest_framework import serializers
+from rest_framework.response import Response
+
+from apps.core.models import Studio
+from apps.resources.models import Resource, ResourceFolder
+from apps.resources.personal import _personal, _roster
+from apps.resources.thumbnails import source_info, ThumbnailUnsupported
+from .teaching_concept_serializers import DrawingSerializer, ident
+
+CATEGORY = "studiosync_handwritten_note"
+META_KEY = "StudioSyncDrawing"
+MAX_SOURCE = 900_000
+
+
+class NoteInput(serializers.Serializer):
+    topic = ident()
+    title = serializers.CharField(max_length=150)
+    drawing = DrawingSerializer()
+    id = serializers.UUIDField()
+    version = serializers.CharField(max_length=80, required=False, allow_blank=True, default="")
+
+    def to_internal_value(self, data):
+        if not isinstance(data, dict):
+            raise serializers.ValidationError("invalid_note")
+        encode_drawing(data.get("drawing"))
+        return super().to_internal_value(data)
+
+    def validate(self, data):
+        # Do not accept an oversized new document; existing notes can be erased.
+        if not data["drawing"]["strokes"] and not data["version"]:
+            raise serializers.ValidationError("empty_note")
+        encode_drawing(data["drawing"])
+        if sum(len(s["points"]) for s in data["drawing"]["strokes"]) > 16000:
+            raise serializers.ValidationError("note_too_large")
+        return data
+
+
+def encode_drawing(drawing):
+    try:
+        raw = json.dumps(drawing, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+    except (ValueError, TypeError, RecursionError):
+        raise serializers.ValidationError("invalid_note") from None
+    if len(raw.encode("utf-8")) > MAX_SOURCE:
+        raise serializers.ValidationError("note_too_large")
+    return raw
+
+
+def paper_lines(paper, height=450):
+    if paper == "grid":
+        for x in range(0, 1001, 20):
+            yield (x, 0, x, height, "#dce1e5")
+    if paper in ("grid", "lined"):
+        for y in range(0, height + 1, 20):
+            yield (0, y, 1000, y, "#dce1e5")
+    if paper in ("staff", "tab"):
+        for i in range(max(1, (height - 82)//108 + 1)):
+            for j in range(5 if paper == "staff" else 6):
+                y = 30 + i * 108 + j * (12 if paper == "staff" else 10)
+                yield (20 if paper == "staff" else 40, y, 980, y, "#555555")
+    if paper == "piano":
+        for i in range(max(1, (height - 166)//210 + 1)):
+            top = 28 + i * 210
+            for y0 in (top, top + 90):
+                for j in range(5):
+                    y = y0 + j * 12
+                    yield (32, y, 980, y, "#555555")
+            yield (32, top, 32, top + 138, "#555555")
+            # A bracket joins the two staves into a piano system.
+            yield (20, top, 20, top + 138, "#555555")
+            yield (20, top, 28, top, "#555555")
+            yield (20, top + 138, 28, top + 138, "#555555")
+
+
+def render_note(drawing):
+    source = encode_drawing(drawing)
+    scale = 2
+    height = drawing.get("height", 450)
+    image = Image.new("RGB", (2000, height*scale), "#fffdf8")
+    draw = ImageDraw.Draw(image)
+    for x1, y1, x2, y2, color in paper_lines(drawing["paper"], height):
+        draw.line((x1*scale, y1*scale, x2*scale, y2*scale), fill=color, width=scale)
+    if drawing["paper"] == "tab":
+        for i in range(max(1, (height - 82)//108 + 1)):
+            for j, char in enumerate("TAB"):
+                draw.text((10*scale, (32+i*108+j*18)*scale), char, fill="#555555", font_size=20)
+    rasterized_area = 0
+    for stroke in drawing["strokes"]:
+        points = [(round(p["x"]*scale), round(p["y"]*scale)) for p in stroke["points"]]
+        width = max(1, round(stroke["width"]*scale))
+        color = ImageColor.getrgb(stroke["color"])
+        # Rasterize onto a small bounding rectangle instead of allocating a
+        # whole page for each stroke; marker alpha applies to the whole stroke.
+        left = max(0, min(p[0] for p in points) - width)
+        top = max(0, min(p[1] for p in points) - width)
+        right = min(image.width, max(p[0] for p in points) + width + 1)
+        bottom = min(image.height, max(p[1] for p in points) + width + 1)
+        if right <= left or bottom <= top:
+            continue
+        rasterized_area += (right-left)*(bottom-top)
+        if rasterized_area > 240_000_000:
+            raise serializers.ValidationError("note_too_large")
+        mask = Image.new("L", (right-left, bottom-top))
+        pen = ImageDraw.Draw(mask)
+        local = [(x-left, y-top) for x,y in points]
+        alpha = round(255*stroke.get("opacity", .35 if stroke["marker"] else 1))
+        pressures = [p.get("pressure") for p in stroke["points"]]
+        widths = [max(1, round(width*(.35+.65*p))) if p is not None else width for p in pressures]
+        if len(local) > 1:
+            for a, b, wa, wb in zip(local, local[1:], widths, widths[1:]):
+                pen.line((*a, *b), fill=alpha, width=max(1, round((wa+wb)/2)))
+        for (x,y), w in zip(local, widths):
+            radius = w/2
+            pen.ellipse((x-radius,y-radius,x+radius,y+radius),fill=alpha)
+        image.paste(color, (left, top, right, bottom), mask)
+    metadata = PngImagePlugin.PngInfo()
+    metadata.add_itxt(META_KEY, source, zip=True)
+    stream = io.BytesIO()
+    image.save(stream, format="PNG", pnginfo=metadata)
+    if stream.tell() > 8_000_000:
+        raise serializers.ValidationError("note_too_large")
+    return stream.getvalue()
+
+
+def read_note(resource):
+    try:
+        if not resource.file or not 0 < resource.file.size <= 8_000_000:
+            raise ValueError("invalid_size")
+        with resource.file.open("rb") as f, Image.open(f, formats=["PNG"]) as image:
+            if image.width != 2000 or not 900 <= image.height <= 6000:
+                raise ValueError("invalid_size")
+            height = image.height
+            raw = image.text[META_KEY]
+            if len(raw.encode("utf-8")) > MAX_SOURCE:
+                raise ValueError("invalid_size")
+            data = json.loads(raw)
+        validator = DrawingSerializer(data=data)
+        validator.is_valid(raise_exception=True)
+        if height != 2 * validator.validated_data.get("height", 450):
+            raise ValueError("invalid_height")
+        return dict(validator.validated_data)
+    except (OSError, ValueError, KeyError, TypeError, SyntaxError, Image.DecompressionBombError):
+        raise serializers.ValidationError("invalid_note_file") from None
+
+
+def folder_for(student, *, create=False, actor=None):
+    if create:
+        Studio.objects.select_for_update().get(pk=student.studio_id)
+    personal = ResourceFolder.objects.filter(studio_id=student.studio_id,
+        kind="personal", student=student, parent__kind="students",
+        parent__studio_id=student.studio_id, parent__parent__isnull=True).first()
+    if personal is None and create:
+        existing = ResourceFolder.objects.filter(student=student).exists()
+        if existing:
+            raise serializers.ValidationError("invalid_personal_folder")
+        personal, _ = _personal(student, _roster(student.studio_id))
+    if personal is None:
+        return None
+    qs = ResourceFolder.objects.filter(studio_id=student.studio_id, parent=personal, kind="normal", name="Notizen")
+    if create:
+        return qs.get_or_create(defaults={"audience": "inherit", "created_by": actor})[0]
+    return qs.first()
+
+
+def archive_resources(student, folder):
+    if folder is None:
+        return Resource.objects.none()
+    return Resource.objects.filter(studio_id=student.studio_id, folder=folder,
+        resource_type="image", category=CATEGORY, band__isnull=True)
+
+
+def topic_resources(student, folder, topic):
+    # JSON containment is not portable to the SQLite test environment.
+    return [resource for resource in archive_resources(student, folder).order_by("-created_at", "-pk")
+            if resource.tags == [topic]]
+
+
+def note_data(resource):
+    try:
+        _, thumbnail_version = source_info(resource)
+    except ThumbnailUnsupported:
+        thumbnail_version = None
+    return {"id": str(resource.pk), "title": resource.title, "resource_type": "image",
+            "file_url": resource.file.url if resource.file else None,
+            "thumbnail_version": thumbnail_version, "external_url": "", "folder": str(resource.folder_id),
+            "can_edit": True, "created_at": resource.created_at.isoformat(),
+            "updated_at": resource.updated_at.isoformat(), "version": resource.updated_at.isoformat()}
+
+
+def list_notes(student, topic):
+    return [note_data(resource) for resource in topic_resources(student, folder_for(student), topic)]
+
+
+def get_note(student, topic, note_id):
+    resource = get_object_or_404(archive_resources(student, folder_for(student)), pk=note_id)
+    if resource.tags != [topic]:
+        from django.http import Http404
+        raise Http404
+    return {**note_data(resource), "drawing": read_note(resource)}
+
+
+@transaction.atomic
+def save_note(student, actor, data):
+    folder = folder_for(student, create=True, actor=actor)
+    resource = archive_resources(student, folder).select_for_update().filter(pk=data["id"]).first()
+    existing = resource is not None
+    if existing:
+        if resource.tags != [data["topic"]]:
+            from django.http import Http404
+            raise Http404
+        previous = read_note(resource)
+        if resource.updated_at.isoformat() != data["version"]:
+            if previous == data["drawing"]:
+                return Response(note_data(resource))
+            return Response({"code": "note_conflict"}, status=409)
+    else:
+        if data["version"] or Resource.objects.filter(pk=data["id"]).exists():
+            return Response({"code": "note_conflict"}, status=409)
+        resource = Resource(id=data["id"], studio_id=student.studio_id, folder=folder, uploaded_by=actor,
+            category=CATEGORY, tags=[data["topic"]], resource_type="image", mime_type="image/png",
+            title=f"{data['title']} – {timezone.localtime():%d.%m.%Y %H:%M}",
+            is_public=False, inherits_folder_access=False)
+    content = render_note(data["drawing"])
+    resource.file.save(f"notiz-{uuid.uuid4()}.png", ContentFile(content), save=False)
+    resource.file_size = len(content)
+    resource.mime_type = "image/png"
+    resource.save()
+    return Response(note_data(resource), status=200 if existing else 201)
+
+
+@transaction.atomic
+def delete_note(student, topic, note_id, version):
+    Studio.objects.select_for_update().get(pk=student.studio_id)
+    resource = get_object_or_404(archive_resources(student, folder_for(student)).select_for_update(), pk=note_id)
+    if resource.tags != [topic]:
+        from django.http import Http404
+        raise Http404
+    if resource.updated_at.isoformat() != version:
+        return Response({"code": "note_conflict"}, status=409)
+    resource.delete()
+    return Response(status=204)

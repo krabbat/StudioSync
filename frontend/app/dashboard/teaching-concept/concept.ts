@@ -56,9 +56,10 @@ export const starterBlocks:Block[] = [
 export type Entry = {id:string;date:string;kind:'attempt'|'status'|'item'|'play'|'part';topics:string[];domains:Domain[];blockId?:string;title?:string;rating?:number;status?:PartStatus;itemStatus?:ItemStatus;note?:string;itemId?:string;lessonId?:string;partIds?:string[]}
 export type Item = {id:string;domain:Domain;title:string;status:ItemStatus;note:string;instrument?:string;composer?:string;startDate?:string;completionDate?:string;legacyId?:string;workId?:string;isExercise?:boolean;performanceReady?:boolean;parts?:PiecePart[];materialIds?:string[]}
 export type PlanItem = {id:string;title:string;topics:string[];blockId?:string;done:boolean;lessonId?:string}
-export type Point={x:number;y:number}
-export type Stroke={points:Point[];color:string;width:number;marker:boolean}
-export type Drawing={paper:'blank'|'grid'|'lined'|'staff';strokes:Stroke[]}
+export type PenKind='pencil'|'fountain'|'felt'|'marker'
+export type Point={x:number;y:number;pressure?:number}
+export type Stroke={points:Point[];color:string;width:number;marker:boolean;opacity?:number;tool?:PenKind}
+export type Drawing={paper:'blank'|'grid'|'lined'|'staff'|'piano'|'tab';strokes:Stroke[];height?:number}
 export type ConceptState={topics:Topic[];blocks:Block[];statuses:Record<string,Status>;events:Entry[];items:Item[];plan:PlanItem[];drawings:Record<string,Drawing>;excludedLegacyIds?:string[]}
 export const emptyState=():ConceptState=>({topics:[],blocks:[],statuses:{},events:[],items:[],plan:[],drawings:{}})
 export function resolveView(value:string):View {return (views as readonly string[]).includes(value)?value as View:'overview'}

@@ -163,7 +163,8 @@ class PlanSerializer(serializers.Serializer):
 
 class PointSerializer(serializers.Serializer):
     x = serializers.FloatField(min_value=0, max_value=1000.1)
-    y = serializers.FloatField(min_value=0, max_value=450.1)
+    y = serializers.FloatField(min_value=0, max_value=3000.1)
+    pressure = serializers.FloatField(min_value=0, max_value=1, required=False)
 
     def validate(self, value):
         if not all(math.isfinite(v) for v in value.values()):
@@ -176,6 +177,13 @@ class StrokeSerializer(serializers.Serializer):
     color = serializers.RegexField(r"^#[0-9a-fA-F]{6}$")
     width = serializers.FloatField(min_value=1, max_value=40)
     marker = serializers.BooleanField()
+    opacity = serializers.FloatField(min_value=0, max_value=1, required=False)
+    tool = serializers.ChoiceField(choices=('pencil','fountain','felt','marker'), required=False)
+
+    def validate_opacity(self, value):
+        if not math.isfinite(value):
+            raise serializers.ValidationError('invalid_opacity')
+        return value
 
     def validate_width(self, value):
         if not math.isfinite(value):
@@ -184,8 +192,14 @@ class StrokeSerializer(serializers.Serializer):
 
 
 class DrawingSerializer(serializers.Serializer):
-    paper = serializers.ChoiceField(choices=("blank", "grid", "lined", "staff"))
+    paper = serializers.ChoiceField(choices=("blank", "grid", "lined", "staff", "piano", "tab"))
+    height = serializers.IntegerField(min_value=450, max_value=3000, required=False)
     strokes = StrokeSerializer(many=True, max_length=1000)
+
+    def validate(self, value):
+        if any(p["y"] > value.get("height",450)+.1 for s in value["strokes"] for p in s["points"]):
+            raise serializers.ValidationError("point_outside_page")
+        return value
 
 
 class StateSerializer(serializers.Serializer):

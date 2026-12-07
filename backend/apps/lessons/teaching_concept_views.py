@@ -15,7 +15,8 @@ from apps.resources.models import Resource, ResourceFolder
 from apps.students.lesson_history import contract_start
 from .board_access import board_students
 from .models import Lesson, LessonParticipant, LessonPlan, StudentGoal, TeachingConceptProfile, TeachingConceptBlock, RepertoireWork
-from .teaching_concept_serializers import BlockSerializer, SaveSerializer, empty_state
+from .teaching_concept_serializers import BlockSerializer, SaveSerializer, empty_state, ident
+from . import handwritten_notes as notes
 from .repertoire import RepertoireInput, save_work, work_data, normalize, material_file_extension
 
 
@@ -223,6 +224,26 @@ class TeachingConceptViewSet(viewsets.ViewSet):
         profile.revision = old["revision"] + 1
         profile.save()
         return Response(snapshot(profile))
+
+    @action(detail=True, methods=["get", "post"], url_path="notes")
+    def notes(self, request, pk=None):
+        student = pupil(request, pk)
+        if request.method == "GET":
+            topic = ident().run_validation(request.query_params.get("topic"))
+            return Response(notes.list_notes(student, topic))
+        serializer = notes.NoteInput(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return notes.save_note(student, request.user, serializer.validated_data)
+
+    @action(detail=True, methods=["get", "delete"], url_path=r"notes/(?P<note_id>[^/.]+)")
+    def note(self, request, pk=None, note_id=None):
+        student = pupil(request, pk)
+        note_id = serializers.UUIDField().run_validation(note_id)
+        topic = ident().run_validation(request.query_params.get("topic"))
+        if request.method == "DELETE":
+            version = serializers.CharField(max_length=80).run_validation(request.query_params.get("version"))
+            return notes.delete_note(student, topic, note_id, version)
+        return Response(notes.get_note(student, topic, note_id))
 
     @action(detail=True, methods=["post"], url_path="works")
     def works(self, request, pk=None):
