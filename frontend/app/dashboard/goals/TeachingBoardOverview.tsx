@@ -49,15 +49,15 @@ export default function TeachingBoardOverview(){
  const metricValue=(value:number)=>loading||failed?'–':value
  const filtered=studentRows.filter(row=>!status||(status==='working'?isCurrentPiece(row.status):row.status===status))
  const visible=filtered.slice((page-1)*pageSize,page*pageSize)
- return <section className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-8 space-y-4 pt-4">
-  <PageHeading title={t('overview')} description={t('overviewSubtitle')} actions={<PageAction disabled={students.length===0} onClick={()=>router.push(profileHref(selected,'repertoire',undefined,true))}><Plus size={16}/>{t('newEntry')}</PageAction>}/>
-  <div className="grid auto-rows-fr items-stretch grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pb-4">
+ return <section className="flex max-h-full w-full max-w-[1600px] mx-auto flex-col gap-4 px-4 sm:px-6 lg:px-8 pb-8 pt-4">
+  <PageHeading className="shrink-0" title={t('overview')} description={t('overviewSubtitle')} actions={<PageAction disabled={students.length===0} onClick={()=>router.push(profileHref(selected,'repertoire',undefined,true))}><Plus size={16}/>{t('newEntry')}</PageAction>}/>
+  <div className="grid shrink-0 auto-rows-fr items-stretch grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" style={{paddingBottom: 'calc(1rem * var(--design-utility-density, 1) + 10px)'}}>
    <MetricCard title={tc('currentPieces')} value={metricValue(counts.current)} icon={<Music size={24}/>} color="blue"/>
    <MetricCard title={t('statPlannedPieces')} value={metricValue(counts.planned)} icon={<ListMusic size={24}/>} color="purple"/>
    <MetricCard title={t('statDeferredPieces')} value={metricValue(counts.deferred)} icon={<Clock size={24}/>} color="orange"/>
    <MetricCard title={t('statBegunPieces')} value={metricValue(counts.begun)} subtitle={tc('begun')} icon={<Music2 size={24}/>} color="green"/>
   </div>
-  <div className="flex flex-wrap items-center justify-between gap-3 rounded-design-panel border border-border bg-card p-3 shadow-design-raised">
+  <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-design-panel border border-border bg-card p-3 shadow-design-raised">
    <div className="flex items-center gap-1 rounded-design-group bg-muted border border-border p-1">
     <select className={control} aria-label={t('student')} value={selected} onChange={event=>{setSelected(event.target.value);setPage(1)}}>
      <option value="">{t('allStudents')}</option>{students.map(item=><option value={item.id} key={item.id}>{item.name}</option>)}
@@ -69,8 +69,8 @@ export default function TeachingBoardOverview(){
    </div>
   </div>
   {loading?<p role="status" className="text-sm text-secondary-foreground">{t('loading')}</p>:failed?<div className="space-y-2"><p role="alert" className="text-sm text-error">{t('loadFailed')}</p><button className={button} onClick={()=>setRetry(x=>x+1)}>{tc('retry')}</button></div>:visible.length===0?<p className="rounded-design-panel border border-border bg-card p-4 text-sm shadow-design">{t('noEntries')}</p>:
-   <div className="overflow-x-auto rounded-design-panel border border-border bg-card shadow-design-raised"><div className="min-w-[34rem]">
-    <div className="grid grid-cols-[1fr_1.7fr_1.2fr_.8fr_1fr_auto] items-center gap-2 border-b border-border bg-muted px-3 py-3 text-xs font-bold text-muted-foreground" aria-hidden="true">
+   <div className={`overflow-auto rounded-design-panel border border-border bg-card shadow-design-raised ${visible.length>1?'min-h-28':'shrink-0'}`}><div className="min-w-[34rem]">
+    <div className="sticky top-0 z-10 grid grid-cols-[1fr_1.7fr_1.2fr_.8fr_1fr_auto] items-center gap-2 border-b border-border bg-muted px-3 py-3 text-xs font-bold text-muted-foreground" aria-hidden="true">
      <span>{t('student')}</span><span>{t('entryTitle')}</span><span>{t('category')}</span><span>{t('status')}</span><span>{tc('repLast')}</span><span className="w-4"/>
     </div>
     <ul>{visible.map(row=><li key={row.student+':'+row.id}><Link href={profileHref(row.student,'repertoire',row.id)} className="grid min-h-11 grid-cols-[1fr_1.7fr_1.2fr_.8fr_1fr_auto] items-center gap-2 px-3 py-2 text-sm hover:bg-muted/70">
@@ -80,7 +80,7 @@ export default function TeachingBoardOverview(){
      <ArrowRight size={16} className="text-muted-foreground" aria-hidden/>
     </Link></li>)}</ul>
    </div></div>}
-  {(page>1||filtered.length>page*pageSize)&&<nav aria-label={t('pages')} className="flex gap-2">
+  {(page>1||filtered.length>page*pageSize)&&<nav aria-label={t('pages')} className="flex shrink-0 gap-2">
    <button className={button} type="button" disabled={page===1||loading} onClick={()=>setPage(page-1)}>{t('previous')}</button>
    <button className={button} type="button" disabled={filtered.length<=page*pageSize||loading} onClick={()=>setPage(page+1)}>{t('next')}</button>
   </nav>}
