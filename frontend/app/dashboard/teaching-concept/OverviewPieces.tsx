@@ -31,7 +31,7 @@ export function OverviewPieces({pieces,onOpen,onRepertoire}:{pieces:OverviewPiec
    <Button type="button" size="sm" variant="ghost" onClick={onRepertoire}>{t('repertoire')}<ChevronRight size={14}/></Button>
   </div>
   <div className="p-3 space-y-2">{pieces.length?<><div className="grid grid-cols-[minmax(8rem,1fr)_minmax(0,2fr)] gap-x-3 items-center bg-muted/50 border-b border-border px-2 py-1.5 text-design-10 font-black uppercase tracking-wide text-muted-foreground"><span>{t('workTitle')}</span><div className="flex justify-between gap-1 min-w-0">{ticks.map((d,i)=><span key={i} className="whitespace-nowrap">{i===2?t('today'):monthFmt.format(d)}</span>)}</div></div>
-  <div className="max-h-40 overflow-y-auto overscroll-contain divide-y divide-border">{pieces.map(piece=>{
+  <div className="max-h-40 overflow-y-auto overscroll-y-auto">{pieces.map(piece=>{
     const date=piece.start?parseISO(piece.start):null
     const days=date?Math.max(0,differenceInCalendarDays(now,date)):null
     const left=days===null?100:Math.max(0,100-days/span*100)

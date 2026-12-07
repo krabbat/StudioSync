@@ -1,3 +1,4 @@
+import {compareHistory} from './history'
 import type {ConceptState,Entry,ExistingBoardEntry,Item,ItemStatus,PiecePart,PartStatus} from './concept'
 export const isCurrentPiece=(status:ItemStatus)=>status==='begun'||status==='working'
 export const isLegacyPiece=(b:ExistingBoardEntry)=>Boolean(b.work_id)||['currentPieces','plannedPieces','wishes'].includes(b.category)
@@ -9,7 +10,7 @@ export function repertoireItems(state:ConceptState,board:ExistingBoardEntry[]){
  const pieces=state.items.filter(i=>i.domain==='repertoire')
  return [...pieces,...board.filter(b=>isLegacyPiece(b)&&!state.excludedLegacyIds?.includes(b.id)&&!pieces.some(p=>p.legacyId===b.id)).map(legacyItem)]
 }
-export function pieceHistory(state:ConceptState,id:string){return state.events.filter(e=>e.itemId===id).sort((a,b)=>b.date.localeCompare(a.date))}
+export function pieceHistory(state:ConceptState,id:string){return state.events.filter(e=>e.itemId===id).sort(compareHistory)}
 export function pieceDates(item:Item,history:Entry[]){
  const plays=history.filter(e=>e.kind==='play')
  const whole=plays.find(e=>!e.partIds?.length)
@@ -19,7 +20,7 @@ export function pieceDates(item:Item,history:Entry[]){
 }
 // A real dated section play takes precedence; legacy manual status remains a fallback.
 export function lastPartPlay(id:string,history:Entry[]){
- return history.filter(e=>e.kind==='play'&&e.partIds?.includes(id)&&typeof e.rating==='number'&&e.rating>=1&&e.rating<=4).sort((a,b)=>b.date.localeCompare(a.date))[0]??null
+ return history.filter(e=>e.kind==='play'&&e.partIds?.includes(id)&&typeof e.rating==='number'&&e.rating>=1&&e.rating<=4).sort(compareHistory)[0]??null
 }
 const sectionStatus:Record<number,PartStatus>={1:'difficulty',2:'assisted',3:'independent',4:'secure'}
 export function effectivePartStatus(part:PiecePart,history:Entry[]):PartStatus{

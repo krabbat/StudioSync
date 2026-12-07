@@ -768,13 +768,27 @@ button {
     @apply bg-muted text-secondary-foreground;
   }
 
+  /* Lists in panels have no horizontal separators between entries. */
   .workspace-table tbody tr + tr {
-    @apply border-t border-border;
+    border-top-width: 0;
   }
 
-  .workspace-table.alumni-table tbody tr + tr,
-  .workspace-table.repertoire-table tbody tr + tr {
-    border-top-width: 0;
+  .repertoire-detail-panel > section:first-child > :first-child,
+  .repertoire-detail-panel > div:first-child {
+    border-top-left-radius: var(--design-panel-radius);
+    border-top-right-radius: var(--design-panel-radius);
+  }
+
+  .repertoire-detail-panel > details:last-child:not([open]) > summary,
+  .repertoire-detail-panel > section:last-child > :last-child {
+    border-bottom-left-radius: var(--design-panel-radius);
+    border-bottom-right-radius: var(--design-panel-radius);
+  }
+
+  .history-list thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
   }
 
   /* Only the shared add/edit-piece dialog: constrain intrinsic iPad date widths. */
@@ -878,4 +892,26 @@ button {
   .technical-result-card {
     @apply min-w-0 rounded-design-control border border-border bg-card p-3 space-y-2;
   }
+}
+
+/* Global design rule: remove horizontal row dividers only inside content panels.
+   Headers, panel outlines, explicit section boundaries, and grid cells stay intact. */
+:is(.dashboard-main, .dashboard-mail-main, .workspace-dialog) :is(.workspace-panel, .rounded-design-panel, .glass-card, .glass-light, .bg-card) :is([class~="divide-y"], [class~="divide-y-2"], [class~="divide-y-4"]) > :not([hidden]) ~ :not([hidden]) {
+  border-top-width: 0 !important;
+  border-bottom-width: 0 !important;
+}
+:is(.dashboard-main, .dashboard-mail-main, .workspace-dialog) :is(.workspace-panel, .rounded-design-panel, .glass-card, .glass-light, .bg-card) table:not([data-design-grid]) tbody > tr,
+:is(.dashboard-main, .dashboard-mail-main, .workspace-dialog) :is(.workspace-panel, .rounded-design-panel, .glass-card, .glass-light, .bg-card) table:not([data-design-grid]) tbody > tr > :is(td, th):not([class~="border-r"]):not([class~="border-l"]) {
+  border-top-width: 0 !important;
+  border-bottom-width: 0 !important;
+}
+:is(.dashboard-main, .dashboard-mail-main, .workspace-dialog) :is(.workspace-panel, .rounded-design-panel, .glass-card, .glass-light, .bg-card) :is(ul, ol, [role="list"]) > :is(li, [role="listitem"]) {
+  border-top-width: 0 !important;
+  border-bottom-width: 0 !important;
+}
+
+/* Legacy list rows that declare their own separators, rather than divide-y.
+   Only consecutive like rows are affected, never a standalone section header. */
+:is(.dashboard-main, .dashboard-mail-main, .workspace-dialog) :is(.workspace-panel, .rounded-design-panel, .glass-card, .glass-light, .bg-card) :is(a, button, div)[class~="border-b"]:not([class~="rounded-design-panel"]):not([role="heading"]):has(+ :is(a, button, div)[class~="border-b"]:not([class~="rounded-design-panel"]):not([role="heading"])) {
+  border-bottom-width: 0 !important;
 }

@@ -78,7 +78,12 @@ def profile_data(student):
     lessons = pupil_lessons(student)
     now = timezone.now()
     # Participant-specific attendance takes precedence for shared appointments.
-    past = list(lessons.filter(scheduled_start__lt=now).order_by("-scheduled_start")[:100])
+    # Include today even when its appointment is still scheduled or upcoming.
+    from datetime import timedelta
+    from zoneinfo import ZoneInfo
+    local_now = timezone.localtime(now, ZoneInfo("Europe/Berlin"))
+    tomorrow = (local_now + timedelta(days=1)).replace(hour=0, minute=0, second=0, microsecond=0)
+    past = list(lessons.filter(scheduled_start__lt=tomorrow).order_by("-scheduled_start")[:100])
     participant_status = dict(LessonParticipant.objects.filter(student=student, lesson__in=past).values_list("lesson_id", "status"))
     cancelled_ids = LessonParticipant.objects.filter(student=student, status__in=("student_cancelled", "teacher_cancelled", "no_show")).values("lesson_id")
     next_appointment = lessons.filter(status="scheduled", scheduled_start__gte=now).exclude(pk__in=cancelled_ids).order_by("scheduled_start").first()
@@ -151,6 +156,7 @@ class TeachingConceptViewSet(viewsets.ViewSet):
                         "status": item["status"], "last_played": last_played.get(item["id"]),
                     })
         rows.sort(key=lambda row: (row["student_name"].casefold(), row["title"].casefold(), row["id"]))
+        rows.sort(key=lambda row: row["last_played"] or "", reverse=True)
         return Response(rows)
 
     def retrieve(self, request, pk=None):

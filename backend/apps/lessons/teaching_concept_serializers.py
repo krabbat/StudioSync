@@ -63,6 +63,7 @@ class StoredBlockSerializer(BlockSerializer):
 class EventSerializer(serializers.Serializer):
     id = ident()
     date = serializers.DateField()
+    recordedAt = serializers.DateTimeField(required=False)
     kind = serializers.ChoiceField(choices=("attempt", "status", "item", "play", "part"))
     topics = serializers.ListField(child=ident(), max_length=30)
     domains = serializers.ListField(child=serializers.ChoiceField(choices=DOMAINS), min_length=1, max_length=len(DOMAINS))

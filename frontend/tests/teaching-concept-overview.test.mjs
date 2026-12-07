@@ -12,7 +12,7 @@ test('overview topic aliases cover both catalog translations without changing fu
 })
 test('overview contains bounded lists and single-line topic controls',()=>{
  const s=read('app/dashboard/teaching-concept/ConceptWorkspace.tsx')
- assert.match(s,/h-\[8\.5rem\] overflow-y-auto/)
+ assert.match(s,/h-\[8\.5rem\] min-h-0 shrink-0 overflow-y-auto/)
  assert.match(s,/flex flex-nowrap gap-1/)
  assert.match(s,/whitespace-nowrap">\{overviewAlias\(x\)\}/)
  assert.match(s,/overviewAlias\.'\+topic\.labelKey/)
@@ -29,7 +29,7 @@ test('overview uses the lesson planning group styles and matching scroll heights
  const s=read('app/dashboard/teaching-concept/ConceptWorkspace.tsx')
  const p=read('app/dashboard/teaching-concept/OverviewPieces.tsx')
  assert.match(s,/bg-foreground text-background/)
- assert.match(s,/overviewFixedList='h-\[8\.5rem\] overflow-y-auto/)
+ assert.match(s,/overviewFixedList='h-\[8\.5rem\] min-h-0 shrink-0 overflow-y-auto/)
  assert.equal((s.match(/className=\{overviewFixedList\}/g)||[]).length,2)
  const a=s.indexOf("{view==='overview'&&<>")
  const b=s.indexOf('<OverviewPieces',a)
@@ -38,4 +38,13 @@ test('overview uses the lesson planning group styles and matching scroll heights
  assert.match(group,/<h3 className="bg-muted text-secondary-foreground[^"]*">\{t\(d\)\}:<\/h3>/)
  assert.match(p,/<FilterGroup className="shrink-0" role="group"/)
  assert.match(p,/workspace-filter px-2 text-design-10 font-black uppercase tracking-wide/)
+})
+
+test('today appointment and time-bearing events use the shared history functions',()=>{
+ const s=read('app/dashboard/teaching-concept/ConceptWorkspace.tsx')
+ assert.match(s,/useState\(\(\)=>todayAppointment\(profile.lessons\)\?\.id/)
+ assert.match(s,/recordedAt:new Date\(\).toISOString\(\)/)
+ assert.match(s,/historyDateLabel\(e,locale\)/)
+ assert.match(s,/sort\(compareHistory\)/)
+ assert.doesNotMatch(s,/divide-y divide-border/)
 })

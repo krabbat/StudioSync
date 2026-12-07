@@ -275,3 +275,60 @@ def test_performance_ready_rating_requires_entire_piece(authenticated_client, st
     result = save(client, student, state, 1)
     assert result.status_code == 200, result.data
     assert [e["rating"] for e in result.data["state"]["events"]] == [3,5]
+
+
+def test_today_scheduled_lesson_included_until_berlin_midnight(authenticated_client, student, studio, teacher):
+    from datetime import datetime, timezone as utc
+    from unittest.mock import patch
+    now = datetime(2026, 12, 7, 18, 0, tzinfo=utc.utc)
+    today = Lesson.objects.create(studio=studio, teacher=teacher, student=student,
+                                  scheduled_start=now+timedelta(hours=2),
+                                  scheduled_end=now+timedelta(hours=2, minutes=45))
+    tomorrow = Lesson.objects.create(studio=studio, teacher=teacher, student=student,
+                                     scheduled_start=now+timedelta(hours=5, minutes=10),
+                                     scheduled_end=now+timedelta(hours=5, minutes=55))
+    with patch("apps.lessons.teaching_concept_views.timezone.now", return_value=now):
+        response = authenticated_client.get(url(student))
+    assert response.status_code == 200, response.data
+    lessons = {str(row["id"]): row for row in response.data["profile"]["lessons"]}
+    assert str(today.pk) in lessons and lessons[str(today.pk)]["status"] == "scheduled"
+    assert str(tomorrow.pk) not in lessons
+    today.refresh_from_db()
+    assert today.status == "scheduled"
+
+
+def test_recorded_timestamp_roundtrip_with_old_events(authenticated_client, student):
+    state = empty_state()
+    old = attempt(1)
+    state["events"] = [old]
+    assert save(authenticated_client, student, state, 0).status_code == 200
+    new = attempt(3, recordedAt="2026-12-07T17:58:30.123Z")
+    state["events"].insert(0, new)
+    response = save(authenticated_client, student, state, 1)
+    assert response.status_code == 200, response.data
+    assert response.data["state"]["events"][0]["recordedAt"].startswith("2026-12-07T17:58:30")
+    assert "recordedAt" not in response.data["state"]["events"][1]
+    # The next save from the same browser still sends the original ISO value.
+    state["events"].insert(0, attempt(4, recordedAt="2026-12-07T18:00:00.000Z"))
+    response = save(authenticated_client, student, state, 2)
+    assert response.status_code == 200, response.data
+    changed = deepcopy(state)
+    changed["events"][1]["recordedAt"] = "2026-12-07T18:59:00Z"
+    assert save(authenticated_client, student, changed, 3).status_code == 409
+
+
+def test_board_overview_sorts_by_last_played_not_student_name(authenticated_client, student):
+    state = empty_state()
+    for title, day in (("A first", "2026-12-01"), ("Z recent", "2026-12-07"), ("No rating", None)):
+        item_id = str(uuid4())
+        state["items"].append({"id": item_id, "domain": "repertoire", "title": title,
+                               "status": "working", "note": ""})
+        if day:
+            state["events"].append({"id": str(uuid4()), "date": day, "kind": "play",
+                                    "domains": ["repertoire"], "topics": [], "itemId": item_id,
+                                    "title": title, "rating": 3})
+    TeachingConceptProfile.objects.create(student=student, state=state)
+    response = authenticated_client.get(ROOT+"board-overview/")
+    assert response.status_code == 200, response.data
+    rows = [r for r in response.data if r["student"] == str(student.pk)]
+    assert [r["title"] for r in rows] == ["Z recent", "A first", "No rating"]

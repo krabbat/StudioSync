@@ -26,3 +26,7 @@ Die TSX-Inventur in `frontend/app` und `frontend/components` zählt am Ausgangss
 ## Paket 1
 
 `AppearanceProvider` übernimmt beide bisherigen Dashboard-Farbquellen als einziger Dashboard-Provider. Die Studio-HSL-Werte, die bestehenden persönlichen Farben und der Browser-Fallback bleiben bis zum Standardtemplate-Paket bestehen. Die bislang doppelt registrierten Akzent-Schreibvorgänge entfallen. Die entfernten Provider lieferten jeweils nur ein React-Fragment. Die HTML-Elemente der Shell und ihre CSS-Regeln entsprechen der Ausgangsbasis.
+
+## Verbindlicher Design-Eckpunkt: Listen ohne horizontale Trennlinien (07.12.2026)
+
+Einträge einer Liste oder Tabelle innerhalb eines Inhaltskastens werden durch Zeilenabstände und Ausrichtung gegliedert, nicht durch horizontale Trennlinien. Tabellenköpfe, Rahmen, eigenständige Inhaltsbereiche und echte Raster (z. B. Wochenchronologie) bleiben optisch getrennt. Dies gilt templateübergreifend in Hell- und Dunkelmodus. Neue Listen verwenden die zentralen Workspace-Komponenten ohne zusätzliche `divide-y`-/Zeilenrahmen.
