@@ -3,7 +3,7 @@
 import {useEffect,useMemo,useState} from 'react'
 import {useLocale,useTranslations} from 'next-intl'
 import Link from 'next/link'
-import {ArrowDown,ArrowUp,ArrowUpDown,CheckCircle2,ChevronLeft,Loader2,Search} from 'lucide-react'
+import {ArrowDown,ArrowUp,ArrowUpDown,CheckCircle2,ChevronLeft,EyeOff,Eye,Loader2,Search} from 'lucide-react'
 import {Button} from '@/components/ui/button'
 import {PageHeading,PageAction,WorkspacePanel,WorkspaceInput,WorkspaceSelect,WorkspaceTable} from '@/components/ui/workspace'
 import {useUser} from '@/contexts/UserContext'
@@ -29,6 +29,26 @@ export default function AlumniImportPage(){
  const [calendars,setCalendars]=useState<Calendar[]>([]),[students,setStudents]=useState<Pupil[]>([])
  const [calendar,setCalendar]=useState(''),[from,setFrom]=useState('2012-01-01')
  const [rows,setRows]=useState<Row[]>([]),[search,setSearch]=useState('')
+ const [hidden,setHidden]=useState<Set<string>>(()=>new Set())
+ const [showHidden,setShowHidden]=useState(false)
+ const storageKey=currentUser?.id?'studiosync:alumni-hidden:v1:'+currentUser.id:''
+ useEffect(()=>{
+  let saved:unknown=[]
+  try{if(storageKey)saved=JSON.parse(window.localStorage.getItem(storageKey)||'[]')}catch{}
+  setHidden(new Set(Array.isArray(saved)?saved.filter((id):id is string=>typeof id==='string'&&/^[a-f0-9]{64}$/.test(id)):[]))
+  setShowHidden(false)
+ },[storageKey])
+ function toggleHidden(id:string){
+  const next=new Set(hidden)
+  if(next.has(id))next.delete(id)
+  else {
+   next.add(id)
+   setRows(old=>old.map(r=>r.id===id?{...r,selected:false}:r))
+  }
+  setHidden(next)
+  try{if(storageKey)window.localStorage.setItem(storageKey,JSON.stringify([...next]))}catch{}
+ }
+ const hiddenCount=rows.filter(r=>hidden.has(r.id)).length
  const [sort,setSort]=useState<{key:Sort;asc:boolean}>({key:'name',asc:true})
  const [loading,setLoading]=useState(true),[querying,setQuerying]=useState(false),[saving,setSaving]=useState(false)
  const [queried,setQueried]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('')
@@ -46,12 +66,12 @@ export default function AlumniImportPage(){
   }).catch(e=>{if(alive)setError(errorText(e,t('loadError')))}).finally(()=>{if(alive)setLoading(false)})
   return()=>{alive=false}
  },[currentUser?.id,currentUser?.role,t])
- const visible=useMemo(()=>rows.filter(r=>[r.title,r.first_name,r.last_name,r.address].join(' ').toLocaleLowerCase(locale).includes(search.trim().toLocaleLowerCase(locale))).sort((a,b)=>{
+ const visible=useMemo(()=>rows.filter(r=>(showHidden||!hidden.has(r.id))&&[r.title,r.first_name,r.last_name,r.address].join(' ').toLocaleLowerCase(locale).includes(search.trim().toLocaleLowerCase(locale))).sort((a,b)=>{
   const key=sort.key
   const compare=key==='lesson_count'?a.lesson_count-b.lesson_count:key==='name'?collator.compare(a.last_name||a.first_name||a.title,b.last_name||b.first_name||b.title)||collator.compare(a.first_name,b.first_name):collator.compare(a[key],b[key])
   return (sort.asc?1:-1)*compare
- }),[rows,search,sort,collator,locale])
- const picked=rows.filter(r=>r.selected&&!r.imported&&!r.partial)
+ }),[rows,search,sort,collator,locale,hidden,showHidden])
+ const picked=rows.filter(r=>r.selected&&!r.imported&&!r.partial&&!hidden.has(r.id))
  const unsaved=rows.some(r=>!r.imported&&(r.selected||r.edited))
  useEffect(()=>{
   if(!unsaved)return
@@ -98,18 +118,20 @@ export default function AlumniImportPage(){
   </WorkspacePanel>
   {queried&&<WorkspacePanel className="space-y-3 p-3">
    <div className="flex flex-wrap items-center justify-between gap-3">
-    <h2 className="font-bold">{t('results',{count:rows.length})}</h2>
+    <h2 className="font-bold">{t('results',{count:showHidden?rows.length:rows.length-hiddenCount})}</h2>
+    <label className="flex items-center gap-2 text-sm text-muted-foreground"><input type="checkbox" className="size-4 accent-primary" checked={showHidden} onChange={e=>setShowHidden(e.target.checked)} disabled={busy}/>{t('showHidden',{count:hiddenCount})}</label>
     <WorkspaceInput type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder={t('search')} className="max-w-xs"/>
     <PageAction onClick={()=>void transfer()} disabled={busy||!picked.length}>{saving&&<Loader2 size={16} className="animate-spin"/>}{t('transfer',{count:picked.length})}</PageAction>
    </div>
    {notice&&<p role="status" className="text-sm text-muted-foreground">{notice}</p>}
    <div className="overflow-x-auto">
     <WorkspaceTable className="w-full min-w-[920px] text-sm">
-     <thead><tr className="text-left text-muted-foreground"><th className="p-2"><SortHead name="name" label={t('name')}/></th><th className="p-2"><SortHead name="first_date" label={t('first')}/></th><th className="p-2"><SortHead name="last_date" label={t('last')}/></th><th className="p-2"><SortHead name="lesson_count" label={t('count')}/></th><th className="p-2">{t('address')}</th><th className="p-2">{t('addTo')}</th><th className="p-2 text-center">{t('select')}</th></tr></thead>
+     <thead><tr className="text-left text-muted-foreground"><th className="p-2"><SortHead name="name" label={t('name')}/></th><th className="p-2"><SortHead name="first_date" label={t('first')}/></th><th className="p-2"><SortHead name="last_date" label={t('last')}/></th><th className="p-2"><SortHead name="lesson_count" label={t('count')}/></th><th className="p-2">{t('address')}</th><th className="p-2">{t('addTo')}</th><th className="p-2 text-center">{t('select')}</th><th className="p-2 w-12"><span className="sr-only">{t('hide')}</span></th></tr></thead>
      <tbody>{visible.map(r=>{
-      const locked=busy||r.imported||r.partial
+      const isHidden=hidden.has(r.id)
+      const locked=busy||r.imported||r.partial||isHidden
       const target=students.find(s=>s.id===r.target)
-      return <tr key={r.id} className="align-top border-t border-border">
+      return <tr key={r.id} className={'align-top border-t border-border'+(isHidden?' opacity-60':'')}>
        <td className="p-2 min-w-[145px]"><div className="space-y-1"><input aria-label={t('firstName')} placeholder={t('firstName')} className={field} maxLength={100} disabled={locked||!!r.target} value={r.first_name} onChange={e=>update(r.id,{first_name:e.target.value})}/><input aria-label={t('lastName')} placeholder={t('lastName')} className={field} maxLength={100} disabled={locked||!!r.target} value={r.last_name} onChange={e=>update(r.id,{last_name:e.target.value})}/><p className="text-xs text-muted-foreground break-words">{r.title}</p>{r.hint&&<p className="text-xs text-muted-foreground">{r.hint}</p>}</div></td>
        <td className="p-2 min-w-[120px]"><input aria-label={t('first')} type="date" className={field} disabled={locked} value={r.first_date} onChange={e=>update(r.id,{first_date:e.target.value})}/></td>
        <td className="p-2 min-w-[120px]"><input aria-label={t('last')} type="date" className={field} disabled={locked} value={r.last_date} onChange={e=>update(r.id,{last_date:e.target.value})}/></td>
@@ -118,6 +140,7 @@ export default function AlumniImportPage(){
        <td className="p-2 min-w-[155px]"><select aria-label={t('addTo')} className={field} disabled={locked} value={r.target} onChange={e=>update(r.id,{target:e.target.value})}><option value="">{t('new')}</option>{students.map(s=><option value={s.id} key={s.id}>{s.name} ({s.active?t('active'):t('inactive')})</option>)}</select>{target&&<><p className="text-xs text-muted-foreground">{target.active?t('keepActive'):t('keepInactive')}</p>{target.address&&<p className="text-xs text-muted-foreground break-words">{t('existingAddress')}: {target.address}</p>}</>}</td>
        <td className="p-2 text-center">{r.imported?<span className="inline-flex flex-col items-center text-success"><CheckCircle2 size={22}/><span className="text-xs">{t('imported')}</span></span>:r.partial?<span className="text-xs text-muted-foreground">{t('partial')}</span>:<input type="checkbox" className="size-5 accent-primary" aria-label={t('select')+' '+r.title} disabled={locked} checked={r.selected} onChange={e=>update(r.id,{selected:e.target.checked,error:undefined})}/>}
        {r.error&&<p role="alert" className="mt-1 text-xs text-error">{r.error}</p>}</td>
+       <td className="p-2 text-center"><button type="button" className="inline-flex size-9 items-center justify-center rounded-design-control text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40" aria-label={t(isHidden?'restore':'hide')+' '+r.title} title={t(isHidden?'restore':'hide')} disabled={busy} onClick={()=>toggleHidden(r.id)}>{isHidden?<Eye size={18}/>:<EyeOff size={18}/>}</button></td>
       </tr>
      })}</tbody>
     </WorkspaceTable>

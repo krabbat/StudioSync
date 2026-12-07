@@ -3883,6 +3883,9 @@
     }
   },
   "AlumniImport": {
+    "hide": "Hide entry",
+    "restore": "Show entry again",
+    "showHidden": "Show hidden ({count})",
     "title": "Former student import",
     "back": "Back to settings",
     "from": "From date",

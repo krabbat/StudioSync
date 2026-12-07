@@ -3883,6 +3883,9 @@
     }
   },
   "AlumniImport": {
+    "hide": "Eintrag ausblenden",
+    "restore": "Eintrag wieder einblenden",
+    "showHidden": "Ausgeblendete anzeigen ({count})",
     "title": "Ehemaligenimport",
     "back": "Zurück zu Einstellungen",
     "from": "Ab Datum",
