@@ -947,6 +947,7 @@
     "unreadOnly": "unread only"
   },
   "LessonBoard": {
+    "overviewSubtitle": "Plan lessons and track learning progress.",
     "statPlannedPieces": "Planned pieces",
     "statDeferredPieces": "Deferred pieces",
     "statBegunPieces": "Newly started pieces",
@@ -1222,8 +1223,8 @@
     "deleteAppointment": "Delete lesson",
     "deleteNamedAppointment": "Delete lesson for {name}",
     "synchronizingLessons": "Synchronizing Lessons...",
-    "lessonsPlans": "Lessons & Plans",
-    "orchestrateYourPedagogicalWorkflowAndTrackStudentEvolution": "Orchestrate your pedagogical workflow and track student evolution.",
+    "lessonsPlans": "Lessons & Appointments",
+    "orchestrateYourPedagogicalWorkflowAndTrackStudentEvolution": "Plan, follow up on and track appointments",
     "newLesson": "New Lesson",
     "newTemplate": "New Template",
     "all": "All",

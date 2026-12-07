@@ -50,8 +50,8 @@ export default function TeachingBoardOverview(){
  const filtered=studentRows.filter(row=>!status||(status==='working'?isCurrentPiece(row.status):row.status===status))
  const visible=filtered.slice((page-1)*pageSize,page*pageSize)
  return <section className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-8 space-y-4 pt-4">
-  <PageHeading title={t('overview')} actions={<PageAction disabled={students.length===0} onClick={()=>router.push(profileHref(selected,'repertoire',undefined,true))}><Plus size={16}/>{t('newEntry')}</PageAction>}/>
-  <div className="grid auto-rows-fr items-stretch grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+  <PageHeading title={t('overview')} description={t('overviewSubtitle')} actions={<PageAction disabled={students.length===0} onClick={()=>router.push(profileHref(selected,'repertoire',undefined,true))}><Plus size={16}/>{t('newEntry')}</PageAction>}/>
+  <div className="grid auto-rows-fr items-stretch grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pb-4">
    <MetricCard title={tc('currentPieces')} value={metricValue(counts.current)} icon={<Music size={24}/>} color="blue"/>
    <MetricCard title={t('statPlannedPieces')} value={metricValue(counts.planned)} icon={<ListMusic size={24}/>} color="purple"/>
    <MetricCard title={t('statDeferredPieces')} value={metricValue(counts.deferred)} icon={<Clock size={24}/>} color="orange"/>

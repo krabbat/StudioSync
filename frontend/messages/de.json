@@ -947,6 +947,7 @@
     "unreadOnly": "nur ungelesene"
   },
   "LessonBoard": {
+    "overviewSubtitle": "Unterricht planen und Lernfortschritte verfolgen.",
     "statPlannedPieces": "Geplante Stücke",
     "statDeferredPieces": "Zurückgestellte Stücke",
     "statBegunPieces": "Neu begonnene Stücke",
@@ -1222,8 +1223,8 @@
     "deleteAppointment": "Unterrichtstermin löschen",
     "deleteNamedAppointment": "Termin {name} löschen",
     "synchronizingLessons": "Unterrichtsstunden werden geladen…",
-    "lessonsPlans": "Unterricht und Planung",
-    "orchestrateYourPedagogicalWorkflowAndTrackStudentEvolution": "Unterricht planen und Lernfortschritte verfolgen.",
+    "lessonsPlans": "Unterricht und Termine",
+    "orchestrateYourPedagogicalWorkflowAndTrackStudentEvolution": "Termine planen, nachverfolgen und tracken",
     "newLesson": "Neue Unterrichtsstunde",
     "newTemplate": "Neue Vorlage",
     "all": "Alle",
