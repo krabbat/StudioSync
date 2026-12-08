@@ -22,7 +22,7 @@ const ratingTone=['','bg-error-soft text-error','bg-warning-soft text-warning','
 
 export function TopicPracticeWorkspace({topics,chosen,labelFor,stage,draft,onDraft,onAdd,onDelete,customIds,onSelect,onRate,onPlan,planIds,saveStatus,history,topicName,eventLabel,eventResult,onDeleteEvent,onClearNote,children,textNotes}:Props){
  const t=useTranslations('TeachingConcept'),locale=useLocale()
- const [open,setOpen]=useState(false),[visibleCount,setVisibleCount]=useState(0)
+ const [open,setOpen]=useState(false),[visibleCount,setVisibleCount]=useState(0),[listOffset,setListOffset]=useState(0)
  const [action,setAction]=useState<{kind:'rating'|'plan';id:string;value?:Status}|null>(null)
  const actionLock=useRef(false)
  const topicBox=useRef<HTMLDivElement>(null),toggle=useRef<HTMLButtonElement>(null),slot=useRef<HTMLDivElement>(null),list=useRef<HTMLDivElement>(null)
@@ -50,12 +50,18 @@ export function TopicPracticeWorkspace({topics,chosen,labelFor,stage,draft,onDra
    // Measure the actual clipped list viewport, not a parent with different padding.
    const viewport=items.getBoundingClientRect()
    const rows=Array.from(items.querySelectorAll<HTMLElement>('[data-topic-row]'))
-   let count=0
+   // Move the unused remainder above the preview, not below its last row.
+   // Measure relative to the first row so the previous offset cannot reduce the count.
+   const start=rows[0]?.getBoundingClientRect().top??viewport.top
+   let count=0,used=0
    for(const row of rows){
-    if(row.getBoundingClientRect().bottom>viewport.bottom+.1)break
+    const end=row.getBoundingClientRect().bottom-start
+    if(end>viewport.height+.1)break
+    used=end
     count++
    }
    setVisibleCount(count)
+   setListOffset(count>0&&count<rows.length?Math.max(0,viewport.height-used):0)
   }
   measure()
   const observer=new ResizeObserver(measure)
@@ -84,7 +90,7 @@ export function TopicPracticeWorkspace({topics,chosen,labelFor,stage,draft,onDra
       <h2 className="text-base font-bold break-words shrink-0 flex items-center"><button ref={toggle} type="button" aria-expanded={open} aria-controls="practice-topic-options" onClick={()=>setOpen(v=>!v)} className="inline-flex items-center gap-2 text-left appearance-none border-0 bg-transparent p-0 shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" style={{font:'inherit',color:'inherit'}}><span>{t('topics')}</span><ChevronDown size={18} className={'shrink-0 transition-transform '+(open?'rotate-180':'')}/></button></h2>
       <div ref={slot} className="relative min-h-0 min-w-0 flex-1 mt-1">
        <div id="practice-topic-options" style={{left:'calc(-0.75rem * var(--design-utility-density, 1))',right:'calc(-0.75rem * var(--design-utility-density, 1))'}} className={'absolute top-0 flex min-w-0 flex-col border-0 overflow-hidden '+(open?'workspace-panel rounded-t-none ring-1 ring-border shadow-design-raised max-h-[min(60dvh,32rem)]':'bottom-0')}>
-        <div ref={list} className={'min-h-0 flex flex-col gap-0.5 px-3 [scrollbar-gutter:stable] '+(open?'overflow-y-auto overscroll-contain':'flex-1 overflow-hidden')} role="list">
+        <div ref={list} style={{paddingTop:listOffset}} className={'min-h-0 flex flex-col gap-0.5 px-3 [scrollbar-gutter:stable] '+(open?'overflow-y-auto overscroll-contain':'flex-1 overflow-hidden')} role="list">
          {topics.map((topic,index)=><div data-topic-row role="listitem" key={topic.id} aria-hidden={!open&&index>=visibleCount||undefined} className={'flex shrink-0 items-center gap-1 '+(!open&&index>=visibleCount?'invisible':'')}>
           <button type="button" aria-pressed={topic.id===chosen.id} tabIndex={!open&&index>=visibleCount?-1:undefined} className={'flex min-w-0 flex-1 items-center gap-2 rounded-design-control text-left text-sm '+(topic.id===chosen.id?'font-bold':'hover:bg-muted')} onClick={()=>onSelect(topic.id,()=>{setOpen(false);setAction(null)})}>
            <span className={'h-2.5 w-2.5 shrink-0 rounded-full '+statusClass[stage(topic.id)]}/><span className="min-w-0 flex-1 break-words">{labelFor(topic)}</span><ChevronRight size={14} className="shrink-0 text-muted-foreground"/>

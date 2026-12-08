@@ -50,3 +50,7 @@ Textnotizen sind eigenständige UTF-8-Markdown-Ressourcen im vorhandenen persön
 ## Notenlesen – verbindliche Innenabstände (08.12.2026)
 
 Rechte Box mit natürlichen Inhalten und normalem Template-Abstand gap-3 zwischen Überschrift, Bewertungsreihe und Hinweis, ohne Mindesthöhe des Hinweisbereichs. Linke Themenzeilen ohne feste Mindesthöhe, mit natürlicher Textzeilenhöhe und gap-0.5; kleiner Abstand mt-1 nach der Überschrift. Keine Geräte-Sonderregeln, kein zusätzlicher Rahmen im Listenviewport, kein Einfluss der linken Box auf die gemeinsame Höhe. Mindestens Violinschlüssel, Bassschlüssel und Hilfslinien sollen in der normalen iPad-Querformat-Ansicht vollständig sichtbar sein, weitere vollständige Zeilen bei verfügbarem Platz. Beim Ausklappen unveränderte Listenpositionen und Zeilenabstände.
+
+## Notenlesen – Abschluss der geschlossenen Themenliste (08.12.2026)
+
+Bei verkürzter Themenliste den nach der letzten vollständig passenden Zeile verbleibenden Innenraum oberhalb der Liste anordnen (zusätzlicher dynamischer Abstand zur Überschrift), sodass unten nur der normale Box-Innenrand bleibt. Anzahl vollständiger Einträge ohne Einfluss des vorherigen Abstands berechnen. Identischer Abstand beim Öffnen, alle Auflösungen; bei vollständiger Liste kein Zusatzabstand. Rechte Box, gemeinsame Boxhöhe und Zeilenabstände unverändert.

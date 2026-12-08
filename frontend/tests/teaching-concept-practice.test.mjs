@@ -53,7 +53,7 @@ test('shared student details and matching topic headings',()=>{
  assert.match(practice,/<h2 className="text-base font-bold break-words">\{labelFor\(chosen\)\}/)
  assert.doesNotMatch(practice,/topics\.slice/)
  assert.match(practice,/topics.map\(\(topic,index\)=>/)
- assert.match(practice,/row.getBoundingClientRect\(\).bottom>viewport.bottom/)
+ assert.match(practice,/const end=row.getBoundingClientRect\(\).bottom-start/)
  assert.match(practice,/ResizeObserver/)
  const de=JSON.parse(read('messages/de.json')).TeachingConcept
  const en=JSON.parse(read('messages/en.json')).TeachingConcept
@@ -82,7 +82,7 @@ test('right panel alone sets natural row height; left list fills its clipping vi
  assert.doesNotMatch(left,/(?:sm|md|lg|xl|2xl):(?:min-h|mt|bottom|top|gap|p)-/)
  assert.equal((left.match(/topics.map\(/g)||[]).length,1)
  assert.match(practice,/const viewport=items.getBoundingClientRect\(\)/)
- assert.match(practice,/if\(row.getBoundingClientRect\(\).bottom>viewport.bottom\+\.1\)break/)
+ assert.match(practice,/if\(end>viewport.height\+\.1\)break/)
  assert.match(practice,/setVisibleCount\(count\)/)
  assert.doesNotMatch(right,/min-h-10|justify-between flex-col|flex-1|grow|h-full/)
  assert.match(right,/role="status" aria-live="polite" className=\{'flex items-center gap-1.5 text-xs /)
@@ -96,4 +96,26 @@ test('topic rows use their natural line height and rating sections use normal sp
  assert.match(left,/flex shrink-0 items-center gap-1/)
  assert.match(left,/border-0 overflow-hidden/)
  assert.match(practice,/className="min-w-0 p-3 flex flex-col gap-3" data-practice-rating-panel/)
+})
+
+test('unused preview space is placed above the list without sacrificing a fitting row',()=>{
+ const measure=practice.slice(practice.indexOf('const start=rows[0]'),practice.indexOf('\n  }\n  measure()'))
+ const calculate=new Function('rows','viewport','setVisibleCount','setListOffset',measure)
+ function simulate(heights,available,previousOffset=0){
+  let y=100+previousOffset,count=-1,offset=-1
+  const rows=heights.map(height=>{
+   const top=y,bottom=y+height
+   y=bottom+2
+   return {getBoundingClientRect:()=>({top,bottom})}
+  })
+  calculate(rows,{top:100,height:available},v=>count=v,v=>offset=v)
+  return [count,offset]
+ }
+ assert.deepEqual(simulate([20,20,20,20,20],78),[3,14])
+ assert.deepEqual(simulate([20,20,20,20,20],78,14),[3,14])
+ assert.deepEqual(simulate([20,20,20,20,20],86),[4,0])
+ assert.deepEqual(simulate([20,20,20,20,20],99),[4,13])
+ assert.deepEqual(simulate([20,20,20],99),[3,0])
+ assert.deepEqual(simulate([20,25,30,20],89),[3,10])
+ assert.match(practice,/ref=\{list\} style=\{\{paddingTop:listOffset\}\}/)
 })
