@@ -264,25 +264,24 @@ export default function TeachingContractCard({ studentId, readOnly, referenceFor
                                 <option value="individual">{t('individual')}</option>
                             </select>
                         </label>
+                        <label className="block min-w-0 space-y-1 text-sm font-medium text-card-foreground">
+                            {t('monthlyAmount')}
+                            <div className="relative w-full max-w-[12rem]">
+                                <input className={inputClass + ' pr-14'} required={editable}
+                                    type="text" inputMode="decimal" placeholder="135,00"
+                                    readOnly={readOnly}
+                                    value={form.monthly_amount}
+                                    onChange={event => setForm(prev => ({
+                                        ...prev, monthly_amount: event.target.value
+                                    }))}
+                                />
+                                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground"
+                                    aria-hidden="true">EUR</span>
+                            </div>
+                            {editable && <span className="block text-xs text-muted-foreground">{t('manualPriceHint')}</span>}
+                        </label>
                         </>}
                     </div>
-
-                    {!datesOnly && <label className="block space-y-1 text-sm font-medium text-card-foreground">
-                        {t('monthlyAmount')}
-                        <div className="relative">
-                            <input className={inputClass + ' pr-14'} required={editable}
-                                type="text" inputMode="decimal" placeholder="135,00"
-                                readOnly={readOnly}
-                                value={form.monthly_amount}
-                                onChange={event => setForm(prev => ({
-                                    ...prev, monthly_amount: event.target.value
-                                }))}
-                            />
-                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-sm text-muted-foreground"
-                                aria-hidden="true">EUR</span>
-                        </div>
-                        {editable && <span className="block text-xs text-muted-foreground">{t('manualPriceHint')}</span>}
-                    </label>}
 
                     </ReferenceFormGroup>
                     {!datesOnly && <label className={referenceForm?"block text-sm font-medium text-card-foreground rounded-design-control border border-border bg-muted p-6 space-y-4":"block space-y-1 text-sm font-medium text-card-foreground"}>
