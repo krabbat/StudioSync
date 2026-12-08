@@ -980,7 +980,7 @@ export default function SchedulePage() {
           style={{ touchAction: "pan-y pinch-zoom", scrollBehavior: "auto" }}
           className={`overflow-x-hidden ${viewMode === "week" ? "overflow-y-auto" : "overflow-y-hidden"} overscroll-x-none schedule-scroll-area flex-1 min-h-0 min-w-0 relative isolate`}>
           {viewMode === "week" ? (
-            <table className="w-full table-fixed border-separate border-spacing-0">
+            <table data-design-grid className="w-full table-fixed border-separate border-spacing-0">
                <colgroup>
                  <col className="w-[52px] sm:w-[72px]" />
                  {weekDays.map((day) => <col key={day.toISOString()} />)}
@@ -1010,7 +1010,7 @@ export default function SchedulePage() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border">
+              <tbody>
                 {timeSlots.map((hour) => (
                   <tr key={hour} className={`group h-[84px] ${hour % 2 === 0 ? "bg-muted/80" : "bg-card"}`}>
                     <td className="h-[84px] p-0 text-xs font-bold text-muted-foreground border-r border-input/60 bg-accent z-10 text-center align-top" style={{ backgroundColor: WEEK_CHROME_COLOR }}>
@@ -1150,7 +1150,7 @@ export default function SchedulePage() {
                   <td className="px-2 py-2 text-xs font-bold text-muted-foreground border-r border-input/60 bg-accent sticky left-0 text-center" style={{ backgroundColor: WEEK_CHROME_COLOR }}>
                     {formatGridHour(businessEnd)}
                   </td>
-                  <td colSpan={7} className="border-t border-border" />
+                  {weekDays.map((day,idx)=><td key={day.toISOString()} className={`border-t border-border bg-card ${idx<6?"border-r border-border/70":""}`}/>)}
                 </tr>
               </tbody>
             </table>

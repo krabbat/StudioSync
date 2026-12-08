@@ -30,3 +30,7 @@ Die TSX-Inventur in `frontend/app` und `frontend/components` zählt am Ausgangss
 ## Verbindlicher Design-Eckpunkt: Listen ohne horizontale Trennlinien (07.12.2026)
 
 Einträge einer Liste oder Tabelle innerhalb eines Inhaltskastens werden durch Zeilenabstände und Ausrichtung gegliedert, nicht durch horizontale Trennlinien. Tabellenköpfe, Rahmen, eigenständige Inhaltsbereiche und echte Raster (z. B. Wochenchronologie) bleiben optisch getrennt. Dies gilt templateübergreifend in Hell- und Dunkelmodus. Neue Listen verwenden die zentralen Workspace-Komponenten ohne zusätzliche `divide-y`-/Zeilenrahmen.
+
+## Referenz Fachseite Notenlesen (08.12.2026)
+
+Nur Notenlesen erhält zunächst den neuen Arbeitsbereich. Links und rechts bilden gleich hohe obere Boxen. Die komplette Themenliste samt Ergänzungsformular öffnet absolut positioniert über dem vollbreiten Schreibtool (kein Reflow); Rechts Statusbewertung und Planen, Hinweis/gespeicherte Bestätigung. Schreibtool ohne Überschrift, unveränderte Geometrie und Werkzeuge. Darunter ausschließlich Durchgeführte Übungen, bis acht Zeilen dynamisch, danach scrollbar. Unterrichtsplanung bleibt separat; keine Datenlöschung. Weitere Fachseiten erst nach Abnahme. Profilnavigation einzeilig, sofern alle Buttons in die tatsächlich verfügbare Breite passen, sonst Dropdown. Kalender-/Chronologieraster sind mit data-design-grid explizit von der Listenregel ausgenommen. Tabellenflächen und Tabellenkopf-Farben innerhalb Boxen verwenden die semantischen Template-Tokens; bestehende Statusfarben bleiben erhalten.

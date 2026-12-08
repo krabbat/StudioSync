@@ -896,12 +896,12 @@ button {
 
 /* Global design rule: remove horizontal row dividers only inside content panels.
    Headers, panel outlines, explicit section boundaries, and grid cells stay intact. */
-:is(.dashboard-main, .dashboard-mail-main, .workspace-dialog) :is(.workspace-panel, .rounded-design-panel, .glass-card, .glass-light, .bg-card) :is([class~="divide-y"], [class~="divide-y-2"], [class~="divide-y-4"]) > :not([hidden]) ~ :not([hidden]) {
+:is(.dashboard-main, .dashboard-mail-main, .workspace-dialog) :is(.workspace-panel, .rounded-design-panel, .glass-card, .glass-light, .bg-card) :is([class~="divide-y"], [class~="divide-y-2"], [class~="divide-y-4"]):not([data-design-grid] *) > :not([hidden]) ~ :not([hidden]) {
   border-top-width: 0 !important;
   border-bottom-width: 0 !important;
 }
 :is(.dashboard-main, .dashboard-mail-main, .workspace-dialog) :is(.workspace-panel, .rounded-design-panel, .glass-card, .glass-light, .bg-card) table:not([data-design-grid]) tbody > tr,
-:is(.dashboard-main, .dashboard-mail-main, .workspace-dialog) :is(.workspace-panel, .rounded-design-panel, .glass-card, .glass-light, .bg-card) table:not([data-design-grid]) tbody > tr > :is(td, th):not([class~="border-r"]):not([class~="border-l"]) {
+:is(.dashboard-main, .dashboard-mail-main, .workspace-dialog) :is(.workspace-panel, .rounded-design-panel, .glass-card, .glass-light, .bg-card) table:not([data-design-grid]) tbody > tr > :is(td, th) {
   border-top-width: 0 !important;
   border-bottom-width: 0 !important;
 }
@@ -915,3 +915,18 @@ button {
 :is(.dashboard-main, .dashboard-mail-main, .workspace-dialog) :is(.workspace-panel, .rounded-design-panel, .glass-card, .glass-light, .bg-card) :is(a, button, div)[class~="border-b"]:not([class~="rounded-design-panel"]):not([role="heading"]):has(+ :is(a, button, div)[class~="border-b"]:not([class~="rounded-design-panel"]):not([role="heading"])) {
   border-bottom-width: 0 !important;
 }
+
+/* Table surfaces in content boxes follow the active template, not local palettes.
+   Calendar and chronology grids have explicit data-design-grid semantics. */
+:is(.dashboard-main, .dashboard-mail-main, .workspace-dialog) :is(.workspace-panel, .rounded-design-panel, .glass-card, .glass-light) table:not([data-design-grid]) {
+  color: hsl(var(--card-foreground));
+}
+:is(.dashboard-main, .dashboard-mail-main, .workspace-dialog) :is(.workspace-panel, .rounded-design-panel, .glass-card, .glass-light) table:not([data-design-grid]) thead,
+:is(.dashboard-main, .dashboard-mail-main, .workspace-dialog) :is(.workspace-panel, .rounded-design-panel, .glass-card, .glass-light) table:not([data-design-grid]) thead th {
+  background-color: hsl(var(--muted));
+  color: hsl(var(--secondary-foreground));
+}
+
+/* Join the expanded practice topic picker to its trigger without changing layout height. */
+[data-topic-practice-workspace] .workspace-panel.rounded-b-none { border-bottom-left-radius:0; border-bottom-right-radius:0; }
+[data-topic-practice-workspace] .workspace-panel.rounded-t-none { border-top-left-radius:0; border-top-right-radius:0; }

@@ -1,0 +1,45 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+const root=new URL('../',import.meta.url)
+const read=p=>readFileSync(new URL(p,root),'utf8')
+const main=read('app/dashboard/teaching-concept/ConceptWorkspace.tsx')
+const practice=read('app/dashboard/teaching-concept/TopicPracticeWorkspace.tsx')
+const css=read('app/globals.css')
+test('new layout is limited to the music reading reference page',()=>{
+ assert.match(main,/view==='reading'&&chosen&&<TopicPracticeWorkspace/)
+ assert.match(main,/domain&&view!=='reading'&&<>/)
+ assert.match(main,/domain&&view!=='reading'\)\|\|view==='planning'/)
+ assert.match(practice,/items-stretch/)
+ assert.match(practice,/absolute top-full inset-x-0/)
+ assert.match(practice,/h-full min-w-0 overflow-visible/)
+ assert.match(practice,/<form className="flex shrink-0/)
+ assert.match(practice,/data-practice-drawing>\{children\}/)
+ assert.doesNotMatch(practice,/t\('handwriting'\)|t\('materials'\)|t\('blocks'\)/)
+})
+test('repeat ratings append an actual history event and plans use persistent state',()=>{
+ assert.match(main,/onRate=\{value=>status\(chosen.id,value,true\)\}/)
+ assert.match(main,/!recordRepeat&&stage\(id\)===value/)
+ assert.match(main,/onPlan=\{\(\)=>addPlan\(topicLabel\(t,chosen\),\[chosen.id\]\)\}/)
+ assert.match(main,/plan:\[\.\.\.s.plan,\{id,title,topics:ids/)
+ assert.match(practice,/planIds.includes\(planId\)&&saveStatus==='saved'/)
+ assert.match(practice,/HistoryList count=\{rows.length\}/)
+ assert.match(practice,/sort\(compareHistory\)/)
+ assert.match(practice,/recordedTime\(entry\)/)
+ for(const lang of ['de','en']){
+  const t=JSON.parse(read('messages/'+lang+'.json')).TeachingConcept
+  for(const key of ['practiceTime','practicePlan','practicePlanAdded','practiceHint'])assert.ok(t[key])
+ }
+})
+test('navigation measures the actual single row and calendar grid is not a list',()=>{
+ const tabs=read('components/ResponsiveProfileTabs.tsx')
+ const schedule=read('app/dashboard/schedule/page.tsx')
+ assert.match(tabs,/getBoundingClientRect\(\).width\) > container.current.clientWidth/)
+ assert.match(tabs,/flex w-max max-w-none flex-nowrap/)
+ assert.match(tabs,/\{overflow &&/)
+ assert.match(schedule,/<table data-design-grid/)
+ assert.match(schedule,/weekDays.map\(\(day,idx\)=>\s*<td/)
+ assert.match(css,/table:not\(\[data-design-grid\]\) tbody/)
+ assert.match(css,/table:not\(\[data-design-grid\]\) thead th/)
+ assert.match(main,/view==='planning'&&\['completed','in_progress'\].includes\(l.status\)/)
+})
