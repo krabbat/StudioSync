@@ -78,6 +78,12 @@ def test_new_alumni_are_inactive_no_login_and_retry_is_idempotent(authenticated_
     assert pupil.user.email.endswith(".invalid")
     assert pupil.enrollment_date == date(2014,1,2)
     assert pupil.last_lesson_date == date(2014,1,2)
+    assert pupil.contract_end_date == date(2014,1,2)
+    dates = authenticated_client.get(f"/api/students/{pupil.pk}/contract/").data
+    assert dates["contract"] is None
+    assert str(dates["contract_start_date"]) == "2014-01-02"
+    assert str(dates["contract_end_date"]) == "2014-01-02"
+    assert dates["has_alumni_history"]
     assert pupil.postal_code == "15738"
     assert pupil.city == "Zeuthen"
     assert not TeachingContract.objects.filter(student=pupil).exists()
@@ -109,6 +115,7 @@ def test_merge_keeps_existing_name_activity_and_deduplicates_alias(authenticated
     assert additional.status_code == 200, additional.data
     student.refresh_from_db()
     assert student.is_active and student.user.get_full_name() == before
+    assert student.contract_end_date is None
     assert history_response(student)["alumni_history"]["lesson_count"] == 2
     assert AlumniImport.objects.filter(student=student).count() == 3
 
@@ -187,3 +194,76 @@ def test_draft_rejects_tampered_identity(authenticated_client, studio):
     response = authenticated_client.post(URL, data, format="json")
     assert response.status_code == 403
     assert authenticated_client.get(URL, {"draft": "1"}).data["draft"] is None
+
+
+@pytest.mark.django_db
+def test_update_previously_imported_students_keeps_draft_and_active_contracts(authenticated_client, studio, student):
+    from apps.core.models import AlumniImportDraft
+    original = authenticated_client.post(URL, payload(studio), format="json")
+    assert original.status_code == 200
+    pupil = Student.objects.get(pk=original.data["student_id"])
+    # Simulate the old version: only the batch and the student's enrollment were stored.
+    pupil.contract_end_date = None
+    pupil.save(update_fields=["contract_end_date"])
+    student.is_active = True
+    student.save(update_fields=["is_active"])
+    assert authenticated_client.post(URL, payload(studio, title="Aktiv", target=str(student.pk)), format="json").status_code == 200
+    draft = draft_payload(studio, "Noch offen")
+    assert authenticated_client.post(URL, draft, format="json").status_code == 200
+    before = AlumniImportDraft.objects.get(studio=studio, owner=studio.owner)
+    state, revision = before.state, before.revision
+    result = authenticated_client.post(URL, {"action": "repair_dates"}, format="json")
+    assert result.status_code == 200, result.data
+    assert result.data == {"updated": 1, "unchanged": 0, "protected": 1}
+    pupil.refresh_from_db()
+    student.refresh_from_db()
+    assert pupil.contract_end_date == date(2014, 1, 2)
+    assert student.is_active and student.contract_end_date is None
+    assert AlumniImportDraft.objects.get(pk=before.pk).state == state
+    assert AlumniImportDraft.objects.get(pk=before.pk).revision == revision
+    assert authenticated_client.get(URL, {"draft": 1}).data["draft"]["state"]["rows"][0]["selected"]
+    retry = authenticated_client.post(URL, {"action": "repair_dates"}, format="json")
+    assert retry.data["updated"] == 0
+    assert AlumniImport.objects.filter(student=pupil).count() == 1
+    # Manually corrected dates are not overwritten.
+    endpoint = f"/api/students/{pupil.pk}/contract/"
+    updated = authenticated_client.patch(endpoint, {"contract_start_date": "2014-01-03", "contract_end_date": "2014-02-01"}, format="json")
+    assert updated.status_code == 200, updated.data
+    assert updated.data["contract"] is None
+    assert not TeachingContract.objects.filter(student=pupil).exists()
+    authenticated_client.post(URL, {"action": "repair_dates"}, format="json")
+    pupil.refresh_from_db()
+    assert pupil.enrollment_date == date(2014, 1, 3)
+    assert pupil.contract_end_date == date(2014, 2, 1)
+    assert history_response(pupil)["shared_lessons_total"] == 1
+    assert str(history_response(pupil)["contract_start_date"]) == "2014-01-03"
+
+
+@pytest.mark.django_db
+def test_archival_merge_extends_imported_end(authenticated_client, studio):
+    first = authenticated_client.post(URL, payload(studio), format="json")
+    pupil = Student.objects.get(pk=first.data["student_id"])
+    result = authenticated_client.post(URL, payload(studio, title="Neuer Name", day="2015-03-01", target=str(pupil.pk)), format="json")
+    assert result.status_code == 200, result.data
+    pupil.refresh_from_db()
+    assert pupil.enrollment_date == date(2014, 1, 2)
+    assert pupil.contract_end_date == date(2015, 3, 1)
+    assert not pupil.is_active
+
+
+@pytest.mark.django_db
+def test_repair_keeps_existing_inactive_financial_contract(authenticated_client, studio, student):
+    student.is_active = False
+    student.save(update_fields=["is_active"])
+    contract = TeachingContract.objects.create(student=student,
+        contract_start_date=date(2016, 1, 1), contract_year_start=date(2016, 1, 1),
+        lesson_minutes=45, monthly_amount=135)
+    response = authenticated_client.post(URL, payload(studio, title="Archivvertrag", target=str(student.pk)), format="json")
+    assert response.status_code == 200, response.data
+    result = authenticated_client.post(URL, {"action": "repair_dates"}, format="json")
+    assert result.data == {"updated": 0, "unchanged": 0, "protected": 1}
+    student.refresh_from_db()
+    contract.refresh_from_db()
+    assert student.contract_end_date is None
+    assert contract.contract_start_date == date(2016, 1, 1)
+    assert contract.monthly_amount == 135

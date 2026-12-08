@@ -133,35 +133,70 @@ class StudentViewSet(viewsets.ModelViewSet):
             return Response(reset_block(student, request.user))
         return Response(block_status(student))
 
-    @action(detail=True, methods=["get", "put"], url_path="contract")
+    @action(detail=True, methods=["get", "put", "patch"], url_path="contract")
     def contract(self, request, pk=None):
-        """Students see only their own contract; only admins can create/edit it."""
-        from rest_framework.exceptions import PermissionDenied
+        """Financial contracts and the dates of former pupils are independent."""
+        from rest_framework import serializers
+        from apps.students.contract_dates import expired, today
 
         student = self.get_object()
         actor = request.user
         is_admin = actor.role == "admin"
         is_owner = actor.role == "student" and student.user_id == actor.id
-
         if not (is_admin or is_owner):
             raise PermissionDenied("Keine Berechtigung zum Zugriff auf diesen Vertrag.")
 
-        contract = TeachingContract.objects.filter(student=student).first()
-        if request.method == "GET":
+        def response(student, contract):
+            historical = student.alumni_imports.exists()
             return Response({
-                "contract": (
-                    TeachingContractSerializer(contract).data if contract else None
-                )
+                "contract": TeachingContractSerializer(contract).data if contract else None,
+                "contract_start_date": contract.contract_start_date if contract else (
+                    student.enrollment_date if historical else None),
+                "contract_end_date": student.contract_end_date,
+                "has_alumni_history": historical,
+                "enrollment_date": student.enrollment_date,
+                "is_active": student.is_active,
             })
 
+        if request.method == "GET":
+            return response(student, TeachingContract.objects.filter(student=student).first())
         if not is_admin:
             raise PermissionDenied("Vertragsdaten dürfen nur Administratoren ändern.")
 
-        serializer = TeachingContractSerializer(instance=contract, data=request.data)
-        serializer.is_valid(raise_exception=True)
         with transaction.atomic():
-            serializer.save(student=student)
-        return Response({"contract": serializer.data})
+            student = Student.objects.select_for_update().get(pk=student.pk)
+            contract = TeachingContract.objects.select_for_update().filter(student=student).first()
+            end = student.contract_end_date
+            if "contract_end_date" in request.data:
+                end = serializers.DateField(allow_null=True).run_validation(request.data["contract_end_date"])
+            if request.method == "PATCH":
+                # Historic date-only records must not create artificial fees or quotas.
+                if contract or not student.alumni_imports.exists():
+                    raise ValidationError("Bitte den vollständigen Vertrag bearbeiten.")
+                if set(request.data) - {"contract_start_date", "contract_end_date"}:
+                    raise ValidationError("Nur Beginn und Ende des Unterrichts bearbeiten.")
+                start = serializers.DateField().run_validation(
+                    request.data.get("contract_start_date", student.enrollment_date))
+                if start > today():
+                    raise ValidationError({"contract_start_date": "Historischer Beginn liegt in der Zukunft."})
+            else:
+                serializer = TeachingContractSerializer(instance=contract, data=request.data)
+                serializer.is_valid(raise_exception=True)
+                start = serializer.validated_data["contract_start_date"]
+            if end is not None and end < start:
+                raise ValidationError({"contract_end_date": "Vertragsende darf nicht vor dem Vertragsbeginn liegen."})
+            fields = ["contract_end_date", "updated_at"]
+            student.contract_end_date = end
+            if request.method == "PATCH":
+                student.enrollment_date = start
+                fields.append("enrollment_date")
+            if expired(end) and student.is_active:
+                student.is_active = False
+                fields.append("is_active")
+            student.save(update_fields=fields)
+            if request.method == "PUT":
+                contract = serializer.save(student=student)
+            return response(student, contract)
 
     @action(detail=True, methods=["post"], url_path="lesson-history")
     @transaction.atomic
@@ -185,6 +220,8 @@ class StudentViewSet(viewsets.ModelViewSet):
             start = serializers.DateField().run_validation(request.data["contract_start_date"])
             if start > timezone.localdate():
                 raise ValidationError({"contract_start_date": "Der erste Unterrichtstermin darf nicht in der Zukunft liegen."})
+            if student.contract_end_date is not None and student.contract_end_date < start:
+                raise ValidationError({"contract_start_date": "Vertragsbeginn liegt nach dem Vertragsende."})
             # Do not change the independently configured annual quota period.
             contract.contract_start_date = start
             contract.save(update_fields=["contract_start_date", "updated_at"])

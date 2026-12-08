@@ -329,3 +329,9 @@ def check_upcoming_lessons():
     except Exception:
         logger.exception("Could not recover pending lesson shift mail")
     return f"Created {notifications_created} in-app reminders"
+
+
+def deactivate_expired_students():
+    """Expire student activity after the inclusive Berlin contract end date."""
+    from apps.students.contract_dates import deactivate_expired
+    return {"deactivated": deactivate_expired()}

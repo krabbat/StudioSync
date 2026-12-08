@@ -136,3 +136,44 @@ def test_list_next_lesson_for_family_participant_without_direct_booking(authenti
     participant.status = "student_cancelled"
     participant.save(update_fields=["status"])
     assert listed_next() is None
+
+
+@pytest.mark.django_db
+def test_contract_end_is_inclusive_and_never_reactivates(authenticated_client, student_authenticated_client, student):
+    from apps.students.contract_dates import today
+    from apps.core.tasks import deactivate_expired_students
+    day = today()
+    start = day - timedelta(days=30)
+    student.is_active = True
+    student.save(update_fields=["is_active"])
+    url = f"/api/students/{student.pk}/contract/"
+    body = {"contract_start_date": start.isoformat(), "contract_year_start": start.isoformat(),
+            "lesson_minutes": 45, "monthly_amount": "135.00", "price_kind": "standard",
+            "special_agreements": "", "contract_end_date": day.isoformat()}
+    assert authenticated_client.put(url, body, format="json").status_code == 200
+    assert deactivate_expired_students()["deactivated"] == 0
+    student.refresh_from_db()
+    assert student.is_active
+    body["contract_end_date"] = (day-timedelta(days=1)).isoformat()
+    result = authenticated_client.put(url, body, format="json")
+    assert result.status_code == 200, result.data
+    student.refresh_from_db()
+    assert not student.is_active
+    assert str(result.data["contract_end_date"]) == body["contract_end_date"]
+    assert student_authenticated_client.put(url, body, format="json").status_code == 403
+    # The scheduler also covers pupils whose date expired without a profile visit.
+    Student = type(student)
+    Student.objects.filter(pk=student.pk).update(is_active=True)
+    assert deactivate_expired_students()["deactivated"] == 1
+    assert deactivate_expired_students()["deactivated"] == 0
+    assert authenticated_client.patch(f"/api/students/{student.pk}/", {"is_active": True}, format="json").status_code == 200
+    student.refresh_from_db()
+    assert not student.is_active
+    body["contract_end_date"] = None
+    assert authenticated_client.put(url, body, format="json").status_code == 200
+    student.refresh_from_db()
+    assert student.contract_end_date is None and not student.is_active
+    body["contract_end_date"] = (start-timedelta(days=1)).isoformat()
+    assert authenticated_client.put(url, body, format="json").status_code == 400
+    student.refresh_from_db()
+    assert student.contract_end_date is None

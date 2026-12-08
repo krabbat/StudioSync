@@ -54,7 +54,8 @@ export default function AlumniImportPage(){
  const [sort,setSort]=useState<{key:Sort;asc:boolean}>({key:'last_name',asc:true})
  const [loading,setLoading]=useState(true),[querying,setQuerying]=useState(false),[saving,setSaving]=useState(false)
  const [queried,setQueried]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('')
- const busy=loading||querying||saving
+ const [repairing,setRepairing]=useState(false),[repairNotice,setRepairNotice]=useState('')
+ const busy=loading||querying||saving||repairing
  const blocked=busy||draftSaving||!draftReady
  const collator=useMemo(()=>new Intl.Collator(locale,{sensitivity:'base',numeric:true}),[locale])
  useEffect(()=>{
@@ -142,6 +143,14 @@ export default function AlumniImportPage(){
    setRows(data.rows.map((r:Omit<Row,'selected'>)=>({...r,selected:false})));setStudents(data.students);setScope({calendar,from_date:from});setQueried(true);setDraftError('');dirty()
   }catch(e){setError(errorText(e,t('queryError')))}finally{setQuerying(false)}
  }
+ async function repairDates(){
+  if(blocked)return
+  setRepairing(true);setError('');setRepairNotice('')
+  try{
+   const {data}=await api.post(endpoint,{action:'repair_dates'},{timeout:120000})
+   setRepairNotice(t('repairResult',{updated:data.updated,unchanged:data.unchanged,protected:data.protected}))
+  }catch(e){setError(errorText(e,t('repairError')))}finally{setRepairing(false)}
+ }
  async function transfer(){
   if(!picked.length||blocked||!window.confirm(t('confirm',{count:picked.length})))return
   setSaving(true);setError('');setNotice('')
@@ -164,7 +173,9 @@ export default function AlumniImportPage(){
     <label className="space-y-1 min-w-0"><span className="block text-xs font-medium text-muted-foreground">{t('from')}</span><WorkspaceInput type="date" value={from} disabled={busy} onChange={e=>setFrom(e.target.value)} className="max-w-[12rem]"/></label>
     <label className="space-y-1 flex-1 min-w-[14rem] max-w-lg"><span className="block text-xs font-medium text-muted-foreground">{t('calendar')}</span><div className="flex items-center gap-2">{calendars.find(c=>c.url===calendar)?.color&&<span className="size-4 shrink-0 rounded-full border border-border" style={{backgroundColor:calendars.find(c=>c.url===calendar)?.color}}/>}<WorkspaceSelect className="w-full" value={calendar} disabled={busy} onChange={e=>setCalendar(e.target.value)}><option value="">{t('chooseCalendar')}</option>{calendars.map(c=><option key={c.url} value={c.url}>{c.name}{c.color?' ('+c.color+')':''}</option>)}</WorkspaceSelect></div></label>
     <PageAction onClick={()=>void query()} disabled={blocked||!calendar||!from}>{querying?<Loader2 size={16} className="animate-spin"/>:<Search size={16}/>} {t('query')}</PageAction>
+    <PageAction variant="outline" onClick={()=>void repairDates()} disabled={blocked}>{repairing?<Loader2 size={16} className="animate-spin"/>:<CheckCircle2 size={16}/>} {t('repairDates')}</PageAction>
    </div>
+   {repairNotice&&<p role="status" className="text-sm text-success">{repairNotice}</p>}
    <p className="text-sm text-muted-foreground">{t('filterNote')}</p>
    {loading&&<p className="text-sm text-muted-foreground">{t('loading')}</p>}
    {error&&<p role="alert" className="text-sm text-error">{error}</p>}

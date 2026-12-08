@@ -382,7 +382,7 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                     </form>
                 </div>
                 ) : section === 'contract' && currentUser?.role === 'admin' ? (
-                    <TeachingContractCard referenceForm studentId={studentId} readOnly={false} />
+                    <TeachingContractCard referenceForm studentId={studentId} readOnly={false} onSaved={value=>setFormData(prev=>({...prev,enrollment_date:value.enrollment_date,is_active:value.is_active}))} />
                 ) : section === 'lessons' && currentUser?.role === 'admin' ? (
                     <StudentLessonAccountCard referenceForm studentId={studentId} readOnly={false} />
                 ) : section === 'billing' && currentUser?.role === 'admin' ? (

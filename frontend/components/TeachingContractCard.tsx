@@ -18,6 +18,7 @@ type Contract = {
 }
 
 type EditorState = {
+    contract_end_date: string
     contract_start_date: string
     contract_year_start: string
     lesson_minutes: '' | '30' | '45' | '60'
@@ -27,6 +28,7 @@ type EditorState = {
 }
 
 const initialState: EditorState = {
+    contract_end_date: '',
     contract_start_date: '',
     contract_year_start: '',
     lesson_minutes: '',
@@ -35,8 +37,9 @@ const initialState: EditorState = {
     special_agreements: '',
 }
 
-function toEditor(value: Contract): EditorState {
+function toEditor(value: Contract, end: string | null): EditorState {
     return {
+        contract_end_date: toGermanDate(end || ''),
         contract_start_date: toGermanDate(value.contract_start_date),
         contract_year_start: toGermanDate(value.contract_year_start),
         lesson_minutes: String(value.lesson_minutes) as EditorState['lesson_minutes'],
@@ -53,15 +56,18 @@ function parseEuros(input: string): string | null {
     return Number.isFinite(value) && value > 0 ? value.toFixed(2) : null
 }
 
-export default function TeachingContractCard({ studentId, readOnly, referenceForm = false }: {
+export default function TeachingContractCard({ studentId, readOnly, referenceForm = false, onSaved }: {
     referenceForm?: boolean
     studentId: string
     readOnly: boolean
+    onSaved?: (value: {enrollment_date: string; is_active: boolean}) => void
 }) {
     const t = useTranslations('TeachingContract')
     const personalT = useTranslations('StudentPersonal')
     const locale = useLocale()
     const [contract, setContract] = useState<Contract | null>(null)
+    const [historical, setHistorical] = useState(false)
+    const [datesOnly, setDatesOnly] = useState(false)
     const [form, setForm] = useState<EditorState>(initialState)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(false)
@@ -76,6 +82,8 @@ export default function TeachingContractCard({ studentId, readOnly, referenceFor
     useEffect(() => {
         if (!studentId) {
             setContract(null)
+            setHistorical(false)
+            setDatesOnly(false)
             setForm(initialState)
             setLoading(true)
             return
@@ -89,7 +97,14 @@ export default function TeachingContractCard({ studentId, readOnly, referenceFor
                 if (!active) return
                 const loaded = response.data.contract as Contract | null
                 setContract(loaded)
-                setForm(loaded ? toEditor(loaded) : initialState)
+                const archive = !loaded && Boolean(response.data.has_alumni_history)
+                setHistorical(archive)
+                setDatesOnly(archive)
+                setForm(loaded ? toEditor(loaded, response.data.contract_end_date) : {
+                    ...initialState,
+                    contract_start_date: toGermanDate(response.data.contract_start_date || ''),
+                    contract_end_date: toGermanDate(response.data.contract_end_date || ''),
+                })
             })
             .catch(() => { if (active) setError(true) })
             .finally(() => { if (active) setLoading(false) })
@@ -101,35 +116,52 @@ export default function TeachingContractCard({ studentId, readOnly, referenceFor
         if (readOnly || !studentId) return
 
         const start = fromGermanDate(form.contract_start_date)
+        const end = fromGermanDate(form.contract_end_date)
         const yearStart = fromGermanDate(form.contract_year_start)
         const amount = parseEuros(form.monthly_amount)
 
-        if (!start || !yearStart) {
+        if (!start || end === null || (!datesOnly && !yearStart)) {
             showError(t('invalidDate'))
             return
         }
-        if (!form.lesson_minutes) {
+        if (end && end < start) {
+            showError(t('endBeforeStart'))
+            return
+        }
+        if (!datesOnly && !form.lesson_minutes) {
             showError(t('missingDuration'))
             return
         }
-        if (amount === null) {
+        if (!datesOnly && amount === null) {
             showError(t('invalidAmount'))
             return
         }
 
         setSaving(true)
         try {
-            const response = await api.put('/students/' + encodeURIComponent(studentId) + '/contract/', {
-                contract_start_date: start,
+            const endpoint = '/students/' + encodeURIComponent(studentId) + '/contract/'
+            const dates = {contract_start_date: start, contract_end_date: end || null}
+            const response = datesOnly ? await api.patch(endpoint, dates) : await api.put(endpoint, {
+                ...dates,
                 contract_year_start: yearStart,
                 lesson_minutes: Number(form.lesson_minutes),
                 monthly_amount: amount,
                 price_kind: form.price_kind,
                 special_agreements: form.special_agreements,
             })
-            const saved = response.data.contract as Contract
+            const saved = response.data.contract as Contract | null
             setContract(saved)
-            setForm(toEditor(saved))
+            if(saved){
+                setHistorical(false)
+                setDatesOnly(false)
+                setForm(toEditor(saved, response.data.contract_end_date))
+            }else{
+                setForm({...initialState,
+                    contract_start_date: toGermanDate(response.data.contract_start_date || ''),
+                    contract_end_date: toGermanDate(response.data.contract_end_date || ''),
+                })
+            }
+            onSaved?.({enrollment_date: response.data.enrollment_date, is_active: response.data.is_active})
             setFeedback({ type: 'success', message: t('saved') })
             toast.success(t('saved'))
         } catch (error: any) {
@@ -161,12 +193,12 @@ export default function TeachingContractCard({ studentId, readOnly, referenceFor
                 <p className="text-sm text-muted-foreground">{t('loading')}</p>
             ) : error ? (
                 <p role="alert" className="text-sm text-error">{t('loadFailed')}</p>
-            ) : readOnly && !contract ? (
+            ) : readOnly && !contract && !datesOnly ? (
                 <p className="text-sm text-muted-foreground">{t('noContract')}</p>
             ) : (
                 <form onSubmit={save} onChangeCapture={() => setFeedback(null)} className="space-y-5">
                     {editable && !contract &&
-                        <p className="text-sm text-muted-foreground">{t('noContractAdmin')}</p>}
+                        <p className="text-sm text-muted-foreground">{t(datesOnly ? 'historicalDatesHint' : 'noContractAdmin')}</p>}
 
                     <ReferenceFormGroup enabled={referenceForm}>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -182,6 +214,17 @@ export default function TeachingContractCard({ studentId, readOnly, referenceFor
                             />
                         </label>
 
+                        <label className="block space-y-1 text-sm font-medium text-card-foreground">
+                            {t('contractEnd')}
+                            <input className={inputClass} type="text" inputMode="numeric"
+                                placeholder={personalT('birthDateHint')} pattern="[0-9]{2}\.[0-9]{2}\.[0-9]{4}"
+                                readOnly={readOnly} value={form.contract_end_date}
+                                onChange={event => setForm(prev => ({...prev, contract_end_date: event.target.value}))}
+                            />
+                            {editable && <span className="block text-xs text-muted-foreground">{t('contractEndHint')}</span>}
+                        </label>
+
+                        {!datesOnly && <>
                         <label className="block space-y-1 text-sm font-medium text-card-foreground">
                             {t('contractYearStart')}
                             <input className={inputClass} type="text" inputMode="numeric"
@@ -221,9 +264,10 @@ export default function TeachingContractCard({ studentId, readOnly, referenceFor
                                 <option value="individual">{t('individual')}</option>
                             </select>
                         </label>
+                        </>}
                     </div>
 
-                    <label className="block space-y-1 text-sm font-medium text-card-foreground">
+                    {!datesOnly && <label className="block space-y-1 text-sm font-medium text-card-foreground">
                         {t('monthlyAmount')}
                         <div className="relative">
                             <input className={inputClass + ' pr-14'} required={editable}
@@ -238,10 +282,10 @@ export default function TeachingContractCard({ studentId, readOnly, referenceFor
                                 aria-hidden="true">EUR</span>
                         </div>
                         {editable && <span className="block text-xs text-muted-foreground">{t('manualPriceHint')}</span>}
-                    </label>
+                    </label>}
 
                     </ReferenceFormGroup>
-                    <label className={referenceForm?"block text-sm font-medium text-card-foreground rounded-design-control border border-border bg-muted p-6 space-y-4":"block space-y-1 text-sm font-medium text-card-foreground"}>
+                    {!datesOnly && <label className={referenceForm?"block text-sm font-medium text-card-foreground rounded-design-control border border-border bg-muted p-6 space-y-4":"block space-y-1 text-sm font-medium text-card-foreground"}>
                         {t('specialAgreements')}
                         <textarea className={inputClass} rows={4} readOnly={readOnly}
                             value={form.special_agreements}
@@ -249,14 +293,19 @@ export default function TeachingContractCard({ studentId, readOnly, referenceFor
                                 ...prev, special_agreements: event.target.value
                             }))}
                         />
-                    </label>
+                    </label>}
 
                     {editable && (
                         <div className="flex flex-col items-start gap-3">
                             <button type="submit" disabled={saving}
                                 className="rounded-design-control bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">
-                                {saving ? t('saving') : t('save')}
+                                {saving ? t('saving') : t(datesOnly ? 'saveDates' : 'save')}
                             </button>
+                            {historical && !contract && <button type="button" disabled={saving}
+                                className="rounded-design-control border border-border px-4 py-2 text-sm text-foreground"
+                                onClick={()=>{setDatesOnly(v=>!v);setFeedback(null)}}>
+                                {t(datesOnly ? 'addFullContract' : 'datesOnly')}
+                            </button>}
                             {feedback && (
                                 <p role="status" aria-live="polite" className="text-sm font-semibold"
                                     style={{ color: feedback.type === 'success'

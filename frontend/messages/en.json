@@ -3093,6 +3093,13 @@
     "ongoingLessons": "Ongoing lessons"
   },
   "TeachingContract": {
+    "contractEnd": "Contract end",
+    "contractEndHint": "Leave blank for an indefinite contract. The student becomes inactive after the end date.",
+    "endBeforeStart": "Contract end cannot precede the start.",
+    "historicalDatesHint": "Historical lesson dates without recorded financial terms.",
+    "saveDates": "Save contract dates",
+    "addFullContract": "Create full contract",
+    "datesOnly": "Edit lesson dates only",
     "heading": "Contract",
     "studentHint": "Your agreed tuition contract terms.",
     "adminHint": "Only administrators can change contract details.",
@@ -3911,6 +3918,9 @@
     }
   },
   "AlumniImport": {
+    "repairDates": "Update imported students",
+    "repairResult": "{updated} updated, {unchanged} already complete, {protected} active students or existing contracts left unchanged.",
+    "repairError": "Could not update imported students.",
     "hide": "Hide entry",
     "restore": "Show entry again",
     "showHidden": "Show hidden ({count})",

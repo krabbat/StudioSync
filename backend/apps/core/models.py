@@ -436,6 +436,8 @@ class Student(models.Model):
 
     # Important dates
     enrollment_date = models.DateField(default=timezone.now)
+    # Inclusive end of the tuition relationship, including archived pupils.
+    contract_end_date = models.DateField(null=True, blank=True)
     birth_date = models.DateField(null=True, blank=True)
 
     # Lesson address (home tuition); stored on the student, not in a room record.

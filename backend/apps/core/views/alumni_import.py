@@ -8,13 +8,13 @@ import uuid
 from django.core import signing
 from django.core.management.base import CommandError
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Max, Min, Q
 from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
-from apps.core.models import AlumniImport, AlumniImportDraft, Student, Studio, User
+from apps.core.models import AlumniImport, AlumniImportDraft, Student, Studio, TeachingContract, User
 from apps.core.views.icloud_calendar import (
     _AdminICloudView, _allowed_calendar_url, _connect, _credentials, _discover, _settings,
 )
@@ -297,10 +297,17 @@ def import_one(studio, actor, data):
             # With an unchanged count each source slot corresponds to one lesson.
             # Mark duplicate slots as reviewed, but never count them again.
             data = {**data, "lesson_count": len(slots) - len(overlap)}
-        # Never change an existing person's name, active status, login or contract.
+        # A merge into an active pupil or a real contract must never end that contract.
+        # For an inactive archival pupil extend a previously imported end date,
+        # but preserve an explicitly different end date.
+        previous_end = student.alumni_imports.filter(studio=studio).aggregate(value=Max("last_date"))["value"]
         student.enrollment_date = min(student.enrollment_date, data["first_date"])
         student.last_lesson_date = max(filter(None, [student.last_lesson_date, data["last_date"]]))
         fields = ["enrollment_date", "last_lesson_date", "updated_at"]
+        if (not student.is_active and not TeachingContract.objects.filter(student=student).exists()
+                and (student.contract_end_date is None or student.contract_end_date == previous_end)):
+            student.contract_end_date = max(filter(None, [previous_end, data["last_date"]]))
+            fields.append("contract_end_date")
         if not student.address_line1 and not student.postal_code and not student.city and not student.family_id:
             student.address_line1, student.postal_code, student.city = split_address(data["address"])
             fields += ["address_line1", "postal_code", "city"]
@@ -317,13 +324,50 @@ def import_one(studio, actor, data):
         User.objects.bulk_create([user])
         street, postal, city = split_address(data["address"])
         student = Student(user=user, studio=studio, is_active=False, enrollment_date=data["first_date"],
-                          last_lesson_date=data["last_date"], instrument=data["instrument"],
+                          last_lesson_date=data["last_date"], contract_end_date=data["last_date"], instrument=data["instrument"],
                           address_line1=street, postal_code=postal, city=city)
         Student.objects.bulk_create([student])
     AlumniImport.objects.create(studio=studio, student=student, source=source, title=title,
                                slots=slots, first_date=data["first_date"], last_date=data["last_date"],
                                lesson_count=data["lesson_count"])
     return student, False
+
+
+@transaction.atomic
+def repair_imported_dates(studio):
+    """Fill missing historical dates from reviewed batches without touching drafts."""
+    Studio.objects.select_for_update().get(pk=studio.pk)
+    ranges = (AlumniImport.objects.filter(studio=studio, student__studio=studio)
+              .values("student_id").annotate(first=Min("first_date"), last=Max("last_date"))
+              .order_by("student_id"))
+    counts = {"updated": 0, "unchanged": 0, "protected": 0}
+    for item in ranges:
+        student = Student.objects.select_for_update().filter(pk=item["student_id"], studio=studio).first()
+        if student is None or student.is_active or TeachingContract.objects.filter(student=student).exists():
+            counts["protected"] += 1
+            continue
+        # An already filled contract end marks a completed date record.
+        # Do not undo subsequent manual date corrections on another repair run.
+        if student.contract_end_date is not None:
+            counts["unchanged"] += 1
+            continue
+        fields = []
+        first, last = item["first"], item["last"]
+        if student.enrollment_date > first:
+            student.enrollment_date = first
+            fields.append("enrollment_date")
+        if student.last_lesson_date is None or student.last_lesson_date < last:
+            student.last_lesson_date = last
+            fields.append("last_lesson_date")
+        if student.contract_end_date is None:
+            student.contract_end_date = last
+            fields.append("contract_end_date")
+        if fields:
+            student.save(update_fields=fields+["updated_at"])
+            counts["updated"] += 1
+        else:
+            counts["unchanged"] += 1
+    return counts
 
 
 class AlumniImportView(_AdminICloudView):
@@ -350,6 +394,8 @@ class AlumniImportView(_AdminICloudView):
             if draft is None:
                 return Response({"detail": "Ein neuerer Arbeitsstand ist bereits gespeichert. Bitte Seite neu öffnen, um ihn zu laden."}, status=409)
             return Response({"revision": draft.revision, "updated_at": draft.updated_at.isoformat()})
+        if request.data.get("action") == "repair_dates":
+            return Response(repair_imported_dates(studio))
         if request.data.get("action") == "import":
             serializer = ImportSerializer(data=request.data)
             serializer.is_valid(raise_exception=True)

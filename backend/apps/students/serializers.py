@@ -70,6 +70,7 @@ class StudentDetailSerializer(serializers.ModelSerializer):
     login_enabled = serializers.SerializerMethodField()
     login_email = serializers.SerializerMethodField()
     contract_start_date = serializers.SerializerMethodField()
+    has_teaching_contract = serializers.SerializerMethodField()
     shared_lessons_total = serializers.SerializerMethodField()
     alumni_history = serializers.SerializerMethodField()
     next_lesson = serializers.SerializerMethodField()
@@ -93,6 +94,9 @@ class StudentDetailSerializer(serializers.ModelSerializer):
     def get_contract_start_date(self, obj):
         value = self._history(obj)["contract_start_date"]
         return value.isoformat() if value else None
+
+    def get_has_teaching_contract(self, obj):
+        return self._history(obj)["has_teaching_contract"]
 
     def get_shared_lessons_total(self, obj):
         return self._history(obj)["shared_lessons_total"]
@@ -325,6 +329,11 @@ class StudentCreateUpdateSerializer(serializers.ModelSerializer):
 
     @transaction.atomic
     def update(self, instance, validated_data):
+        # Serialize profile edits with contract changes and background expiry.
+        from apps.students.contract_dates import expired
+        instance = Student.objects.select_for_update().get(pk=instance.pk)
+        if expired(instance.contract_end_date):
+            validated_data["is_active"] = False
         # Handle user updates if provided
         user = instance.user
         if "first_name" in validated_data:

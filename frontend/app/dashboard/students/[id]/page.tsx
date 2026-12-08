@@ -327,7 +327,7 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                                 <div><p className="text-muted-foreground">{alumniT('last')}</p><strong>{new Date(student.alumni_history.last_date+'T00:00:00').toLocaleDateString(locale)}</strong></div>
                                 <div><p className="text-muted-foreground">{alumniT('count')}</p><strong>{student.alumni_history.lesson_count}</strong></div>
                             </div>
-                            {student.contract_start_date && <p className="text-xs text-muted-foreground">{alumniT('separateHistory')}</p>}
+                            {student.has_teaching_contract && <p className="text-xs text-muted-foreground">{alumniT('separateHistory')}</p>}
                         </section>}
                         {/* Student address / home-lesson destination */}
                         <section className="workspace-panel p-design-6 space-y-design-4">
@@ -423,7 +423,7 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                                 <div className="space-y-2">
                                     <div className="flex items-center gap-3">
                                         <span className="text-muted-foreground text-design-10 font-black uppercase tracking-widest">{tr('lessonTotal')}</span>
-                                        {currentUser?.role === 'admin' && student.contract_start_date && !editingTotal && (
+                                        {currentUser?.role === 'admin' && student.has_teaching_contract && !editingTotal && (
                                             <button type="button" onClick={() => { setTotalDraft(String(student.shared_lessons_total ?? 0)); setEditingTotal(true) }}
                                                 aria-label={tr('editLessonTotal')} title={tr('editLessonTotal')} className="text-muted-foreground hover:text-foreground">
                                                 <Edit className="w-4 h-4" />

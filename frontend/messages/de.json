@@ -3093,6 +3093,13 @@
     "ongoingLessons": "Laufender Unterricht"
   },
   "TeachingContract": {
+    "contractEnd": "Vertragsende",
+    "contractEndHint": "Leer = unbefristet. Nach Ablauf wird der Schüler automatisch inaktiv.",
+    "endBeforeStart": "Vertragsende darf nicht vor dem Vertragsbeginn liegen.",
+    "historicalDatesHint": "Historische Unterrichtsdaten ohne hinterlegte Beitragsvereinbarung.",
+    "saveDates": "Vertragsdaten speichern",
+    "addFullContract": "Vollständigen Vertrag anlegen",
+    "datesOnly": "Nur Unterrichtsdaten bearbeiten",
     "heading": "Vertrag",
     "studentHint": "Deine vertraglich vereinbarten Unterrichtsbedingungen.",
     "adminHint": "Vertragsdaten können ausschließlich von Administratoren bearbeitet werden.",
@@ -3911,6 +3918,9 @@
     }
   },
   "AlumniImport": {
+    "repairDates": "Importierte Schüler aktualisieren",
+    "repairResult": "{updated} aktualisiert, {unchanged} bereits vollständig, {protected} aktive Schüler oder bestehende Verträge unverändert.",
+    "repairError": "Importierte Schüler konnten nicht aktualisiert werden.",
     "hide": "Eintrag ausblenden",
     "restore": "Eintrag wieder einblenden",
     "showHidden": "Ausgeblendete anzeigen ({count})",
