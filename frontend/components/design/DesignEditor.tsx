@@ -10,6 +10,8 @@ import { colorSchemes, resolveColorScheme } from '@/lib/colors'
 import { createPersonalDesign, maxDesigns, readDesignPreferences, type DesignPreferences, type PersonalDesign } from '@/lib/designPreferences'
 import { contrastingText, designContrastIssues, designSizes, standardLayout, standardPalette, type DesignColor, type DesignLayout, type DesignMode } from '@/lib/designTemplates'
 import api from '@/services/api'
+import {useResolutionProfile} from '@/hooks/useResolutionProfile'
+import {resolveProfileLayout,withProfileLayout} from '@/lib/resolutionProfile.mjs'
 import ColorWheel from './ColorWheel'
 import DesignPreview from './DesignPreview'
 
@@ -79,24 +81,51 @@ export default function DesignEditor() {
     const locale = useLocale()
     const { currentUser, persist, saving, message } = useDesignAccount()
     const [draft, setDraft] = useState<PersonalDesign | null>(null)
+    const [draftTarget,setDraftTarget]=useState<{profile:string;revision:number;fallback:DesignLayout;copyFrom?:string}|null>(null)
+    const profile=useResolutionProfile()
     const [selectedColor, setSelectedColor] = useState<DesignColor>('page')
     const [templateBase, setTemplateBase] = useState<DesignMode>('light')
     const preferences = readDesignPreferences(currentUser?.preferences?.studiosync_design)
     const appearance = currentUser?.preferences?.appearance
     const theme = appearance?.theme === 'dark' || appearance?.theme === 'auto' ? appearance.theme : 'light'
+    const standardKey='standard-'+theme
+    const standardFallback:DesignLayout={...standardLayout,
+        fontSize:appearance?.font_size === 'small'||appearance?.font_size === 'large'?appearance.font_size:'medium',
+        spacing:appearance?.compact_mode===true?'compact':'normal'}
+    const standardProfile=resolveProfileLayout(preferences.layout_profiles,standardKey,profile,standardFallback)
     const [legacyOptions, setLegacyOptions] = useState({
         color_scheme: appearance?.color_scheme && appearance.color_scheme !== 'default'
             ? resolveColorScheme(appearance.color_scheme) : 'default',
-        font_size: appearance?.font_size === 'small' || appearance?.font_size === 'large'
-            ? appearance.font_size as typeof fontSizes[number] : 'medium' as const,
-        compact_mode: appearance?.compact_mode === true,
+        font_size: standardProfile.fontSize,
+        compact_mode: standardProfile.spacing === 'compact',
     })
+    useEffect(()=>{
+        setLegacyOptions({
+            color_scheme:appearance?.color_scheme&&appearance.color_scheme!=='default'?resolveColorScheme(appearance.color_scheme):'default',
+            font_size:standardProfile.fontSize,
+            compact_mode:standardProfile.spacing==='compact',
+        })
+    },[profile,theme,standardProfile.fontSize,standardProfile.spacing,appearance?.color_scheme,preferences.revision])
+    const profileLabel=(key:string)=>t('resolutionProfile',{device:t(key.startsWith('ipad-')?'profileTablet':'profileDesktop'),resolution:key.split('-')[1].replace('x',' × ')})
+    async function saveStandard(){
+        if(!profile)return
+        const layout:DesignLayout={...standardProfile,fontSize:legacyOptions.font_size,
+            spacing:legacyOptions.compact_mode?'compact':'normal'}
+        await persist({
+            appearance:{...appearance,color_scheme:legacyOptions.color_scheme,theme},
+            studiosync_design:{...preferences,layout_profiles:withProfileLayout(preferences.layout_profiles,standardKey,profile,layout)},
+        })
+    }
 
     const issues = draft ? designContrastIssues(draft.colors, draft.base) : []
     const formatRatio = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 })
 
-    function openDesign(design: PersonalDesign) {
-        setDraft(design)
+    function openDesign(design: PersonalDesign, copyFrom?:string) {
+        if(!profile)return
+        const original=copyFrom?preferences.templates.find(template=>template.id===copyFrom):design
+        const fallback=original?.layout??design.layout
+        setDraftTarget({profile,revision:preferences.revision,fallback,copyFrom})
+        setDraft({...design,layout:resolveProfileLayout(preferences.layout_profiles,copyFrom??design.id,profile,fallback)})
         setSelectedColor('page')
     }
 
@@ -117,13 +146,21 @@ export default function DesignEditor() {
 
     async function saveDraft(event: FormEvent<HTMLFormElement>) {
         event.preventDefault()
-        if (!draft || !draft.name.trim()) return
-        const existing = preferences.templates.some(template => template.id === draft.id)
+        if (!draft || !draftTarget || !draft.name.trim() || draftTarget.revision!==preferences.revision) return
+        const existing = preferences.templates.find(template => template.id === draft.id)
         if (!existing && preferences.templates.length >= maxDesigns) return
-        const saved = { ...draft, name: draft.name.trim() }
+        // Never replace the shared fallback layout with this screen's layout.
+        const saved = { ...draft, name: draft.name.trim(),layout:existing?.layout??draftTarget.fallback }
         const templates = existing ? preferences.templates.map(template => template.id === draft.id ? saved : template)
             : [...preferences.templates, saved]
-        if (await saveDesigns({ ...preferences, templates })) setDraft(null)
+        const inherited={...preferences.layout_profiles}
+        if(draftTarget.copyFrom){
+            for(const [key,layout] of Object.entries(preferences.layout_profiles)){
+                if(key.startsWith(draftTarget.copyFrom+':'))inherited[draft.id+key.slice(draftTarget.copyFrom.length)]={...layout}
+            }
+        }
+        const layout_profiles=withProfileLayout(inherited,draft.id,draftTarget.profile,draft.layout)
+        if (await saveDesigns({ ...preferences, revision:draftTarget.revision,templates,layout_profiles })) setDraft(null)
     }
 
     function deleteDesign(design: PersonalDesign) {
@@ -132,12 +169,14 @@ export default function DesignEditor() {
             ...preferences,
             active_id: preferences.active_id === design.id ? null : preferences.active_id,
             templates: preferences.templates.filter(item => item.id !== design.id),
+            layout_profiles:Object.fromEntries(Object.entries(preferences.layout_profiles).filter(([key])=>!key.startsWith(design.id+':'))),
         }).then(saved => { if (saved && draft?.id === design.id) setDraft(null) })
     }
 
     return (
         <div className="workspace-stack min-w-0">
             <PageHeading title={t('title')} />
+            {profile&&<p className="text-sm font-medium text-muted-foreground">{profileLabel(profile)} · {t('profileHint')}</p>}
             <WorkspacePanel className="workspace-inset workspace-stack">
                 <FilterGroup className="w-fit flex-wrap">
                     {themes.map(option => <button key={option} type="button" className="workspace-filter"
@@ -171,8 +210,7 @@ export default function DesignEditor() {
                                 onChange={event => setLegacyOptions(options => ({ ...options, compact_mode: event.target.checked }))} />
                             {legacy('compactMode')}
                         </label>
-                        <Button type="button" size="sm" disabled={saving} onClick={() =>
-                            void persist({ appearance: { ...appearance, ...legacyOptions, theme } })}>{legacy('saveChanges')}</Button>
+                        <Button type="button" size="sm" disabled={saving||!profile} onClick={()=>void saveStandard()}>{legacy('saveChanges')}</Button>
                     </div>
                 </details>
             </WorkspacePanel>
@@ -186,7 +224,7 @@ export default function DesignEditor() {
                             <option value="light">{t('mode.light')}</option>
                             <option value="dark">{t('mode.dark')}</option>
                         </WorkspaceSelect>
-                        <Button type="button" size="sm" disabled={saving || preferences.templates.length >= maxDesigns}
+                        <Button type="button" size="sm" disabled={saving || !profile || preferences.templates.length >= maxDesigns}
                             onClick={() => openDesign(createPersonalDesign(templateBase, t('newName')))}>
                             <Plus className="mr-1 size-4" aria-hidden="true" />{t('create')}
                         </Button>
@@ -201,11 +239,11 @@ export default function DesignEditor() {
                                 onClick={() => void saveDesigns({ ...preferences, active_id: design.id })}>
                                 {t(preferences.active_id === design.id ? 'active' : 'activate')}
                             </Button>
-                            <Button type="button" size="sm" variant="ghost" disabled={saving}
+                            <Button type="button" size="sm" variant="ghost" disabled={saving||!profile}
                                 onClick={() => openDesign(design)}><Pencil className="mr-1 size-4" aria-hidden="true" />{t('edit')}</Button>
-                            <Button type="button" size="sm" variant="ghost" disabled={saving || preferences.templates.length >= maxDesigns}
+                            <Button type="button" size="sm" variant="ghost" disabled={saving || !profile || preferences.templates.length >= maxDesigns}
                                 onClick={() => openDesign({ ...createPersonalDesign(design.base, t('copyName', { name: design.name }).slice(0, 64)),
-                                    colors: { ...design.colors }, layout: { ...design.layout } })}>
+                                    colors: { ...design.colors }, layout: { ...design.layout } },design.id)}>
                                 <Copy className="mr-1 size-4" aria-hidden="true" />{t('duplicate')}
                             </Button>
                             <Button type="button" size="icon" variant="ghost" className="text-error" disabled={saving}
@@ -246,6 +284,7 @@ export default function DesignEditor() {
                                     onClick={() => setDraft({ ...draft, colors: { ...draft.colors, primary: scheme.primary.toLowerCase(),
                                         primaryText: contrastingText(scheme.primary) } })} />)}
                             </div>}
+                            {draftTarget&&<p className="text-sm font-medium text-muted-foreground">{profileLabel(draftTarget.profile)}</p>}
                             <div className="grid gap-2 sm:grid-cols-2">
                                 {layouts.map(([key, options]) => <label key={key} className="grid gap-1 text-sm">
                                     {t(`layout.${key}`)}
@@ -255,6 +294,7 @@ export default function DesignEditor() {
                                     </WorkspaceSelect>
                                 </label>)}
                             </div>
+                            {draftTarget?.revision!==preferences.revision&&<p role="alert" className="text-sm text-error">{t('reopenStale')}</p>}
                             {issues.length > 0 && <details className="rounded-design-control border border-warning/40 bg-warning-soft p-2 text-sm">
                                 <summary className="cursor-pointer font-semibold text-warning">{t('contrastWarnings', { count: issues.length })}</summary>
                                 <ul className="mt-1 space-y-1">
@@ -269,7 +309,7 @@ export default function DesignEditor() {
                                 </ul>
                             </details>}
                             <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
-                                <Button type="submit" disabled={saving || !draft.name.trim()}>{legacy('saveChanges')}</Button>
+                                <Button type="submit" disabled={saving || !draft.name.trim() || draftTarget?.revision!==preferences.revision}>{legacy('saveChanges')}</Button>
                                 <Button type="button" variant="outline" disabled={saving} onClick={() => setDraft(null)}>{common('cancel')}</Button>
                                 <Button type="button" variant="ghost" disabled={saving}
                                     onClick={() => setDraft({ ...draft, colors: standardPalette(draft.base), layout: { ...standardLayout } })}>

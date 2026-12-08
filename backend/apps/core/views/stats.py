@@ -13,6 +13,7 @@ from rest_framework.views import APIView
 from apps.billing.models import Invoice
 from apps.billing.payment_status import payment_totals
 from apps.core.models import Student, StudentProspect, Teacher
+from apps.students.dashboard_history import studio_lifetime_totals
 from apps.core.tenancy import studio_for_request
 from apps.lessons.models import Lesson
 
@@ -125,6 +126,7 @@ class DashboardStatsView(APIView):
                 rate_val = int(completed_c / total_past * 100) if total_past > 0 else 100
                 avg_attendance = f"{rate_val}%"
 
+            lifetime = studio_lifetime_totals(studio, today) if studio else {"students": 0, "lessons": 0}
             prospects = StudentProspect.objects.filter(studio=studio, studio__owner=user) if studio else StudentProspect.objects.none()
             new_enquiries = prospects.filter(status="inquiry").count()
             trial_students = prospects.filter(status="trial").count()
@@ -135,6 +137,8 @@ class DashboardStatsView(APIView):
                     "trend": f"{'+' if student_growth >= 0 else ''}{student_growth} new this month",
                     "positive": student_growth > 0,
                 },
+                "lifetime_students": {"value": lifetime["students"]},
+                "lifetime_lessons": {"value": lifetime["lessons"]},
                 "weekly_lessons": {
                     "value": lessons_this_week,
                     "trend": "Scheduled",

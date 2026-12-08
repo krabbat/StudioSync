@@ -70,3 +70,41 @@ def test_design_remains_private_and_merges_with_older_preferences(student_authen
     assert change_language.status_code == 200
     assert change_language.data["preferences"]["studiosync_design"] == saved
     assert User.objects.get(pk=admin_user.pk).preferences.get("studiosync_design") is None
+
+
+def test_resolution_profiles_preserve_legacy_fallback_and_other_screens():
+    design = payload()
+    original = design["templates"][0]["layout"].copy()
+    template = design["active_id"]
+    ipad = template + ":ipad-1194x834"
+    desktop = template + ":desktop-1920x1080"
+    standard = "standard-dark:desktop-1920x1080"
+    design["layout_profiles"] = {ipad: {**original, "fontSize": "small"}}
+    stored = validate_design_preferences(design, None)
+    next_data = {**stored, "layout_profiles": {**stored["layout_profiles"],
+                desktop: {**original, "fontSize": "large", "spacing": "spacious"},
+                standard: {**original, "radius": "low"}}}
+    updated = validate_design_preferences(next_data, stored)
+    assert updated["templates"][0]["layout"] == original
+    assert updated["layout_profiles"][ipad] == stored["layout_profiles"][ipad]
+    assert updated["layout_profiles"][desktop]["fontSize"] == "large"
+    assert updated["layout_profiles"][standard]["radius"] == "low"
+    with pytest.raises(ValueError, match="stale_design"):
+        validate_design_preferences(next_data, updated)
+    old_client = {key: value for key, value in updated.items() if key != "layout_profiles"}
+    assert validate_design_preferences(old_client, updated)["layout_profiles"] == updated["layout_profiles"]
+
+
+@pytest.mark.django_db
+def test_profile_preferences_and_active_filter_are_independent(authenticated_client, admin_user):
+    design = payload()
+    key = design["active_id"] + ":desktop-1920x1080"
+    design["layout_profiles"] = {key: design["templates"][0]["layout"].copy()}
+    saved = authenticated_client.patch(ME, {"preferences": {"studiosync_design": design}}, format="json")
+    assert saved.status_code == 200, saved.data
+    result = authenticated_client.patch(ME, {"preferences": {"students_active_only": False}}, format="json")
+    assert result.status_code == 200, result.data
+    assert result.data["preferences"]["studiosync_design"] == saved.data["preferences"]["studiosync_design"]
+    assert authenticated_client.get(ME).data["preferences"]["students_active_only"] is False
+    admin_user.refresh_from_db()
+    assert admin_user.preferences["students_active_only"] is False

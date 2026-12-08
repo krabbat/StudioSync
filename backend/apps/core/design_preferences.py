@@ -21,7 +21,8 @@ DESIGN_ID = re.compile(r"[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}")
 
 
 def validate_design_preferences(data, stored):
-    if not isinstance(data, dict) or set(data) != {"revision", "active_id", "templates"}:
+    required = {"revision", "active_id", "templates"}
+    if not isinstance(data, dict) or not required <= set(data) or set(data) - required - {"layout_profiles"}:
         raise ValueError("invalid_design")
     revision = data["revision"]
     if type(revision) is not int or not 0 <= revision < 2**53 - 1:
@@ -63,4 +64,24 @@ def validate_design_preferences(data, stored):
     active = data["active_id"]
     if active is not None and (not isinstance(active, str) or active not in ids):
         raise ValueError("invalid_design")
-    return {"revision": revision + 1, "active_id": active, "templates": validated}
+    # Keep profiles when an older client submits the legacy document shape.
+    profiles = data.get("layout_profiles", stored.get("layout_profiles", {}) if isinstance(stored, dict) else {})
+    if not isinstance(profiles, dict) or len(profiles) > 256:
+        raise ValueError("invalid_design")
+    valid_profiles = {}
+    for key, layout in profiles.items():
+        if not isinstance(key, str):
+            raise ValueError("invalid_design")
+        parts = key.split(":")
+        if len(parts) != 2 or not re.fullmatch(r"(ipad|desktop)-[1-9][0-9]{0,4}x[1-9][0-9]{0,4}", parts[1]):
+            raise ValueError("invalid_design")
+        if parts[0] not in ids and parts[0] not in ("standard-light", "standard-dark", "standard-auto"):
+            if "layout_profiles" not in data:
+                continue  # Old client deleted a template.
+            raise ValueError("invalid_design")
+        if not isinstance(layout, dict) or set(layout) != set(LAYOUT_VALUES):
+            raise ValueError("invalid_design")
+        if any(layout[name] not in choices for name, choices in LAYOUT_VALUES.items()):
+            raise ValueError("invalid_design")
+        valid_profiles[key] = layout
+    return {"revision": revision + 1, "active_id": active, "templates": validated, "layout_profiles": valid_profiles}

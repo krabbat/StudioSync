@@ -51,6 +51,8 @@ import { useStudioFormatting } from "@/lib/useStudioFormatting";
 // --- Types ---
 type WidgetId =
   | "total_students"
+  | "lifetime_students"
+  | "lifetime_lessons"
   | "weekly_lessons"
   | "monthly_revenue"
   | "active_teachers"
@@ -87,6 +89,8 @@ const DEFAULT_WIDGETS: Record<string, WidgetConfig[]> = {
     { id: "avg_attendance", visible: false },
     { id: "new_enquiries", visible: false },
     { id: "trial_students", visible: false },
+    { id: "lifetime_students", visible: false },
+    { id: "lifetime_lessons", visible: false },
   ],
   teacher: [
     { id: "my_students", visible: true },
@@ -320,6 +324,16 @@ function StudioDashboardPage() {
         onClick={() => !isEditing && router.push("/dashboard/students")}
         className={isEditing ? "pointer-events-none" : ""}
       />
+    ),
+    lifetime_students: (
+      <MetricCard title={t("lifetimeStudents")} value={overview.lifetime_students?.value ?? "–"}
+        subtitle={t("activeAndFormer")} color="blue" icon={<Users className="w-6 h-6" />}
+        className={isEditing ? "pointer-events-none" : ""} />
+    ),
+    lifetime_lessons: (
+      <MetricCard title={t("lifetimeLessons")} value={overview.lifetime_lessons?.value ?? "–"}
+        subtitle={t("recordedTeachingHistory")} color="blue" icon={<Music className="w-6 h-6" />}
+        className={isEditing ? "pointer-events-none" : ""} />
     ),
     weekly_lessons: (
       <MetricCard

@@ -579,6 +579,7 @@
     "empty": "Keine Anfragen oder Probeschüler."
   },
   "Students": {
+    "activeFilterSaveFailed": "Aktivfilter konnte nicht gespeichert werden.",
     "activeOnly": "Aktiv",
     "saved": "Änderungen gespeichert",
     "saveFailed": "Schülerprofil konnte nicht aktualisiert werden",
@@ -674,6 +675,10 @@
     "logout": "Abmelden"
   },
   "Dashboard": {
+    "lifetimeStudents": "Gesamt-Schülerzahl",
+    "lifetimeLessons": "Erteilte Stunden",
+    "activeAndFormer": "Aktive und ehemalige",
+    "recordedTeachingHistory": "Erfasste Unterrichtseinheiten",
     "trialStudents": "Probeschüler",
     "trialStudentsHint": "Noch ohne reguläre Anmeldung",
     "pendingAndOverdue": "Ausstehend und überfällig",
@@ -3289,6 +3294,11 @@
     "lastSuccess": "Letzter erfolgreicher Abruf: {date}"
   },
   "DesignEditor": {
+    "resolutionProfile": "{device} · {resolution}",
+    "profileTablet": "iPad",
+    "profileDesktop": "PC",
+    "profileHint": "Layoutwerte werden nur für diese Auflösung gespeichert. Farben gelten für das gesamte Template.",
+    "reopenStale": "Der gespeicherte Stand hat sich geändert. Bitte den Entwurf schließen und erneut öffnen.",
     "title": "Darstellung",
     "ownDesigns": "Eigene Designs",
     "mode": {

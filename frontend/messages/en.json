@@ -579,6 +579,7 @@
     "empty": "No inquiries or trial students."
   },
   "Students": {
+    "activeFilterSaveFailed": "Could not save the active student filter.",
     "activeOnly": "Active",
     "saved": "Changes saved",
     "saveFailed": "Failed to update member",
@@ -674,6 +675,10 @@
     "logout": "Log Out"
   },
   "Dashboard": {
+    "lifetimeStudents": "Total student count",
+    "lifetimeLessons": "Lessons taught",
+    "activeAndFormer": "Active and former",
+    "recordedTeachingHistory": "Recorded teaching units",
     "trialStudents": "Trial students",
     "trialStudentsHint": "Not yet enrolled",
     "pendingAndOverdue": "Pending and overdue",
@@ -3289,6 +3294,11 @@
     "lastSuccess": "Last successful retrieval: {date}"
   },
   "DesignEditor": {
+    "resolutionProfile": "{device} · {resolution}",
+    "profileTablet": "iPad",
+    "profileDesktop": "PC",
+    "profileHint": "Layout settings apply only to this resolution. Colors apply to the entire template.",
+    "reopenStale": "The saved design has changed. Close and reopen the editor before saving.",
     "title": "Appearance",
     "ownDesigns": "Custom designs",
     "mode": {

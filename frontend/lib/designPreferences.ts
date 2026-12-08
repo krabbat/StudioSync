@@ -12,6 +12,7 @@ export type DesignPreferences = {
     revision: number
     active_id: string | null
     templates: PersonalDesign[]
+    layout_profiles: Record<string, DesignLayout>
 }
 
 export const maxDesigns = 24
@@ -53,8 +54,18 @@ export function readDesignPreferences(value: unknown): DesignPreferences {
     }
     const revision = typeof source.revision === 'number' && Number.isSafeInteger(source.revision) && source.revision >= 0
         ? source.revision : 0
+    const layout_profiles: Record<string,DesignLayout> = {}
+    for (const [key, value] of Object.entries(record(source.layout_profiles)).slice(0,256)) {
+        const [template, profile, extra] = key.split(':')
+        if (extra !== undefined || !/^(?:ipad|desktop)-[1-9][0-9]{0,4}x[1-9][0-9]{0,4}$/.test(profile ?? '') ||
+            !(ids.has(template) || ['standard-light','standard-dark','standard-auto'].includes(template))) continue
+        const raw = record(value)
+        if (!Object.entries(designSizes).every(([name, options]) => (options as readonly unknown[]).includes(raw[name]))) continue
+        layout_profiles[key] = Object.fromEntries(Object.keys(designSizes).map(name=>[name,raw[name]])) as DesignLayout
+    }
     return {
         revision,
+        layout_profiles,
         active_id: typeof source.active_id === 'string' && ids.has(source.active_id) ? source.active_id : null,
         templates,
     }

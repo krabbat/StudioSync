@@ -88,7 +88,7 @@ export default function StudentsPage() {
     const groupT = useTranslations('TeachingGroups')
     const locale = useLocale()
     const router = useRouter()
-    const { currentUser } = useUser()
+    const { currentUser, setCurrentUser } = useUser()
     const [rosterTab, setRosterTab] = useState<'students' | 'families' | 'groups' | 'prospects'>('students')
     const { teachers } = useTeachers()
 
@@ -104,8 +104,18 @@ export default function StudentsPage() {
     const [searchQuery, setSearchQuery] = useState('')
     const [filterInstrument, setFilterInstrument] = useState('all')
     const [showAllStudents, setShowAllStudents] = useState(false)
-    const [activeOnly, setActiveOnly] = useState(true)
+    const [pendingActiveFilter,setPendingActiveFilter]=useState<boolean|null>(null)
+    const activeOnly=pendingActiveFilter??(currentUser?.preferences?.students_active_only!==false)
     const [page, setPage] = useState(1)
+    async function changeActiveFilter(value:boolean){
+        if(!currentUser||pendingActiveFilter!==null)return
+        setPendingActiveFilter(value);setPage(1)
+        try{
+            const {data}=await api.patch('/core/users/me/',{preferences:{students_active_only:value}})
+            if(data.id===currentUser.id)setCurrentUser(data)
+        }catch{toast.error(t('activeFilterSaveFailed'))}
+        finally{setPendingActiveFilter(null)}
+    }
 
     // Data Fetching
     const { students, meta, loading, refresh } = useStudents({
@@ -242,7 +252,7 @@ export default function StudentsPage() {
                         {allInstruments.map(inst => <option key={inst} value={inst}>{inst}</option>)}
                     </select>
 
-                    <label className="flex shrink-0 items-center gap-2 text-sm font-medium text-foreground"><input type="checkbox" className="size-4 accent-primary" checked={activeOnly} onChange={e => { setActiveOnly(e.target.checked); setPage(1) }} />{t('activeOnly')}</label>
+                    <label className="flex shrink-0 items-center gap-2 text-sm font-medium text-foreground"><input type="checkbox" className="size-4 accent-primary" checked={activeOnly} disabled={!currentUser||pendingActiveFilter!==null} onChange={e => void changeActiveFilter(e.target.checked)} />{t('activeOnly')}</label>
                     {currentUser?.role === 'teacher' && (
                         <div className="flex p-1 bg-muted rounded-design-group border border-border">
                             <Button
