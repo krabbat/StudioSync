@@ -222,7 +222,7 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
 
     return (
         <div className="min-h-screen p-6">
-            <div className="w-full min-w-0 max-w-4xl mx-auto space-y-8">
+            <div className="w-full min-w-0 max-w-6xl mx-auto space-y-8">
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
                     <div className="space-y-2">
@@ -247,7 +247,7 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                     </button>}
                 </div>
 
-                <StudentAccountTabs section={section} onChange={setSection}
+                <StudentAccountTabs singleRow section={section} onChange={setSection}
                     allowed={currentUser?.role === 'admin'
                         ? ['personal', 'contract', 'lessons', 'billing', 'communication']
                         : ['personal']} />

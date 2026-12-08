@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import {useEffect,useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import {useRouter} from 'next/navigation'
 import {useFormatter,useTranslations} from 'next-intl'
 import {ArrowRight,Plus,Music,ListMusic,Clock,Music2} from 'lucide-react'
@@ -17,6 +17,35 @@ import {button,control} from './board'
 type BoardRow={id:string;student:string;student_name:string;title:string;composer:string;status:ItemStatus;last_played:string|null}
 const statuses=['','planned','working','paused','done','abandoned'] as const
 const pageSize=50
+const boardColumns='grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)_minmax(0,1.2fr)_minmax(0,.8fr)_minmax(0,1fr)_auto]'
+
+// The title scrolls independently of the row and page. Native touch scrolling
+// stays enabled; a desktop mouse can drag the same viewport horizontally.
+function ScrollableTitle({title}:{title:string}){
+ const gesture=useRef<{id:number;x:number;y:number;left:number;dragged:boolean}|null>(null)
+ return <span title={title} className="block min-w-0 select-none whitespace-nowrap overflow-x-auto overflow-y-hidden overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden font-medium"
+  onPointerDown={event=>{
+   if(!event.isPrimary||event.button!==0)return
+   const el=event.currentTarget
+   gesture.current={id:event.pointerId,x:event.clientX,y:event.clientY,left:el.scrollLeft,dragged:false}
+   if(event.pointerType==='mouse'&&el.scrollWidth>el.clientWidth)el.setPointerCapture(event.pointerId)
+  }}
+  onPointerMove={event=>{
+   const g=gesture.current,el=event.currentTarget
+   if(!g||g.id!==event.pointerId||event.buttons===0)return
+   const dx=event.clientX-g.x,dy=event.clientY-g.y
+   if(Math.hypot(dx,dy)>6)g.dragged=true
+   if(event.pointerType==='mouse'&&g.dragged&&el.hasPointerCapture(event.pointerId)){
+    event.preventDefault();el.scrollLeft=g.left-dx
+   }
+  }}
+  onPointerCancel={()=>{if(gesture.current)gesture.current.dragged=true}}
+  onClickCapture={event=>{
+   if(event.detail!==0&&gesture.current?.dragged){event.preventDefault();event.stopPropagation()}
+   gesture.current=null
+  }}
+  onDragStart={event=>event.preventDefault()}>{title}</span>
+}
 
 export function profileHref(student:string,view='overview',piece?:string,add=false,legacy?:string){
  const params=new URLSearchParams()
@@ -49,7 +78,7 @@ export default function TeachingBoardOverview(){
  const metricValue=(value:number)=>loading||failed?'–':value
  const filtered=studentRows.filter(row=>!status||(status==='working'?isCurrentPiece(row.status):row.status===status))
  const visible=filtered.slice((page-1)*pageSize,page*pageSize)
- return <section className="flex max-h-full w-full max-w-[1600px] mx-auto flex-col gap-4 px-4 sm:px-6 lg:px-8 pb-8 pt-4">
+ return <section className="flex min-w-0 max-h-full w-full max-w-[1600px] mx-auto flex-col gap-4 px-4 sm:px-6 lg:px-8 pb-8 pt-4">
   <PageHeading className="shrink-0" title={t('overview')} description={t('overviewSubtitle')} actions={<PageAction disabled={students.length===0} onClick={()=>router.push(profileHref(selected,'repertoire',undefined,true))}><Plus size={16}/>{t('newEntry')}</PageAction>}/>
   <div className="grid shrink-0 auto-rows-fr items-stretch grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" style={{paddingBottom: 'calc(1rem * var(--design-utility-density, 1) + 10px)'}}>
    <MetricCard title={tc('currentPieces')} value={metricValue(counts.current)} icon={<Music size={24}/>} color="blue"/>
@@ -69,14 +98,14 @@ export default function TeachingBoardOverview(){
    </div>
   </div>
   {loading?<p role="status" className="text-sm text-secondary-foreground">{t('loading')}</p>:failed?<div className="space-y-2"><p role="alert" className="text-sm text-error">{t('loadFailed')}</p><button className={button} onClick={()=>setRetry(x=>x+1)}>{tc('retry')}</button></div>:visible.length===0?<p className="rounded-design-panel border border-border bg-card p-4 text-sm shadow-design">{t('noEntries')}</p>:
-   <div className={`overflow-auto rounded-design-panel border border-border bg-card shadow-design-raised ${visible.length>1?'min-h-28':'shrink-0'}`}><div className="min-w-[34rem]">
-    <div className="sticky top-0 z-10 grid grid-cols-[1fr_1.7fr_1.2fr_.8fr_1fr_auto] items-center gap-2 border-b border-border bg-muted px-3 py-3 text-xs font-bold text-muted-foreground" aria-hidden="true">
-     <span>{t('student')}</span><span>{t('entryTitle')}</span><span>{t('category')}</span><span>{t('status')}</span><span>{tc('repLast')}</span><span className="w-4"/>
+   <div className={`min-w-0 max-w-full overflow-auto rounded-design-panel border border-border bg-card shadow-design-raised ${visible.length>1?'min-h-28':'shrink-0'}`}><div className="min-w-[34rem]">
+    <div className={`sticky top-0 z-10 grid ${boardColumns} items-center gap-2 border-b border-border bg-muted px-3 py-3 text-xs font-bold text-muted-foreground whitespace-nowrap`} aria-hidden="true">
+     <span className="truncate">{t('student')}</span><span className="truncate">{t('entryTitle')}</span><span className="truncate">{t('category')}</span><span className="truncate">{t('status')}</span><span className="truncate">{tc('repLast')}</span><span className="w-4"/>
     </div>
-    <ul>{visible.map(row=><li key={row.student+':'+row.id}><Link href={profileHref(row.student,'repertoire',row.id)} className="grid min-h-11 grid-cols-[1fr_1.7fr_1.2fr_.8fr_1fr_auto] items-center gap-2 px-3 py-2 text-sm hover:bg-muted/70">
-     <span className="break-words">{row.student_name}</span><span className="min-w-0 break-words font-medium">{[row.composer,row.title].filter(Boolean).join(' – ')}</span>
-     <span className="break-words">{tc(isCurrentPiece(row.status)?'currentPieces':row.status==='done'?'repCompleted':'repOther')}</span><span>{tc(row.status)}</span>
-     {row.last_played?<time dateTime={row.last_played} className="text-xs text-secondary-foreground">{format.dateTime(new Date(row.last_played+'T12:00:00'),{dateStyle:'medium'})}</time>:<span className="text-xs text-muted-foreground">{tc('repUnknown')}</span>}
+    <ul>{visible.map(row=><li key={row.student+':'+row.id}><Link href={profileHref(row.student,'repertoire',row.id)} draggable={false} className={`grid min-h-11 ${boardColumns} items-center gap-2 px-3 py-2 text-sm whitespace-nowrap hover:bg-muted/70`}>
+     <span className="truncate" title={row.student_name}>{row.student_name}</span><ScrollableTitle title={[row.composer,row.title].filter(Boolean).join(' – ')}/>
+     <span className="truncate">{tc(isCurrentPiece(row.status)?'currentPieces':row.status==='done'?'repCompleted':'repOther')}</span><span className="truncate">{tc(row.status)}</span>
+     {row.last_played?<time dateTime={row.last_played} className="truncate text-xs text-secondary-foreground">{format.dateTime(new Date(row.last_played+'T12:00:00'),{dateStyle:'medium'})}</time>:<span className="truncate text-xs text-muted-foreground">{tc('repUnknown')}</span>}
      <ArrowRight size={16} className="text-muted-foreground" aria-hidden/>
     </Link></li>)}</ul>
    </div></div>}

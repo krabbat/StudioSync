@@ -54,3 +54,7 @@ Rechte Box mit natürlichen Inhalten und normalem Template-Abstand gap-3 zwische
 ## Notenlesen – Abschluss der geschlossenen Themenliste (08.12.2026)
 
 Bei verkürzter Themenliste den nach der letzten vollständig passenden Zeile verbleibenden Innenraum oberhalb der Liste anordnen (zusätzlicher dynamischer Abstand zur Überschrift), sodass unten nur der normale Box-Innenrand bleibt. Anzahl vollständiger Einträge ohne Einfluss des vorherigen Abstands berechnen. Identischer Abstand beim Öffnen, alle Auflösungen; bei vollständiger Liste kein Zusatzabstand. Rechte Box, gemeinsame Boxhöhe und Zeilenabstände unverändert.
+
+## Schülerprofil, Unterrichtsboard und Zeichenvorlage (08.12.2026)
+
+Schülerprofil bearbeiten: Menü und Formular in einem max-w-6xl-Container; fünf einzeilige, nicht schrumpfende Buttons bei verfügbarer Breite. Bei tatsächlichem Platzmangel ein Dropdown statt Umbruch. Nur diese Bearbeitungsansicht nutzt die neue einzeilige Variante; keine globale Änderung von Schrift oder Formularen. Unterrichtsboard-Hauptliste: feste proportionale Grid-Spalten mit minmax(0, ...), alle Zellen einzeilig, lange Titel innerhalb ihrer eigenen Zelle per Touch-Scroll oder Mausziehen verschiebbar, Ziehgesten dürfen keinen Detail-Link auslösen. Keine horizontalen Überläufe der Seite. Zeichentool: neue Zeichnungen beginnen mit Klaviersystem; bestehende Zeichnungen, Entwürfe mit Inhalt und deren Papiervorlagen bleiben erhalten.

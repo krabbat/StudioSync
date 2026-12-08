@@ -1,0 +1,38 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
+test('edit profile shares a wider container and uses a measured single-row menu',()=>{
+ const edit=read('app/dashboard/students/[id]/edit/page.tsx')
+ const tabs=read('components/StudentAccountTabs.tsx')
+ assert.match(edit,/max-w-6xl mx-auto space-y-8/)
+ assert.match(edit,/<StudentAccountTabs singleRow/)
+ assert.match(tabs,/singleRow = false/)
+ assert.match(tabs,/w-max max-w-none flex-nowrap/)
+ assert.match(tabs,/shrink-0 whitespace-nowrap px-4/)
+ assert.match(tabs,/row.current.getBoundingClientRect\(\).width > container.current.getBoundingClientRect\(\).width/)
+ assert.match(tabs,/\{useDropdown && <div/)
+ assert.match(tabs,/locationT\('communication'\)/)
+ for(const lang of ['de','en'])assert.ok(JSON.parse(read('messages/'+lang+'.json')).DashboardLocation.communication)
+})
+test('board cells stay on a single line and long titles scroll without accidental navigation',()=>{
+ const board=read('app/dashboard/goals/TeachingBoardOverview.tsx')
+ assert.match(board,/minmax\(0,1.7fr\)/)
+ assert.doesNotMatch(board,/break-words/)
+ assert.match(board,/ScrollableTitle title=/)
+ assert.match(board,/whitespace-nowrap overflow-x-auto overflow-y-hidden/)
+ assert.match(board,/el.scrollLeft=g.left-dx/)
+ assert.match(board,/if\(event.detail!==0&&gesture.current\?\.dragged\)\{event.preventDefault\(\);event.stopPropagation\(\)\}/)
+ assert.match(board,/draggable=\{false\}/)
+ assert.match(board,/min-w-0 max-w-full overflow-auto/)
+})
+test('new drawings default to piano paper and existing drawings are not rewritten',()=>{
+ const pad=read('app/dashboard/teaching-concept/DrawingPad.tsx')
+ assert.match(pad,/const empty=\(paper:Drawing\['paper'\]='piano'\)/)
+ assert.doesNotMatch(pad,/empty\(drawing.paper\)|empty\(initial.current\?\.paper\)/)
+ assert.equal((pad.match(/adopt\(fresh\(empty\(\)\)\)/g)||[]).length,2)
+ assert.match(pad,/adopt\(\{id:note.id,version:note.version,topic:note.topic,drawing:note.drawing/)
+ assert.match(pad,/drawing:data.drawing,saved:data.drawing/)
+ assert.match(pad,/fresh\(legacy.drawing,true\)/)
+ assert.match(pad,/fresh\(initial.current\?\.strokes.length\?initial.current:empty\(\)/)
+})
