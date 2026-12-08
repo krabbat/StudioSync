@@ -38,3 +38,7 @@ Nur Notenlesen erhält zunächst den neuen Arbeitsbereich. Links und rechts bild
 ## Ergänzung 08.12.2026
 
 Dashboard-Widgetauswahl und Reihenfolge separat je Auflösungsgruppe (unter 640 px eine Spalte, ab 640 px zwei, ab 1280 px drei); bisheriges Dashboard-Layout bleibt Ausgangspunkt für noch nicht gespeicherte Gruppen. Sichtbare Karten werden weiterhin vom Nutzer gewählt. Alle Kategorien des Unterrichtsboard-Schülerprofils verwenden den gemeinsamen standardmäßig geschlossenen Bereich Weitere Schülerdaten. Notenlesen: beide oberen Überschriften gleich groß und oben bündig; links beginnen die Themen unmittelbar darunter, vollständige Liste weiterhin als Overlay ohne Layout-Reflow. Hinweistext verwendet dieselbe Aktion „Planen“ wie der Button.
+
+## Notenlesen – Interaktion und Listen (08.12.2026)
+
+Durchgeführte Übungen auf sechs gemessene Zeilen begrenzen, andere Historien weiterhin acht. Eine einzige Themenliste mit identischen Zeilen in beiden Zuständen; geschlossene Sichtbarkeit anhand realer verfügbarer Höhe, Overlay ohne Reflow. Bewertungsaktionen rechts ohne dauerhaft ausgewählten Status; nur expliziter Klick erstellt Eintrag, Rückmeldung nach Speichern im reservierten Hinweisbereich. Schreibmodus in der eingebetteten Notenlesen-Ansicht standardmäßig inaktiv (normales Seitenscrollen), Doppeltipp oder sichtbarer Header-Umschalter aktiviert, Umschalter deaktiviert. Vollbild immer aktiv, Rückkehr zum eingebetteten Modus inaktiv. Andere Fachseiten unverändert.

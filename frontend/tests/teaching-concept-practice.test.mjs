@@ -22,7 +22,9 @@ test('repeat ratings append an actual history event and plans use persistent sta
  assert.match(main,/!recordRepeat&&stage\(id\)===value/)
  assert.match(main,/onPlan=\{\(\)=>addPlan\(topicLabel\(t,chosen\),\[chosen.id\]\)\}/)
  assert.match(main,/plan:\[\.\.\.s.plan,\{id,title,topics:ids/)
- assert.match(practice,/planIds.includes\(planId\)&&saveStatus==='saved'/)
+ assert.match(practice,/action&&saveStatus==='saved'/)
+ assert.match(practice,/planIds.includes\(action.id\)/)
+ assert.match(practice,/history.some\(entry=>entry.id===action.id&&entry.kind==='status'\)/)
  assert.match(practice,/HistoryList count=\{rows.length\}/)
  assert.match(practice,/sort\(compareHistory\)/)
  assert.match(practice,/recordedTime\(entry\)/)
@@ -47,13 +49,26 @@ test('navigation measures the actual single row and calendar grid is not a list'
 test('shared student details and matching topic headings',()=>{
  assert.match(main,/<details key=\{view\}><summary[^>]*>\{t\('overviewLinks'\)\}/)
  assert.doesNotMatch(main,/view==='overview'\?<details/)
- assert.match(practice,/<h2 className="text-base font-bold break-words"><button/)
+ assert.match(practice,/<h2 className="text-base font-bold break-words shrink-0"><button/)
  assert.match(practice,/<h2 className="text-base font-bold break-words">\{labelFor\(chosen\)\}/)
- assert.match(practice,/topics.slice\(0,2\).map/)
- assert.match(practice,/topics.map\(topic=>/)
- assert.match(practice,/open\?'invisible space-y-1'/)
+ assert.doesNotMatch(practice,/topics\.slice/)
+ assert.match(practice,/topics.map\(\(topic,index\)=>/)
+ assert.match(practice,/row.getBoundingClientRect\(\).bottom-top<=area.clientHeight/)
+ assert.match(practice,/ResizeObserver/)
  const de=JSON.parse(read('messages/de.json')).TeachingConcept
  const en=JSON.parse(read('messages/en.json')).TeachingConcept
  assert.equal(de.practiceHint,'Thema auswählen, Lernstand erfassen oder für den Unterricht planen.')
  assert.match(en.practiceHint,/plan it for the lesson/)
+})
+
+test('reading ratings are momentary actions with server-confirmed feedback',()=>{
+ assert.doesNotMatch(practice,/aria-pressed=\{stage\(chosen.id\)===value\}/)
+ assert.match(practice,/onClick=\{\(\)=>perform\('rating',value\)\}/)
+ assert.match(practice,/actionLock.current\|\|actionDisabled/)
+ assert.match(practice,/setTimeout\(\(\)=>setAction\(null\),3500\)/)
+ assert.match(practice,/maxVisible=\{6\}/)
+ assert.match(main,/function status\(id:string,value:Status,recordRepeat=false\).*return entry.id/)
+ assert.match(main,/<DrawingPad requireActivation key=/)
+ assert.equal((main.match(/<DrawingPad requireActivation/g)||[]).length,1)
+ for(const lang of ['de','en']){const t=JSON.parse(read('messages/'+lang+'.json')).TeachingConcept;for(const k of ['practiceRatingSaved','practiceWritingActivate','practiceWritingActive'])assert.ok(t[k])}
 })

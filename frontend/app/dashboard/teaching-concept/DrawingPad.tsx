@@ -18,7 +18,7 @@ type Note=MaterialFile&{version:string}
 type Draft={id:string;version:string;drawing:Drawing;saved:Drawing|null;actions:number;legacy?:boolean;note?:Note;task?:Promise<boolean>;queued?:{drawing:Drawing;version:string}}
 type Status='saved'|'dirty'|'saving'|'error'|'conflict'
 type Menu='pen'|'width'|'opacity'|'paper'|'color'
-type Props={studentId:string;topicId:string;topicTitle:string;value?:Drawing;onClearLegacy:()=>void;onPending:(value:boolean)=>void;registerSave:(save:(()=>Promise<boolean>)|null)=>void}
+type Props={requireActivation?:boolean;studentId:string;topicId:string;topicTitle:string;value?:Drawing;onClearLegacy:()=>void;onPending:(value:boolean)=>void;registerSave:(save:(()=>Promise<boolean>)|null)=>void}
 const pens=[{id:'pencil',Icon:Pencil},{id:'fountain',Icon:PenTool},{id:'felt',Icon:Pen},{id:'marker',Icon:Highlighter}] as const
 const papers=[{id:'blank',Icon:File},{id:'grid',Icon:Grid3X3},{id:'lined',Icon:AlignJustify},{id:'staff',Icon:Music},{id:'piano',Icon:Keyboard},{id:'tab',Icon:ListMusic}] as const
 const colors=['#252525','#214cb0','#bf2739','#21824d','#e9ae19','#713da5']
@@ -29,12 +29,14 @@ function statusCode(error:unknown){return (error as {response?:{status?:number}}
 // A failed save during browser back-navigation stays recoverable in RAM until
 // the same authenticated user returns to this pupil/topic. No ink in localStorage.
 const recovering=new Map<string,Draft>()
-export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLegacy,onPending,registerSave}:Props){
+export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLegacy,onPending,registerSave,requireActivation=false}:Props){
  const t=useTranslations('TeachingConcept'),locale=useLocale(),router=useRouter(),{currentUser}=useUser()
  const url=endpoint+studentId+'/notes/',scope=(currentUser?.id??'')+':'+studentId+':'+topicId
  const initial=useRef(value),draft=useRef<Draft|null>(null),mounted=useRef(false),timer=useRef<ReturnType<typeof setTimeout>|null>(null),press=useRef<ReturnType<typeof setTimeout>|null>(null),held=useRef(false),pressType=useRef(''),toolbar=useRef<HTMLDivElement>(null),popover=useRef<HTMLDivElement>(null),fullRoot=useRef<HTMLDialogElement>(null)
  const [drawing,setDrawing]=useState<Drawing>(value??empty()),[notes,setNotes]=useState<Note[]>([]),[selected,setSelected]=useState(''),[load,setLoad]=useState<'loading'|'ready'|'error'>('loading'),[retry,setRetry]=useState(0),[switching,setSwitching]=useState(false),[status,setStatus]=useState<Status>('saved'),[limit,setLimit]=useState(false),[actionError,setActionError]=useState<'noteOpenError'|'noteDeleteError'|null>(null)
  const [expanded,setExpanded]=useState(false),[pen,setPen]=useState<PenKind>('fountain'),[eraser,setEraser]=useState(false),[color,setColor]=useState('#252525'),[penWidth,setPenWidth]=useState(3),[penOpacity,setPenOpacity]=useState(1),[eraserWidth,setEraserWidth]=useState(24),[eraserOpacity,setEraserOpacity]=useState(1),[pencilOnly,setPencilOnly]=useState(true),[menu,setMenu]=useState<{name:Menu;left:number;top:number}|null>(null)
+ const [activated,setActivated]=useState(false)
+ const writingEnabled=!requireActivation||expanded||activated
  const [undo,setUndo]=useState<Drawing[]>([]),[redo,setRedo]=useState<Drawing[]>([]),[surfaceKey,setSurfaceKey]=useState(0)
  const width=eraser?eraserWidth:penWidth,opacity=eraser?eraserOpacity:penOpacity
  const setWidth=eraser?setEraserWidth:setPenWidth,setOpacity=eraser?setEraserOpacity:setPenOpacity
@@ -126,7 +128,7 @@ export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLe
   if(dirty(d)){recovering.set(scope,d);report('dirty');clearTimer();if(d.actions>=5)void flush();else timer.current=setTimeout(()=>void flushLatest.current(),2500)}
   else{recovering.delete(scope);clearTimer();report('saved')}
  }
- async function leaveFullscreen(){if(await flush()){setExpanded(false);setMenu(null)}}
+ async function leaveFullscreen(){if(await flush()){setExpanded(false);setActivated(false);setMenu(null)}}
  async function newNote(){if(disabled)return;setSwitching(true);try{const d=draft.current;if(d?.legacy&&d.drawing.strokes.length)d.saved=null;if(await flush()){adopt(fresh(empty(drawing.paper)));report('saved')}}finally{setSwitching(false)}}
  async function openNote(note:Note){if(disabled||selected===note.id)return;setSwitching(true)
   try{if(!await flush())return;const {data}=await api.get<Note&{drawing:Drawing}>(url+note.id+'/',{params:{topic:topicId}});adopt({id:data.id,version:data.version,drawing:data.drawing,saved:data.drawing,actions:0,note:data});report('saved')}
@@ -169,6 +171,7 @@ export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLe
    {toolButton(t('undo'),<Undo2 size={18}/>,undoLast,false,!undo.length)}
    {toolButton(t('redo'),<Redo2 size={18}/>,()=>{const n=redo.at(-1);if(n){setRedo(a=>a.slice(0,-1));setUndo(a=>[...a,drawing].slice(-50));change(n,false)}},false,!redo.length)}
    {toolButton(t(pencilOnly?'pencilOnly':'fingerDrawing'),<Hand size={19}/>,()=>setPencilOnly(p=>!p),!pencilOnly)}
+   {requireActivation&&!expanded&&<button type="button" disabled={disabled} aria-pressed={activated} className={'ml-2 inline-flex shrink-0 items-center gap-1.5 rounded-design-control px-2 py-1 text-xs '+(activated?'text-success':'text-muted-foreground')} onClick={()=>{setActivated(v=>!v);setMenu(null)}}>{activated&&<Check size={14}/>}<span>{t(activated?'practiceWritingActive':'practiceWritingActivate')}</span></button>}
    <span className="flex-1"/>
    <Button type="button" size="icon" variant="ghost" className={'h-9 w-9 shrink-0 '+(status==='error'||status==='conflict'?'text-error':status==='saved'?'text-success':'text-muted-foreground')} title={t('save_'+(status==='dirty'?'saving':status))} aria-label={t('save_'+(status==='dirty'?'saving':status))} disabled={status==='saving'||status==='saved'||disabled} onClick={()=>void flush()}>{status==='saving'?<LoaderCircle className="animate-spin" size={18}/>:status==='saved'?<Check size={18}/>:status==='dirty'?<CloudUpload size={18}/>:<AlertCircle size={18}/>}</Button>
    {!expanded&&toolButton(t('expand'),<Maximize2 size={19}/>,()=>{setMenu(null);setExpanded(true)})}
@@ -182,7 +185,7 @@ export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLe
   </div>}
  </div>
  const notice=limit||actionError||status==='error'||status==='conflict'?<div role="alert" className="absolute z-20 bottom-2 left-2 right-2 bg-card text-error rounded-design-control border border-border px-2 py-1 text-xs shadow-design"><span>{t(limit?'noteLimit':actionError??(status==='conflict'?'noteConflict':'noteSaveError'))}</span>{status==='conflict'&&drawing.strokes.length>0&&<Button type="button" size="sm" variant="outline" className="ml-2" onClick={()=>void saveCopy()}>{t('noteSaveCopy')}</Button>}</div>:null
- const editor=<><div className={expanded?'shrink-0':'rounded-t-design-control'}>{bar}</div><div className={'relative min-w-0 '+(expanded?'flex flex-col flex-1 min-h-0':'')}>{load==='error'?<div className="p-3 text-sm text-error">{t('noteLoadError')} <Button type="button" variant="outline" size="sm" onClick={()=>setRetry(x=>x+1)}>{t('retry')}</Button></div>:<NoteSurface key={surfaceKey} drawing={drawing} expanded={expanded} tool={eraser?'eraser':pen} color={color} width={width} opacity={opacity} pencilOnly={pencilOnly} disabled={disabled} label={t('handwriting')} onChange={change} onUndo={undoLast} onLimit={()=>setLimit(true)}/>} {notice}</div></>
+ const editor=<><div className={expanded?'shrink-0':'rounded-t-design-control'}>{bar}</div><div className={'relative min-w-0 '+(expanded?'flex flex-col flex-1 min-h-0':'')}>{load==='error'?<div className="p-3 text-sm text-error">{t('noteLoadError')} <Button type="button" variant="outline" size="sm" onClick={()=>setRetry(x=>x+1)}>{t('retry')}</Button></div>:<NoteSurface key={surfaceKey} drawing={drawing} expanded={expanded} tool={eraser?'eraser':pen} color={color} width={width} opacity={opacity} pencilOnly={pencilOnly} disabled={disabled} interactionEnabled={writingEnabled} onActivate={requireActivation&&!expanded?()=>setActivated(true):undefined} label={t('handwriting')} onChange={change} onUndo={undoLast} onLimit={()=>setLimit(true)}/>} {notice}</div></>
  if(expanded)return <>{createPortal(<dialog ref={fullRoot} aria-label={t('handwriting')} className="fixed inset-0 m-0 h-[100dvh] max-h-none w-full min-w-0 max-w-none overflow-hidden overscroll-none border-0 p-0 bg-card text-card-foreground backdrop:bg-card [--design-utility-density:var(--design-density,1)] [--design-utility-type-scale:var(--design-type-scale,1)]" onCancel={e=>{e.preventDefault();if(menu)setMenu(null);else void leaveFullscreen()}} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();if(menu)setMenu(null);else void leaveFullscreen()}}}><div className="flex h-full w-full min-w-0 min-h-0 flex-col overflow-hidden">{editor}</div></dialog>,document.body)}</>
  return <div className="min-w-0 space-y-2"><div className="min-w-0 rounded-design-control border border-border">{editor}</div>
   <div className="flex items-center gap-1 min-w-0">
