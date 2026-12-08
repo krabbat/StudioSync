@@ -100,6 +100,26 @@ const DEFAULT_WIDGETS: Record<string, WidgetConfig[]> = {
   ],
 };
 
+type DashboardColumns = 1 | 2 | 3;
+
+// Separate preference keys allow the API's top-level preference merge to keep
+// layouts at other screen widths intact. The old layout remains the fallback.
+function dashboardLayoutKey(columns: DashboardColumns) {
+  return `dashboard_layout_${columns}`;
+}
+
+function resolveWidgetLayout(defaults: WidgetConfig[], saved: unknown): WidgetConfig[] {
+  if (!Array.isArray(saved)) return defaults;
+  const valid = saved.filter((item): item is WidgetConfig =>
+    !!item && typeof item.visible === "boolean" && defaults.some(def => def.id === item.id)
+  );
+  return [...valid, ...defaults.filter(def => !valid.some(item => item.id === def.id))];
+}
+
+function getDashboardColumns(width: number): DashboardColumns {
+  return width >= 1280 ? 3 : width >= 640 ? 2 : 1;
+}
+
 // --- Sortable Widget Component ---
 interface SortableWidgetProps {
   widget: WidgetConfig;
@@ -180,6 +200,16 @@ function StudioDashboardPage() {
   // State
   const [isEditing, setIsEditing] = useState(false);
   const [widgets, setWidgets] = useState<WidgetConfig[]>([]);
+  const [columns, setColumns] = useState<DashboardColumns>(2);
+  const [editColumns, setEditColumns] = useState<DashboardColumns | null>(null);
+  const activeColumns = editColumns ?? columns;
+
+  useEffect(() => {
+    const measure = () => setColumns(getDashboardColumns(window.innerWidth));
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, []);
 
   // Sensors for DnD
   const sensors = useSensors(
@@ -187,42 +217,33 @@ function StudioDashboardPage() {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
-  // Load initial state
+  // Keep the existing layout as the starting point for each unsaved width.
   useEffect(() => {
-    const role = currentUser?.role || "admin";
-    const roleDefaults = DEFAULT_WIDGETS[role] || DEFAULT_WIDGETS.admin;
-
-    if (currentUser && currentUser.preferences && currentUser.preferences.dashboard_layout) {
-      const savedLayout = currentUser.preferences.dashboard_layout as WidgetConfig[];
-      if (Array.isArray(savedLayout)) {
-        // Filter out any elements in savedLayout that are no longer in roleDefaults
-        const filteredSaved = savedLayout.filter((s) => roleDefaults.some((def) => def.id === s.id));
-
-        // Find items that are in defaults but NOT in savedLayout
-        const missingFromSaved = roleDefaults.filter(
-          (def) => !savedLayout.some((s) => s.id === def.id)
-        );
-
-        setWidgets([...filteredSaved, ...missingFromSaved]);
-      } else {
-        setWidgets(roleDefaults);
-      }
-    } else {
-      setWidgets(roleDefaults);
-    }
-  }, [currentUser]);
+    const roleDefaults = DEFAULT_WIDGETS[currentUser?.role || "admin"] || DEFAULT_WIDGETS.admin;
+    const prefs = currentUser?.preferences;
+    setWidgets(resolveWidgetLayout(roleDefaults, prefs?.[dashboardLayoutKey(activeColumns)] ?? prefs?.dashboard_layout));
+  }, [currentUser, activeColumns]);
 
   const handleSaveLayout = async () => {
-    setIsEditing(false);
     try {
       await updateProfile({
         preferences: {
-          dashboard_layout: widgets,
+          [dashboardLayoutKey(activeColumns)]: widgets,
         },
-      } as any);
+      });
+      setIsEditing(false);
+      setEditColumns(null);
     } catch (error) {
       console.error("Failed to save layout", error);
     }
+  };
+
+  const handleCancelLayout = () => {
+    const roleDefaults = DEFAULT_WIDGETS[currentUser?.role || "admin"] || DEFAULT_WIDGETS.admin;
+    const prefs = currentUser?.preferences;
+    setWidgets(resolveWidgetLayout(roleDefaults, prefs?.[dashboardLayoutKey(columns)] ?? prefs?.dashboard_layout));
+    setIsEditing(false);
+    setEditColumns(null);
   };
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -510,32 +531,7 @@ function StudioDashboardPage() {
       <PageHeading className="pt-4" title={t("dashboard")} description={t("welcomeOverview", {name: currentUser?.first_name || t("user")})} actions={<>{isEditing ? (
             <>
               <PageAction
-                onClick={() => {
-                  setIsEditing(false);
-                  const role = currentUser?.role || "admin";
-                  const roleDefaults = DEFAULT_WIDGETS[role] || DEFAULT_WIDGETS.admin;
-
-                  if (
-                    currentUser &&
-                    currentUser.preferences &&
-                    currentUser.preferences.dashboard_layout
-                  ) {
-                    const savedLayout = currentUser.preferences.dashboard_layout as WidgetConfig[];
-                    if (Array.isArray(savedLayout)) {
-                      const filteredSaved = savedLayout.filter((s) =>
-                        roleDefaults.some((def) => def.id === s.id)
-                      );
-                      const missingFromSaved = roleDefaults.filter(
-                        (def) => !savedLayout.some((s) => s.id === def.id)
-                      );
-                      setWidgets([...filteredSaved, ...missingFromSaved]);
-                    } else {
-                      setWidgets(roleDefaults);
-                    }
-                  } else {
-                    setWidgets(roleDefaults);
-                  }
-                }}
+                onClick={handleCancelLayout}
                 variant="outline"
               >
                 {t("cancel")}
@@ -549,7 +545,7 @@ function StudioDashboardPage() {
             </>
           ) : (
             <PageAction
-              onClick={() => setIsEditing(true)}
+              onClick={() => { setEditColumns(columns); setIsEditing(true); }}
               variant="outline"
             >
               <Settings className="w-4 h-4" />
@@ -572,7 +568,7 @@ function StudioDashboardPage() {
       {/* Draggable Grid */}
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
         <SortableContext items={widgets.map((w) => w.id)} strategy={rectSortingStrategy}>
-          <div className="grid auto-rows-fr items-stretch grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+          <div className={`grid auto-rows-fr items-stretch gap-6 ${activeColumns === 3 ? "grid-cols-3" : activeColumns === 2 ? "grid-cols-2" : "grid-cols-1"}`}>
             {widgets.map((widget) => (
               <SortableWidget
                 key={widget.id}

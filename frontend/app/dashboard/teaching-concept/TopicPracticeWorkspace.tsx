@@ -44,26 +44,28 @@ export function TopicPracticeWorkspace({topics,chosen,labelFor,stage,draft,onDra
  return <div className="min-w-0 space-y-3" data-topic-practice-workspace>
   <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] items-stretch gap-3">
    <div ref={topicBox} className="relative min-w-0 z-30">
-    <WorkspacePanel className={'h-full min-w-0 overflow-visible '+(open?'rounded-b-none':'')}>
-     <button ref={toggle} type="button" aria-expanded={open} aria-controls="practice-topic-options" onClick={()=>setOpen(v=>!v)} className={'flex h-full w-full min-w-0 items-center gap-2 p-3 text-left hover:bg-muted/40 '+(open?'rounded-t-design-panel':'rounded-design-panel')}>
-      <span className="flex-1 min-w-0"><span className="block text-xs font-semibold text-muted-foreground">{t('topics')}</span><span className="flex items-center gap-2 pt-1 text-sm font-bold break-words"><span className={'h-2.5 w-2.5 shrink-0 rounded-full '+statusClass[stage(chosen.id)]}/>{labelFor(chosen)}</span></span>
-      <ChevronDown size={18} className={'shrink-0 transition-transform '+(open?'rotate-180':'')}/>
-     </button>
-    </WorkspacePanel>
-    {open&&<div id="practice-topic-options" className="workspace-panel absolute top-full inset-x-0 -mt-px flex min-w-0 max-h-[min(60dvh,32rem)] flex-col overflow-hidden shadow-design-raised rounded-t-none">
-     <div className="min-h-0 overflow-y-auto overscroll-contain p-2" role="list">
-      {topics.map(topic=><div role="listitem" key={topic.id} className="flex items-center gap-1">
-       <button type="button" aria-pressed={topic.id===chosen.id} className={'flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-design-control px-2 text-left text-sm '+(topic.id===chosen.id?'bg-accent text-accent-foreground':'hover:bg-muted')} onClick={()=>onSelect(topic.id,()=>{setOpen(false);setPlanId(null)})}>
-        <span className={'h-2.5 w-2.5 shrink-0 rounded-full '+statusClass[stage(topic.id)]}/><span className="min-w-0 flex-1 break-words">{labelFor(topic)}</span><ChevronRight size={14} className="shrink-0 text-muted-foreground"/>
-       </button>
-       {customIds.has(topic.id)&&<Button type="button" variant="ghost" size="icon" className="shrink-0 text-error" aria-label={t('deleteEntry')+' · '+labelFor(topic)} onClick={()=>onDelete(topic.id)}><Trash2 size={16}/></Button>}
-      </div>)}
+    <WorkspacePanel className="h-full min-w-0 overflow-visible p-3">
+     <h2 className="text-base font-bold break-words"><button ref={toggle} type="button" aria-expanded={open} aria-controls="practice-topic-options" onClick={()=>setOpen(v=>!v)} className="flex items-center gap-2 text-left"><span>{t('topics')}</span><ChevronDown size={18} className={'shrink-0 transition-transform '+(open?'rotate-180':'')}/></button></h2>
+     <div className="relative min-w-0 mt-2">
+      <div className={open?'invisible space-y-1':'space-y-1'} aria-hidden={open||undefined} role="list">
+       {topics.slice(0,2).map(topic=><div role="listitem" key={topic.id}><button type="button" aria-pressed={topic.id===chosen.id} tabIndex={open?-1:undefined} className={'flex min-h-7 w-full min-w-0 items-center gap-2 rounded-design-control text-left text-sm '+(topic.id===chosen.id?'font-bold':'hover:bg-muted')} onClick={()=>onSelect(topic.id,()=>{setOpen(false);setPlanId(null)})}><span className={'h-2.5 w-2.5 shrink-0 rounded-full '+statusClass[stage(topic.id)]}/><span className="min-w-0 break-words">{labelFor(topic)}</span></button></div>)}
+      </div>
+      {open&&<div id="practice-topic-options" className="workspace-panel absolute top-0 -inset-x-3 flex min-w-0 max-h-[min(60dvh,32rem)] flex-col overflow-hidden shadow-design-raised rounded-t-none">
+       <div className="min-h-0 overflow-y-auto overscroll-contain px-3" role="list">
+        {topics.map(topic=><div role="listitem" key={topic.id} className="flex items-center gap-1">
+         <button type="button" aria-pressed={topic.id===chosen.id} className={'flex min-h-7 min-w-0 flex-1 items-center gap-2 rounded-design-control text-left text-sm '+(topic.id===chosen.id?'font-bold':'hover:bg-muted')} onClick={()=>onSelect(topic.id,()=>{setOpen(false);setPlanId(null)})}>
+          <span className={'h-2.5 w-2.5 shrink-0 rounded-full '+statusClass[stage(topic.id)]}/><span className="min-w-0 flex-1 break-words">{labelFor(topic)}</span><ChevronRight size={14} className="shrink-0 text-muted-foreground"/>
+         </button>
+         {customIds.has(topic.id)&&<Button type="button" variant="ghost" size="icon" className="shrink-0 text-error" aria-label={t('deleteEntry')+' · '+labelFor(topic)} onClick={()=>onDelete(topic.id)}><Trash2 size={16}/></Button>}
+        </div>)}
+       </div>
+       <form className="flex shrink-0 flex-wrap gap-2 border-t border-border p-2 bg-card" onSubmit={e=>{e.preventDefault();onAdd(()=>{setOpen(false);setPlanId(null)})}}>
+        <input className="workspace-control flex-1 min-w-0" value={draft} onChange={e=>onDraft(e.target.value)} placeholder={t('topicName')} aria-label={t('topicName')}/>
+        <Button type="submit" size="sm" disabled={!draft.trim()}><Plus size={14}/>{t('addTopic')}</Button>
+       </form>
+      </div>}
      </div>
-     <form className="flex shrink-0 flex-wrap gap-2 border-t border-border p-2 bg-card" onSubmit={e=>{e.preventDefault();onAdd(()=>{setOpen(false);setPlanId(null)})}}>
-      <input className="workspace-control flex-1 min-w-0" value={draft} onChange={e=>onDraft(e.target.value)} placeholder={t('topicName')} aria-label={t('topicName')}/>
-      <Button type="submit" size="sm" disabled={!draft.trim()}><Plus size={14}/>{t('addTopic')}</Button>
-     </form>
-    </div>}
+    </WorkspacePanel>
    </div>
    <WorkspacePanel className="min-w-0 p-3 flex flex-col gap-2">
     <h2 className="text-base font-bold break-words">{labelFor(chosen)}</h2>

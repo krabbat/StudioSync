@@ -11,7 +11,7 @@ test('new layout is limited to the music reading reference page',()=>{
  assert.match(main,/domain&&view!=='reading'&&<>/)
  assert.match(main,/domain&&view!=='reading'\)\|\|view==='planning'/)
  assert.match(practice,/items-stretch/)
- assert.match(practice,/absolute top-full inset-x-0/)
+ assert.match(practice,/absolute top-0 -inset-x-3/)
  assert.match(practice,/h-full min-w-0 overflow-visible/)
  assert.match(practice,/<form className="flex shrink-0/)
  assert.match(practice,/data-practice-drawing>\{children\}/)
@@ -42,4 +42,18 @@ test('navigation measures the actual single row and calendar grid is not a list'
  assert.match(css,/table:not\(\[data-design-grid\]\) tbody/)
  assert.match(css,/table:not\(\[data-design-grid\]\) thead th/)
  assert.match(main,/view==='planning'&&\['completed','in_progress'\].includes\(l.status\)/)
+})
+
+test('shared student details and matching topic headings',()=>{
+ assert.match(main,/<details key=\{view\}><summary[^>]*>\{t\('overviewLinks'\)\}/)
+ assert.doesNotMatch(main,/view==='overview'\?<details/)
+ assert.match(practice,/<h2 className="text-base font-bold break-words"><button/)
+ assert.match(practice,/<h2 className="text-base font-bold break-words">\{labelFor\(chosen\)\}/)
+ assert.match(practice,/topics.slice\(0,2\).map/)
+ assert.match(practice,/topics.map\(topic=>/)
+ assert.match(practice,/open\?'invisible space-y-1'/)
+ const de=JSON.parse(read('messages/de.json')).TeachingConcept
+ const en=JSON.parse(read('messages/en.json')).TeachingConcept
+ assert.equal(de.practiceHint,'Thema auswählen, Lernstand erfassen oder für den Unterricht planen.')
+ assert.match(en.practiceHint,/plan it for the lesson/)
 })
