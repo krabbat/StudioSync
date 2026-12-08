@@ -81,12 +81,12 @@ export function TopicPracticeWorkspace({topics,chosen,labelFor,stage,draft,onDra
    {/* Only the right panel participates in the grid row's intrinsic height. */}
    <div ref={topicBox} className="relative min-w-0 min-h-0 z-30">
     <WorkspacePanel className="absolute inset-0 flex min-w-0 min-h-0 flex-col overflow-visible p-3">
-      <h2 className="text-base font-bold break-words shrink-0"><button ref={toggle} type="button" aria-expanded={open} aria-controls="practice-topic-options" onClick={()=>setOpen(v=>!v)} className="inline-flex items-center gap-2 text-left appearance-none border-0 bg-transparent p-0 shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" style={{font:'inherit',color:'inherit'}}><span>{t('topics')}</span><ChevronDown size={18} className={'shrink-0 transition-transform '+(open?'rotate-180':'')}/></button></h2>
-      <div ref={slot} className="relative min-h-0 min-w-0 flex-1 mt-2">
-       <div id="practice-topic-options" className={'absolute top-0 -inset-x-3 flex min-w-0 flex-col border border-t-0 '+(open?'workspace-panel rounded-t-none shadow-design-raised max-h-[min(60dvh,32rem)] overflow-hidden':'bottom-0 border-transparent overflow-hidden')}>
-        <div ref={list} className={'min-h-0 px-3 [scrollbar-gutter:stable] '+(open?'overflow-y-auto overscroll-contain':'flex-1 overflow-hidden')} role="list">
-         {topics.map((topic,index)=><div data-topic-row role="listitem" key={topic.id} aria-hidden={!open&&index>=visibleCount||undefined} className={'flex items-center gap-1 '+(!open&&index>=visibleCount?'invisible':'')}>
-          <button type="button" aria-pressed={topic.id===chosen.id} tabIndex={!open&&index>=visibleCount?-1:undefined} className={'flex min-h-7 min-w-0 flex-1 items-center gap-2 rounded-design-control text-left text-sm '+(topic.id===chosen.id?'font-bold':'hover:bg-muted')} onClick={()=>onSelect(topic.id,()=>{setOpen(false);setAction(null)})}>
+      <h2 className="text-base font-bold break-words shrink-0 flex items-center"><button ref={toggle} type="button" aria-expanded={open} aria-controls="practice-topic-options" onClick={()=>setOpen(v=>!v)} className="inline-flex items-center gap-2 text-left appearance-none border-0 bg-transparent p-0 shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" style={{font:'inherit',color:'inherit'}}><span>{t('topics')}</span><ChevronDown size={18} className={'shrink-0 transition-transform '+(open?'rotate-180':'')}/></button></h2>
+      <div ref={slot} className="relative min-h-0 min-w-0 flex-1 mt-1">
+       <div id="practice-topic-options" style={{left:'calc(-0.75rem * var(--design-utility-density, 1))',right:'calc(-0.75rem * var(--design-utility-density, 1))'}} className={'absolute top-0 flex min-w-0 flex-col border-0 overflow-hidden '+(open?'workspace-panel rounded-t-none ring-1 ring-border shadow-design-raised max-h-[min(60dvh,32rem)]':'bottom-0')}>
+        <div ref={list} className={'min-h-0 flex flex-col gap-0.5 px-3 [scrollbar-gutter:stable] '+(open?'overflow-y-auto overscroll-contain':'flex-1 overflow-hidden')} role="list">
+         {topics.map((topic,index)=><div data-topic-row role="listitem" key={topic.id} aria-hidden={!open&&index>=visibleCount||undefined} className={'flex shrink-0 items-center gap-1 '+(!open&&index>=visibleCount?'invisible':'')}>
+          <button type="button" aria-pressed={topic.id===chosen.id} tabIndex={!open&&index>=visibleCount?-1:undefined} className={'flex min-w-0 flex-1 items-center gap-2 rounded-design-control text-left text-sm '+(topic.id===chosen.id?'font-bold':'hover:bg-muted')} onClick={()=>onSelect(topic.id,()=>{setOpen(false);setAction(null)})}>
            <span className={'h-2.5 w-2.5 shrink-0 rounded-full '+statusClass[stage(topic.id)]}/><span className="min-w-0 flex-1 break-words">{labelFor(topic)}</span><ChevronRight size={14} className="shrink-0 text-muted-foreground"/>
           </button>
           {customIds.has(topic.id)&&<Button type="button" variant="ghost" size="icon" className={'shrink-0 text-error '+(!open?'invisible':'')} tabIndex={open?undefined:-1} aria-label={t('deleteEntry')+' · '+labelFor(topic)} onClick={()=>onDelete(topic.id)}><Trash2 size={16}/></Button>}
@@ -100,7 +100,7 @@ export function TopicPracticeWorkspace({topics,chosen,labelFor,stage,draft,onDra
       </div>
     </WorkspacePanel>
    </div>
-   <WorkspacePanel className="min-w-0 p-3 flex flex-col gap-2" data-practice-rating-panel>
+   <WorkspacePanel className="min-w-0 p-3 flex flex-col gap-3" data-practice-rating-panel>
     <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
      <h2 className="text-base font-bold break-words">{labelFor(chosen)}</h2>
      {lastRating&&<span className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground" aria-label={t('practiceLastRating')+' '+t(lastRating)}>{t('practiceLastRating')}<span className={'h-2.5 w-2.5 shrink-0 rounded-full '+statusClass[lastRating]} title={t(lastRating)}/></span>}
