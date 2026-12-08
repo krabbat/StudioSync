@@ -12,7 +12,7 @@ test('new layout is limited to the music reading reference page',()=>{
  assert.match(main,/domain&&view!=='reading'\)\|\|view==='planning'/)
  assert.match(practice,/items-stretch/)
  assert.match(practice,/absolute top-0 -inset-x-3/)
- assert.match(practice,/h-full min-w-0 overflow-visible/)
+ assert.match(practice,/absolute inset-0 flex min-w-0 min-h-0 flex-col overflow-visible/)
  assert.match(practice,/<form className="flex shrink-0/)
  assert.match(practice,/data-practice-drawing>\{children\}/)
  assert.doesNotMatch(practice,/t\('handwriting'\)|t\('materials'\)|t\('blocks'\)/)
@@ -53,7 +53,7 @@ test('shared student details and matching topic headings',()=>{
  assert.match(practice,/<h2 className="text-base font-bold break-words">\{labelFor\(chosen\)\}/)
  assert.doesNotMatch(practice,/topics\.slice/)
  assert.match(practice,/topics.map\(\(topic,index\)=>/)
- assert.match(practice,/row.getBoundingClientRect\(\).bottom<=bottom/)
+ assert.match(practice,/row.getBoundingClientRect\(\).bottom>viewport.bottom/)
  assert.match(practice,/ResizeObserver/)
  const de=JSON.parse(read('messages/de.json')).TeachingConcept
  const en=JSON.parse(read('messages/en.json')).TeachingConcept
@@ -71,4 +71,19 @@ test('reading ratings are momentary actions with server-confirmed feedback',()=>
  assert.match(main,/<DrawingPad requireActivation key=/)
  assert.equal((main.match(/<DrawingPad requireActivation/g)||[]).length,1)
  for(const lang of ['de','en']){const t=JSON.parse(read('messages/'+lang+'.json')).TeachingConcept;for(const k of ['practiceRatingSaved','practiceWritingActivate','practiceWritingActive'])assert.ok(t[k])}
+})
+
+test('right panel alone sets natural row height; left list fills its clipping viewport',()=>{
+ const left=practice.slice(practice.indexOf('<div ref={topicBox}'),practice.indexOf('data-practice-rating-panel'))
+ const right=practice.slice(practice.indexOf('data-practice-rating-panel'),practice.indexOf('data-practice-drawing'))
+ assert.match(left,/<WorkspacePanel className="absolute inset-0 flex min-w-0 min-h-0 flex-col overflow-visible p-3"/)
+ assert.match(left,/ref=\{slot\} className="relative min-h-0 min-w-0 flex-1 mt-2"/)
+ assert.match(left,/'flex-1 overflow-hidden'/)
+ assert.doesNotMatch(left,/(?:sm|md|lg|xl|2xl):(?:min-h|mt|bottom|top|gap|p)-/)
+ assert.equal((left.match(/topics.map\(/g)||[]).length,1)
+ assert.match(practice,/const viewport=items.getBoundingClientRect\(\)/)
+ assert.match(practice,/if\(row.getBoundingClientRect\(\).bottom>viewport.bottom\+\.1\)break/)
+ assert.match(practice,/setVisibleCount\(count\)/)
+ assert.doesNotMatch(right,/min-h-10|justify-between flex-col|flex-1|grow|h-full/)
+ assert.match(right,/role="status" aria-live="polite" className=\{'flex items-center gap-1.5 text-xs /)
 })
