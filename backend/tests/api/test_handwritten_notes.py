@@ -213,3 +213,20 @@ def test_music_header_preserves_old_coordinates_and_reserves_title_space(paper):
     assert serializer.validated_data["musicHeader"] is True
     image = raster(drawing)
     assert image.crop((0,0,2000,140)).getcolors(1) == [(280000,(255,253,248))]
+
+def test_all_drawings_share_one_pupil_archive(authenticated_client, student, studio, settings, tmp_path):
+    settings.MEDIA_ROOT = str(tmp_path)
+    api = authenticated_client
+    first = payload()
+    second = payload()
+    second["topic"] = "rhythm:pulse"
+    a = api.post(url(student), first, format="json")
+    b = api.post(url(student), second, format="json")
+    assert a.status_code == b.status_code == 201
+    all_notes = api.get(url(student), {"all": "1"}).data
+    assert {row["id"] for row in all_notes} == {a.data["id"], b.data["id"]}
+    assert {row["topic"] for row in all_notes} == {TOPIC, "rhythm:pulse"}
+    peer = Student.objects.create(studio=studio, user=User.objects.create_user(email="all-note-peer@example.test", role="student"))
+    assert api.get(url(peer), {"all": "1"}).data == []
+    assert client(student.user).get(url(student), {"all": "1"}).status_code == 403
+    assert api.get(url(student) + b.data["id"] + "/", {"topic": "rhythm:pulse"}).status_code == 200

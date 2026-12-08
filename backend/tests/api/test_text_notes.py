@@ -1,0 +1,67 @@
+from uuid import uuid4
+import pytest
+from rest_framework.test import APIClient
+from apps.core.models import Student, Studio, User
+from apps.resources.models import Resource
+
+pytestmark = pytest.mark.django_db
+
+def url(student):
+    return "/api/lessons/teaching-concept/students/" + str(student.pk) + "/text-notes/"
+
+def client(user):
+    result = APIClient()
+    result.force_authenticate(user=user)
+    return result
+
+def test_markdown_is_a_real_personal_resource_and_updates_in_place(authenticated_client, student, settings, tmp_path):
+    settings.MEDIA_ROOT = str(tmp_path)
+    api = authenticated_client
+    body = {"id": str(uuid4()), "version": "", "markdown": "# Übung\n\n**Fett** *kursiv* <u>unterstrichen</u>\n\n1. Anfang\n- [x] Fertig\n"}
+    created = api.post(url(student), body, format="json")
+    assert created.status_code == 201, created.data
+    row = Resource.objects.get(pk=body["id"])
+    assert row.folder.name == "Notizen" and row.folder.parent_id == student.material_folder.pk
+    assert row.mime_type == "text/markdown" and row.file.name.endswith(".md")
+    with row.file.open("rb") as stream:
+        assert stream.read().decode("utf-8") == body["markdown"]
+    assert api.get(url(student) + body["id"] + "/").data["markdown"] == body["markdown"]
+    assert len(api.get(url(student)).data) == 1
+    assert api.post(url(student), body, format="json").status_code == 200
+    body["version"] = created.data["version"]
+    body["markdown"] += "\nNeu"
+    changed = api.post(url(student), body, format="json")
+    assert changed.status_code == 200 and changed.data["id"] == body["id"]
+    body["markdown"] += "\nVeraltet"
+    assert api.post(url(student), body, format="json").status_code == 409
+    assert Resource.objects.filter(folder=row.folder, category=row.category).count() == 1
+    assert client(student.user).get(url(student)).status_code == 403
+
+def test_text_notes_stay_scoped_to_student_and_studio(authenticated_client, student, studio, settings, tmp_path):
+    settings.MEDIA_ROOT = str(tmp_path)
+    api = authenticated_client
+    body = {"id": str(uuid4()), "markdown": "Test"}
+    assert api.post(url(student), body, format="json").status_code == 201
+    peer = Student.objects.create(studio=studio, user=User.objects.create_user(email="text-peer@example.test", role="student"))
+    assert api.get(url(peer)).data == []
+    assert api.get(url(peer) + body["id"] + "/").status_code == 404
+    assert api.post(url(peer), body, format="json").status_code == 409
+    outsider = User.objects.create_user(email="foreign-text@example.test", role="admin")
+    Studio.objects.create(owner=outsider, name="Other")
+    assert client(outsider).get(url(student)).status_code == 404
+
+def test_external_markdown_edit_is_not_overwritten(authenticated_client, student, settings, tmp_path):
+    settings.MEDIA_ROOT = str(tmp_path)
+    api = authenticated_client
+    body = {"id": str(uuid4()), "version": "", "markdown": "Original"}
+    result = api.post(url(student), body, format="json")
+    assert result.status_code == 201
+    row = Resource.objects.get(pk=body["id"])
+    with open(row.file.path, "wb") as stream:
+        stream.write(b"# Extern bearbeitet")
+    body["version"] = result.data["version"]
+    body["markdown"] = "Aus alter Ansicht"
+    assert api.post(url(student), body, format="json").status_code == 409
+    current = api.get(url(student) + body["id"] + "/")
+    assert current.data["markdown"] == "# Extern bearbeitet"
+    assert current.data["version"] != result.data["version"]

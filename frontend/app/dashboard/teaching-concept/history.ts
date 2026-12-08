@@ -1,4 +1,4 @@
-import type {Appointment,Entry} from './concept'
+import {statuses,type Appointment,type Entry,type Status} from './concept'
 
 const dayKey=(date:Date)=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin',year:'numeric',month:'2-digit',day:'2-digit'}).format(date)
 export function eligibleAppointment(lesson:Appointment,now=new Date()){
@@ -27,4 +27,11 @@ export function historyDateLabel(entry:Entry,locale:string){
  if(dayKey(timestamp)===entry.date)return date+' · '+time
  const recordedDate=new Intl.DateTimeFormat(locale,{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Europe/Berlin'}).format(timestamp)
  return date+' ('+recordedDate+' · '+time+')'
+}
+
+// recordedAt is when the assessment was made, even when assigned to an older lesson.
+export function lastTopicRating(history:Entry[],topic:string):Status|undefined{
+ const candidates=history.filter(e=>e.kind==='status'&&e.topics.includes(topic)&&statuses.includes(e.status as Status))
+ const time=(e:Entry)=>Date.parse(e.recordedAt??e.date+'T00:00:00Z')||0
+ return [...candidates].sort((a,b)=>time(b)-time(a))[0]?.status as Status|undefined
 }

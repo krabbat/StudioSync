@@ -53,7 +53,7 @@ test('shared student details and matching topic headings',()=>{
  assert.match(practice,/<h2 className="text-base font-bold break-words">\{labelFor\(chosen\)\}/)
  assert.doesNotMatch(practice,/topics\.slice/)
  assert.match(practice,/topics.map\(\(topic,index\)=>/)
- assert.match(practice,/row.getBoundingClientRect\(\).bottom-top<=area.clientHeight/)
+ assert.match(practice,/row.getBoundingClientRect\(\).bottom<=bottom/)
  assert.match(practice,/ResizeObserver/)
  const de=JSON.parse(read('messages/de.json')).TeachingConcept
  const en=JSON.parse(read('messages/en.json')).TeachingConcept

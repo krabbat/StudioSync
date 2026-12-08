@@ -14,11 +14,11 @@ import NoteSurface from './NoteSurface'
 import {endpoint} from './useConceptPersistence'
 import {clamp} from './noteGeometry.mjs'
 
-type Note=MaterialFile&{version:string}
-type Draft={id:string;version:string;drawing:Drawing;saved:Drawing|null;actions:number;legacy?:boolean;note?:Note;task?:Promise<boolean>;queued?:{drawing:Drawing;version:string}}
+type Note=MaterialFile&{version:string;topic:string}
+type Draft={id:string;version:string;drawing:Drawing;saved:Drawing|null;actions:number;topic?:string;legacy?:boolean;note?:Note;task?:Promise<boolean>;queued?:{drawing:Drawing;version:string}}
 type Status='saved'|'dirty'|'saving'|'error'|'conflict'
 type Menu='pen'|'width'|'opacity'|'paper'|'color'
-type Props={requireActivation?:boolean;studentId:string;topicId:string;topicTitle:string;value?:Drawing;onClearLegacy:()=>void;onPending:(value:boolean)=>void;registerSave:(save:(()=>Promise<boolean>)|null)=>void}
+type Props={requireActivation?:boolean;studentId:string;topicId:string;topicTitle:string;value?:Drawing;legacyDrawings?:{topic:string;title:string;drawing:Drawing}[];onClearLegacy:(topic:string)=>void;onPending:(value:boolean)=>void;registerSave:(save:(()=>Promise<boolean>)|null)=>void}
 const pens=[{id:'pencil',Icon:Pencil},{id:'fountain',Icon:PenTool},{id:'felt',Icon:Pen},{id:'marker',Icon:Highlighter}] as const
 const papers=[{id:'blank',Icon:File},{id:'grid',Icon:Grid3X3},{id:'lined',Icon:AlignJustify},{id:'staff',Icon:Music},{id:'piano',Icon:Keyboard},{id:'tab',Icon:ListMusic}] as const
 const colors=['#252525','#214cb0','#bf2739','#21824d','#e9ae19','#713da5']
@@ -29,10 +29,12 @@ function statusCode(error:unknown){return (error as {response?:{status?:number}}
 // A failed save during browser back-navigation stays recoverable in RAM until
 // the same authenticated user returns to this pupil/topic. No ink in localStorage.
 const recovering=new Map<string,Draft>()
-export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLegacy,onPending,registerSave,requireActivation=false}:Props){
+const preferredDrawing=new Map<string,string>()
+export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLegacy,onPending,registerSave,requireActivation=false,legacyDrawings=[]}:Props){
  const t=useTranslations('TeachingConcept'),locale=useLocale(),router=useRouter(),{currentUser}=useUser()
  const url=endpoint+studentId+'/notes/',scope=(currentUser?.id??'')+':'+studentId+':'+topicId
- const initial=useRef(value),draft=useRef<Draft|null>(null),mounted=useRef(false),timer=useRef<ReturnType<typeof setTimeout>|null>(null),press=useRef<ReturnType<typeof setTimeout>|null>(null),held=useRef(false),pressType=useRef(''),toolbar=useRef<HTMLDivElement>(null),popover=useRef<HTMLDivElement>(null),fullRoot=useRef<HTMLDialogElement>(null)
+ const initial=useRef(value),legacyInitial=useRef(legacyDrawings),legacyClear=useRef(onClearLegacy),draft=useRef<Draft|null>(null),mounted=useRef(false),timer=useRef<ReturnType<typeof setTimeout>|null>(null),press=useRef<ReturnType<typeof setTimeout>|null>(null),held=useRef(false),pressType=useRef(''),toolbar=useRef<HTMLDivElement>(null),popover=useRef<HTMLDivElement>(null),fullRoot=useRef<HTMLDialogElement>(null)
+ legacyClear.current=onClearLegacy
  const [drawing,setDrawing]=useState<Drawing>(value??empty()),[notes,setNotes]=useState<Note[]>([]),[selected,setSelected]=useState(''),[load,setLoad]=useState<'loading'|'ready'|'error'>('loading'),[retry,setRetry]=useState(0),[switching,setSwitching]=useState(false),[status,setStatus]=useState<Status>('saved'),[limit,setLimit]=useState(false),[actionError,setActionError]=useState<'noteOpenError'|'noteDeleteError'|null>(null)
  const [expanded,setExpanded]=useState(false),[pen,setPen]=useState<PenKind>('fountain'),[eraser,setEraser]=useState(false),[color,setColor]=useState('#252525'),[penWidth,setPenWidth]=useState(3),[penOpacity,setPenOpacity]=useState(1),[eraserWidth,setEraserWidth]=useState(24),[eraserOpacity,setEraserOpacity]=useState(1),[pencilOnly,setPencilOnly]=useState(true),[menu,setMenu]=useState<{name:Menu;left:number;top:number}|null>(null)
  const [activated,setActivated]=useState(false)
@@ -56,34 +58,47 @@ export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLe
     while(dirty(d)){
      const q=d.queued??{drawing:d.drawing,version:d.version}
      d.queued=q
-     const {data}=await api.post<Note>(url,{id:d.id,version:q.version,topic:topicId,title:topicTitle.slice(0,150),drawing:q.drawing})
+     const {data}=await api.post<Note>(url,{id:d.id,version:q.version,topic:d.topic??topicId,title:topicTitle.slice(0,150),drawing:q.drawing})
      d.version=data.version;d.note=data;d.saved=q.drawing;d.queued=undefined;d.actions=0
-     if(d.legacy&&mounted.current){d.legacy=false;initial.current=undefined;onClearLegacy()}
-     if(mounted.current){setSelected(data.id);setNotes(rows=>[data,...rows.filter(row=>row.id!==data.id)].sort((a,b)=>b.created_at.localeCompare(a.created_at)))}
+     if(d.legacy&&mounted.current){d.legacy=false;initial.current=undefined;legacyClear.current(d.topic??topicId)}
+     if(mounted.current){setSelected(data.id);preferredDrawing.set(scope,data.id);setNotes(rows=>[data,...rows.filter(row=>row.id!==data.id)].sort((a,b)=>b.created_at.localeCompare(a.created_at)))}
     }
     recovering.delete(scope);report('saved');return true
    }catch(error){recovering.set(scope,d);report(statusCode(error)===409?'conflict':'error');return false}
   }
   const promise=run();d.task=promise
   try{return await promise}finally{if(d.task===promise)d.task=undefined}
- },[url,topicId,topicTitle,scope,report,onClearLegacy])
+ },[url,topicId,topicTitle,scope,report])
  const flushLatest=useRef(flush);flushLatest.current=flush
  const clearPress=()=>{if(press.current!==null)clearTimeout(press.current);press.current=null}
- function adopt(next:Draft){draft.current=next;setDrawing(next.drawing);setSelected(next.version?next.id:'');setUndo([]);setRedo([]);setLimit(false);setActionError(null);setSurfaceKey(v=>v+1)}
+ function adopt(next:Draft){draft.current=next;preferredDrawing.set(scope,next.version?next.id:next.legacy?'legacy:'+(next.topic??topicId):'');setDrawing(next.drawing);setSelected(next.version?next.id:'');setUndo([]);setRedo([]);setLimit(false);setActionError(null);setSurfaceKey(v=>v+1)}
  useEffect(()=>{
   mounted.current=true
   return()=>{mounted.current=false;clearPress();clearTimer();onPending(false);if(draft.current&&dirty(draft.current))void flushLatest.current()}
  },[onPending])
  useEffect(()=>{
   const abort=new AbortController();setLoad('loading')
-  void api.get<Note[]>(url,{params:{topic:topicId},signal:abort.signal}).then(({data})=>{
-   if(abort.signal.aborted)return
-   setNotes(data)
-   const recovered=recovering.get(scope)
-   adopt(recovered??fresh(initial.current?.strokes.length?initial.current:empty(initial.current?.paper),!!initial.current?.strokes.length))
-   setLoad('ready')
-   if(recovered){report('dirty');void flushLatest.current()}else report('saved')
-  },()=>{if(!abort.signal.aborted)setLoad('error')})
+  void (async()=>{
+   try{
+    const {data}=await api.get<Note[]>(url,{params:{all:'1'},signal:abort.signal})
+    if(abort.signal.aborted)return
+    setNotes(data)
+    const recovered=recovering.get(scope),preferred=preferredDrawing.get(scope)
+    if(recovered){adopt(recovered);report('dirty');void flushLatest.current()}
+    else{
+     const existing=data.find(note=>note.id===preferred)
+     const legacy=legacyInitial.current.find(row=>'legacy:'+row.topic===preferred)
+     if(existing){
+      const {data:note}=await api.get<Note&{drawing:Drawing}>(url+existing.id+'/',{params:{topic:existing.topic},signal:abort.signal})
+      if(abort.signal.aborted)return
+      adopt({id:note.id,version:note.version,topic:note.topic,drawing:note.drawing,saved:note.drawing,actions:0,note})
+     }else if(legacy)adopt({...fresh(legacy.drawing,true),topic:legacy.topic})
+     else adopt(fresh(initial.current?.strokes.length?initial.current:empty(initial.current?.paper),!!initial.current?.strokes.length))
+     report('saved')
+    }
+    setLoad('ready')
+   }catch{if(!abort.signal.aborted)setLoad('error')}
+  })()
   return()=>abort.abort()
  },[url,topicId,scope,retry,report])
  useEffect(()=>{registerSave(()=>flushLatest.current());return()=>registerSave(null)},[registerSave])
@@ -131,13 +146,18 @@ export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLe
  async function leaveFullscreen(){if(await flush()){setExpanded(false);setActivated(false);setMenu(null)}}
  async function newNote(){if(disabled)return;setSwitching(true);try{const d=draft.current;if(d?.legacy&&d.drawing.strokes.length)d.saved=null;if(await flush()){adopt(fresh(empty(drawing.paper)));report('saved')}}finally{setSwitching(false)}}
  async function openNote(note:Note){if(disabled||selected===note.id)return;setSwitching(true)
-  try{if(!await flush())return;const {data}=await api.get<Note&{drawing:Drawing}>(url+note.id+'/',{params:{topic:topicId}});adopt({id:data.id,version:data.version,drawing:data.drawing,saved:data.drawing,actions:0,note:data});report('saved')}
+  try{if(!await flush())return;const {data}=await api.get<Note&{drawing:Drawing}>(url+note.id+'/',{params:{topic:note.topic}});adopt({id:data.id,version:data.version,topic:data.topic,drawing:data.drawing,saved:data.drawing,actions:0,note:data});report('saved')}
   catch{setActionError('noteOpenError')}finally{setSwitching(false)}}
+ async function openLegacy(entry:{topic:string;title:string;drawing:Drawing}){
+  if(disabled||draft.current?.legacy&&draft.current.topic===entry.topic)return
+  setSwitching(true)
+  try{if(await flush()){adopt({...fresh(entry.drawing,true),topic:entry.topic});report('saved')}}finally{setSwitching(false)}
+ }
  async function removeNote(){if(disabled||!draft.current||!window.confirm(t('deleteDrawingConfirm')))return
   const d=draft.current;setSwitching(true)
   try{if((d.task||d.queued||d.version)&&!await flush())return
-   if(d.version){await api.delete(url+d.id+'/',{params:{topic:topicId,version:d.version}});setNotes(rows=>rows.filter(row=>row.id!==d.id))}
-   if(d.legacy){onClearLegacy();initial.current=undefined}
+   if(d.version){await api.delete(url+d.id+'/',{params:{topic:d.topic??topicId,version:d.version}});setNotes(rows=>rows.filter(row=>row.id!==d.id))}
+   if(d.legacy){legacyClear.current(d.topic??topicId);initial.current=undefined}
    recovering.delete(scope);adopt(fresh(empty(drawing.paper)));report('saved')
   }catch{setActionError('noteDeleteError')}finally{setSwitching(false)}}
  async function saveCopy(){const d=draft.current;if(!d||d.task||!d.drawing.strokes.length)return;adopt(fresh(d.drawing));report('dirty');await flush()}
@@ -192,7 +212,8 @@ export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLe
    <div className="flex shrink-0 flex-col gap-1">{toolButton(t('newNote'),<Plus size={19}/>,()=>void newNote())}{toolButton(t('deleteDrawing'),<Trash2 size={17}/>,()=>void removeNote(),false,!selected&&!drawing.strokes.length)}</div>
    <div className="flex min-w-0 flex-1 items-start gap-2 overflow-x-auto overscroll-contain py-1" aria-label={t('previousNotes')}>
     {notes.map(note=><button type="button" key={note.id} title={note.title} aria-label={note.title} aria-pressed={selected===note.id} disabled={disabled} onClick={()=>void openNote(note)} className="flex w-28 shrink-0 flex-col gap-1 text-center text-xs"><span className={'block h-16 w-full overflow-hidden rounded-design-control border '+(selected===note.id?'ring-2 ring-primary border-primary':'border-border')}><MaterialThumbnail file={note} kind="image" userId={currentUser?.id??''} fallback={<FileImage size={20} className="text-muted-foreground"/>}/></span><span className="truncate text-muted-foreground">{new Intl.DateTimeFormat(locale,{dateStyle:'short'}).format(new Date(note.created_at))}</span></button>)}
-    {!notes.length&&<span className="self-center text-xs text-muted-foreground">{t(load==='loading'?'loading':'noNotes')}</span>}
+    {legacyDrawings.map(entry=><button type="button" key={entry.topic} disabled={disabled} onClick={()=>void openLegacy(entry)} className="flex w-28 shrink-0 flex-col gap-1 text-center text-xs"><span className="flex h-16 w-full items-center justify-center rounded-design-control border border-border"><FileImage size={20}/></span><span className="truncate">{entry.title}</span></button>)}
+    {!notes.length&&!legacyDrawings.length&&<span className="self-center text-xs text-muted-foreground">{t(load==='loading'?'loading':'noNotes')}</span>}
    </div>
   </div>
  </div>

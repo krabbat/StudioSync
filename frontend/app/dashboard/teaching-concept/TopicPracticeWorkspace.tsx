@@ -6,7 +6,7 @@ import {Check,ChevronDown,ChevronRight,Plus,Trash2} from 'lucide-react'
 import {Button} from '@/components/ui/button'
 import {WorkspacePanel,WorkspaceTable} from '@/components/ui/workspace'
 import {HistoryList} from './HistoryList'
-import {compareHistory,historyDateLabel} from './history'
+import {compareHistory,historyDateLabel,lastTopicRating} from './history'
 import {statuses,statusClass,type Entry,type Status,type Topic} from './concept'
 
 type Props={
@@ -15,18 +15,19 @@ type Props={
  onSelect:(id:string,done:()=>void)=>void;onRate:(value:Status)=>string|undefined;onPlan:()=>string;
  planIds:string[];saveStatus:'saved'|'saving'|'error'|'conflict';history:Entry[];
  topicName:(id:string)=>string;eventLabel:(entry:Entry)=>string;eventResult:(entry:Entry)=>string;
- onDeleteEvent:(entry:Entry)=>void;onClearNote:(entry:Entry)=>void;children:ReactNode
+ onDeleteEvent:(entry:Entry)=>void;onClearNote:(entry:Entry)=>void;children:ReactNode;textNotes:ReactNode
 }
 const statusTone:Record<Status,string>={open:'bg-muted text-muted-foreground',introduced:'bg-information-soft text-information',working:'bg-warning-soft text-warning',secure:'bg-success-soft text-success',difficulty:'bg-error-soft text-error'}
 const ratingTone=['','bg-error-soft text-error','bg-warning-soft text-warning','bg-information-soft text-information','bg-success-soft text-success']
 
-export function TopicPracticeWorkspace({topics,chosen,labelFor,stage,draft,onDraft,onAdd,onDelete,customIds,onSelect,onRate,onPlan,planIds,saveStatus,history,topicName,eventLabel,eventResult,onDeleteEvent,onClearNote,children}:Props){
+export function TopicPracticeWorkspace({topics,chosen,labelFor,stage,draft,onDraft,onAdd,onDelete,customIds,onSelect,onRate,onPlan,planIds,saveStatus,history,topicName,eventLabel,eventResult,onDeleteEvent,onClearNote,children,textNotes}:Props){
  const t=useTranslations('TeachingConcept'),locale=useLocale()
  const [open,setOpen]=useState(false),[visibleCount,setVisibleCount]=useState(0)
  const [action,setAction]=useState<{kind:'rating'|'plan';id:string;value?:Status}|null>(null)
  const actionLock=useRef(false)
  const topicBox=useRef<HTMLDivElement>(null),toggle=useRef<HTMLButtonElement>(null),slot=useRef<HTMLDivElement>(null),list=useRef<HTMLDivElement>(null)
  const rows=[...history].sort(compareHistory)
+ const lastRating=lastTopicRating(history,chosen.id)
  const dateFormat=new Intl.DateTimeFormat(locale,{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Europe/Berlin'})
  const timeFormat=new Intl.DateTimeFormat(locale,{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Europe/Berlin'})
  function recordedTime(entry:Entry){if(!entry.recordedAt)return '–';const recorded=new Date(entry.recordedAt);if(!Number.isFinite(recorded.getTime()))return '–';const day=dateFormat.format(recorded),eventDay=historyDateLabel({...entry,recordedAt:undefined},locale);return (day!==eventDay?day+' · ':'')+timeFormat.format(recorded)}
@@ -46,9 +47,9 @@ export function TopicPracticeWorkspace({topics,chosen,labelFor,stage,draft,onDra
   if(!area||!items||open)return
   const measure=()=>{
    items.scrollTop=0
-   const top=items.getBoundingClientRect().top
+   const bottom=area.getBoundingClientRect().bottom
    const rows=Array.from(items.querySelectorAll<HTMLElement>('[data-topic-row]'))
-   setVisibleCount(rows.filter(row=>row.getBoundingClientRect().bottom-top<=area.clientHeight+.1).length)
+   setVisibleCount(rows.filter(row=>row.getBoundingClientRect().bottom<=bottom+.5).length)
   }
   measure()
   const observer=new ResizeObserver(measure)
@@ -73,13 +74,13 @@ export function TopicPracticeWorkspace({topics,chosen,labelFor,stage,draft,onDra
   <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)] items-stretch gap-3">
    <div ref={topicBox} className="relative min-w-0 z-30">
     <WorkspacePanel className="relative h-full min-w-0 overflow-visible p-3">
-     <div className="absolute inset-3 flex min-w-0 flex-col">
+     <div className="absolute inset-x-3 top-3 bottom-1 xl:bottom-3 flex min-w-0 flex-col">
       <h2 className="text-base font-bold break-words shrink-0"><button ref={toggle} type="button" aria-expanded={open} aria-controls="practice-topic-options" onClick={()=>setOpen(v=>!v)} className="inline-flex items-center gap-2 text-left appearance-none border-0 bg-transparent p-0 shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" style={{font:'inherit',color:'inherit'}}><span>{t('topics')}</span><ChevronDown size={18} className={'shrink-0 transition-transform '+(open?'rotate-180':'')}/></button></h2>
-      <div ref={slot} className="relative min-h-0 min-w-0 flex-1 mt-2">
+      <div ref={slot} className="relative min-h-0 min-w-0 flex-1 mt-1 xl:mt-2">
        <div id="practice-topic-options" className={'absolute top-0 -inset-x-3 flex min-w-0 flex-col border border-t-0 '+(open?'workspace-panel rounded-t-none shadow-design-raised max-h-[min(60dvh,32rem)] overflow-hidden':'bottom-0 border-transparent overflow-hidden')}>
         <div ref={list} className={'min-h-0 px-3 '+(open?'overflow-y-auto overscroll-contain':'overflow-hidden')} role="list">
          {topics.map((topic,index)=><div data-topic-row role="listitem" key={topic.id} aria-hidden={!open&&index>=visibleCount||undefined} className={'flex items-center gap-1 '+(!open&&index>=visibleCount?'invisible':'')}>
-          <button type="button" aria-pressed={topic.id===chosen.id} tabIndex={!open&&index>=visibleCount?-1:undefined} className={'flex min-h-7 min-w-0 flex-1 items-center gap-2 rounded-design-control text-left text-sm '+(topic.id===chosen.id?'font-bold':'hover:bg-muted')} onClick={()=>onSelect(topic.id,()=>{setOpen(false);setAction(null)})}>
+          <button type="button" aria-pressed={topic.id===chosen.id} tabIndex={!open&&index>=visibleCount?-1:undefined} className={'flex min-h-6 xl:min-h-7 min-w-0 flex-1 items-center gap-2 rounded-design-control text-left text-sm '+(topic.id===chosen.id?'font-bold':'hover:bg-muted')} onClick={()=>onSelect(topic.id,()=>{setOpen(false);setAction(null)})}>
            <span className={'h-2.5 w-2.5 shrink-0 rounded-full '+statusClass[stage(topic.id)]}/><span className="min-w-0 flex-1 break-words">{labelFor(topic)}</span><ChevronRight size={14} className="shrink-0 text-muted-foreground"/>
           </button>
           {customIds.has(topic.id)&&<Button type="button" variant="ghost" size="icon" className={'shrink-0 text-error '+(!open?'invisible':'')} tabIndex={open?undefined:-1} aria-label={t('deleteEntry')+' · '+labelFor(topic)} onClick={()=>onDelete(topic.id)}><Trash2 size={16}/></Button>}
@@ -95,7 +96,10 @@ export function TopicPracticeWorkspace({topics,chosen,labelFor,stage,draft,onDra
     </WorkspacePanel>
    </div>
    <WorkspacePanel className="min-w-0 p-3 flex flex-col gap-2">
-    <h2 className="text-base font-bold break-words">{labelFor(chosen)}</h2>
+    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+     <h2 className="text-base font-bold break-words">{labelFor(chosen)}</h2>
+     {lastRating&&<span className="ml-auto inline-flex items-center gap-1.5 text-xs text-muted-foreground" aria-label={t('practiceLastRating')+' '+t(lastRating)}>{t('practiceLastRating')}<span className={'h-2.5 w-2.5 shrink-0 rounded-full '+statusClass[lastRating]} title={t(lastRating)}/></span>}
+    </div>
     <div className="flex flex-wrap items-center gap-1.5">
      {statuses.map(value=><button type="button" key={value} disabled={actionDisabled} className={'inline-flex items-center gap-1.5 min-h-9 px-2 py-1 rounded-design-control border text-xs '+(actionPending&&action?.kind==='rating'&&action.value===value?'border-primary bg-muted':'border-border')} onClick={()=>perform('rating',value)}><span className={'h-2.5 w-2.5 shrink-0 rounded-full '+statusClass[value]}/>{t(value)}</button>)}
      <Button type="button" size="sm" className="ml-auto shrink-0" disabled={actionDisabled} onClick={()=>perform('plan')}>{t('practicePlan')}</Button>
@@ -106,6 +110,7 @@ export function TopicPracticeWorkspace({topics,chosen,labelFor,stage,draft,onDra
    </WorkspacePanel>
   </div>
   <WorkspacePanel className="min-w-0 p-2" data-practice-drawing>{children}</WorkspacePanel>
+  {textNotes}
   <WorkspacePanel className="min-w-0 overflow-hidden">
    <div className="flex min-h-11 items-center gap-2 bg-muted/50 border-b border-border px-3 py-2"><h2 className="text-base font-bold text-secondary-foreground">{t('exercises')}</h2><span className="text-xs text-muted-foreground tabular-nums">{rows.length}</span></div>
    {rows.length?<HistoryList count={rows.length} maxVisible={6} label={t('exercises')}><WorkspaceTable><thead><tr><th className="px-3 py-2 text-sm font-semibold">{t('repDate')}</th><th className="px-3 py-2 text-sm font-semibold">{t('practiceTime')}</th><th className="px-3 py-2 text-sm font-semibold">{t('topics')}</th><th className="px-3 py-2 text-sm font-semibold">{t('rating')}</th><th className="w-px"><span className="sr-only">{t('deleteEntry')}</span></th></tr></thead><tbody>

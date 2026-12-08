@@ -218,12 +218,17 @@ def note_data(resource):
     return {"id": str(resource.pk), "title": resource.title, "resource_type": "image",
             "file_url": resource.file.url if resource.file else None,
             "thumbnail_version": thumbnail_version, "external_url": "", "folder": str(resource.folder_id),
-            "can_edit": True, "created_at": resource.created_at.isoformat(),
+            "can_edit": True, "topic": resource.tags[0], "created_at": resource.created_at.isoformat(),
             "updated_at": resource.updated_at.isoformat(), "version": resource.updated_at.isoformat()}
 
 
-def list_notes(student, topic):
-    return [note_data(resource) for resource in topic_resources(student, folder_for(student), topic)]
+def list_notes(student, topic=None):
+    folder = folder_for(student)
+    resources = (archive_resources(student, folder).order_by("-created_at", "-pk")
+                 if topic is None else topic_resources(student, folder, topic))
+    return [note_data(resource) for resource in resources
+            if isinstance(resource.tags, list) and len(resource.tags) == 1
+            and isinstance(resource.tags[0], str)]
 
 
 def get_note(student, topic, note_id):
