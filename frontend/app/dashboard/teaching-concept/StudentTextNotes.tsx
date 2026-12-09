@@ -2,7 +2,7 @@
 import {useCallback,useEffect,useId,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 import {useLocale,useTranslations} from 'next-intl'
 import {createPortal} from 'react-dom'
-import {Bold,Italic,Underline,Heading2,ListOrdered,ListChecks,List,Plus,Check,Save,ChevronRight,ChevronDown,Code,Type,Maximize2,Minimize2} from 'lucide-react'
+import {Bold,Italic,Underline,Heading2,ListOrdered,ListChecks,List,Plus,Check,Save,ChevronRight,ChevronDown,Trash2,Code,Type,Maximize2,Minimize2} from 'lucide-react'
 import {Button} from '@/components/ui/button'
 import {WorkspacePanel} from '@/components/ui/workspace'
 import {useUser} from '@/contexts/UserContext'
@@ -84,7 +84,7 @@ export default function StudentTextNotes({studentId,onPending,registerSave,mater
  const closeMaterial=material?.close
  const [archiveOpen,setArchiveOpen]=useState(false),archiveId=useId()
  const [notes,setNotes]=useState<Note[]>([]),[load,setLoad]=useState<'loading'|'ready'|'error'>('loading'),[retry,setRetry]=useState(0),[switching,setSwitching]=useState(false)
- const [blocks,setBlocks]=useState<NoteBlock[]>([{kind:'paragraph',text:''}]),[source,setSource]=useState(''),[raw,setRaw]=useState(false),[selected,setSelected]=useState(''),[active,setActive]=useState(0),[status,setStatus]=useState<SaveStatus>('saved'),[openError,setOpenError]=useState(false)
+ const [blocks,setBlocks]=useState<NoteBlock[]>([{kind:'paragraph',text:''}]),[source,setSource]=useState(''),[raw,setRaw]=useState(false),[selected,setSelected]=useState(''),[active,setActive]=useState(0),[status,setStatus]=useState<SaveStatus>('saved'),[openError,setOpenError]=useState(false),[deleteError,setDeleteError]=useState(false)
  const draft=useRef<Draft|null>(null),timer=useRef<ReturnType<typeof setTimeout>|null>(null),mounted=useRef(false),root=useRef<HTMLDivElement>(null),selection=useRef<Range|null>(null),focusIndex=useRef<number|null>(null)
  const clearTimer=()=>{if(timer.current!==null)clearTimeout(timer.current);timer.current=null}
  const report=useCallback((value:SaveStatus)=>{if(mounted.current){setStatus(value);onPending(value!=='saved')}},[onPending])
@@ -217,13 +217,35 @@ export default function StudentTextNotes({studentId,onPending,registerSave,mater
  }
  async function openNote(note?:Note){
   if(materialId||switching||load!=='ready'||(note&&note.id===selected))return
-  setSwitching(true);setOpenError(false)
+  setSwitching(true);setOpenError(false);setDeleteError(false)
   try{
    if(!await flush())return
    if(note){const {data}=await api.get<Note&{markdown:string}>(url+note.id+'/');adopt({id:data.id,version:data.version,markdown:data.markdown,saved:data.markdown})}
    else adopt(fresh())
    report('saved')
   }catch{setOpenError(true)}finally{setSwitching(false)}
+ }
+ async function removeNote(note:Note){
+  if(materialId||switching||load!=='ready'||!canEdit)return
+  if(!window.confirm(t('deleteNoteConfirm')+'\n\n'+note.title))return
+  setSwitching(true);setDeleteError(false);setOpenError(false)
+  try{
+   // Flush first, including any pending edit of this or a different note.
+   // A failed save must never turn into an implicit deletion.
+   if(!await flushLatest.current())return
+   const current=draft.current
+   const {data:latest}=await api.get<Note>(url+note.id+'/')
+   if(current?.id===note.id&&current.version
+     ? latest.version!==current.version
+     : latest.updated_at!==note.updated_at){
+    setDeleteError(true);return
+   }
+   await api.delete(url+note.id+'/',{params:{version:latest.version}})
+   if(current?.id===note.id){
+    drafts.delete(scope);adopt(fresh());report('saved')
+   }
+   setNotes(rows=>rows.filter(row=>row.id!==note.id))
+  }catch{setDeleteError(true)}finally{setSwitching(false)}
  }
  const disabled=load!=='ready'||switching||!canEdit
  const toolbar=(label:string,icon:ReactNode,action:()=>void,pressed?:boolean)=><Button type="button" size="icon" variant={pressed?'default':'ghost'} className="h-9 w-9 shrink-0" title={label} aria-label={label} aria-pressed={pressed} disabled={disabled||raw} onMouseDown={e=>e.preventDefault()} onClick={action}>{icon}</Button>
@@ -313,7 +335,8 @@ export default function StudentTextNotes({studentId,onPending,registerSave,mater
    {!expanded&&!materialId&&<div className="min-w-0 space-y-1">
     <h3 className="text-sm font-bold"><button type="button" aria-expanded={archiveOpen} aria-controls={archiveId} onClick={()=>setArchiveOpen(v=>!v)} className="inline-flex items-center gap-2 text-left appearance-none border-0 bg-transparent p-0 shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" style={{font:'inherit',color:'inherit'}}><span>{t('previousTextNotes')}</span><ChevronDown size={16} className={'shrink-0 transition-transform '+(archiveOpen?'rotate-180':'')}/></button></h3>
     <div id={archiveId} hidden={!archiveOpen}>
-   {archiveOpen&&(notes.length?<HistoryList count={notes.length} maxVisible={6} label={t('previousTextNotes')}><div className="space-y-1">{notes.map(note=><button type="button" data-history-row key={note.id} aria-pressed={selected===note.id} disabled={disabled} className={'flex min-h-9 w-full items-center gap-3 rounded-design-control px-2 text-left text-sm '+(selected===note.id?'bg-muted':'hover:bg-muted')} onClick={()=>void openNote(note)}><span className="shrink-0 whitespace-nowrap text-muted-foreground tabular-nums">{date.format(new Date(note.created_at))}</span><span className="flex-1 min-w-0 truncate">{note.title}</span><ChevronRight size={16} className="shrink-0 text-muted-foreground"/></button>)}</div></HistoryList>:<p className="text-sm text-muted-foreground">{t('empty')}</p>)}
+   {deleteError&&<p role="alert" className="text-sm text-error">{t('noteDeleteError')}</p>}
+   {archiveOpen&&(notes.length?<HistoryList count={notes.length} maxVisible={6} label={t('previousTextNotes')}><div className="space-y-1">{notes.map(note=><div data-history-row key={note.id} className="flex min-w-0 items-center gap-1"><button type="button" aria-pressed={selected===note.id} disabled={disabled} className={'flex min-h-9 min-w-0 flex-1 items-center gap-3 rounded-design-control px-2 text-left text-sm '+(selected===note.id?'bg-muted':'hover:bg-muted')} onClick={()=>void openNote(note)}><span className="shrink-0 whitespace-nowrap text-muted-foreground tabular-nums">{date.format(new Date(note.created_at))}</span><span className="flex-1 min-w-0 truncate">{note.title}</span><ChevronRight size={16} className="shrink-0 text-muted-foreground"/></button><Button type="button" size="icon" variant="ghost" className="h-9 w-9 shrink-0 text-error" disabled={disabled} aria-label={t('deleteNote')+' · '+note.title} title={t('deleteNote')} onClick={()=>void removeNote(note)}><Trash2 size={16}/></Button></div>)}</div></HistoryList>:<p className="text-sm text-muted-foreground">{t('empty')}</p>)}
     </div>
    </div>}
   </>}

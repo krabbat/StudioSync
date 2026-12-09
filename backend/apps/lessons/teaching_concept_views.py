@@ -260,10 +260,13 @@ class TeachingConceptViewSet(viewsets.ViewSet):
         serializer.is_valid(raise_exception=True)
         return text_notes.save_note(student, request.user, serializer.validated_data)
 
-    @action(detail=True, methods=["get"], url_path=r"text-notes/(?P<note_id>[^/.]+)")
+    @action(detail=True, methods=["get", "delete"], url_path=r"text-notes/(?P<note_id>[^/.]+)")
     def text_note(self, request, pk=None, note_id=None):
         student = pupil(request, pk)
         note_id = serializers.UUIDField().run_validation(note_id)
+        if request.method == "DELETE":
+            version = serializers.CharField(max_length=80).run_validation(request.query_params.get("version"))
+            return text_notes.delete_note(student, note_id, version)
         return Response(text_notes.get_note(student, note_id))
 
     @action(detail=True, methods=["get", "delete"], url_path=r"notes/(?P<note_id>[^/.]+)")

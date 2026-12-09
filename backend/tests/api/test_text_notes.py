@@ -107,3 +107,29 @@ def test_heading_filename_normalization():
     assert heading_slug("~~~\n# Falscher Titel\n~~~\n## Richtig") == "Richtig"
     assert heading_slug("Keine Überschrift") == "Notiz"
     assert len(heading_slug("## " + "ä" * 100).encode("utf-8")) <= 48
+
+
+def test_delete_text_note_is_scoped_version_checked_and_removes_only_that_resource(authenticated_client, student, studio, settings, tmp_path, django_capture_on_commit_callbacks):
+    settings.MEDIA_ROOT = str(tmp_path)
+    api = authenticated_client
+    first = api.post(url(student), {"id": str(uuid4()), "markdown": "## First"}, format="json")
+    second = api.post(url(student), {"id": str(uuid4()), "markdown": "## Second"}, format="json")
+    assert first.status_code == second.status_code == 201
+    row = Resource.objects.get(pk=first.data["id"])
+    storage, name = row.file.storage, row.file.name
+    target = url(student) + str(row.pk) + "/"
+    version = first.data["version"]
+    peer = Student.objects.create(studio=studio, user=User.objects.create_user(email="delete-peer@example.test", role="student"))
+    assert api.delete(url(peer) + str(row.pk) + "/?version=" + version).status_code == 404
+    assert client(student.user).delete(target + "?version=" + version).status_code == 403
+    assert api.delete(target).status_code == 400
+    assert api.delete(target + "?version=stale").status_code == 409
+    assert storage.exists(name)
+    with django_capture_on_commit_callbacks(execute=True):
+        result = api.delete(target + "?version=" + version)
+    assert result.status_code == 204, result.data
+    assert not Resource.objects.filter(pk=row.pk).exists()
+    assert not storage.exists(name)
+    assert api.get(target).status_code == 404
+    assert [entry["id"] for entry in api.get(url(student)).data] == [second.data["id"]]
+    assert api.delete(target + "?version=" + version).status_code == 404

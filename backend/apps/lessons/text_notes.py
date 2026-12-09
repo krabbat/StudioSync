@@ -11,6 +11,7 @@ from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.response import Response
+from apps.core.models import Studio
 from apps.resources.models import Resource
 from .handwritten_notes import folder_for
 
@@ -167,3 +168,29 @@ def replace_markdown(row, content):
                     pass
         transaction.on_commit(cleanup)
     return row
+
+
+@transaction.atomic
+def delete_note(student, note_id, version):
+    # Same lock order as note creation, material editing and deletion.
+    Studio.objects.select_for_update().get(pk=student.studio_id)
+    row = get_object_or_404(
+        resources(student, folder_for(student)).select_for_update(), pk=note_id
+    )
+    if version_for(row, read_markdown(row)) != version:
+        return Response({"code": "note_conflict"}, status=409)
+    if row.checkout_count:
+        return Response({"code": "has_checkouts"}, status=409)
+    name = row.file.name
+    storage = row.file.storage
+    row.delete()
+
+    def cleanup():
+        if name and not Resource.objects.filter(file=name).exists():
+            try:
+                storage.delete(name)
+            except OSError:
+                pass
+
+    transaction.on_commit(cleanup)
+    return Response(status=204)
