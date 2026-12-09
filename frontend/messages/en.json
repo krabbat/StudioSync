@@ -3418,6 +3418,7 @@
     }
   },
   "TeachingConcept": {
+    "openPlanWarning": "Attention: content planned",
     "textNoteFinishShort": "Finish",
     "absencePendingLabel": "Absence still needs classification.",
     "textNoteFinish": "Save and finish note",

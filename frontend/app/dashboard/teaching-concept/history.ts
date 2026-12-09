@@ -12,6 +12,22 @@ export function todayAppointment(lessons:Appointment[],now=new Date()){
   return rank(a)-rank(b)||Math.abs(Date.parse(a.date)-now.getTime())-Math.abs(Date.parse(b.date)-now.getTime())
  })[0]
 }
+// Prefer today's real lesson to the next booked appointment.
+export function planningAppointment(lessons:Appointment[],next:Appointment|null,selectedId:string,now=new Date()){
+ const options=[...new Map([...lessons,...(next&&!lessons.some(l=>l.id===next.id)?[next]:[])].map(l=>[l.id,l])).values()]
+ const valid=(l:Appointment)=>!['cancelled','no_show','student_cancelled','teacher_cancelled'].includes(l.appointment_status??l.status)&&['scheduled','in_progress','completed'].includes(l.status)
+ const today=options.filter(l=>valid(l)&&dayKey(new Date(l.date))===dayKey(now))
+ const time=now.getTime()
+ const running=today.filter(l=>l.status==='in_progress'||(l.status==='scheduled'&&Date.parse(l.date)<=time&&Boolean(l.end)&&Date.parse(l.end!)>time))
+ const active=running.find(l=>l.id===selectedId)??running.sort((a,b)=>Number(b.status==='in_progress')-Number(a.status==='in_progress')||Date.parse(b.date)-Date.parse(a.date))[0]
+ if(active)return active
+ const selected=today.find(l=>l.id===selectedId)
+ if(selected)return selected
+ const current=todayAppointment(today,now)
+ if(current)return current
+ const upcoming=next&&options.find(l=>l.id===next.id)
+ return upcoming&&valid(upcoming)&&upcoming.status==='scheduled'&&Date.parse(upcoming.date)>=time?upcoming:undefined
+}
 export function compareHistory(a:Entry,b:Entry){
  const byDate=b.date.localeCompare(a.date)
  if(byDate)return byDate

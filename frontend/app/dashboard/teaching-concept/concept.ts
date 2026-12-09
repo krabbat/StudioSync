@@ -69,7 +69,7 @@ export function domainForTopics(ids:string[],topics:Topic[]):Domain[]{return [..
 
 export type ExistingMaterial={id:string;title:string;resource_type?:string;file_extension?:string}
 export type ExistingBoardEntry={id:string;title:string;category:string;category_name:string;status:string;archived:boolean;created:string;updated:string;work_id:string|null;work_title:string|null;composer?:string;achieved_date?:string|null;materials:ExistingMaterial[]}
-export type Appointment={id:string;date:string;status:string;summary?:string}
+export type Appointment={id:string;date:string;status:string;summary?:string;end?:string;appointment_status?:string}
 export type Pupil={id:string;name:string;active:boolean}
 export type PupilProfile={id:string;name:string;avatar:string|null;instruments:string[];enrollment_date:string;teacher:string;next_lesson:string|null;next_appointment:Appointment|null;material_folder:string|null;lessons:Appointment[];materials:ExistingMaterial[];board:ExistingBoardEntry[];studio_blocks:Block[];templates:Block[]}
 export type Snapshot={state:ConceptState;revision:number}

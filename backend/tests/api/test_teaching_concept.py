@@ -292,6 +292,8 @@ def test_today_scheduled_lesson_included_until_berlin_midnight(authenticated_cli
     assert response.status_code == 200, response.data
     lessons = {str(row["id"]): row for row in response.data["profile"]["lessons"]}
     assert str(today.pk) in lessons and lessons[str(today.pk)]["status"] == "scheduled"
+    assert lessons[str(today.pk)]["end"] == today.scheduled_end
+    assert lessons[str(today.pk)]["appointment_status"] == "scheduled"
     assert str(tomorrow.pk) not in lessons
     today.refresh_from_db()
     assert today.status == "scheduled"

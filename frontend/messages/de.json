@@ -3418,6 +3418,7 @@
     }
   },
   "TeachingConcept": {
+    "openPlanWarning": "Achtung: Inhalt geplant",
     "textNoteFinishShort": "Abschließen",
     "absencePendingLabel": "Abwesenheit muss noch zugeordnet werden.",
     "textNoteFinish": "Notiz speichern und abschließen",
