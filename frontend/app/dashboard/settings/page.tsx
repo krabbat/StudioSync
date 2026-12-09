@@ -14,7 +14,6 @@ import {
     Mail,
     Server,
     Database,
-    Key,
     ChevronRight,
     Layers,
     ShieldAlert,
@@ -86,13 +85,6 @@ const SECTIONS = [
         description: tr('sectionFeaturesDescription'),
         icon: Layers,
         href: '/dashboard/features/',
-        roles: ['admin'],
-    },
-    {
-        title: tr('sectionApiKeys'),
-        description: tr('sectionApiKeysDescription'),
-        icon: Key,
-        href: '/dashboard/settings/api-keys/',
         roles: ['admin'],
     },
     {

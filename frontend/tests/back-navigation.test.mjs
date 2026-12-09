@@ -26,7 +26,7 @@ test('student pages preserve their original return destinations',()=>{
 })
 test('all migrated return controls use the common navigation components',()=>{
  const paths=[
- 'app/dashboard/bands/[bandId]/page.tsx','app/dashboard/settings/general/page.tsx','app/dashboard/settings/api-keys/page.tsx',
+ 'app/dashboard/bands/[bandId]/page.tsx','app/dashboard/settings/general/page.tsx',
  'app/dashboard/settings/gig-venues/page.tsx','app/dashboard/settings/alumni-import/page.tsx','app/dashboard/teaching-concept/ConceptWorkspace.tsx',
  'app/dashboard/teaching-concept/RepertoireWorkspace.tsx','app/dashboard/goals/BoardProfile.tsx','components/FamilyManagement.tsx',
  'app/dashboard/resources/MaterialPane.tsx','app/forgot-password/page.tsx','app/payment/cancel/page.tsx','app/payment/success/page.tsx']

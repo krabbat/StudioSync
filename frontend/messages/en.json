@@ -904,8 +904,6 @@
     "sectionCommunicationDescription": "Email and SMS notification preferences",
     "sectionFeatures": "Features",
     "sectionFeaturesDescription": "Enable or disable modules such as billing, messaging, and inventory",
-    "sectionApiKeys": "API Keys",
-    "sectionApiKeysDescription": "Generate keys for external integrations like 317booking",
     "sectionGigVenues": "Gig Venues",
     "sectionGigVenuesDescription": "Manage venues and control who can post gigs for each",
     "sectionTechnical": "Technical",
@@ -2217,24 +2215,6 @@
     "teachersName": "Teachers",
     "teachersDescription": "Show or hide teacher management in the left navigation."
   },
-  "ApiKeys": {
-    "integrationDescription": "Create keys to authenticate external integrations such as 317booking with the StudioSync API.",
-    "settings": "Settings",
-    "apiKeys": "API Keys",
-    "saveYourNewKeyItWontBeShownAgain": "Save your new key — it won&apos;t be shown again.",
-    "copiedToClipboard": "Copied to clipboard!",
-    "iveSavedItDismiss": "I&apos;ve saved it — dismiss",
-    "cancel": "Cancel",
-    "newAPIKey": "New API Key",
-    "loading": "Loading…",
-    "noActiveAPIKeysGenerateOneToGetStarted": "No active API keys. Generate one to get started.",
-    "revokedKeys": "Revoked Keys",
-    "usingYourAPIKey": "Using your API key",
-    "copy": "Copy",
-    "keyNameEG317booking": "Key name (e.g. 317booking)",
-    "revokeKey": "Revoke key",
-    "msgRevokeThisAPIKeyAnyServiceUsingItWillLoseAccessImmediately": "Revoke this API key? Any service using it will lose access immediately."
-  },
   "GigVenues": {
     "gigVenues": "Gig Venues",
     "venuesYourStudioBooksGigsAtAndWhoSAllowedToPostForEach": "Venues your studio books gigs at, and who's allowed to post for each.",
@@ -2704,11 +2684,6 @@
     "paymentCancelled": "Payment Cancelled",
     "yourPaymentWasCancelledAndYouHaveNotBeenCharged": "Your payment was cancelled and you have not been charged.",
     "returnToBilling": "Return to Billing"
-  },
-  "StudioApiKeys": {
-    "apiKeys": "API Keys",
-    "copy": "Copy",
-    "newAPIKey": "New API Key"
   },
   "Support": {
     "helpSupport": "Help & Support",

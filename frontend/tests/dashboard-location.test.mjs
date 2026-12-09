@@ -17,7 +17,6 @@ test('dashboard titles match routes and role, including trailing slashes', () =>
     assert.deepEqual(dashboardLocationKeys('/dashboard/goals', false), ['Sidebar.lessonBoard'])
     assert.deepEqual(dashboardLocationKeys('/dashboard/teaching-concept/overview', false), ['Sidebar.lessonBoard'])
     assert.deepEqual(dashboardLocationKeys('/dashboard/goals', true), ['Sidebar.lessonNotebook'])
-    assert.deepEqual(dashboardLocationKeys('/dashboard/settings/api-keys/', false), ['Sidebar.settings', 'SettingsHub.sectionApiKeys'])
     assert.deepEqual(dashboardLocationKeys('/dashboard/schedule', false), ['Sidebar.schedule'])
 })
 

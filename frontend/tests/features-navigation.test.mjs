@@ -92,7 +92,6 @@ test('all settings have their own localized Administration menu entries', () => 
         ['/dashboard/settings/general/?tab=notifications', "tSettings('sectionNotifications')"],
         ['/dashboard/settings/general/?tab=communication', "tSettings('sectionCommunication')"],
         ['/dashboard/features/', "tSettings('sectionFeatures')"],
-        ['/dashboard/settings/api-keys/', "tSettings('sectionApiKeys')"],
         ['/dashboard/settings/gig-venues/', "tSettings('sectionGigVenues')"],
         ['/dashboard/settings/general/?tab=technical', "tSettings('sectionTechnical')"],
         ['/dashboard/settings/general/?tab=maintenance', "tSettings('sectionMaintenance')"],

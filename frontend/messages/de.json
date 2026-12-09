@@ -904,8 +904,6 @@
     "sectionCommunicationDescription": "Einstellungen für E-Mail- und SMS-Benachrichtigungen",
     "sectionFeatures": "Funktionen",
     "sectionFeaturesDescription": "Module wie Abrechnung, Nachrichten und Inventar aktivieren oder deaktivieren",
-    "sectionApiKeys": "API-Schlüssel",
-    "sectionApiKeysDescription": "Schlüssel für externe Integrationen wie 317booking erstellen",
     "sectionGigVenues": "Veranstaltungsorte",
     "sectionGigVenuesDescription": "Auftrittsorte verwalten und Berechtigungen festlegen",
     "sectionTechnical": "Technik",
@@ -2217,24 +2215,6 @@
     "teachersName": "Lehrkräfte",
     "teachersDescription": "Die Lehrkräfteverwaltung im linken Menü ein- oder ausblenden."
   },
-  "ApiKeys": {
-    "integrationDescription": "Erstelle Schlüssel, mit denen sich externe Integrationen wie 317booking an der StudioSync-API anmelden können.",
-    "settings": "Einstellungen",
-    "apiKeys": "API-Schlüssel",
-    "saveYourNewKeyItWontBeShownAgain": "Speichere den neuen Schlüssel. Er wird später nicht erneut angezeigt.",
-    "copiedToClipboard": "In die Zwischenablage kopiert!",
-    "iveSavedItDismiss": "Schlüssel gespeichert – schließen",
-    "cancel": "Abbrechen",
-    "newAPIKey": "Neuer API-Schlüssel",
-    "loading": "Wird geladen…",
-    "noActiveAPIKeysGenerateOneToGetStarted": "Keine aktiven API-Schlüssel. Erstelle einen neuen Schlüssel.",
-    "revokedKeys": "Widerrufene Schlüssel",
-    "usingYourAPIKey": "API-Schlüssel verwenden",
-    "copy": "Kopieren",
-    "keyNameEG317booking": "Schlüsselname (z. B. 317booking)",
-    "revokeKey": "Schlüssel widerrufen",
-    "msgRevokeThisAPIKeyAnyServiceUsingItWillLoseAccessImmediately": "API-Schlüssel widerrufen? Alle Dienste, die ihn verwenden, verlieren sofort den Zugriff."
-  },
   "GigVenues": {
     "gigVenues": "Auftrittsorte",
     "venuesYourStudioBooksGigsAtAndWhoSAllowedToPostForEach": "Auftrittsorte verwalten und festlegen, wer dort Auftritte veröffentlichen darf.",
@@ -2704,11 +2684,6 @@
     "paymentCancelled": "Zahlung abgebrochen",
     "yourPaymentWasCancelledAndYouHaveNotBeenCharged": "Deine Zahlung wurde abgebrochen. Es wurde kein Betrag abgebucht.",
     "returnToBilling": "Zurück zur Abrechnung"
-  },
-  "StudioApiKeys": {
-    "apiKeys": "API-Schlüssel",
-    "copy": "Kopieren",
-    "newAPIKey": "Neuer API-Schlüssel"
   },
   "Support": {
     "helpSupport": "Hilfe und Support",
