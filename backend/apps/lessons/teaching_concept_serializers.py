@@ -163,6 +163,7 @@ class PlanSerializer(serializers.Serializer):
     title = serializers.CharField(max_length=300)
     topics = serializers.ListField(child=ident(), max_length=30)
     blockId = ident(required=False)
+    pieceId = ident(required=False)
     done = serializers.BooleanField()
     lessonId = serializers.CharField(max_length=36, required=False)
 

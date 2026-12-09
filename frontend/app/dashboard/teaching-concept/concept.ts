@@ -57,7 +57,7 @@ export const starterBlocks:Block[] = [
 ]
 export type Entry = {id:string;date:string;recordedAt?:string;kind:'attempt'|'status'|'item'|'play'|'part';topics:string[];domains:Domain[];blockId?:string;title?:string;rating?:number;status?:PartStatus;itemStatus?:ItemStatus;note?:string;itemId?:string;lessonId?:string;partIds?:string[]}
 export type Item = {id:string;domain:Domain;title:string;status:ItemStatus;note:string;instrument?:string;composer?:string;startDate?:string;completionDate?:string;legacyId?:string;workId?:string;isExercise?:boolean;performanceReady?:boolean;parts?:PiecePart[];materialIds?:string[];projectCategory?:string;projectCreated?:string}
-export type PlanItem = {id:string;title:string;topics:string[];blockId?:string;done:boolean;lessonId?:string}
+export type PlanItem = {id:string;title:string;topics:string[];blockId?:string;done:boolean;lessonId?:string;pieceId?:string}
 export type PenKind='pencil'|'fountain'|'felt'|'marker'
 export type Point={x:number;y:number;pressure?:number}
 export type Stroke={points:Point[];color:string;width:number;marker:boolean;opacity?:number;tool?:PenKind|'eraser'}

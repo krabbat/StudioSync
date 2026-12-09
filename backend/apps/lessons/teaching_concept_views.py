@@ -186,6 +186,19 @@ class TeachingConceptViewSet(viewsets.ViewSet):
             elif item["id"] not in old_items or any(item.get(k) != old_items[item["id"]].get(k) for k in ("title", "composer")):
                 raise serializers.ValidationError({"state": "work_reference_required"})
         state = canonical_state(state, student)
+        # New piece links must point to this pupil's repertoire. Retain the
+        # title and link of already planned pieces if they are later removed.
+        old_piece_refs = {p["pieceId"] for p in old["state"]["plan"] if p.get("pieceId")}
+        new_piece_refs = {p["pieceId"] for p in state["plan"] if p.get("pieceId")} - old_piece_refs
+        current_pieces = {i["id"] for i in state["items"] if i["domain"] == "repertoire"}
+        legacy_refs = new_piece_refs - current_pieces
+        if legacy_refs:
+            if any(not ref.startswith("legacy:") for ref in legacy_refs):
+                raise serializers.ValidationError({"state": "invalid_planned_piece"})
+            legacy_ids = serializers.ListField(child=serializers.UUIDField()).run_validation(
+                [ref.split(":", 1)[1] for ref in legacy_refs])
+            if StudentGoal.objects.filter(student=student, pk__in=legacy_ids).count() != len(legacy_ids):
+                raise serializers.ValidationError({"state": "invalid_planned_piece"})
         # Never accept a disposable example dataset through the real profile endpoint.
         if "generation" in request.data or any(row["id"].startswith("demo:") for key in ("topics", "blocks", "events", "items", "plan") for row in state[key]):
             raise serializers.ValidationError({"state": "demo_data_not_allowed"})

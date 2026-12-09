@@ -18,8 +18,9 @@ test('first rating dot aligns with the heading without changing other buttons or
  assert.match(practice,/ml-auto shrink-0/)
  assert.match(practice,/ref=\{slot\} className="relative min-h-0 min-w-0 flex-1 mt-1"/)
 })
-test('planning, blocks and chronology use the same header without reorganizing content',()=>{
- for(const title of ['works','suggestions','plan','newBlock','blocks','existingAppointments','materials'])assert.ok(main.includes("<PanelHeading>{t('"+title+"')}</PanelHeading>"))
+test('planning, blocks and chronology use the same header',()=>{
+ assert.match(read(dir+'PlanningWorkspace.tsx'),/headerClass='teaching-panel-header teaching-panel-header-top/)
+ for(const title of ['works','newBlock','blocks','existingAppointments'])assert.ok(main.includes("<PanelHeading>{t('"+title+"')}</PanelHeading>"))
  assert.match(main,/<PanelHeading first=\{false\}>\{t\('existingPlans'\)\}/)
  assert.match(main,/view==='chronology'&&<><WorkspacePanel className=\{panel\}><div className="[^"]*teaching-panel-header/)
  assert.match(main,/data-design-grid/)

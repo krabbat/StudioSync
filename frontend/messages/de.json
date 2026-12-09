@@ -4125,5 +4125,30 @@
       "lessons": "Unterricht",
       "discoveries": "Musikalische Entdeckungen"
     }
+  },
+  "LessonPlanning": {
+    "contents": "Unterrichtsinhalte",
+    "planned": "Geplante Inhalte",
+    "empty": "Noch keine Inhalte geplant.",
+    "alreadyPlanned": "Bereits geplant",
+    "other": "Weitere Inhalte",
+    "moveUp": "Nach oben verschieben",
+    "moveDown": "Nach unten verschieben",
+    "pieceGroup": {
+      "current": "Aktuelle Stücke",
+      "planned": "Geplante Stücke",
+      "done": "Abgeschlossene Stücke",
+      "paused": "Zurückgestellte Stücke",
+      "abandoned": "Verworfene Stücke"
+    }
+  },
+  "InstrumentSelect": {
+    "choose": "Instrumente auswählen",
+    "loading": "Instrumentenliste wird geladen …",
+    "loadError": "Studio-Instrumentenliste konnte nicht geladen werden. Bestehende Zuordnungen bleiben erhalten.",
+    "retry": "Erneut versuchen",
+    "empty": "In den Studio-Einstellungen sind noch keine Instrumente hinterlegt.",
+    "legacy": "Bisherige Zuordnung",
+    "close": "Schließen"
   }
 }

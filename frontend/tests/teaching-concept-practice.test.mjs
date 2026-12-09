@@ -13,7 +13,8 @@ test('all eight practice pages use the approved reading layout, not a duplicate 
  assert.equal((main.match(/<TopicPracticeWorkspace /g)||[]).length,1)
  assert.match(main,/domain==='technique'&&<div/)
  assert.match(main,/x.instrument===techniqueScope/)
- assert.match(main,/view==='planning'&&<WorkspacePanel className=\{panel\}><PanelHeading>\{t\('materials'\)\}/)
+ assert.match(main,/view==='planning'&&<><PlanningWorkspace/)
+ assert.doesNotMatch(main,/view==='planning'&&<WorkspacePanel className=\{panel\}><PanelHeading>\{t\('materials'\)\}/)
  assert.doesNotMatch(main,/domain&&view!=='reading'&&<>/)
  assert.match(practice,/items-stretch/)
  assert.match(practice,/absolute top-0 flex min-w-0 flex-col border-0 overflow-hidden/)
@@ -48,7 +49,7 @@ test('navigation measures the actual single row and calendar grid is not a list'
  assert.match(schedule,/weekDays.map\(\(day,idx\)=>\s*<td/)
  assert.match(css,/table:not\(\[data-design-grid\]\) tbody/)
  assert.match(css,/table:not\(\[data-design-grid\]\) thead th/)
- assert.match(main,/view==='planning'&&\['completed','in_progress'\].includes\(l.status\)/)
+ assert.match(main,/view==='chronology'&&<WorkspacePanel className=\{panel\}><PanelHeading>\{t\('existingAppointments'\)\}/)
 })
 
 test('shared student details and matching topic headings',()=>{

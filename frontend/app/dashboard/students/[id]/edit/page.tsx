@@ -5,13 +5,14 @@ import { useTranslations } from 'next-intl'
 import { useDashboardSubsection } from '@/contexts/DashboardLocationContext'
 import { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, User, Music, Info, Trash2, Plus, Camera } from 'lucide-react'
+import { ArrowLeft, User, Music, Trash2, Camera } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import api from '@/services/api'
 import { proxyFileUrl } from '@/lib/utils'
 import { useTeachers } from '@/hooks/useDashboardData'
 import ImageCropper from '@/components/ImageCropper'
 import StudentPersonalFields from '@/components/StudentPersonalFields'
+import InstrumentMultiSelect from '@/components/InstrumentMultiSelect'
 import { type GuardianContact } from '@/components/AdditionalGuardians'
 import TeachingContractCard from '@/components/TeachingContractCard'
 import StudentAccountTabs, { type AccountSection } from '@/components/StudentAccountTabs'
@@ -36,6 +37,8 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
     const locationT = useTranslations('DashboardLocation')
     useDashboardSubsection(section === 'communication' ? locationT('communication') : accountT(section))
     const [studentAccountId, setStudentAccountId] = useState('')
+    const [studentStudioId, setStudentStudioId] = useState('')
+    const [originalInstruments, setOriginalInstruments] = useState<string[]>([])
     const [savedStudentAddress, setSavedStudentAddress] = useState({
         address_line1: '', postal_code: '', city: '',
     })
@@ -51,7 +54,6 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
         address_line1: '',
         postal_code: '',
         city: '',
-        instrument: '',
         instruments: [] as string[],
         birth_date: '',
         emergency_contact_name: '',
@@ -68,6 +70,10 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
             try {
                 const response = await api.get(`/students/${studentId}/`)
                 const student = response.data
+                setStudentStudioId(typeof student.studio === 'string' ? student.studio : student.studio?.id || '')
+                const instruments: string[] = Array.isArray(student.instruments) && student.instruments.length > 0
+                    ? student.instruments : (student.instrument ? [student.instrument] : [])
+                setOriginalInstruments(instruments)
                 setStudentAccountId(typeof student.user === 'string' ? student.user : student.user?.id || '')
                 setAvatarUrl(student.avatar || null)
                 setSavedStudentAddress({
@@ -90,10 +96,7 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                     address_line1: student.address_line1 || '',
                     postal_code: student.postal_code || '',
                     city: student.city || '',
-                    instrument: '', // Used for input only
-                    instruments: Array.isArray(student.instruments) && student.instruments.length > 0
-                        ? student.instruments
-                        : (student.instrument ? [student.instrument] : []),
+                    instruments,
                     birth_date: student.birth_date || '',
                     emergency_contact_name: student.emergency_contact_name || '',
                     emergency_contact_first_name: student.emergency_contact_first_name || '', emergency_contact_last_name: student.emergency_contact_last_name || '',
@@ -284,39 +287,7 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                                 {te('curriculum')}
                             </h2>
                             <div className="space-y-6">
-                                <label className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{te('focus')}</label>
-                                <div className="flex flex-wrap gap-2 mb-3">
-                                    {formData.instruments.map(inst => (
-                                        <div key={inst} className="flex items-center gap-2 px-4 py-2 bg-card border-2 border-primary/10 rounded-design-group text-xs font-black text-primary-text uppercase tracking-widest cursor-pointer hover:bg-error-soft hover:text-error hover:border-error/30 transition-all group scale-in" onClick={() => {
-                                            setFormData({ ...formData, instruments: formData.instruments.filter(i => i !== inst) })
-                                        }}>
-                                            {inst}
-                                            <Plus className="w-3 h-3 rotate-45" />
-                                        </div>
-                                    ))}
-                                </div>
-                                <div className="relative">
-                                    <input
-                                        type="text"
-                                        name="instrument"
-                                        value={formData.instrument}
-                                        onChange={handleChange}
-                                        onKeyDown={e => {
-                                            if (e.key === 'Enter' && formData.instrument) {
-                                                e.preventDefault()
-                                                if (!formData.instruments.includes(formData.instrument)) {
-                                                    setFormData({ ...formData, instruments: [...formData.instruments, formData.instrument], instrument: '' })
-                                                }
-                                            }
-                                        }}
-                                        className="w-full px-6 py-4 bg-card border-2 border-transparent focus:border-primary rounded-design-group font-bold text-secondary-foreground outline-none transition-all shadow-design-inset"
-                                        placeholder={te('addFocus')}
-                                    />
-                                    <p className="text-design-10 font-black text-information uppercase tracking-widest mt-3 flex items-center gap-2">
-                                        <Info className="w-3 h-3" />
-                                        {te('pressEnter')}
-                                    </p>
-                                </div>
+                                <InstrumentMultiSelect key={studentId} studioId={studentStudioId} label={te('focus')} selected={formData.instruments} original={originalInstruments} disabled={saving} onToggle={(instrument,checked)=>setFormData(prev=>({...prev,instruments:checked?[...new Set([...prev.instruments,instrument])]:prev.instruments.filter(i=>i!==instrument)}))}/>
                             </div>
                         </section>
 

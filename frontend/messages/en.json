@@ -4125,5 +4125,30 @@
       "lessons": "Lessons",
       "discoveries": "Musical discoveries"
     }
+  },
+  "LessonPlanning": {
+    "contents": "Lesson content",
+    "planned": "Planned content",
+    "empty": "No content planned yet.",
+    "alreadyPlanned": "Already planned",
+    "other": "Other content",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "pieceGroup": {
+      "current": "Current pieces",
+      "planned": "Planned pieces",
+      "done": "Completed pieces",
+      "paused": "Paused pieces",
+      "abandoned": "Abandoned pieces"
+    }
+  },
+  "InstrumentSelect": {
+    "choose": "Select instruments",
+    "loading": "Loading instrument list…",
+    "loadError": "Could not load the studio instrument list. Existing assignments are retained.",
+    "retry": "Retry",
+    "empty": "No instruments have been configured in the studio settings.",
+    "legacy": "Existing assignment",
+    "close": "Close"
   }
 }

@@ -365,3 +365,26 @@ def test_future_project_categories_and_existing_history(authenticated_client, st
     invalid = deepcopy(restored)
     invalid["projectCategories"] = ["Film music", "FILM MUSIC"]
     assert save(authenticated_client, student, invalid, 2).status_code == 400
+
+
+def test_planning_piece_links_and_order_are_pupil_scoped(authenticated_client, student, studio, teacher):
+    state = empty_state()
+    legacy = StudentGoal.objects.create(student=student, teacher=teacher, title="Original piece")
+    topic = {"id": str(uuid4()), "title": "Cadences", "topics": ["harmony:cadences"], "done": False}
+    piece = {"id": str(uuid4()), "title": "Original piece", "topics": ["repertoire:pieces"],
+             "pieceId": "legacy:" + str(legacy.pk), "done": False}
+    state["plan"] = [topic, piece]
+    response = save(authenticated_client, student, state, 0)
+    assert response.status_code == 200, response.data
+    state = deepcopy(response.data["state"])
+    state["plan"].reverse()
+    state["plan"][0]["done"] = True
+    response = save(authenticated_client, student, state, 1)
+    assert response.status_code == 200, response.data
+    restored = authenticated_client.get(url(student)).data["state"]
+    assert restored["plan"] == [dict(piece, done=True), topic]
+    other = new_student(studio, "planning-peer")
+    other_goal = StudentGoal.objects.create(student=other, teacher=teacher, title="Other pupil")
+    invalid = deepcopy(restored)
+    invalid["plan"][0]["pieceId"] = "legacy:" + str(other_goal.pk)
+    assert save(authenticated_client, student, invalid, 2).status_code == 400
