@@ -930,3 +930,18 @@ button {
 /* Join the expanded practice topic picker to its trigger without changing layout height. */
 [data-topic-practice-workspace] .workspace-panel.rounded-b-none { border-bottom-left-radius:0; border-bottom-right-radius:0; }
 [data-topic-practice-workspace] .workspace-panel.rounded-t-none { border-top-left-radius:0; border-top-right-radius:0; }
+
+
+/* Teaching-board box headings use the overview's template surface, not a local palette. */
+.teaching-panel-header {
+  background-color: hsl(var(--muted) / 0.5);
+  border-bottom: 1px solid hsl(var(--border));
+}
+.teaching-panel-header-top {
+  border-top-left-radius: calc(var(--design-panel-radius) - 1px);
+  border-top-right-radius: calc(var(--design-panel-radius) - 1px);
+}
+/* The status dot, not the padded outer button, aligns with the topic heading. */
+[data-practice-rating-panel] [data-practice-status-choices] > button:first-child {
+  margin-inline-start: calc(-0.5rem * var(--design-utility-density, 1) - 1px);
+}

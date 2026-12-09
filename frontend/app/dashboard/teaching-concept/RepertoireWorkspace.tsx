@@ -24,7 +24,7 @@ type Context={date:string;lessonId?:string;recordedAt?:string}
 type Update=(update:ConceptState|((old:ConceptState)=>ConceptState))=>void
 type Props={state:ConceptState;setState:Update;profile:PupilProfile;selected:string|null;onSelect:(id:string|null)=>void;uid:()=>string;eventContext:()=>Context;sort:RepertoireSort;onSort:(sort:RepertoireSort)=>void;openNew?:boolean}
 const control='workspace-control block w-full min-w-0 max-w-full box-border'
-const header='bg-muted/70 border-b border-border px-3 py-2 flex flex-wrap items-center gap-2 min-h-11 text-lg font-bold text-secondary-foreground'
+const header='teaching-panel-header bg-muted/50 border-b border-border px-3 py-2 flex flex-wrap items-center gap-2 min-h-11 text-lg font-bold text-secondary-foreground'
 const headingText='min-w-0 break-words font-bold'
 const actionsCell='px-3 py-1 align-middle w-px whitespace-nowrap text-right'
 const filterClass='workspace-filter normal-case tracking-normal'
@@ -34,7 +34,7 @@ const presetKeys=['Intro','Verse','Chorus','Bridge','Outro','Exposition','Develo
 const today=()=>format(new Date(),'yyyy-MM-dd')
 
 function Header({title,count,actions}:{title:string;count?:number;actions?:ReactNode}){
- return <div className={header}><h2 className={headingText}>{title}{count!==undefined&&<span className="ml-2 text-sm font-medium text-muted-foreground tabular-nums">· {count}</span>}</h2>{actions&&<div className="flex flex-wrap items-center gap-2">{actions}</div>}</div>
+ return <div className={header+' teaching-panel-header-top'}><h2 className={headingText}>{title}{count!==undefined&&<span className="ml-2 text-sm font-medium text-muted-foreground tabular-nums">· {count}</span>}</h2>{actions&&<div className="flex flex-wrap items-center gap-2">{actions}</div>}</div>
 }
 function Dot({status}:{status:PartStatus}){return <span aria-hidden className={'inline-block h-2.5 w-2.5 shrink-0 rounded-full '+partStatusColor(status)}/>}
 function Quality({rating,t}:{rating?:number;t:T}){return rating?<span className={'inline-flex rounded-design-control px-2 py-1 text-xs '+ratingClasses[rating]}>{t(playRatingLabel(rating))}</span>:<span className="text-xs text-muted-foreground">{t('repNotRated')}</span>}

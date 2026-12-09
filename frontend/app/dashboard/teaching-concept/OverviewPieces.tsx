@@ -26,7 +26,7 @@ export function OverviewPieces({pieces,onOpen,onRepertoire}:{pieces:OverviewPiec
  const monthFmt=new Intl.DateTimeFormat(locale,{month:'short',year:'2-digit'})
  const ticks=[0,Math.floor(months/2),months].map(n=>subMonths(now,months-n))
  return <WorkspacePanel className="min-w-0 overflow-hidden">
-  <div className="flex flex-wrap items-center gap-2 bg-muted/50 border-b border-border px-3 py-2 min-h-11"><h2 className="text-design-10 font-black uppercase tracking-widest text-muted-foreground flex-1">{t('currentPieces')} <span className="tabular-nums">({pieces.length})</span></h2>
+  <div className="flex flex-wrap items-center gap-2 bg-muted/50 border-b border-border px-3 py-2 min-h-11 teaching-panel-header teaching-panel-header-top"><h2 className="text-design-10 font-black uppercase tracking-widest text-muted-foreground flex-1">{t('currentPieces')} <span className="tabular-nums">({pieces.length})</span></h2>
    <FilterGroup className="shrink-0" role="group" aria-label={t('duration')}>{[3,6,12].map(n=><button key={n} type="button" className="workspace-filter px-2 text-design-10 font-black uppercase tracking-wide" aria-pressed={months===n} onClick={()=>setMonths(n)}>{t('piecePeriod',{count:n})}</button>)}</FilterGroup>
    <Button type="button" size="sm" variant="ghost" onClick={onRepertoire}>{t('repertoire')}<ChevronRight size={14}/></Button>
   </div>

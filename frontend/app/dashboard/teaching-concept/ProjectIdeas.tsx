@@ -59,7 +59,7 @@ export function ProjectIdeas({state,setState,uid,disabled=false}:{state:ConceptS
  const full=ideas.length>=2000||state.items.length>=2000
  const categoryLimit=categories.length>=100&&draft!==null&&draft.category==='new'&&!categories.some(c=>c.toLocaleLowerCase(locale)===draft.newCategory.trim().toLocaleLowerCase(locale))&&!projectCategories.some(c=>categoryLabel(c).toLocaleLowerCase(locale)===draft.newCategory.trim().toLocaleLowerCase(locale))
  return <WorkspacePanel className="min-w-0 overflow-hidden p-3 sm:p-4 space-y-3" data-project-ideas>
-  <div className="flex items-center justify-between gap-3 border-b border-border pb-3">
+  <div className="flex items-center justify-between gap-3 teaching-panel-header teaching-panel-header-top -mx-3 sm:-mx-4 -mt-3 sm:-mt-4 px-3 sm:px-4 py-2">
    <h2 className="text-base font-bold min-w-0">{t('heading')}</h2>
    <Button type="button" className="shrink-0 gap-1" disabled={disabled||full} onClick={add}><Plus size={16}/>{t('newIdea')}</Button>
   </div>

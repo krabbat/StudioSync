@@ -13,7 +13,7 @@ test('all eight practice pages use the approved reading layout, not a duplicate 
  assert.equal((main.match(/<TopicPracticeWorkspace /g)||[]).length,1)
  assert.match(main,/domain==='technique'&&<div/)
  assert.match(main,/x.instrument===techniqueScope/)
- assert.match(main,/view==='planning'&&<WorkspacePanel className=\{panel\}><Heading>\{t\('materials'\)\}/)
+ assert.match(main,/view==='planning'&&<WorkspacePanel className=\{panel\}><PanelHeading>\{t\('materials'\)\}/)
  assert.doesNotMatch(main,/domain&&view!=='reading'&&<>/)
  assert.match(practice,/items-stretch/)
  assert.match(practice,/absolute top-0 flex min-w-0 flex-col border-0 overflow-hidden/)
@@ -54,7 +54,7 @@ test('navigation measures the actual single row and calendar grid is not a list'
 test('shared student details and matching topic headings',()=>{
  assert.match(main,/<details key=\{view\}><summary[^>]*>\{t\('overviewLinks'\)\}/)
  assert.doesNotMatch(main,/view==='overview'\?<details/)
- assert.match(practice,/<h2 className="text-base font-bold break-words shrink-0 flex items-center"><button/)
+ assert.match(practice,/<h2 className="text-base font-bold break-words shrink-0 flex items-center teaching-panel-header[^"]*"><button/)
  assert.match(practice,/<h2 className="text-base font-bold break-words">\{labelFor\(chosen\)\}/)
  assert.doesNotMatch(practice,/topics\.slice/)
  assert.match(practice,/topics.map\(\(topic,index\)=>/)

@@ -290,7 +290,7 @@ export default function StudentTextNotes({studentId,onPending,registerSave,mater
  const displayTitle=materialId?(notes.find(note=>note.id===materialId)?.title??material?.title??''):t('sharedTextNotes')
  const exitFullscreen=<Button type="button" size="icon" variant="ghost" className="h-9 w-9 shrink-0" aria-label={t('textNoteCloseFullscreen')} title={t('textNoteCloseFullscreen')} onClick={()=>void leaveFullscreen()}><Minimize2 size={19}/></Button>
  const content=<>
-  {!expanded&&<div className="flex shrink-0 items-center justify-between gap-2"><h2 className="min-w-0 truncate text-base font-bold" title={displayTitle}>{displayTitle}</h2><div className="flex shrink-0 items-center gap-2">
+  {!expanded&&<div className={'flex shrink-0 items-center justify-between gap-2 '+(!materialId?'teaching-panel-header teaching-panel-header-top -mx-3 -mt-3 px-3 py-2':'')}><h2 className="min-w-0 truncate text-base font-bold" title={displayTitle}>{displayTitle}</h2><div className="flex shrink-0 items-center gap-2">
    {!materialId&&<Button type="button" size="sm" disabled={disabled} onClick={()=>void openNote()}><Plus size={16}/>{t('newTextNote')}</Button>}
    <Button type="button" size="icon" variant="outline" aria-label={t('textNoteFullscreen')} title={t('textNoteFullscreen')} onClick={()=>setExpanded(true)}><Maximize2 size={18}/></Button>
   </div></div>}
