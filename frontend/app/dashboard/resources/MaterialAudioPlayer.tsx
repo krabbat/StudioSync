@@ -1,5 +1,7 @@
 'use client'
 
+import GestureInfo from '@/components/ui/gesture-info'
+
 import { useEffect, useImperativeHandle, useRef, useState, type Ref, type TouchEvent } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { Bookmark, Headphones, Pause, Play, Repeat2, SkipBack, SkipForward, Trash, Volume2 } from 'lucide-react'
@@ -206,6 +208,7 @@ export function MaterialAudioPlayer({ file, compact, savedJump, changeJump, cont
 >
             <Headphones className={compact ? 'size-5 shrink-0' : 'size-9 shrink-0'} />
             <strong className="min-w-0 break-words">{file.title}</strong>
+            <GestureInfo gestures={['audioJump','audioToggle','audioVolume']}/>
         </div>
         {error && <p role="alert" className="text-sm text-error">{t('audioOpenError')}</p>}
         <div className={`mx-auto flex w-full items-center gap-3 tabular-nums ${compact ? '' : 'max-w-5xl'}`}>

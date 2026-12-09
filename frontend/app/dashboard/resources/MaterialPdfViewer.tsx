@@ -1,5 +1,7 @@
 'use client'
 
+import GestureInfo from '@/components/ui/gesture-info'
+
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useTranslations } from 'next-intl'
 import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist'
@@ -325,6 +327,7 @@ export function MaterialPdfViewer({ file, close, embedded = false, beforeCloseRe
             <Button variant="ghost" size="icon" aria-label={t('pdfTools')} aria-expanded={tools} onClick={() => { if (tools) marks.hideTools(); setTools(!tools) }}>
                 {tools ? <X className="size-5" /> : <SlidersHorizontal className="size-5" />}
             </Button>
+            <GestureInfo gestures={audioControls?['scoreJump','scoreToggle','zoom']:['zoom']}/>
             {!embedded && immersive.available && <Button variant="ghost" size="icon"
                 aria-label={t(immersive.fullscreen ? 'exitFullscreen' : 'enterFullscreen')}
                 title={t(immersive.fullscreen ? 'exitFullscreen' : 'enterFullscreen')} onClick={immersive.toggleFullscreen}>

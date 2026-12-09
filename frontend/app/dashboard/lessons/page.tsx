@@ -8,40 +8,25 @@ import { useLessonDateRange } from '@/hooks/useLessonDateRange'
 import LessonRangePicker from '@/components/LessonRangePicker'
 import LessonScopeControl, { type LessonScope } from '@/components/LessonScopeControl'
 import { useUser } from '@/contexts/UserContext'
-import { useStudents, useTeachers, useStudios, useBands, useLessonPlans, useResources } from '@/hooks/useDashboardData'
-import ResourceSelector from '@/components/ResourceSelector'
+import { useStudents, useTeachers, useStudios, useBands } from '@/hooks/useDashboardData'
 import LessonDeleteDialog, { type LessonDeleteTarget, type LessonDeleteScope, type LessonCancellationKind } from '@/components/LessonDeleteDialog'
 import LessonBookingDialog, { type LessonBookingData, type LessonBookingMode } from '@/components/LessonBookingDialog'
 import api from '@/services/api'
 import { toast } from 'react-hot-toast'
-import type { LessonPlan, LessonPlanFormData } from '@/types/lessonPlan'
 import {
     Search,
     Calendar,
     Filter,
     ChevronLeft,
     ChevronRight,
-    MoreHorizontal,
-    Plus,
-    FileText,
-    Users,
-    User,
     Loader2,
-    X,
     Clock,
-    CheckCircle2,
     BookOpen,
-    Target,
-    Activity,
-    Sparkles,
     Trash2,
-    Edit,
-    Package,
-    Tag
+    Edit
 } from 'lucide-react'
 import { FilterGroup, WorkspaceInput, WorkspacePanel, WorkspaceTable, PageHeading, PageAction } from '@/components/ui/workspace'
 import { Button } from '@/components/ui/button'
-import { Dialog, DialogHeader, DialogContent, DialogFooter } from '@/components/ui/dialog'
 
 interface Lesson {
     id: string
@@ -104,23 +89,6 @@ export default function LessonsPage() {
     // Pagination
     const [currentPage, setCurrentPage] = useState(1)
     const itemsPerPage = 10
-
-    // Lesson Plan State
-    const { plans, loading: plansLoading, createPlan, updatePlan, deletePlan } = useLessonPlans()
-    const [showPlanModal, setShowPlanModal] = useState(false)
-    const [editingPlan, setEditingPlan] = useState<LessonPlan | null>(null)
-    const [showResourceSelector, setShowResourceSelector] = useState(false)
-    const [formData, setFormData] = useState<LessonPlanFormData>({
-        title: '',
-        description: '',
-        content: '',
-        estimated_duration_minutes: 60,
-        tags: [],
-        is_public: false,
-        resource_ids: []
-    })
-    const [tagInput, setTagInput] = useState('')
-    const [submitting, setSubmitting] = useState(false)
 
     // Both screens use the exact same booking form, including recurrence and
     // contract-based duration behaviour.
@@ -402,7 +370,7 @@ export default function LessonsPage() {
     return (
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
             {/* Header */}
-            <PageHeading title={tr('lessonsPlans')} description={tr('orchestrateYourPedagogicalWorkflowAndTrackStudentEvolution')} actions={currentUser && ['admin', 'teacher'].includes(currentUser.role) && <><PageAction variant="secondary" onClick={() => setShowPlanModal(true)}><Plus className="w-4 h-4" />{tr('newTemplate')}</PageAction><PageAction onClick={openNewLesson}><Calendar className="w-4 h-4" />{tr('newLesson')}</PageAction></>} className="pt-4" />
+            <PageHeading title={tr('lessonsPlans')} description={tr('orchestrateYourPedagogicalWorkflowAndTrackStudentEvolution')} actions={currentUser && ['admin', 'teacher'].includes(currentUser.role) && <PageAction onClick={openNewLesson}><Calendar className="w-4 h-4" />{tr('newLesson')}</PageAction>} className="pt-4" />
 
             {/* Controls */}
             <WorkspacePanel className="workspace-inset">
@@ -667,305 +635,6 @@ export default function LessonsPage() {
                 </div>
             </div>
 
-            {/* Lesson Plans Section */}
-            <div className="bg-card rounded-design-panel border border-border shadow-design-raised p-6 space-y-6">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h2 className="text-xl font-black text-foreground">{tr('lessonPlanTemplates')}</h2>
-                        <p className="text-sm text-secondary-foreground mt-1">{tr('reusableCurriculumFrameworksWithAttachedResources')}</p>
-                    </div>
-                    <div className="text-sm text-muted-foreground">
-                        {tr('templateCount', {count: plans.length})}
-                    </div>
-                </div>
-
-                {plansLoading ? (
-                    <div className="flex items-center justify-center py-12">
-                        <Loader2 className="w-8 h-8 text-primary-text animate-spin" />
-                    </div>
-                ) : plans.length === 0 ? (
-                    <div className="text-center py-12 space-y-3">
-                        <BookOpen className="w-12 h-12 text-muted-foreground mx-auto" />
-                        <p className="text-muted-foreground">{tr('noLessonPlansYet')}</p>
-                        <p className="text-sm text-muted-foreground">{tr('createYourFirstTemplateToGetStarted')}</p>
-                    </div>
-                ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {plans.map((plan: LessonPlan) => (
-                            <div key={plan.id} className="border border-border rounded-design-group p-4 hover:shadow-design-raised transition-shadow">
-                                <div className="flex items-start justify-between mb-3">
-                                    <div className="flex-1">
-                                        <h3 className="font-bold text-foreground line-clamp-1">{plan.title}</h3>
-                                        <p className="text-xs text-muted-foreground mt-1">{plan.created_by_name}</p>
-                                    </div>
-                                    <div className="flex gap-1">
-                                        <button
-                                            onClick={() => {
-                                                setEditingPlan(plan)
-                                                setFormData({
-                                                    title: plan.title,
-                                                    description: plan.description || '',
-                                                    content: plan.content,
-                                                    estimated_duration_minutes: plan.estimated_duration_minutes,
-                                                    tags: plan.tags,
-                                                    is_public: plan.is_public,
-                                                    resource_ids: plan.resources?.map(r => r.id) || []
-                                                })
-                                                setShowPlanModal(true)
-                                            }}
-                                            className="p-1.5 hover:bg-accent rounded-design-control transition-colors"
-                                        >
-                                            <Edit className="w-4 h-4 text-secondary-foreground" />
-                                        </button>
-                                        <button
-                                            onClick={async () => {
-                                                if (confirm(tr('messageDeleteThisLessonPlan'))) {
-                                                    await deletePlan(plan.id)
-                                                }
-                                            }}
-                                            className="p-1.5 hover:bg-error-soft rounded-design-control transition-colors"
-                                        >
-                                            <Trash2 className="w-4 h-4 text-error" />
-                                        </button>
-                                    </div>
-                                </div>
-                                {(plan.description || plan.content) && (
-                                    <p className="text-sm text-secondary-foreground line-clamp-2 mb-3">
-                                        {plan.description || plan.content}
-                                    </p>
-                                )}
-                                <div className="flex items-center gap-2 flex-wrap mb-3">
-
-                                    <span className="text-xs text-muted-foreground">{plan.estimated_duration_minutes} min</span>
-                                    {plan.resources && plan.resources.length > 0 && (
-                                        <span className="text-xs text-muted-foreground flex items-center gap-1">
-                                            <Package className="w-3 h-3" />
-                                            {plan.resources.length}
-                                        </span>
-                                    )}
-                                </div>
-                                {plan.tags && plan.tags.length > 0 && (
-                                    <div className="flex gap-1 flex-wrap">
-                                        {plan.tags.slice(0, 3).map((tag, idx) => (
-                                            <span key={idx} className="text-xs px-2 py-0.5 bg-muted text-secondary-foreground rounded">
-                                                {tag}
-                                            </span>
-                                        ))}
-                                        {plan.tags.length > 3 && (
-                                            <span className="text-xs text-muted-foreground">+{plan.tags.length - 3}</span>
-                                        )}
-                                    </div>
-                                )}
-                            </div>
-                        ))}
-                    </div>
-                )}
-            </div>
-
-            {/* Create/Edit Lesson Plan Modal */}
-            <Dialog
-                open={showPlanModal}
-                onOpenChange={(open) => {
-                    setShowPlanModal(open)
-                    if (!open) {
-                        setEditingPlan(null)
-                        setFormData({
-                            title: '',
-                            description: '',
-                            content: '',
-                            estimated_duration_minutes: 60,
-                            tags: [],
-                            is_public: false,
-                            resource_ids: []
-                        })
-                    }
-                }}
-                size="lg"
-            >
-                <DialogHeader title={editingPlan ? tr('editPlan') : tr('createPlan')} />
-                <DialogContent>
-                    <div className="space-y-6 max-h-[60vh] overflow-y-auto">
-                        {/* Title */}
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold text-secondary-foreground uppercase tracking-wide flex items-center gap-2">
-                                <Sparkles className="w-3 h-3" />
-                                {tr('planTitle')}
-                            </label>
-                            <input
-                                type="text"
-                                value={formData.title}
-                                onChange={(e) => setFormData({ ...formData, title: e.target.value })}
-                                className="w-full px-4 py-3 bg-muted border-2 border-transparent focus:bg-card focus:border-primary rounded-design-control font-semibold text-foreground outline-none transition-all"
-                                placeholder={tr('eGTheoryFundamentalsWeek1')}
-                                required
-                            />
-                        </div>
-
-                        {/* Content */}
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold text-secondary-foreground uppercase tracking-wide flex items-center gap-2">
-                                <Activity className="w-3 h-3" />
-                                {tr('lessonContent')}
-                            </label>
-                            <textarea
-                                value={formData.content}
-                                onChange={(e) => setFormData({ ...formData, content: e.target.value })}
-                                rows={6}
-                                className="w-full px-4 py-3 bg-muted border-2 border-transparent focus:bg-card focus:border-primary rounded-design-control font-medium text-foreground outline-none transition-all resize-none"
-                                placeholder={tr('detailedLessonStructureExercisesGoals')}
-                                required
-                            />
-                        </div>
-
-                        {/* Duration */}
-                        <div className="grid grid-cols-1 gap-4">
-                            <div className="space-y-2">
-                                <label className="text-xs font-bold text-secondary-foreground uppercase tracking-wide flex items-center gap-2">
-                                    <Clock className="w-3 h-3 text-primary-text" />
-                                    {tr('durationMin')}
-                                </label>
-                                <input
-                                    type="number"
-                                    value={formData.estimated_duration_minutes}
-                                    onChange={(e) => setFormData({ ...formData, estimated_duration_minutes: parseInt(e.target.value) || 0 })}
-                                    className="w-full px-4 py-3 bg-muted border-2 border-transparent focus:bg-card focus:border-primary rounded-design-control font-semibold text-foreground outline-none transition-all"
-                                    min="1"
-                                    required
-                                />
-                            </div>
-                        </div>
-
-                        {/* Tags */}
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold text-secondary-foreground uppercase tracking-wide flex items-center gap-2">
-                                <Tag className="w-3 h-3" />
-                                {tr('tags')}
-                            </label>
-                            <div className="flex gap-2">
-                                <input
-                                    type="text"
-                                    value={tagInput}
-                                    onChange={(e) => setTagInput(e.target.value)}
-                                    onKeyPress={(e) => {
-                                        if (e.key === 'Enter' && tagInput.trim()) {
-                                            e.preventDefault()
-                                            if (!formData.tags.includes(tagInput.trim())) {
-                                                setFormData({ ...formData, tags: [...formData.tags, tagInput.trim()] })
-                                            }
-                                            setTagInput('')
-                                        }
-                                    }}
-                                    className="flex-1 px-4 py-2 bg-muted border-2 border-transparent focus:bg-card focus:border-primary rounded-design-control font-medium text-foreground outline-none transition-all"
-                                    placeholder={tr('typeAndPressEnter')}
-                                />
-                            </div>
-                            {formData.tags.length > 0 && (
-                                <div className="flex gap-2 flex-wrap">
-                                    {formData.tags.map((tag, idx) => (
-                                        <span key={idx} className="px-3 py-1 bg-primary/10 text-primary-text rounded-design-control text-sm font-semibold flex items-center gap-2">
-                                            {tag}
-                                            <button
-                                                onClick={() => setFormData({ ...formData, tags: formData.tags.filter((_, i) => i !== idx) })}
-                                                className="hover:text-error"
-                                            >
-                                                <X className="w-3 h-3" />
-                                            </button>
-                                        </span>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
-
-                        {/* Resources */}
-                        <div className="space-y-2">
-                            <label className="text-xs font-bold text-secondary-foreground uppercase tracking-wide flex items-center gap-2">
-                                <Package className="w-3 h-3" />
-                                {tr('attachedResources')}
-                            </label>
-                            <button
-                                type="button"
-                                onClick={() => setShowResourceSelector(true)}
-                                className="w-full px-4 py-3 bg-muted border-2 border-dashed border-input hover:border-primary rounded-design-control font-semibold text-secondary-foreground hover:text-primary-text transition-all flex items-center justify-center gap-2"
-                            >
-                                <Plus className="w-4 h-4" />
-                                {formData.resource_ids.length > 0 ? tr('resourceCount', {count: formData.resource_ids.length}) : tr('selectResources')}
-                            </button>
-                        </div>
-
-                        {/* Public Toggle */}
-                        <div className="flex items-center justify-between p-4 bg-muted rounded-design-control">
-                            <div>
-                                <div className="font-bold text-foreground">{tr('makePublic')}</div>
-                                <div className="text-sm text-secondary-foreground">{tr('shareWithOtherTeachersInYourStudio')}</div>
-                            </div>
-                            <button
-                                type="button"
-                                onClick={() => setFormData({ ...formData, is_public: !formData.is_public })}
-                                className={`relative w-12 h-6 rounded-full transition-colors ${formData.is_public ? 'bg-primary' : 'bg-accent'
-                                    }`}
-                            >
-                                <div className={`absolute top-0.5 left-0.5 w-5 h-5 bg-card rounded-full transition-transform ${formData.is_public ? 'translate-x-6' : 'translate-x-0'
-                                    }`} />
-                            </button>
-                        </div>
-                    </div>
-                </DialogContent>
-                <DialogFooter>
-                    <Button
-                        variant="ghost"
-                        onClick={() => setShowPlanModal(false)}
-                        disabled={submitting}
-                    >
-                        {tr('cancel')}
-                    </Button>
-                    <Button
-                        onClick={async () => {
-                            if (!formData.title.trim() || !formData.content.trim()) {
-                                alert(tr('missingTitleOrContent'))
-                                return
-                            }
-                            setSubmitting(true)
-                            try {
-                                if (editingPlan) {
-                                    await updatePlan(editingPlan.id, formData)
-                                } else {
-                                    await createPlan(formData)
-                                }
-                                setShowPlanModal(false)
-                                setEditingPlan(null)
-                                setFormData({
-                                    title: '',
-                                    description: '',
-                                    content: '',
-                                    estimated_duration_minutes: 60,
-                                    tags: [],
-                                    is_public: false,
-                                    resource_ids: []
-                                })
-                            } catch (err) {
-                                console.error(err)
-                            } finally {
-                                setSubmitting(false)
-                            }
-                        }}
-                        disabled={submitting}
-                        className="gap-2"
-                    >
-                        {submitting ? (
-                            <>
-                                <Loader2 className="w-4 h-4 animate-spin" />
-                                {tr('saving')}
-                            </>
-                        ) : (
-                            <>
-                                <CheckCircle2 className="w-4 h-4" />
-                                {editingPlan ? tr('updatePlan') : tr('createPlan')}
-                            </>
-                        )}
-                    </Button>
-                </DialogFooter>
-            </Dialog>
-
             <LessonBookingDialog
                 open={showLessonModal}
                 onOpenChange={(open) => { setShowLessonModal(open); if (!open) setEditingLessonId(null) }}
@@ -995,13 +664,6 @@ export default function LessonsPage() {
                 onConfirm={(scope) => void confirmDeleteLesson(scope)}
             />
 
-            {/* Resource Selector Modal */}
-            <ResourceSelector
-                selectedIds={formData.resource_ids}
-                onSelectionChange={(ids) => setFormData({ ...formData, resource_ids: ids })}
-                isOpen={showResourceSelector}
-                onClose={() => setShowResourceSelector(false)}
-            />
         </div>
     )
 }

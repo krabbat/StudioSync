@@ -1,5 +1,7 @@
 "use client";
 
+import GestureInfo from '@/components/ui/gesture-info'
+
 import { useTranslations, useLocale } from 'next-intl'
 import { useState, useEffect, useCallback, useRef, useLayoutEffect } from "react";
 import type { TouchEvent as ReactTouchEvent } from "react";
@@ -920,11 +922,11 @@ export default function SchedulePage() {
         </div>
         </div>
         <div className="col-span-2 lg:col-span-1 col-start-1 lg:col-start-2 row-start-1 justify-self-center"><div className="text-center">
-          <div className="flex flex-wrap items-baseline justify-center gap-x-3">
+          <div className="flex flex-wrap items-center justify-center gap-x-2">
             <h2 className="text-lg sm:text-xl leading-tight font-black text-foreground tracking-tight">
               {new Intl.DateTimeFormat(locale, {month: "long", year: "numeric"}).format(viewMode === "week" ? weekStart : monthStart)}
             </h2>
-            <span data-calendar-booking-hint className="text-xs font-normal text-muted-foreground">{tr('doubleTapNewBookingHint')}</span>
+            <GestureInfo gestures={['newAppointment','editAppointment','calendarSwipe']}/>
           </div>
           {viewMode === "week" && (
             <p className="text-xs leading-tight font-bold text-muted-foreground uppercase tracking-widest">

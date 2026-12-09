@@ -1,4 +1,6 @@
 'use client'
+
+import GestureInfo from '@/components/ui/gesture-info'
 import {useCallback,useEffect,useLayoutEffect,useRef,useState,type MouseEvent,type PointerEvent,type ReactNode} from 'react'
 import {createPortal} from 'react-dom'
 import {useLocale,useTranslations} from 'next-intl'
@@ -191,7 +193,8 @@ export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLe
    {toolButton(t('undo'),<Undo2 size={18}/>,undoLast,false,!undo.length)}
    {toolButton(t('redo'),<Redo2 size={18}/>,()=>{const n=redo.at(-1);if(n){setRedo(a=>a.slice(0,-1));setUndo(a=>[...a,drawing].slice(-50));change(n,false)}},false,!redo.length)}
    {toolButton(t(pencilOnly?'pencilOnly':'fingerDrawing'),<Hand size={19}/>,()=>setPencilOnly(p=>!p),!pencilOnly)}
-   {requireActivation&&!expanded&&<button type="button" disabled={disabled} aria-pressed={activated} className={'ml-2 inline-flex shrink-0 items-center gap-1.5 rounded-design-control px-2 py-1 text-xs '+(activated?'text-success':'text-muted-foreground')} onClick={()=>{setActivated(v=>!v);setMenu(null)}}>{activated&&<Check size={14}/>}<span>{t(activated?'practiceWritingActive':'practiceWritingActivate')}</span></button>}
+   {requireActivation&&!expanded&&<button type="button" disabled={disabled} aria-pressed={activated} className={'ml-2 inline-flex shrink-0 items-center gap-1.5 rounded-design-control px-2 py-1 text-xs '+(activated?'text-success':'text-muted-foreground')} onClick={()=>{setActivated(v=>!v);setMenu(null)}}>{activated&&<Check size={14}/>}<span>{t(activated?'practiceWritingActive':'practiceWritingButton')}</span></button>}
+   <GestureInfo gestures={requireActivation&&!expanded?['activateWriting','penChoice','undoDrawing','drawingZoom','straightLine']:['penChoice','undoDrawing','drawingZoom','straightLine']}/>
    <span className="flex-1"/>
    <Button type="button" size="icon" variant="ghost" className={'h-9 w-9 shrink-0 '+(status==='error'||status==='conflict'?'text-error':status==='saved'?'text-success':'text-muted-foreground')} title={t('save_'+(status==='dirty'?'saving':status))} aria-label={t('save_'+(status==='dirty'?'saving':status))} disabled={status==='saving'||status==='saved'||disabled} onClick={()=>void flush()}>{status==='saving'?<LoaderCircle className="animate-spin" size={18}/>:status==='saved'?<Check size={18}/>:status==='dirty'?<CloudUpload size={18}/>:<AlertCircle size={18}/>}</Button>
    {!expanded&&toolButton(t('expand'),<Maximize2 size={19}/>,()=>{setMenu(null);setExpanded(true)})}

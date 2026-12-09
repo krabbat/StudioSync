@@ -1,5 +1,7 @@
 'use client'
 
+import GestureInfo from '@/components/ui/gesture-info'
+
 import { PageHeading, PageAction } from '@/components/ui/workspace'
 
 import { useLocale, useTranslations } from 'next-intl'
@@ -803,7 +805,7 @@ function ResourceLibrary() {
             )}
 
             {/* ── Header ── */}
-            <PageHeading title={<>{t('resourcesLibrary')}<span data-material-open-hint className="ml-3 inline-block align-middle text-xs font-normal normal-case tracking-normal text-muted-foreground">{t('doubleTapOpenHint')}</span></>} className="pt-4 mx-1 sm:mx-2 lg:mx-4" actions={<>{admin && <><PageAction variant="outline" onClick={provisionFolders} disabled={provisioning}>{t('provisionStudents')}</PageAction><PageAction variant="outline" onClick={() => {setManagerEntry(null); setShowManager(true)}}><Columns2 className="size-4" />{t('manager')}</PageAction></>}{canWriteHere && <PageAction onClick={() => setShowUploadPanel(true)}><CloudUpload className="size-4" />{t('uploadFiles')}</PageAction>}</>} />
+            <PageHeading title={<>{t('resourcesLibrary')}<GestureInfo className="ml-2" gestures={['openMaterial','materialContext']}/></>} className="pt-4 mx-1 sm:mx-2 lg:mx-4" actions={<>{admin && <><PageAction variant="outline" onClick={provisionFolders} disabled={provisioning}>{t('provisionStudents')}</PageAction><PageAction variant="outline" onClick={() => {setManagerEntry(null); setShowManager(true)}}><Columns2 className="size-4" />{t('manager')}</PageAction></>}{canWriteHere && <PageAction onClick={() => setShowUploadPanel(true)}><CloudUpload className="size-4" />{t('uploadFiles')}</PageAction>}</>} />
 
             {practiceScore && <div className="flex flex-wrap items-center gap-2 rounded-md border bg-card p-2">
                 <p className="text-sm font-semibold">{t('choosePracticeAudio', { title: practiceScore.title })}</p>

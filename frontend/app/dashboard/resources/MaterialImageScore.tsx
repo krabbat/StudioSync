@@ -1,5 +1,7 @@
 'use client'
 
+import GestureInfo from '@/components/ui/gesture-info'
+
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useTranslations } from 'next-intl'
 import { LogOut, Minus, Plus } from 'lucide-react'
@@ -54,6 +56,7 @@ export function MaterialImageScore({ file, close, audioControls }: {
             <Button type="button" variant="ghost" size="icon" aria-label={t('closeWindow')} onClick={close}><LogOut className="size-5 -scale-x-100" /></Button>
             <Button type="button" variant="ghost" size="icon" aria-label={t('zoomOut')} onClick={() => changeZoom(zoom / 1.25)}><Minus className="size-5" /></Button>
             <Button type="button" variant="ghost" size="icon" aria-label={t('zoomIn')} onClick={() => changeZoom(zoom * 1.25)}><Plus className="size-5" /></Button>
+            <GestureInfo gestures={['scoreJump','scoreToggle','zoom']}/>
         </div>
     </div>
 }

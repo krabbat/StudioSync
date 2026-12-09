@@ -1223,7 +1223,7 @@
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
     "thisWeek": "This week",
-    "scopeHint": "Double tap or press and hold for My Lessons; Down Arrow on a keyboard.",
+    "scopeHint": "Lesson scope",
     "rangeLoadFailed": "Could not load lessons for this date range.",
     "cancellationKindRequired": "Please select who cancelled the lesson.",
     "missingBookingDetails": "Fill in the required appointment details.",
@@ -1234,7 +1234,7 @@
     "deleteAppointment": "Delete lesson",
     "deleteNamedAppointment": "Delete lesson for {name}",
     "synchronizingLessons": "Synchronizing Lessons...",
-    "lessonsPlans": "Lessons & Appointments",
+    "lessonsPlans": "Lessons",
     "orchestrateYourPedagogicalWorkflowAndTrackStudentEvolution": "Plan, follow up on and track appointments",
     "newLesson": "New Lesson",
     "newTemplate": "New Template",
@@ -1444,7 +1444,6 @@
     "genericClient": "Generic Client"
   },
   "Schedule": {
-    "doubleTapNewBookingHint": "Double-tap for new appointment",
     "modeSpecial": "Special appointment",
     "guestName": "Name",
     "guestNamePlaceholder": "First and last name",
@@ -1650,7 +1649,6 @@
     "studentAccountsFromRoster": "Students are created only in student management. Set up their login from their student profile."
   },
   "Resources": {
-    "doubleTapOpenHint": "Double-tap to open",
     "pdfCloseUnsaved": "Unable to save the annotations. Close anyway?",
     "pdfText": "Text note",
     "pdfApply": "Apply",
@@ -3420,6 +3418,7 @@
     }
   },
   "TeachingConcept": {
+    "practiceWritingButton": "Activate writing",
     "openPlanWarning": "Attention: content planned",
     "textNoteFinishShort": "Finish",
     "absencePendingLabel": "Absence still needs classification.",
@@ -4153,5 +4152,73 @@
     "empty": "No instruments have been configured in the studio settings.",
     "legacy": "Existing assignment",
     "close": "Close"
+  },
+  "GestureHelp": {
+    "title": "Gesture help",
+    "close": "Close",
+    "openMaterial": {
+      "action": "Double-tap / double-click",
+      "detail": "Open material."
+    },
+    "materialContext": {
+      "action": "Touch and hold / right-click",
+      "detail": "Open context menu."
+    },
+    "newAppointment": {
+      "action": "Double-tap an empty slot",
+      "detail": "Create an appointment."
+    },
+    "editAppointment": {
+      "action": "Double-tap an appointment",
+      "detail": "Edit the appointment."
+    },
+    "calendarSwipe": {
+      "action": "Swipe horizontally",
+      "detail": "Move to the previous or next week or month."
+    },
+    "audioJump": {
+      "action": "Double-tap left / right",
+      "detail": "Skip backward or forward by the selected interval."
+    },
+    "audioToggle": {
+      "action": "Two-finger tap",
+      "detail": "Play or pause audio."
+    },
+    "audioVolume": {
+      "action": "Drag two fingers vertically",
+      "detail": "Adjust volume."
+    },
+    "scoreJump": {
+      "action": "Double-tap left / right on the score",
+      "detail": "Skip backward or forward in the linked audio."
+    },
+    "scoreToggle": {
+      "action": "Two-finger tap on the score",
+      "detail": "Play or pause linked audio."
+    },
+    "zoom": {
+      "action": "Pinch with two fingers",
+      "detail": "Zoom the score."
+    },
+    "activateWriting": {
+      "action": "Double-tap the writing surface",
+      "detail": "Activate writing mode."
+    },
+    "penChoice": {
+      "action": "Touch and hold the pen icon / mouse click",
+      "detail": "Choose a pen."
+    },
+    "undoDrawing": {
+      "action": "Two-finger tap in writing mode",
+      "detail": "Undo the last stroke."
+    },
+    "drawingZoom": {
+      "action": "Pinch with two fingers",
+      "detail": "Zoom the writing surface in writing mode."
+    },
+    "straightLine": {
+      "action": "Briefly hold at the end of a straight stroke",
+      "detail": "Straighten the stroke."
+    }
   }
 }

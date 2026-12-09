@@ -1223,7 +1223,7 @@
     "previousMonth": "Vorheriger Monat",
     "nextMonth": "Nächster Monat",
     "thisWeek": "Diese Woche",
-    "scopeHint": "Doppeltippen oder gedrückt halten für Mein Unterricht; Pfeil nach unten per Tastatur.",
+    "scopeHint": "Unterrichtsauswahl",
     "rangeLoadFailed": "Unterrichtstermine konnten nicht geladen werden.",
     "cancellationKindRequired": "Bitte auswählen, wer die Stunde abgesagt hat.",
     "missingBookingDetails": "Bitte die erforderlichen Termindaten ausfüllen.",
@@ -1234,7 +1234,7 @@
     "deleteAppointment": "Unterrichtstermin löschen",
     "deleteNamedAppointment": "Termin {name} löschen",
     "synchronizingLessons": "Unterrichtsstunden werden geladen…",
-    "lessonsPlans": "Unterricht und Termine",
+    "lessonsPlans": "Unterricht",
     "orchestrateYourPedagogicalWorkflowAndTrackStudentEvolution": "Termine planen, nachverfolgen und tracken",
     "newLesson": "Neue Unterrichtsstunde",
     "newTemplate": "Neue Vorlage",
@@ -1444,7 +1444,6 @@
     "genericClient": "Kunde"
   },
   "Schedule": {
-    "doubleTapNewBookingHint": "Doppeltipp neuer Termin",
     "modeSpecial": "Sondertermin",
     "guestName": "Name",
     "guestNamePlaceholder": "Vorname und Nachname",
@@ -1650,7 +1649,6 @@
     "studentAccountsFromRoster": "Schüler werden ausschließlich in der Schülerverwaltung angelegt. Ihr Login wird anschließend im Schülerprofil eingerichtet."
   },
   "Resources": {
-    "doubleTapOpenHint": "Doppeltipp zum Öffnen",
     "pdfCloseUnsaved": "Die Anmerkungen konnten nicht gespeichert werden. Trotzdem schließen?",
     "pdfText": "Textanmerkung",
     "pdfApply": "Einfügen",
@@ -3420,6 +3418,7 @@
     }
   },
   "TeachingConcept": {
+    "practiceWritingButton": "Schreiben aktivieren",
     "openPlanWarning": "Achtung: Inhalt geplant",
     "textNoteFinishShort": "Abschließen",
     "absencePendingLabel": "Abwesenheit muss noch zugeordnet werden.",
@@ -4153,5 +4152,73 @@
     "empty": "In den Studio-Einstellungen sind noch keine Instrumente hinterlegt.",
     "legacy": "Bisherige Zuordnung",
     "close": "Schließen"
+  },
+  "GestureHelp": {
+    "title": "Bediengesten",
+    "close": "Schließen",
+    "openMaterial": {
+      "action": "Doppeltipp / Doppelklick",
+      "detail": "Material öffnen."
+    },
+    "materialContext": {
+      "action": "Gedrückt halten / Rechtsklick",
+      "detail": "Kontextmenü öffnen."
+    },
+    "newAppointment": {
+      "action": "Doppeltipp auf ein freies Feld",
+      "detail": "Neuen Termin anlegen."
+    },
+    "editAppointment": {
+      "action": "Doppeltipp auf einen Termin",
+      "detail": "Termin bearbeiten."
+    },
+    "calendarSwipe": {
+      "action": "Horizontal wischen",
+      "detail": "Zur vorherigen oder nächsten Woche bzw. zum Monat wechseln."
+    },
+    "audioJump": {
+      "action": "Doppeltipp links / rechts",
+      "detail": "Um die eingestellte Sprunglänge zurück- oder vorspringen."
+    },
+    "audioToggle": {
+      "action": "Zweifingertipp",
+      "detail": "Wiedergabe starten oder pausieren."
+    },
+    "audioVolume": {
+      "action": "Zwei Finger vertikal ziehen",
+      "detail": "Lautstärke ändern."
+    },
+    "scoreJump": {
+      "action": "Doppeltipp links / rechts auf die Noten",
+      "detail": "Im gekoppelten Audio zurück- oder vorspringen."
+    },
+    "scoreToggle": {
+      "action": "Zweifingertipp auf die Noten",
+      "detail": "Gekoppeltes Audio starten oder pausieren."
+    },
+    "zoom": {
+      "action": "Zwei Finger spreizen / zusammenziehen",
+      "detail": "Notenansicht vergrößern oder verkleinern."
+    },
+    "activateWriting": {
+      "action": "Doppeltipp auf die Schreibfläche",
+      "detail": "Schreibmodus aktivieren."
+    },
+    "penChoice": {
+      "action": "Stiftsymbol gedrückt halten / Mausklick",
+      "detail": "Stift auswählen."
+    },
+    "undoDrawing": {
+      "action": "Zweifingertipp im Schreibmodus",
+      "detail": "Letzten Strich rückgängig machen."
+    },
+    "drawingZoom": {
+      "action": "Zwei Finger spreizen / zusammenziehen",
+      "detail": "Schreibfläche im Schreibmodus zoomen."
+    },
+    "straightLine": {
+      "action": "Am Ende eines geraden Strichs kurz halten",
+      "detail": "Strich begradigen."
+    }
   }
 }
