@@ -96,7 +96,11 @@ def invoice_snapshot(invoice):
         payment_method = family.payment_method
     studio_settings = studio.settings if isinstance(studio.settings, dict) else {}
     period_end = invoice.service_month_end or invoice.service_month
+    travel_settlement = invoice.travel_postings.exclude(kind="monthly").exists()
     return {
+        "travel_settlement": travel_settlement,
+        "travel_credit": travel_settlement and invoice.total_amount < 0,
+        "travel_no_payment": travel_settlement and invoice.total_amount <= 0,
         "invoice_number": invoice.invoice_number,
         "test_only": invoice.monthly_test or bool(getattr(getattr(invoice, "block_bill", None), "test_only", False)),
         "monthly_test": invoice.monthly_test,
@@ -165,7 +169,7 @@ def missing_billing_fields(invoice, data):
         missing.append("Rechnungsposition")
     if invoice.tax_amount != 0:
         missing.append("Umsatzsteuer muss für MUSart-Unterricht 0,00 € sein")
-    if invoice.total_amount <= 0:
+    if invoice.total_amount <= 0 and not data.get("travel_settlement"):
         missing.append("positiver Rechnungsbetrag")
     return missing
 
@@ -220,7 +224,9 @@ def render_invoice_pdf(data):
     ]))
     story = [header, Spacer(1, 15 * mm), HRFlowable(width="100%", thickness=1, color=colors.HexColor("#DDE4ED")), Spacer(1, 9 * mm)]
     recipient = [
-        paragraph("TESTRECHNUNG" if data.get("test_only") and not data.get("monthly_test") else "RECHNUNG", heading),
+        paragraph("FAHRTKOSTENGUTHABEN" if data.get("travel_credit") else
+                  "FAHRTKOSTENAUSGLEICH" if data.get("travel_no_payment") else
+                  "TESTRECHNUNG" if data.get("test_only") and not data.get("monthly_test") else "RECHNUNG", heading),
         Spacer(1, 2 * mm),
         paragraph("an", small),
         Spacer(1, 1 * mm),
@@ -231,7 +237,8 @@ def render_invoice_pdf(data):
     dates = [
         paragraph("Nr. " + data["invoice_number"], right),
         paragraph("Rechnungsdatum: " + data["issue_date"], right_small),
-        paragraph("Fällig am: " + data["due_date"], right_small),
+        paragraph("Keine Zahlungsaufforderung" if data.get("travel_no_payment") else
+                  "Fällig am: " + data["due_date"], right_small),
     ]
     block = Table([[recipient, dates]], colWidths=[page_width * 0.54, page_width * 0.46], hAlign="LEFT")
     block.setStyle(TableStyle([
@@ -281,7 +288,10 @@ def render_invoice_pdf(data):
         totals.insert(0, [paragraph("Nachlass bereits berücksichtigt", small), paragraph(currency(Decimal(data["discount"])), right_small)])
     if Decimal(data["already_paid"]):
         totals.append([paragraph("Bereits bezahlt", body), paragraph(currency(Decimal(data["already_paid"])), right)])
-    totals.append([paragraph("Noch zu zahlen", subheading), paragraph(currency(Decimal(data["balance_due"])), amount)])
+    if data.get("travel_credit"):
+        totals.append([paragraph("Guthaben", subheading), paragraph(currency(-Decimal(data["total"])), amount)])
+    else:
+        totals.append([paragraph("Noch zu zahlen", subheading), paragraph(currency(Decimal(data["balance_due"])), amount)])
     table = Table(totals, colWidths=[46 * mm, 38 * mm], hAlign="RIGHT")
     table.setStyle(TableStyle([
         ("BACKGROUND", (0, -1), (-1, -1), light),
@@ -295,7 +305,8 @@ def render_invoice_pdf(data):
         table, Spacer(1, 7 * mm),
         paragraph(TAX_NOTICE, small),
         Spacer(1, 2 * mm),
-        paragraph(PAYMENT_NOTICE, small),
+        paragraph("Das Fahrtkostenguthaben ist gesondert auszugleichen." if data.get("travel_credit") else
+                  "Ausgleich ohne Zahlungsaufforderung." if data.get("travel_no_payment") else PAYMENT_NOTICE, small),
         Spacer(1, 7 * mm),
     ]
     # All agreed payment options are printed, regardless of the preferred method.
@@ -330,7 +341,10 @@ def render_invoice_pdf(data):
         Spacer(1, 3 * mm)] + cash_section
     if data["notes"]:
         section += [Spacer(1, 4 * mm), paragraph(data["notes"], small)]
-    story.append(KeepTogether(section))
+    if not data.get("travel_no_payment"):
+        story.append(KeepTogether(section))
+    elif data["notes"]:
+        story.append(paragraph(data["notes"], small))
     footer = line(data["sender_name"], data["sender_street"],
                   (data["sender_postal_code"] + " " + data["sender_city"]).strip())
 

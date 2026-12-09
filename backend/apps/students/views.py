@@ -201,6 +201,9 @@ class StudentViewSet(viewsets.ModelViewSet):
     @action(detail=True, methods=["get", "put"], url_path="contract-travel")
     def contract_travel(self, request, pk=None):
         from apps.students.travel_contract import TravelContractSerializer, travel_contract_data
+        from apps.billing.travel_billing import record_terms, duplicate_payers, sync_journeys, midnight
+        from apps.core.models import Studio
+        from django.utils import timezone
 
         student = self.get_object()
         actor = request.user
@@ -214,14 +217,71 @@ class StudentViewSet(viewsets.ModelViewSet):
         if not is_admin:
             raise PermissionDenied()
         with transaction.atomic():
+            Studio.objects.select_for_update().get(pk=student.studio_id)
             student = Student.objects.select_for_update().get(pk=student.pk)
             contract = TeachingContract.objects.select_for_update().filter(student=student).first()
             if contract is None:
                 raise ValidationError("Zuerst muss ein Vertrag hinterlegt sein.")
             serializer = TravelContractSerializer(contract, data=request.data)
             serializer.is_valid(raise_exception=True)
+            from datetime import date
+            effective = max(timezone.now(), midnight(max(contract.contract_start_date, date(contract.contract_year_start.year, 1, 1))))
+            if serializer.validated_data["travel_enabled"] and duplicate_payers(student, effective):
+                raise ValidationError({"code": "duplicate_travel_payer", "detail": "Am Unterrichtsort ist bereits ein Fahrtkostenvertrag aktiviert."})
+            sync_journeys(student.studio_id, timezone.localdate())
             contract = serializer.save()
+            record_terms(contract)
             return Response(travel_contract_data(contract, student))
+
+    @action(detail=True, methods=["get", "post"], url_path="travel-account")
+    def travel_account(self, request, pk=None):
+        """Admin-only actual travel review and manual draft settlement."""
+        from datetime import date
+        from rest_framework import serializers
+        from apps.core.models import Studio
+        from apps.billing.payment_status import berlin_today
+        from apps.billing.travel_billing import (
+            account_payload, add_manual_journey, ledger_balance, set_journey, settle, sync_journeys,
+        )
+        if request.user.role != "admin":
+            raise PermissionDenied()
+        student = self.get_object()
+        source = request.data if request.method == "POST" else request.query_params
+        cutoff = serializers.DateField().run_validation(source.get("through", berlin_today().isoformat()))
+        if cutoff > berlin_today():
+            raise ValidationError({"through": "Stichtag darf nicht in der Zukunft liegen."})
+        if request.method == "GET":
+            return Response(account_payload(student, cutoff))
+        with transaction.atomic():
+            Studio.objects.select_for_update().get(pk=student.studio_id)
+            student = Student.objects.select_for_update().get(pk=student.pk)
+            sync_journeys(student.studio_id, cutoff)
+            action_name = source.get("action")
+            note = serializers.CharField(allow_blank=True, max_length=1000).run_validation(source.get("note", ""))
+            invoice = None
+            if action_name == "resolve":
+                row_id = serializers.IntegerField(min_value=1).run_validation(source.get("id"))
+                set_journey(student, row_id, source.get("state"), note)
+            elif action_name == "add":
+                day = serializers.DateField().run_validation(source.get("day"))
+                if not date(cutoff.year, 1, 1) <= day <= cutoff:
+                    raise ValidationError({"day": "Fahrt liegt außerhalb des ausgewählten Zeitraums."})
+                token = serializers.UUIDField().run_validation(source["token"]) if source.get("token") else None
+                add_manual_journey(student, day, note, token)
+            elif action_name == "settle":
+                if student.contract_end_date and cutoff.year == student.contract_end_date.year:
+                    cutoff = min(cutoff, student.contract_end_date)
+                if "expected_balance" in source:
+                    expected = serializers.DecimalField(max_digits=10, decimal_places=2).run_validation(source["expected_balance"])
+                    if expected != ledger_balance(student, cutoff)["balance"]:
+                        raise ValidationError({"code": "travel_balance_changed"})
+                invoice = settle(student, cutoff, "manual")
+            elif action_name != "refresh":
+                raise ValidationError({"action": "Unbekannte Aktion."})
+            result = account_payload(student, cutoff)
+            result["invoice"] = str(invoice.pk) if invoice else None
+            result["invoice_number"] = invoice.invoice_number if invoice else None
+            return Response(result)
 
     @action(detail=True, methods=["post"], url_path="lesson-history")
     @transaction.atomic

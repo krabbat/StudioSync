@@ -35,6 +35,8 @@ def payment_state(invoice, *, on_date=None):
     """pending / overdue / paid; past-due-date retro invoices get 7 issue days."""
     if invoice.status == "cancelled":
         return "cancelled"
+    if invoice.total_amount < 0 and invoice.travel_postings.exists():
+        return "credit"
     if invoice.status == "paid" or open_amount(invoice) == 0:
         return "paid"
     today = on_date or berlin_today()

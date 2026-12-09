@@ -32,10 +32,11 @@ type StudentInvoice = {
     amount_paid: string | number
     balance_due: string | number
     status: string
+    payment_status?: string
     is_overdue: boolean
     family?:string|null
     payment_entries?:InvoicePaymentEntry[]
-    line_items?:{student?:string|null;total_price:string;allocated_paid:string}[]
+    line_items?:{student?:string|null;total_price:string;allocated_paid:string;allocated_credit?:string}[]
 }
 
 const initialProfile: BillingProfile = {
@@ -53,7 +54,8 @@ const euro = (amount: number | string) =>
 const germanDate = (date: string) =>
     date ? new Date(`${date}T12:00:00`).toLocaleDateString('de-DE') : '–'
 
-function invoiceState(invoice: StudentInvoice) {
+function invoiceState(invoice: StudentInvoice, creditLabel: string) {
+    if (invoice.payment_status === 'credit') return {label:creditLabel,color:'text-information'}
     if (invoice.status === 'cancelled') return { label: 'Storniert', color: 'text-muted-foreground' }
     if (invoice.status === 'paid' || Number(invoice.balance_due) <= 0)
         return { label: 'Bezahlt', color: 'text-success' }
@@ -354,8 +356,9 @@ export default function StudentBillingDetailsCard({
                                                 const lines=invoice.family?(invoice.line_items||[]).filter(l=>l.student===studentId):[]
                                                 const share=lines.reduce((n,l)=>n+Number(l.total_price),0)
                                                 const paid=lines.reduce((n,l)=>n+Number(l.allocated_paid||0),0)
-                                                const shown=invoice.family?{...invoice,total_amount:share,balance_due:Math.max(0,share-paid),status:invoice.status==='cancelled'?'cancelled':share===paid?'paid':paid>0?'partial':'sent'}:invoice
-                                                const state = invoiceState(shown)
+                                                const credit=lines.reduce((n,l)=>n+Number(l.allocated_credit||0),0)
+                                                const shown=invoice.family?{...invoice,total_amount:share,balance_due:Math.max(0,share-paid-credit),status:invoice.status==='cancelled'?'cancelled':share<=paid+credit?'paid':paid>0?'partial':'sent'}:invoice
+                                                const state = invoiceState(shown,t('credit'))
                                                 return (
                                                     <tr key={invoice.id} className="border-t border-border">
                                                         <td className="p-3 whitespace-nowrap font-medium">{invoice.invoice_number}{invoice.family&&<small className="block text-muted-foreground">{t('familyInvoice')}</small>}</td>

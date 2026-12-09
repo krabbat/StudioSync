@@ -113,9 +113,9 @@ export default function BillingAutomationSettings() {
       <div className="flex justify-between items-center"><h4 className="text-base font-semibold text-foreground">{t('history')}</h4><button type="button" className="technical-action technical-action-secondary" onClick={() => void refresh(true)}><RefreshCw className="w-4 h-4 shrink-0" aria-hidden="true"/>{t('refresh')}</button></div>
       {!runs.length && <p className="text-sm text-muted-foreground">{t('noRuns')}</p>}
       {runs.map(run => <div key={run.id} className="technical-result-card">
-        <div className="font-semibold text-sm">{run.kind === 'test' ? t('test') : t('monthly')} · {displayDate(run.scheduled_for)} · {run.service_month.slice(0,7)} · {stateLabel(run.status)}</div>
+        <div className="font-semibold text-sm">{run.kind === 'test' ? t('test') : run.kind === 'travel' ? t('travel') : t('monthly')} · {displayDate(run.scheduled_for)} · {run.service_month.slice(0,7)} · {stateLabel(run.status)}</div>
         {run.error && <p className="text-sm text-error">{run.error}</p>}
-        {run.skipped.length > 0 && <div className="text-sm text-muted-foreground">{t('skipped', { count: run.skipped.length })}: {run.skipped.map(s => (s.name || s.student) + ' (' + (s.code === 'already_billed' ? t('alreadyBilled') : s.code === 'partial_start' ? t('partialStart') : s.code) + ')').join(', ')}</div>}
+        {run.skipped.length > 0 && <div className="text-sm text-muted-foreground">{t('skipped', { count: run.skipped.length })}: {run.skipped.map(s => (s.name || s.student) + ' (' + (s.code === 'already_billed' ? t('alreadyBilled') : s.code === 'partial_start' ? t('partialStart') : t('travelReview')) + ')').join(', ')}</div>}
         {run.items.map(item => <div key={item.number} className="border-t border-border pt-2 text-sm">
           <div className="flex flex-wrap justify-between gap-1"><span>{item.number} · {item.recipient || '–'}</span><span>{euro(item.amount)} · {stateLabel(item.state)}</span></div>
           {item.error && <p className="text-error">{item.error}</p>}

@@ -13,6 +13,31 @@ def line_paid(line):
         total=Sum("amount"))["total"] or ZERO
 
 
+def line_balances(invoice):
+    """Credits reduce line dues, not the amount of cash received.
+
+    First apply a group-level travel credit to group-level positive charges;
+    any remaining credit reduces positive tuition lines in stable order.
+    """
+    lines = list(invoice.line_items.order_by("created_at", "pk"))
+    credits = -sum((min(ZERO, line.total_price) for line in lines), ZERO)
+    credit_by_line = {str(line.pk): ZERO for line in lines}
+    for line in sorted(lines, key=lambda row: bool(row.student_id)):
+        applied = min(credits, max(ZERO, line.total_price))
+        credit_by_line[str(line.pk)] = applied
+        credits -= applied
+    paid = {str(line.pk): line_paid(line) for line in lines}
+    return {str(line.pk): {
+        "paid": paid[str(line.pk)],
+        "credit": credit_by_line[str(line.pk)],
+        "remaining": max(ZERO, line.total_price - credit_by_line[str(line.pk)] - paid[str(line.pk)]),
+    } for line in lines}
+
+
+def line_remaining(line):
+    return line_balances(line.invoice)[str(line.pk)]["remaining"]
+
+
 def book_allocated_payment(invoice, raw_allocations, method, actor, manual_full=False, *, notes=MANUAL_PAYMENT_NOTE, transaction_id='', processed_at=None):
     """Call inside transaction with invoice row locked."""
     if invoice.status == "cancelled" or not (invoice.monthly_test or invoice.tuition_months.exists()):
@@ -20,12 +45,12 @@ def book_allocated_payment(invoice, raw_allocations, method, actor, manual_full=
     if method not in {"bank_transfer", "paypal", "cash"}:
         raise ValidationError({"code": "invalid_method"})
     lines = {str(line.pk): line for line in invoice.line_items.all()}
-    paid_by_line = {key: line_paid(line) for key,line in lines.items()}
+    balances = line_balances(invoice)
+    paid_by_line = {key: value["paid"] for key, value in balances.items()}
     if sum(paid_by_line.values(), ZERO) != invoice.amount_paid:
         raise ValidationError({"code": "unallocated_payment"})
     if manual_full:
-        amounts = {key: line.total_price-paid_by_line[key] for key,line in lines.items()
-                   if line.total_price > paid_by_line[key]}
+        amounts = {key: value["remaining"] for key, value in balances.items() if value["remaining"] > ZERO}
     else:
         if not isinstance(raw_allocations, dict) or not raw_allocations or set(raw_allocations)-set(lines):
             raise ValidationError({"code": "invalid_allocation"})
@@ -37,7 +62,7 @@ def book_allocated_payment(invoice, raw_allocations, method, actor, manual_full=
                     raise ValueError()
             except (InvalidOperation, ValueError, TypeError):
                 raise ValidationError({"code": "invalid_amount"})
-            if amount > lines[key].total_price-paid_by_line[key]:
+            if amount > balances[key]["remaining"]:
                 raise ValidationError({"code": "amount_exceeds_line"})
             amounts[key] = amount
     total = sum(amounts.values(), ZERO)

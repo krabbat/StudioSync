@@ -18,12 +18,29 @@ class StudentBillingProfileSerializer(serializers.ModelSerializer):
 
 class InvoiceLineItemSerializer(serializers.ModelSerializer):
     allocated_paid = serializers.SerializerMethodField()
+    allocated_credit = serializers.SerializerMethodField()
+    payment_remaining = serializers.SerializerMethodField()
+
+    def _line_balance(self, obj):
+        from .family_payments import line_balances
+        cache = getattr(self, "_line_balance_cache", None)
+        if cache is None:
+            self._line_balance_cache = cache = {}
+        if obj.invoice_id not in cache:
+            cache[obj.invoice_id] = line_balances(obj.invoice)
+        return cache[obj.invoice_id][str(obj.pk)]
+
+    def get_allocated_credit(self, obj):
+        return str(self._line_balance(obj)["credit"])
+
+    def get_payment_remaining(self, obj):
+        return str(self._line_balance(obj)["remaining"])
+
     def get_allocated_paid(self, obj):
-        from .family_payments import line_paid
-        return str(line_paid(obj))
+        return str(self._line_balance(obj)["paid"])
     class Meta:
         model = InvoiceLineItem
-        fields = ["id", "description", "quantity", "unit_price", "total_price", "created_at", "student", "student_name_snapshot", "allocated_paid"]
+        fields = ["id", "description", "quantity", "unit_price", "total_price", "created_at", "student", "student_name_snapshot", "allocated_paid", "allocated_credit", "payment_remaining"]
         read_only_fields = ["total_price", "created_at", "student", "student_name_snapshot"]
 
 
@@ -241,7 +258,7 @@ class InvoiceSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(
                 "Status 'versendet' darf nur durch erfolgreichen E-Mail-Versand entstehen."
             )
-        if (instance.monthly_test or instance.tuition_months.exists() or hasattr(instance, "block_bill")) and validated_data:
+        if (instance.monthly_test or instance.tuition_months.exists() or instance.travel_postings.exists() or hasattr(instance, "block_bill")) and validated_data:
             raise serializers.ValidationError("Tuition allocations are immutable.")
         if instance.sent_at and set(validated_data) - {"status"}:
             raise serializers.ValidationError(

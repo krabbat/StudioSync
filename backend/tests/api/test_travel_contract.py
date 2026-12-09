@@ -37,3 +37,41 @@ def test_travel_settings_independent_of_tuition(authenticated_client, student):
     owner.force_authenticate(user=student.user)
     assert owner.get(url).status_code == 200
     assert owner.put(url, data, format="json").status_code == 403
+
+
+@pytest.mark.django_db
+def test_calendar_account_preserves_existing_corrections(student, monkeypatch):
+    from apps.core.models import TeachingYearAccount
+    from apps.students.lesson_account import lesson_account_response
+    monkeypatch.setattr("apps.students.lesson_account.today", lambda: date(2027, 9, 1))
+    TeachingContract.objects.create(
+        student=student, contract_start_date=date(2027, 7, 1),
+        contract_year_start=date(2027, 1, 1), lesson_minutes=45,
+        monthly_amount=Decimal("135.00"),
+    )
+    account = TeachingYearAccount.objects.create(
+        student=student, year_start=date(2027, 1, 1), quota=44, manual_taught_delta=3,
+    )
+    result = lesson_account_response(student)
+    assert result["year_start"] == "2027-01-01"
+    assert result["year_end"] == "2027-12-31"
+    assert result["quota"] == 22
+    assert result["summary"]["credited"] == 3
+    assert result["summary"]["remaining"] == 19
+    assert result["available_years"] == ["2027-01-01"]
+    account.refresh_from_db()
+    assert account.quota == 44
+    assert account.manual_taught_delta == 3
+    account.quota_reason = "Individuelle Vereinbarung"
+    account.save(update_fields=["quota_reason"])
+    assert lesson_account_response(student)["quota"] == 44
+    monkeypatch.setattr("apps.students.lesson_account.today", lambda: date(2028, 1, 1))
+    assert lesson_account_response(student)["year_start"] == "2028-01-01"
+    assert lesson_account_response(student)["quota"] == 44
+    assert lesson_account_response(student, "2027-01-01")["summary"]["credited"] == 3
+
+
+def test_new_contract_anchor_normalized():
+    from apps.students.serializers import TeachingContractSerializer
+    serializer = TeachingContractSerializer()
+    assert serializer.validate_contract_year_start(date(2027, 7, 1)) == date(2027, 1, 1)

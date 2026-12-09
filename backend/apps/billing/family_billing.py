@@ -11,6 +11,7 @@ from apps.core.models import Family, Student, Studio, TeachingGroup
 from .models import Invoice, InvoiceLineItem, TuitionMonth
 from .invoice_pdf import lesson_subject
 from .payment_status import berlin_today
+from .travel_billing import add_monthly, settle, sync_journeys
 
 
 def existing_period(student, start, end):
@@ -55,7 +56,7 @@ def generate_month(studio_id, month, family_id=None, *, monthly_test=False, grou
     groups = {}
     for student in students:
         contract = student.teaching_contract
-        if contract.contract_start_date > end:
+        if contract.contract_start_date > end or (student.contract_end_date and student.contract_end_date < month):
             continue
         if existing_period(student, month, month):
             skipped.append({"student": str(student.pk), "code": "already_billed"})
@@ -67,6 +68,8 @@ def generate_month(studio_id, month, family_id=None, *, monthly_test=False, grou
         key = ("family", family.pk) if family and not family.individual_billing else ("student", student.pk)
         groups.setdefault(key, []).append(student)
     created = []
+    if not monthly_test and month.month == 1 and month <= berlin_today():
+        sync_journeys(studio.pk, month - timedelta(days=1))
     for (kind, key), members in groups.items():
         family = families[key] if kind == "family" else None
         today = berlin_today()
@@ -80,6 +83,22 @@ def generate_month(studio_id, month, family_id=None, *, monthly_test=False, grou
                 quantity=Decimal("1"), unit_price=student.teaching_contract.monthly_amount)
             if not monthly_test:
                 TuitionMonth.objects.create(student=student, month=month, invoice=invoice, line_item=item)
+            # Do not silently charge one payer twice at a shared address.
+            try:
+                with transaction.atomic():
+                    add_monthly(invoice, student, month, test=monthly_test)
+            except ValidationError as exc:
+                # The tuition allocation is independent; keep travel pending
+                # rather than silently creating a duplicate journey charge.
+                skipped.append({"student": str(student.pk), "code": str(exc.detail.get("code", "travel_review"))
+                    if isinstance(exc.detail, dict) else "travel_review"})
+            if not monthly_test and month.month == 1 and month <= berlin_today():
+                try:
+                    with transaction.atomic():
+                        settle(student, month - timedelta(days=1), "annual", invoice)
+                except ValidationError as exc:
+                    skipped.append({"student": str(student.pk), "code": str(exc.detail.get("code", "travel_review"))
+                        if isinstance(exc.detail, dict) else "travel_review"})
         invoice.calculate_totals()
         # Line items and student/month allocations are frozen; recipient details freeze at issue.
         created.append(invoice)

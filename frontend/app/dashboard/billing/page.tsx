@@ -45,7 +45,7 @@ interface Invoice {
     monthly_test?: boolean
     total_amount: number | string
     balance_due: number | string
-    payment_status: 'pending' | 'paid' | 'overdue' | 'cancelled'
+    payment_status: 'pending' | 'paid' | 'overdue' | 'cancelled' | 'credit'
     payment_remaining: number | string
     payment_received: number | string
     payment_entries?:InvoicePaymentEntry[]
@@ -108,6 +108,7 @@ export default function BillingPage() {
         paid: statusLabels.paid,
         overdue: statusLabels.overdue,
         cancelled: statusLabels.cancelled,
+        credit: tr('credit'),
     }
     const [studio, setStudio] = useState<any>(null)
 
@@ -173,7 +174,7 @@ export default function BillingPage() {
                 const failed = rows.filter(i=>!i.email_sent)
                 const excluded = (data.skipped || []).map((s:{student:string;code:string;month:string}) =>
                     (target.members.find(m=>m.id===s.student)?.name||s.student) + ' · ' + s.month.slice(0,7) + ': ' +
-                    (s.code==='already_billed'?tr('alreadyBilled'):tr('reviewContractStart'))).join('; ')
+                    (s.code==='already_billed'?tr('alreadyBilled'):s.code==='partial_start'?tr('reviewContractStart'):tr('travelReview'))).join('; ')
                 setSkippedInfo(excluded)
                 if (failed.length) toast.error(tr('generationPartial', { sent, failed: failed.length, details: failed.map(i=>i.email_error||tr('deliveryUnconfirmed')).join('; ') }),{duration:10000})
                 else if (sent) toast.success(tr('generatedAndSent', { count: sent }))
@@ -463,7 +464,8 @@ export default function BillingPage() {
         { value: 'all', label: tr('all') },
         { value: 'pending', label: 'Ausstehend' },
         { value: 'paid', label: tr('paid') },
-        { value: 'overdue', label: tr('overdue') }
+        { value: 'overdue', label: tr('overdue') },
+        { value: 'credit', label: tr('credit') }
     ]
 
     const isAdmin = currentUser?.role === 'admin'
@@ -580,7 +582,7 @@ export default function BillingPage() {
                                                     >
                                                         <Eye className="w-4 h-4 text-muted-foreground" />
                                                     </Button>
-                                                    {isAdmin && invoice.payment_status !== 'paid' && invoice.payment_status !== 'cancelled' && (
+                                                    {isAdmin && invoice.payment_status !== 'paid' && invoice.payment_status !== 'cancelled' && invoice.payment_status !== 'credit' && (
                                                         <Button
                                                             variant="ghost"
                                                             size="icon"
@@ -695,7 +697,7 @@ export default function BillingPage() {
                                             >
                                                 <Eye className="w-4 h-4" />
                                             </Button>
-                                            {isAdmin && invoice.payment_status !== 'paid' && invoice.payment_status !== 'cancelled' && (
+                                            {isAdmin && invoice.payment_status !== 'paid' && invoice.payment_status !== 'cancelled' && invoice.payment_status !== 'credit' && (
                                                 <Button
                                                     variant="ghost"
                                                     size="icon"
@@ -1044,7 +1046,7 @@ export default function BillingPage() {
                                 <InvoicePaymentDates payments={viewingInvoice.payment_entries}/>
                                 <div className="flex justify-between items-center py-6 px-4 bg-muted rounded-design-panel text-foreground shadow-design-raised border border-border">
                                     <div className="space-y-1">
-                                        <p className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr('totalBalanceDue')}</p>
+                                        <p className="text-design-10 font-black text-muted-foreground uppercase tracking-widest">{tr(viewingInvoice.payment_status==='credit'?'credit':'totalBalanceDue')}</p>
                                         <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-design-10 font-black uppercase tracking-widest bg-card border border-border`}>
                                             <span className={viewingInvoice.payment_status === 'paid' ? 'text-success' : viewingInvoice.payment_status === 'overdue' ? 'text-error' : 'text-warning'}>
                                                 {paymentStatusLabels[viewingInvoice.payment_status] || paymentStatusLabels.cancelled}
@@ -1078,7 +1080,7 @@ export default function BillingPage() {
                                 <Download className="w-4 h-4" />
                                 {tr('downloadPDF')}
                             </Button>
-                            {isAdmin && viewingInvoice.payment_status !== 'paid' && viewingInvoice.payment_status !== 'cancelled' && (
+                            {isAdmin && viewingInvoice.payment_status !== 'paid' && viewingInvoice.payment_status !== 'cancelled' && viewingInvoice.payment_status !== 'credit' && (
                                 <Button
                                     onClick={() => handleMarkPaid(viewingInvoice)}
                                     className="flex-1 gap-2"

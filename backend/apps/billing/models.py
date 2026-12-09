@@ -534,3 +534,64 @@ class IncomingPaymentPart(models.Model):
     """Additional invoice allocations of one external transaction."""
     incoming = models.ForeignKey(IncomingPayment, on_delete=models.PROTECT, related_name="additional_parts")
     payment = models.OneToOneField(Payment, on_delete=models.PROTECT, related_name="incoming_part")
+
+
+class TravelTerms(models.Model):
+    """Effective-dated contract tariff; never rewrite a used historical tariff."""
+    student = models.ForeignKey("core.Student", on_delete=models.PROTECT, related_name="travel_terms")
+    effective_at = models.DateTimeField()
+    enabled = models.BooleanField(default=False)
+    rate = models.DecimalField(max_digits=7, decimal_places=2)
+    distance_km = models.DecimalField(max_digits=7, decimal_places=2)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["effective_at", "pk"]
+        indexes = [models.Index(fields=["student", "effective_at"], name="travel_terms_student_at")]
+
+
+class TravelJourney(models.Model):
+    """A distinct physical visit, independent of credited tuition units."""
+    student = models.ForeignKey("core.Student", on_delete=models.PROTECT, related_name="travel_journeys")
+    lesson = models.ForeignKey("lessons.Lesson", null=True, blank=True,
+                               on_delete=models.SET_NULL, related_name="travel_journeys")
+    source_key = models.CharField(max_length=80)
+    day = models.DateField()
+    rate = models.DecimalField(max_digits=7, decimal_places=2)
+    distance_km = models.DecimalField(max_digits=7, decimal_places=2)
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    state = models.CharField(max_length=12, choices=[
+        ("occurred", "Anfahrt erfolgt"), ("none", "Keine Anfahrt"), ("review", "Zu klären")
+    ])
+    manual = models.BooleanField(default=False)
+    note = models.TextField(blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["student", "source_key"], name="unique_travel_journey_source")]
+        indexes = [models.Index(fields=["student", "day"], name="travel_journey_student_day")]
+
+
+class TravelPosting(models.Model):
+    """Signed, immutable allocation to a real invoice, or a zero-balance close."""
+    student = models.ForeignKey("core.Student", on_delete=models.PROTECT, related_name="travel_postings")
+    year = models.PositiveSmallIntegerField()
+    through = models.DateField()
+    kind = models.CharField(max_length=12, choices=[
+        ("monthly", "Monatspauschale"), ("manual", "Manueller Ausgleich"),
+        ("annual", "Jahresausgleich"), ("final", "Schlussausgleich")
+    ])
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    invoice = models.ForeignKey(Invoice, null=True, blank=True,
+                                on_delete=models.PROTECT, related_name="travel_postings")
+    line_item = models.ForeignKey(InvoiceLineItem, null=True, blank=True,
+                                  on_delete=models.PROTECT, related_name="travel_postings")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(
+            fields=["student", "kind", "through"],
+            condition=models.Q(kind__in=["monthly", "annual", "final"]),
+            name="unique_travel_period_posting",
+        )]
+        indexes = [models.Index(fields=["student", "year"], name="travel_posting_student_year")]

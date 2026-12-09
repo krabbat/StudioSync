@@ -5,6 +5,7 @@ import {useLocale,useTranslations} from 'next-intl'
 import {toast} from 'react-hot-toast'
 import api from '@/services/api'
 import ReferenceFormGroup from '@/components/ReferenceFormGroup'
+import TravelAccountPanel from '@/components/TravelAccountPanel'
 import {travelPreview,parseTravelNumber} from '@/lib/travelContract.mjs'
 
 type Settings = {
@@ -58,7 +59,7 @@ export default function TravelContractCard({studentId,readOnly,referenceForm,con
         try{
             const {data}=await api.put<Settings>(url,{travel_enabled:enabled,travel_rate:(r/100).toFixed(2),travel_distance_km:(d/100).toFixed(2)})
             adopt(data);toast.success(t('saved'))
-        }catch{setFeedback(t('saveFailed'))}finally{setSaving(false)}
+        }catch(e:any){setFeedback(e?.response?.data?.code==='duplicate_travel_payer'?t('duplicatePayer'):t('saveFailed'))}finally{setSaving(false)}
     }
     return <section className={referenceForm?"bg-card text-card-foreground rounded-design-control shadow-design border border-border p-8 space-y-8":"rounded-design-group border border-border bg-card text-card-foreground p-6 sm:p-8 space-y-5"}>
         <header className="space-y-1">
@@ -83,5 +84,6 @@ export default function TravelContractCard({studentId,readOnly,referenceForm,con
             </ReferenceFormGroup>
             {!readOnly&&<div className="flex flex-col items-start gap-3"><button type="submit" disabled={saving} className="rounded-design-control bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">{t(saving?'saving':'save')}</button>{feedback&&<p role="alert" className="text-sm text-error">{feedback}</p>}</div>}
         </form>}
+        {!readOnly&&data&&<TravelAccountPanel key={studentId} studentId={studentId}/>}
     </section>
 }

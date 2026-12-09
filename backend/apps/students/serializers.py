@@ -1,4 +1,5 @@
 import uuid
+from datetime import date
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
@@ -358,6 +359,10 @@ class StudentCreateUpdateSerializer(serializers.ModelSerializer):
 
 class TeachingContractSerializer(serializers.ModelSerializer):
     """Tuition-specific contract fields; student association comes from the URL."""
+
+    def validate_contract_year_start(self, value):
+        # Preserve the selected first bookkeeping year, not an anniversary.
+        return date(value.year, 1, 1)
 
     class Meta:
         model = TeachingContract

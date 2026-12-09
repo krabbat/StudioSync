@@ -15,6 +15,7 @@ from apps.core.mail_outbound import _smtp_utf8_bytes, _open_sent_folder, _save_s
 from apps.core.mail_cache import invalidate_sent_folder
 from .models import BillingAutomation, BillingRun, BillingRunItem
 from .family_billing import generate_month
+from .travel_billing import due_settlements
 from .invoice_pdf import invoice_snapshot, missing_billing_fields, render_invoice_pdf
 from .invoice_delivery import smtp_settings_for_studio, send_invoice, InvoiceDeliveryError
 
@@ -139,6 +140,35 @@ def prepare_due_runs(studio_id, now):
             run.save(update_fields=["status", "error"])
 
 
+@transaction.atomic
+def prepare_travel_runs(studio_id, now):
+    studio = Studio.objects.select_for_update().get(pk=studio_id)
+    settings = BillingAutomation.objects.select_for_update().filter(studio=studio).first()
+    if not settings or not settings.monthly_enabled or not settings.monthly_from:
+        return
+    local = now.astimezone(BERLIN)
+    month = local.date().replace(day=1)
+    if month < settings.monthly_from:
+        return
+    scheduled = datetime.combine(month.replace(day=settings.monthly_day), settings.monthly_time, tzinfo=BERLIN)
+    # Avoid scanning unresolved annual/final accounts on every worker tick.
+    # A review-only run is retried on the next calendar day.
+    day_start = datetime.combine(local.date(), datetime.min.time(), tzinfo=BERLIN)
+    if BillingRun.objects.filter(studio=studio, kind="travel", status="review",
+                                 scheduled_for__gte=day_start).exists():
+        return
+    invoices, skipped = due_settlements(studio.pk, local.date(), annual_ready=now >= scheduled)
+    if not invoices and not skipped:
+        return
+    run = BillingRun.objects.create(studio=studio, kind="travel", service_month=month,
+        scheduled_for=now, send=settings.monthly_send, status="ready" if invoices else "review", skipped=skipped)
+    for invoice in invoices:
+        snapshot = invoice_snapshot(invoice)
+        BillingRunItem.objects.create(run=run, invoice=invoice, number=invoice.invoice_number,
+            recipient=snapshot.get("recipient_email", ""), amount=invoice.total_amount,
+            state="pending" if run.send else "draft")
+
+
 def deliver_test(item):
     data = item.snapshot
     recipient = validate_international_email(data["recipient_email"].strip())
@@ -232,7 +262,9 @@ def run_billing_automation():
     results = {"block": run_block_billing(), "runs": 0}
     for studio_id in BillingAutomation.objects.values_list("studio_id", flat=True):
         try:
-            prepare_due_runs(studio_id, timezone.now())
+            now = timezone.now()
+            prepare_due_runs(studio_id, now)
+            prepare_travel_runs(studio_id, now)
         except Exception:
             LOG.exception("Billing scheduler failed for studio %s", studio_id)
     for run in BillingRun.objects.filter(status="ready"):
@@ -240,7 +272,9 @@ def run_billing_automation():
             deliver_item(item_id)
         # No duplicate send if the worker stops after claiming an item.
         if not run.items.filter(state="pending").exists():
-            run.status = "review" if run.items.filter(state__in=["error", "attempted"]).exists() else "finished"
+            run.status = "review" if run.items.filter(state__in=["error", "attempted"]).exists() or (
+                run.kind == "travel" and run.skipped
+            ) else "finished"
             run.save(update_fields=["status"])
             results["runs"] += 1
     from .reconciliation import run_due_reconciliation

@@ -22,7 +22,7 @@ from rest_framework.views import APIView
 from apps.core.models import Student, Studio
 from apps.core.tenancy import studio_for_request
 from .models import BlockInvoice, Invoice, IncomingPayment, IncomingPaymentPart, PaymentReconciliationConfig, Payment
-from .family_payments import book_allocated_payment, line_paid
+from .family_payments import book_allocated_payment, line_balances
 from .payment_status import open_amount
 
 LOG = logging.getLogger(__name__)
@@ -167,7 +167,8 @@ def book(incoming, invoice, actor=None, line_id=None):
     if amount <= ZERO:
         raise ValidationError("Kein offener Betrag vorhanden.")
     if invoice.tuition_months.exists():
-        lines = [(line, line.total_price - line_paid(line)) for line in invoice.line_items.order_by("created_at", "pk")]
+        balances = line_balances(invoice)
+        lines = [(line, balances[str(line.pk)]["remaining"]) for line in invoice.line_items.order_by("created_at", "pk")]
         lines = [(line, value) for line, value in lines if value > ZERO]
         if line_id and amount < remaining:
             allocations = {str(line_id): str(amount)}
@@ -364,14 +365,18 @@ def payload(config, provider="paypal"):
     invoices = []
     for invoice in eligible_invoices(config.studio_id).select_related("student__user", "family"):
         if open_amount(invoice) > ZERO:
+            allocated = invoice.tuition_months.exists()
+            balances = line_balances(invoice) if allocated else {}
             invoices.append({"id": str(invoice.pk), "number": invoice.invoice_number,
                 "name": str(invoice.family) if invoice.family_id else invoice.student.user.get_full_name() if invoice.student_id else "",
                 "month": invoice.service_month.isoformat() if invoice.service_month else None,
                 "remaining": str(open_amount(invoice)), "lines": [
                     {"id": str(line.pk), "name": line.student_name_snapshot or line.description,
-                     "remaining": str(line.total_price - line_paid(line))}
-                    for line in invoice.line_items.all() if line.total_price > line_paid(line)
-                ] if invoice.tuition_months.exists() else []})
+                     "remaining": str(balance["remaining"])}
+                    for line in invoice.line_items.all()
+                    for balance in [balances[str(line.pk)]]
+                    if balance["remaining"] > ZERO
+                ] if allocated else []})
     alias_names = {}
     for student in Student.objects.filter(studio_id=config.studio_id).select_related("user", "family"):
         alias_names["student:" + str(student.pk)] = student.user.get_full_name()

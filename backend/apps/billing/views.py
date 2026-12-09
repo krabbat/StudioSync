@@ -112,6 +112,21 @@ class InvoiceViewSet(viewsets.ModelViewSet):
                 status="draft",
                 issue_date=timezone.localdate(timezone=ZoneInfo("Europe/Berlin")),
             )
+            if start:
+                from datetime import date, timedelta
+                from .travel_billing import add_monthly, settle, sync_journeys
+                contract = getattr(student, "teaching_contract", None)
+                current = start
+                while contract and current <= end:
+                    if contract.contract_start_date <= current and (
+                        student.contract_end_date is None or student.contract_end_date >= current
+                    ):
+                        add_monthly(invoice, student, current)
+                        if current.month == 1 and current <= berlin_today():
+                            sync_journeys(studio.pk, current - timedelta(days=1))
+                            settle(student, current - timedelta(days=1), "annual", invoice)
+                    current = date(current.year + (current.month == 12), current.month % 12 + 1, 1)
+                invoice.calculate_totals()
 
         error_message = ""
         if request.data.get("send_now") is True:
@@ -266,6 +281,8 @@ class InvoiceViewSet(viewsets.ModelViewSet):
             invoice = Invoice.objects.select_for_update().get(pk=invoice.pk)
             if invoice.status == "cancelled":
                 raise ValidationError({"detail": "Stornierte Rechnungen können nicht bezahlt werden."})
+            if invoice.total_amount <= 0 and invoice.travel_postings.exists():
+                raise ValidationError({"detail": "Ein Fahrtkostenguthaben ist keine erhaltene Zahlung."})
             remaining = open_amount(invoice)
             if remaining > 0:
                 profile = getattr(invoice.student, "billing_profile", None) if invoice.student else None
@@ -330,7 +347,13 @@ class InvoiceViewSet(viewsets.ModelViewSet):
             )
         invoice = self.get_object()
         with transaction.atomic():
+            from apps.core.models import Studio
+            Studio.objects.select_for_update().get(pk=invoice.studio_id)
             invoice = Invoice.objects.select_for_update().get(pk=invoice.pk)
+            if invoice.travel_postings.exists():
+                if invoice.sent_at or invoice.payments.exists() or invoice.amount_paid or invoice.status in ("paid", "partial"):
+                    raise ValidationError({"detail": "Bereits ausgegebene Fahrtkostenabrechnungen sind geschützt."})
+                invoice.travel_postings.all().delete()
             if invoice.payments.filter(Q(incoming_transaction__isnull=False) | Q(incoming_part__isnull=False)).exists():
                 raise ValidationError({"detail": "Rechnung mit abgeglichenem Zahlungseingang kann nicht gelöscht werden."})
             if invoice.monthly_test:

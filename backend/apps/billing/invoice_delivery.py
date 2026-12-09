@@ -115,6 +115,10 @@ def send_invoice(invoice_id, *, resend=False):
             if paid else
             f"Bitte beachten Sie die Fälligkeit am {snapshot['due_date']}."
         )
+        if snapshot.get("travel_credit"):
+            intro = "Die Abrechnung weist ein Fahrtkostenguthaben aus. Es ist keine Zahlung erforderlich."
+        elif snapshot.get("travel_no_payment"):
+            intro = "Der Fahrtkostenausgleich ist ohne Zahlungsaufforderung."
         if test_only:
             intro = "Dies ist eine Testrechnung. Bitte nicht bezahlen."
         body = (

@@ -1,6 +1,5 @@
 """Annual tuition quota from the real lesson calendar, with explicitly audited adjustments."""
 
-import calendar
 from datetime import date, timedelta
 
 from django.db import transaction
@@ -12,35 +11,52 @@ from apps.core.models import (
     TeachingLessonClassification, TeachingManualAbsence,
 )
 from apps.lessons.models import Lesson, LessonParticipant
-
-
-def _anniversary(first, year):
-    return date(year, first.month, min(first.day, calendar.monthrange(year, first.month)[1]))
+from .contract_dates import today
+from .travel_contract import ANNUAL_QUOTA, calendar_year_quota
 
 
 def _year_limits(contract, requested):
-    first = contract.contract_year_start
-    today = timezone.localdate()
-    current = _anniversary(first, today.year)
-    if current > today:
-        current = _anniversary(first, today.year - 1)
-    if current < first:
-        current = first
-
+    # The configured first year remains the bookkeeping start, not an
+    # individual anniversary. Existing calendar-year rows keep their IDs.
+    existing = set(TeachingYearAccount.objects.filter(
+        student_id=contract.student_id
+    ).values_list("year_start", flat=True))
+    calendar_rows = {day for day in existing if day.month == 1 and day.day == 1}
+    if existing - calendar_rows:
+        raise serializers.ValidationError({
+            "year_start": "Ein bestehendes Unterrichtskonto hat keinen Kalenderjahresbeginn."
+        })
+    first = min({date(contract.contract_year_start.year, 1, 1)} | calendar_rows)
+    last_year = today().year
+    end_date = contract.student.contract_end_date
+    if end_date:
+        last_year = min(last_year, end_date.year)
+    current = date(max(first.year, last_year), 1, 1)
+    available = sorted(calendar_rows | {
+        date(year, 1, 1) for year in range(first.year, current.year + 1)
+    })
     if requested:
         try:
             selected = date.fromisoformat(requested)
         except (TypeError, ValueError):
-            raise serializers.ValidationError({"year_start": "Ungültiges Vertragsjahresdatum."})
-        if (selected < first or selected > current or
-                selected != _anniversary(first, selected.year)):
+            raise serializers.ValidationError({"year_start": "Ungültiges Kalenderjahresdatum."})
+        if selected not in available:
             raise serializers.ValidationError({
-                "year_start": "Das ausgewählte Datum ist kein Vertragsjahresbeginn."
+                "year_start": "Das ausgewählte Datum ist kein verfügbares Kalenderjahr."
             })
     else:
         selected = current
-    end = _anniversary(first, selected.year + 1)
-    return selected, end, current
+    return selected, date(selected.year + 1, 1, 1), available
+
+
+def _effective_quota(contract, account, year):
+    # A manually chosen quota (including an explicit override to 44)
+    # takes precedence. Do not rewrite any existing account or correction.
+    if account is not None and (account.quota_reason or account.quota != ANNUAL_QUOTA):
+        return account.quota
+    return calendar_year_quota(
+        contract.contract_start_date, contract.student.contract_end_date, year
+    )
 
 
 def _entries_for(student, start, end):
@@ -63,11 +79,11 @@ def lesson_account_response(student, requested_year=None):
     if contract is None:
         return {"available": False, "reason": "no_contract"}
 
-    year_start, year_end, current_start = _year_limits(contract, requested_year)
+    year_start, year_end, available_years = _year_limits(contract, requested_year)
     account = TeachingYearAccount.objects.filter(
         student=student, year_start=year_start
     ).first()
-    quota = account.quota if account is not None else 44
+    quota = _effective_quota(contract, account, year_start.year)
 
     delivered = credited = student_cancelled = teacher_cancelled = makeups = unknown = 0
     entries = []
@@ -194,18 +210,12 @@ def lesson_account_response(student, requested_year=None):
                 "comment": absence.comment,
             })
 
-    available_years = []
-    if current_start >= contract.contract_year_start:
-        for year in range(contract.contract_year_start.year, current_start.year + 1):
-            anniversary = _anniversary(contract.contract_year_start, year)
-            if contract.contract_year_start <= anniversary <= current_start:
-                available_years.append(anniversary.isoformat())
 
     return {
         "available": True,
         "year_start": year_start.isoformat(),
         "year_end": (year_end - timedelta(days=1)).isoformat(),
-        "available_years": available_years,
+        "available_years": [day.isoformat() for day in available_years],
         "quota": quota,
         "quota_reason": account.quota_reason if account else "",
         "lesson_minutes": contract.lesson_minutes,
@@ -307,7 +317,7 @@ def apply_lesson_account_change(student, actor, data):
 
     if action in ("add_adjustment", "add_absence", "update_absence"):
         if not year_start <= content["date"] < end:
-            raise serializers.ValidationError({"date": "Datum liegt außerhalb des Vertragsjahres."})
+            raise serializers.ValidationError({"date": "Datum liegt außerhalb des Kalenderjahres."})
 
     if action == "classify":
         lesson = Lesson.objects.filter(
@@ -349,7 +359,7 @@ def apply_lesson_account_change(student, actor, data):
             })
 
     account, _ = TeachingYearAccount.objects.get_or_create(
-        student=student, year_start=year_start, defaults={"quota": 44}
+        student=student, year_start=year_start, defaults={"quota": ANNUAL_QUOTA}
     )
     if action == "set_quota":
         account.quota = content["quota"]
