@@ -1444,6 +1444,7 @@
     "genericClient": "Kunde"
   },
   "Schedule": {
+    "doubleTapNewBookingHint": "Doppeltipp neuer Termin",
     "modeSpecial": "Sondertermin",
     "guestName": "Name",
     "guestNamePlaceholder": "Vorname und Nachname",
@@ -1649,6 +1650,7 @@
     "studentAccountsFromRoster": "Schüler werden ausschließlich in der Schülerverwaltung angelegt. Ihr Login wird anschließend im Schülerprofil eingerichtet."
   },
   "Resources": {
+    "doubleTapOpenHint": "Doppeltipp zum Öffnen",
     "pdfCloseUnsaved": "Die Anmerkungen konnten nicht gespeichert werden. Trotzdem schließen?",
     "pdfText": "Textanmerkung",
     "pdfApply": "Einfügen",

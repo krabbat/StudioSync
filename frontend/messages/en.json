@@ -1444,6 +1444,7 @@
     "genericClient": "Generic Client"
   },
   "Schedule": {
+    "doubleTapNewBookingHint": "Double-tap for new appointment",
     "modeSpecial": "Special appointment",
     "guestName": "Name",
     "guestNamePlaceholder": "First and last name",
@@ -1649,6 +1650,7 @@
     "studentAccountsFromRoster": "Students are created only in student management. Set up their login from their student profile."
   },
   "Resources": {
+    "doubleTapOpenHint": "Double-tap to open",
     "pdfCloseUnsaved": "Unable to save the annotations. Close anyway?",
     "pdfText": "Text note",
     "pdfApply": "Apply",

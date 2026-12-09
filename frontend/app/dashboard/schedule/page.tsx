@@ -920,9 +920,12 @@ export default function SchedulePage() {
         </div>
         </div>
         <div className="col-span-2 lg:col-span-1 col-start-1 lg:col-start-2 row-start-1 justify-self-center"><div className="text-center">
-          <h2 className="text-lg sm:text-xl leading-tight font-black text-foreground tracking-tight">
-            {new Intl.DateTimeFormat(locale, {month: "long", year: "numeric"}).format(viewMode === "week" ? weekStart : monthStart)}
-          </h2>
+          <div className="flex flex-wrap items-baseline justify-center gap-x-3">
+            <h2 className="text-lg sm:text-xl leading-tight font-black text-foreground tracking-tight">
+              {new Intl.DateTimeFormat(locale, {month: "long", year: "numeric"}).format(viewMode === "week" ? weekStart : monthStart)}
+            </h2>
+            <span data-calendar-booking-hint className="text-xs font-normal text-muted-foreground">{tr('doubleTapNewBookingHint')}</span>
+          </div>
           {viewMode === "week" && (
             <p className="text-xs leading-tight font-bold text-muted-foreground uppercase tracking-widest">
               {new Intl.DateTimeFormat(locale, {day: "numeric", month: "short"}).format(weekStart)} — {new Intl.DateTimeFormat(locale, {day: "numeric", month: "short"}).format(addDays(weekStart, 6))}
