@@ -1,11 +1,10 @@
 'use client'
 
+import { BackLink } from '@/components/ui/back-navigation'
 import { useTranslations } from 'next-intl'
 import { useEffect, useState } from 'react'
-import { CheckCircle2, ArrowLeft, Loader2 } from 'lucide-react'
-import Link from 'next/link'
+import { CheckCircle2, Loader2 } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
-import { Button } from '@/components/ui/button'
 import api from '@/services/api'
 
 export default function PaymentSuccessPage() {
@@ -54,12 +53,7 @@ export default function PaymentSuccessPage() {
                 </p>
 
                 <div className="pt-4">
-                    <Link href="/dashboard/billing" className="w-full">
-                        <Button className="w-full">
-                            <ArrowLeft className="w-4 h-4 mr-2" />
-                            {t('backToBilling')}
-                        </Button>
-                    </Link>
+                    <BackLink href="/dashboard/billing" className="w-full justify-center">{t('backToBilling')}</BackLink>
                 </div>
             </div>
         </div>

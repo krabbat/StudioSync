@@ -1,12 +1,13 @@
 'use client'
 
+import { BackLink } from '@/components/ui/back-navigation'
 import DesignEditor from '@/components/design/DesignEditor'
 import PrivateImage from '@/components/PrivateImage'
 import { useTranslations } from 'next-intl'
 import { useDashboardSubsection } from '@/contexts/DashboardLocationContext'
 import { useState, useRef, useEffect, KeyboardEvent, Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { User, Building2, Palette, Mail, Camera, Wand2, Check, Server, Eye, EyeOff, Save, Loader2, Music, X, Plus, ShieldAlert, Database, Globe, DollarSign, MapPin, ChevronLeft } from 'lucide-react'
+import { User, Building2, Palette, Mail, Camera, Wand2, Check, Server, Eye, EyeOff, Save, Loader2, Music, X, Plus, ShieldAlert, Database, Globe, DollarSign, MapPin } from 'lucide-react'
 import { useUser } from '@/contexts/UserContext'
 import api from '@/services/api'
 import { toast } from 'react-hot-toast'
@@ -19,7 +20,6 @@ import TwoFactorSettings from '@/components/TwoFactorSettings'
 import { formatPhoneNumber } from '@/lib/utils'
 import { TIMEZONES, CURRENCIES } from '@/types/setup'
 import { detectLocation } from '@/lib/geolocate'
-import Link from 'next/link'
 
 function GeneralSettingsContents() {
   const t = useTranslations('GeneralSettings')
@@ -553,13 +553,7 @@ function GeneralSettingsContents() {
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
             {/* Back to settings hub */}
             <div className="pt-4">
-                <Link
-                    href="/dashboard/settings/"
-                    className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-                >
-                    <ChevronLeft className="w-4 h-4" />
-                    {t('settings')}
-                </Link>
+                <BackLink href="/dashboard/settings/">{t('settings')}</BackLink>
             </div>
 
             {/* Header */}

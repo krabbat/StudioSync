@@ -1,9 +1,10 @@
 'use client'
 
+import { BackLink } from '@/components/ui/back-navigation'
 import { useTranslations } from 'next-intl'
 import { INTERNATIONAL_EMAIL_PATTERN, INTERNATIONAL_EMAIL_HINT } from '@/lib/internationalEmail'
 import { useEffect, useState } from 'react'
-import { Mail, Loader2, AlertCircle, CheckCircle, ArrowLeft, Send } from 'lucide-react'
+import { Mail, Loader2, AlertCircle, CheckCircle, Send } from 'lucide-react'
 import Link from 'next/link'
 import { Logo } from '@/components/Logo'
 import { motion } from 'framer-motion'
@@ -116,16 +117,7 @@ export default function ForgotPasswordPage() {
                                     <span className="font-semibold" style={{ color: A.text }}>{email}</span>
                                 </p>
                             </div>
-                            <Link
-                                href="/login"
-                                className="inline-flex items-center justify-center gap-2 text-sm font-bold transition-colors"
-                                style={{ color: A.amber }}
-                                onMouseEnter={e => (e.currentTarget.style.color = A.amberDark)}
-                                onMouseLeave={e => (e.currentTarget.style.color = A.amber)}
-                            >
-                                <ArrowLeft className="w-4 h-4" />
-                                {t('backToSignIn')}
-                            </Link>
+                            <BackLink href="/login">{t('backToSignIn')}</BackLink>
                         </div>
                     ) : (
                         <form method="post" className="space-y-5" onSubmit={handleSubmit}>

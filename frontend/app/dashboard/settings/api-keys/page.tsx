@@ -1,10 +1,10 @@
 'use client';
 
+import { BackLink } from '@/components/ui/back-navigation'
 import { useTranslations } from 'next-intl'
 import React, { useCallback, useEffect, useState } from 'react';
 import api from '@/services/api';
-import { Copy, Eye, EyeOff, Key, Plus, Trash2, ChevronLeft } from 'lucide-react';
-import Link from 'next/link';
+import { Copy, Eye, EyeOff, Key, Plus, Trash2 } from 'lucide-react';
 
 interface APIKey {
     id: string;
@@ -95,13 +95,7 @@ export default function APIKeysPage() {
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
             {/* Back link */}
             <div className="pt-4 mb-6">
-                <Link
-                    href="/dashboard/settings/"
-                    className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
-                >
-                    <ChevronLeft className="w-4 h-4" />
-                    {t('settings')}
-                </Link>
+                <BackLink href="/dashboard/settings/">{t('settings')}</BackLink>
             </div>
 
             <div className="mb-8">

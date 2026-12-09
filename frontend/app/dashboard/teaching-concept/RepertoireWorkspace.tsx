@@ -1,10 +1,11 @@
 'use client'
 
+import { BackButton } from '@/components/ui/back-navigation'
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {useLocale,useTranslations} from 'next-intl'
 import Link from 'next/link'
 import {differenceInCalendarDays,format,parseISO} from 'date-fns'
-import {ArrowDown,ArrowLeft,ArrowUp,ChevronDown,ChevronRight,FileText,Headphones,Pencil,Plus,Trash2} from 'lucide-react'
+import {ArrowDown,ArrowUp,ChevronDown,ChevronRight,FileText,Headphones,Pencil,Plus,Trash2} from 'lucide-react'
 import {Button} from '@/components/ui/button'
 import {Dialog,DialogContent,DialogFooter,DialogHeader} from '@/components/ui/dialog'
 import {FilterGroup,WorkspacePanel,WorkspaceTable} from '@/components/ui/workspace'
@@ -96,7 +97,7 @@ export default function RepertoireWorkspace({state,setState,profile,selected,onS
 
 function DeleteButton({t,onDelete,label,framed=false,compact=true}:{t:T;onDelete:()=>void;label?:string;framed?:boolean;compact?:boolean}){return <Button type="button" size={framed||!compact?'icon':'list-icon'} variant={framed?'secondary':'ghost'} className={'text-error shrink-0 '+(framed?'min-h-11 w-11 border border-border':'')} aria-label={label??t('deleteEntry')} onClick={onDelete}><Trash2 size={16}/></Button>}
 
-function BackToList({t,onBack}:{t:T;onBack:()=>void}){return <button type="button" className="workspace-button inline-flex h-10 w-10 shrink-0 items-center justify-center bg-foreground text-background hover:opacity-90" aria-label={t('repBack')} onClick={onBack}><ArrowLeft size={18}/></button>}
+function BackToList({t,onBack}:{t:T;onBack:()=>void}){return <BackButton iconOnly aria-label={t('repBack')} onClick={onBack}/>}
 
 function PieceEditor({item,profile,instruments,materials,onClose,onSave}:{item:Item;profile:PupilProfile;instruments:string[];materials:ExistingMaterial[];onClose:()=>void;onSave:(item:Item)=>void}){
  const t=useTranslations('TeachingConcept')

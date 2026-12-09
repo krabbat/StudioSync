@@ -1,9 +1,10 @@
 'use client'
 
+import { BackButton } from '@/components/ui/back-navigation'
 import { useTranslations } from 'next-intl'
 import { useState, useEffect, useEffectEvent } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, User, Mail, Phone, Music, Users, Info, Plus, Camera, X } from 'lucide-react'
+import { User, Mail, Phone, Music, Users, Info, Plus, Camera, X } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import api from '@/services/api'
 import { INTERNATIONAL_EMAIL_PATTERN } from '@/lib/internationalEmail'
@@ -193,13 +194,7 @@ export default function AddStudentPage() {
             <div className="max-w-3xl mx-auto">
                 {/* Header */}
                 <div className="mb-6">
-                    <button
-                        onClick={() => router.back()}
-                        className="flex items-center gap-2 text-secondary-foreground hover:text-foreground mb-4"
-                    >
-                        <ArrowLeft className="w-4 h-4" />
-                        {tr('backToStudents')}
-                    </button>
+                    <BackButton className="mb-4" onClick={() => router.back()}>{tr('backToStudents')}</BackButton>
                     <h1 className="workspace-title">{tr('welcomeANewStudent')}</h1>
                     <p className="text-muted-foreground mt-1">{tr('startANewChapterWithAFreshStudentProfile')}</p>
                 </div>

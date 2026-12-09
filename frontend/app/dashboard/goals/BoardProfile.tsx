@@ -1,5 +1,6 @@
 'use client'
 
+import { BackLink } from '@/components/ui/back-navigation'
 import Link from 'next/link'
 import { useFormatter, useTranslations } from 'next-intl'
 import { useEffect, useRef, useState } from 'react'
@@ -9,7 +10,7 @@ import {
 import { arrayMove, rectSortingStrategy, SortableContext, sortableKeyboardCoordinates, useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import {
-    Archive, ArrowLeft, ArrowRight, BookOpen, ChevronDown, ChevronUp, Clock, Folder, GripVertical, Info, List,
+    Archive, ArrowRight, BookOpen, ChevronDown, ChevronUp, Clock, Folder, GripVertical, Info, List,
     Lock, MessageSquare, Music, Pencil, Plus, Target,
 } from 'lucide-react'
 import { toast } from 'react-hot-toast'
@@ -125,12 +126,7 @@ export default function BoardProfile({ profile, students, entries, staff, loadin
 
     return <section className="flex min-h-full w-full flex-col gap-3 p-3">
         <header className="flex flex-wrap items-center gap-2 rounded-design-panel border border-border bg-card p-3 shadow-design-raised">
-            {staff && <Link href={boardHref()} className={`${button} max-[1439px]:size-10 max-[1439px]:shrink-0 max-[1439px]:!p-0`}
-                aria-label={t('overview')} title={t('overview')}>
-                <ArrowLeft size={16} className="hidden min-[1440px]:block" />
-                <ArrowLeft size={23} strokeWidth={2.8} className="min-[1440px]:hidden" />
-                <span className="hidden min-[1440px]:inline">{t('overview')}</span>
-            </Link>}
+            {staff && <BackLink href={boardHref()} aria-label={t('overview')} title={t('overview')} className="max-[1439px]:size-10 max-[1439px]:justify-center" labelClassName="hidden min-[1440px]:inline">{t('overview')}</BackLink>}
             <div className={staff ? 'hidden min-w-0 flex-1 min-[1440px]:block' : 'min-w-0 flex-1'}>
                 <h1 className="break-words text-lg font-semibold leading-tight">{staff ? profile.name : t('notebook')}</h1>
                 <p className="text-sm text-secondary-foreground">{profileInfo}</p>

@@ -1,9 +1,9 @@
 'use client'
 
+import { BackLink } from '@/components/ui/back-navigation'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {useLocale,useTranslations} from 'next-intl'
-import Link from 'next/link'
-import {ArrowDown,ArrowUp,ArrowUpDown,CheckCircle2,ChevronLeft,EyeOff,Eye,Loader2,Save,Search} from 'lucide-react'
+import {ArrowDown,ArrowUp,ArrowUpDown,CheckCircle2,EyeOff,Eye,Loader2,Save,Search} from 'lucide-react'
 import {PageHeading,PageAction,WorkspacePanel,WorkspaceInput,WorkspaceSelect,WorkspaceTable} from '@/components/ui/workspace'
 import {useUser} from '@/contexts/UserContext'
 import api from '@/services/api'
@@ -167,7 +167,7 @@ export default function AlumniImportPage(){
  if(!currentUser)return null
  if(currentUser.role!=='admin')return <p role="alert">{t('forbidden')}</p>
  return <div ref={pageRef} className="w-full min-w-0 space-y-4 pb-8">
-  <PageHeading title={<span className="flex items-center gap-2"><Link href="/dashboard/settings" onClick={e=>{if(unsaved&&!window.confirm(t('discard')))e.preventDefault()}} aria-label={t('back')} className="rounded-design-control p-2 hover:bg-muted"><ChevronLeft size={20}/></Link>{t('title')}</span>}/>
+  <PageHeading title={<span className="flex items-center gap-2"><BackLink href="/dashboard/settings" onClick={e=>{if(unsaved&&!window.confirm(t('discard')))e.preventDefault()}} aria-label={t('back')} iconOnly/>{t('title')}</span>}/>
   <WorkspacePanel className="p-4 space-y-3">
    <div className="flex flex-wrap items-end gap-3">
     <label className="space-y-1 min-w-0"><span className="block text-xs font-medium text-muted-foreground">{t('from')}</span><WorkspaceInput type="date" value={from} disabled={busy} onChange={e=>setFrom(e.target.value)} className="max-w-[12rem]"/></label>

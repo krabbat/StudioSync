@@ -1,9 +1,9 @@
 'use client';
 
+import { BackLink } from '@/components/ui/back-navigation'
 import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useState } from 'react';
-import Link from 'next/link';
-import { ChevronLeft, MapPin, Plus, Trash2, Users, X, Loader2, Check } from 'lucide-react';
+import { MapPin, Plus, Trash2, Users, X, Loader2, Check } from 'lucide-react';
 import api from '@/services/api';
 import { toast } from 'react-hot-toast';
 
@@ -119,9 +119,7 @@ export default function GigVenuesPage() {
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="pt-8 pb-6 flex items-center justify-between">
                 <div className="flex items-center gap-3">
-                    <Link href="/dashboard/settings" className="p-2 rounded-design-control hover:bg-accent text-muted-foreground hover:text-secondary-foreground transition-colors">
-                        <ChevronLeft className="w-5 h-5" />
-                    </Link>
+                    <BackLink href="/dashboard/settings" iconOnly/>
                     <div>
                         <h1 className="workspace-title">{t('gigVenues')}</h1>
                         <p className="text-sm text-muted-foreground mt-0.5">{t('venuesYourStudioBooksGigsAtAndWhoSAllowedToPostForEach')}</p>

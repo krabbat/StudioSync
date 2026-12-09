@@ -1,5 +1,6 @@
 'use client'
 
+import { BackButton } from '@/components/ui/back-navigation'
 import { PageHeading, PageAction } from '@/components/ui/workspace'
 
 import { useEffect, useEffectEvent, useState } from 'react'
@@ -10,7 +11,7 @@ import ResponsiveProfileTabs from '@/components/ResponsiveProfileTabs'
 import FamilyBillingPanel from '@/components/FamilyBillingPanel'
 import FamilyCommunicationPanel from '@/components/FamilyCommunicationPanel'
 import FamilyAccessPanel from '@/components/FamilyAccessPanel'
-import { Plus, Users, Save, ArrowLeft, Loader2, X } from 'lucide-react'
+import { Plus, Users, Save, Loader2, X } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import api from '@/services/api'
 import { Button } from '@/components/ui/button'
@@ -221,7 +222,7 @@ export default function FamilyManagement() {
         <p className="text-xs text-muted-foreground">{kind==='contacts'?contactT('hint'):t('billingImportHint')}</p>
     </div>
     return <section className="w-full min-w-0 max-w-3xl mx-auto space-y-5">
-        <button className="flex items-center gap-2 text-sm text-secondary-foreground" onClick={()=>{setDraft(null);setSelected(null)}}><ArrowLeft className="w-4 h-4"/>{t('backToFamilies')}</button>
+        <BackButton onClick={()=>{setDraft(null);setSelected(null)}}>{t('backToFamilies')}</BackButton>
         <h2 className="text-2xl font-bold">{selected?.display_name || t('addFamily')}</h2>
         <ResponsiveProfileTabs label={t('familyProfile')} tabs={tabs.map(([id,label])=>({id,label,disabled:!selected && id!=='overview'}))} active={tab} onChange={setTab}/>
         <div className="bg-card text-card-foreground rounded-design-control shadow-design border border-border p-8 space-y-8">

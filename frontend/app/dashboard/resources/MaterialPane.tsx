@@ -1,7 +1,8 @@
 'use client'
 
+import { BackButton } from '@/components/ui/back-navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { ArrowDown, ArrowLeft, ArrowUp, ChevronRight, File, Folder, GripVertical, Home } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronRight, File, Folder, GripVertical, Home } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { materialName, materialPath, type MaterialEntry, type MaterialFolder } from '@/lib/materialManager'
 import type { useMaterialDrag } from './useMaterialDrag'
@@ -74,8 +75,8 @@ export function MaterialPane({ side, pane, active, activate, all, folders, ready
         }}
         data-material-drop={roster ? 'blocked' : pane.folder ?? ''}>
         <div className={'flex min-w-0 shrink-0 items-center gap-1 border-b px-1 ' + (active ? 'bg-primary/10' : 'bg-muted')}>
-            <Button className={touchButton} variant="ghost" aria-label={t('back')}
-                disabled={!pane.history.length} onClick={back}><ArrowLeft className="size-4" /></Button>
+            <BackButton iconOnly className={touchButton} aria-label={t('back')}
+                disabled={!pane.history.length} onClick={back}/>
             <Button className={touchButton} variant="ghost" aria-label={t('up')}
                 disabled={!pane.folder} onClick={() => navigate(path.at(-1)?.parent ?? null)}><ArrowUp className="size-4" /></Button>
             <div className="flex min-w-0 flex-1 items-center overflow-x-auto">

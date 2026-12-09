@@ -1,15 +1,14 @@
 'use client'
 
+import { BackButton } from '@/components/ui/back-navigation'
 import PrivateImage from '@/components/PrivateImage'
 import { useTranslations } from 'next-intl'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import {
-    Music, Users as UsersIcon, Loader2, ArrowLeft,
-    Mail, Upload, Download, ExternalLink, Trash,
+    Music, Users as UsersIcon, Loader2, Mail, Upload, Download, ExternalLink, Trash,
     FileText, Video, Image as ImageIcon, Link as LinkIcon,
-    File, Search, Plus, X, Sparkles, BookOpen, ChevronLeft,
-    Library, CalendarDays, RefreshCw, MapPin, Clock
+    File, Search, Plus, X, Sparkles, BookOpen, Library, CalendarDays, RefreshCw, MapPin, Clock
 } from 'lucide-react'
 import api from '@/services/api'
 import { toast } from 'react-hot-toast'
@@ -311,14 +310,7 @@ export default function BandDetailPage() {
     return (
         <div className="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 pb-12 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
             {/* Back Button */}
-            <Button
-                variant="ghost"
-                onClick={() => router.push('/dashboard/bands')}
-                className="gap-2 text-secondary-foreground hover:text-foreground -ml-2"
-            >
-                <ChevronLeft className="w-4 h-4" />
-                {t('backToBands')}
-            </Button>
+            <BackButton onClick={() => router.push('/dashboard/bands')}>{t('backToBands')}</BackButton>
 
             {/* Band Header */}
             <div className="bg-card rounded-design-panel border border-border p-8 md:p-12 shadow-design">

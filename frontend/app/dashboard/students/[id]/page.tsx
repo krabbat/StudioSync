@@ -1,5 +1,6 @@
 'use client'
 
+import { BackButton } from '@/components/ui/back-navigation'
 import PrivateImage from '@/components/PrivateImage'
 import { useTranslations, useLocale } from 'next-intl'
 import { useDashboardSubsection } from '@/contexts/DashboardLocationContext'
@@ -7,7 +8,7 @@ import { useEffect, useState, use } from 'react'
 import { useRouter } from 'next/navigation'
 import { Dialog, DialogPanel, DialogTitle, DialogBackdrop } from '@headlessui/react'
 import {
-    ArrowLeft, User, Mail, Phone, Music,
+    User, Mail, Phone, Music,
     Calendar, Edit, Trash2, Clock, GraduationCap,
     CheckCircle2, AlertCircle, MapPin, Save, X
 } from 'lucide-react'
@@ -160,17 +161,7 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
             <div className="max-w-5xl mx-auto space-y-design-6">
                 {/* Navigation & Actions */}
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                    <button
-                        onClick={() => router.push('/dashboard/students')}
-                        className="flex items-center gap-2 group"
-                    >
-                        <div className="w-8 h-8 rounded-full bg-card border border-border flex items-center justify-center group-hover:bg-primary group-hover:border-primary transition-all duration-300">
-                            <ArrowLeft className="w-4 h-4 text-muted-foreground group-hover:text-primary-foreground" />
-                        </div>
-                        <span className="text-design-10 font-black text-muted-foreground group-hover:text-foreground uppercase tracking-[0.2em] transition-colors">
-                            {tr('returnToStudentRoster')}
-                        </span>
-                    </button>
+                    <BackButton onClick={() => router.push('/dashboard/students')}>{tr('returnToStudentRoster')}</BackButton>
                     <div className="flex items-center gap-4">
                         <Button
                             variant="outline"

@@ -1,11 +1,12 @@
 'use client'
 
+import { BackButton } from '@/components/ui/back-navigation'
 import PrivateImage from '@/components/PrivateImage'
 import { useTranslations } from 'next-intl'
 import { useDashboardSubsection } from '@/contexts/DashboardLocationContext'
 import { useState, useEffect, use } from 'react'
 import { useRouter } from 'next/navigation'
-import { ArrowLeft, User, Music, Trash2, Camera } from 'lucide-react'
+import { User, Music, Trash2, Camera } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import api from '@/services/api'
 import { proxyFileUrl } from '@/lib/utils'
@@ -229,15 +230,7 @@ export default function EditStudentPage({ params: paramsPromise }: { params: Pro
                 {/* Header */}
                 <div className="flex flex-col md:flex-row md:items-start justify-between gap-6">
                     <div className="space-y-2">
-                        <button
-                            onClick={() => router.back()}
-                            className="flex items-center gap-2 group mb-4"
-                        >
-                            <div className="w-8 h-8 rounded-full bg-card border border-border flex items-center justify-center group-hover:bg-primary group-hover:border-primary transition-all duration-300">
-                                <ArrowLeft className="w-4 h-4 text-muted-foreground group-hover:text-primary-foreground" />
-                            </div>
-                            <span className="text-design-10 font-black text-muted-foreground group-hover:text-foreground uppercase tracking-[0.2em]">{te('back')}</span>
-                        </button>
+                        <BackButton className="mb-4" onClick={() => router.back()}>{te('back')}</BackButton>
                         <h1 className="workspace-title">{te('title')}</h1>
                         <p className="text-muted-foreground font-medium">{te('subtitle')}</p>
                     </div>
