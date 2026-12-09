@@ -4007,5 +4007,28 @@
     "countShort": "Einheiten",
     "selectShort": "Übernahme",
     "hiddenShort": "Ausbl."
+  },
+  "TravelContract": {
+      "heading": "Fahrtkosten",
+      "hint": "Vertragliche Fahrtkosten für den Unterricht vor Ort.",
+      "enabled": "Fahrtkosten berechnen",
+      "rate": "Preis pro Kilometer (€)",
+      "distance": "Km zum Unterrichtsort",
+      "distanceHint": "Einfache Strecke; Hin- und Rückfahrt werden automatisch berechnet.",
+      "trip": "Hin- und Rückfahrt",
+      "annual": "Jahrespauschale (44 UE)",
+      "monthly": "Monatliche Fahrtkostenpauschale",
+      "quotaPreview": "Anteiliges Kontingent {year} (Vorschau)",
+      "units": "{count} UE",
+      "previewHint": "Berechnungsvorschau auf Kalenderjahrbasis. Unterrichtskonto und Rechnungen werden erst im nächsten Umsetzungsschritt umgestellt.",
+      "sharedHint": "Bei gemeinsamem Unterrichtsort nur bei einem Schüler aktivieren.",
+      "loading": "Fahrtkosten werden geladen …",
+      "loadFailed": "Fahrtkosten konnten nicht geladen werden.",
+      "retry": "Erneut versuchen",
+      "invalid": "Bitte gültige Kilometerangaben und einen gültigen Kilometerpreis eingeben. Bei aktiven Fahrtkosten müssen beide größer als null sein.",
+      "save": "Fahrtkosten speichern",
+      "saving": "Wird gespeichert …",
+      "saved": "Fahrtkosten gespeichert.",
+      "saveFailed": "Fahrtkosten konnten nicht gespeichert werden."
   }
 }

@@ -198,6 +198,31 @@ class StudentViewSet(viewsets.ModelViewSet):
                 contract = serializer.save(student=student)
             return response(student, contract)
 
+    @action(detail=True, methods=["get", "put"], url_path="contract-travel")
+    def contract_travel(self, request, pk=None):
+        from apps.students.travel_contract import TravelContractSerializer, travel_contract_data
+
+        student = self.get_object()
+        actor = request.user
+        is_admin = actor.role == "admin"
+        is_owner = actor.role == "student" and student.user_id == actor.id
+        if not (is_admin or is_owner):
+            raise PermissionDenied()
+        if request.method == "GET":
+            contract = TeachingContract.objects.filter(student=student).first()
+            return Response(travel_contract_data(contract, student) if contract else None)
+        if not is_admin:
+            raise PermissionDenied()
+        with transaction.atomic():
+            student = Student.objects.select_for_update().get(pk=student.pk)
+            contract = TeachingContract.objects.select_for_update().filter(student=student).first()
+            if contract is None:
+                raise ValidationError("Zuerst muss ein Vertrag hinterlegt sein.")
+            serializer = TravelContractSerializer(contract, data=request.data)
+            serializer.is_valid(raise_exception=True)
+            contract = serializer.save()
+            return Response(travel_contract_data(contract, student))
+
     @action(detail=True, methods=["post"], url_path="lesson-history")
     @transaction.atomic
     def lesson_history(self, request, pk=None):

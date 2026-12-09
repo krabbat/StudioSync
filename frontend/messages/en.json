@@ -4007,5 +4007,28 @@
     "countShort": "Lessons",
     "selectShort": "Import",
     "hiddenShort": "Hide"
+  },
+  "TravelContract": {
+      "heading": "Travel costs",
+      "hint": "Agreed travel costs for in-person lessons.",
+      "enabled": "Charge travel costs",
+      "rate": "Price per kilometre (€)",
+      "distance": "Km to lesson location",
+      "distanceHint": "One-way distance; the return trip is calculated automatically.",
+      "trip": "Return trip",
+      "annual": "Annual allowance (44 units)",
+      "monthly": "Monthly travel allowance",
+      "quotaPreview": "Pro-rated quota {year} (preview)",
+      "units": "{count} units",
+      "previewHint": "Calendar-year calculation preview. The lesson account and invoices will be updated in the next implementation step.",
+      "sharedHint": "Enable for only one pupil at a shared lesson location.",
+      "loading": "Loading travel costs …",
+      "loadFailed": "Could not load travel costs.",
+      "retry": "Retry",
+      "invalid": "Enter a valid distance and kilometre rate. Both must be greater than zero when enabled.",
+      "save": "Save travel costs",
+      "saving": "Saving …",
+      "saved": "Travel costs saved.",
+      "saveFailed": "Could not save travel costs."
   }
 }

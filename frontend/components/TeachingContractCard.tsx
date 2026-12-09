@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { toast } from 'react-hot-toast'
 import api from '@/services/api'
 import ReferenceFormGroup from '@/components/ReferenceFormGroup'
+import TravelContractCard from '@/components/TravelContractCard'
 import { fromGermanDate, toGermanDate } from '@/components/StudentPersonalFields'
 
 type Contract = {
@@ -66,6 +67,7 @@ export default function TeachingContractCard({ studentId, readOnly, referenceFor
     const personalT = useTranslations('StudentPersonal')
     const locale = useLocale()
     const [contract, setContract] = useState<Contract | null>(null)
+    const [savedEnd, setSavedEnd] = useState<string | null>(null)
     const [historical, setHistorical] = useState(false)
     const [datesOnly, setDatesOnly] = useState(false)
     const [form, setForm] = useState<EditorState>(initialState)
@@ -97,6 +99,7 @@ export default function TeachingContractCard({ studentId, readOnly, referenceFor
                 if (!active) return
                 const loaded = response.data.contract as Contract | null
                 setContract(loaded)
+                setSavedEnd(response.data.contract_end_date || null)
                 const archive = !loaded && Boolean(response.data.has_alumni_history)
                 setHistorical(archive)
                 setDatesOnly(archive)
@@ -151,6 +154,7 @@ export default function TeachingContractCard({ studentId, readOnly, referenceFor
             })
             const saved = response.data.contract as Contract | null
             setContract(saved)
+            setSavedEnd(response.data.contract_end_date || null)
             if(saved){
                 setHistorical(false)
                 setDatesOnly(false)
@@ -183,6 +187,7 @@ export default function TeachingContractCard({ studentId, readOnly, referenceFor
     const editable = !readOnly
 
     return (
+        <div className="space-y-5">
         <section className={referenceForm?"bg-card text-card-foreground rounded-design-control shadow-design border border-border p-8 space-y-8":"rounded-design-group border border-border bg-card text-card-foreground p-6 sm:p-8 space-y-5"}>
             <header className="space-y-1">
                 <h2 className="text-xl font-bold text-card-foreground">{t('heading')}</h2>
@@ -317,5 +322,12 @@ export default function TeachingContractCard({ studentId, readOnly, referenceFor
                 </form>
             )}
         </section>
+        {!loading && !error && contract && <TravelContractCard
+            key={studentId + ':' + contract.id}
+            studentId={studentId} readOnly={readOnly} referenceForm={referenceForm}
+            contractStart={contract.contract_start_date}
+            contractEnd={savedEnd}
+        />}
+        </div>
     )
 }

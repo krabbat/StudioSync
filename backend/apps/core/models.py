@@ -561,6 +561,11 @@ class TeachingContract(models.Model):
         max_length=16, choices=PRICE_KIND_CHOICES, default="standard"
     )
     special_agreements = models.TextField(blank=True, default="")
+    travel_enabled = models.BooleanField(default=False)
+    travel_rate = models.DecimalField(max_digits=7, decimal_places=2, default=Decimal("0.30"),
+        validators=[MinValueValidator(Decimal("0.00"))])
+    travel_distance_km = models.DecimalField(max_digits=7, decimal_places=2, default=Decimal("0.00"),
+        validators=[MinValueValidator(Decimal("0.00"))])
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
