@@ -1,13 +1,14 @@
 'use client'
-import {useCallback,useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
+import {useCallback,useEffect,useId,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 import {useLocale,useTranslations} from 'next-intl'
 import {createPortal} from 'react-dom'
-import {Bold,Italic,Underline,Heading2,ListOrdered,ListChecks,List,Plus,Check,Save,ChevronRight,Code,Type,Maximize2,Minimize2} from 'lucide-react'
+import {Bold,Italic,Underline,Heading2,ListOrdered,ListChecks,List,Plus,Check,Save,ChevronRight,ChevronDown,Code,Type,Maximize2,Minimize2} from 'lucide-react'
 import {Button} from '@/components/ui/button'
 import {WorkspacePanel} from '@/components/ui/workspace'
 import {useUser} from '@/contexts/UserContext'
 import api from '@/services/api'
 import {endpoint} from './useConceptPersistence'
+import {HistoryList} from './HistoryList'
 import {parseBlocks,serializeBlocks,escapeInline,parseInline,isSimpleMarkdown,type NoteBlock,type InlineToken} from './textNoteMarkdown.mjs'
 
 type Note={id:string;title:string;version:string;created_at:string;updated_at:string}
@@ -81,6 +82,7 @@ export default function StudentTextNotes({studentId,onPending,registerSave,mater
  const fullRoot=useRef<HTMLDialogElement>(null)
  const materialId=material?.id
  const closeMaterial=material?.close
+ const [archiveOpen,setArchiveOpen]=useState(false),archiveId=useId()
  const [notes,setNotes]=useState<Note[]>([]),[load,setLoad]=useState<'loading'|'ready'|'error'>('loading'),[retry,setRetry]=useState(0),[switching,setSwitching]=useState(false)
  const [blocks,setBlocks]=useState<NoteBlock[]>([{kind:'paragraph',text:''}]),[source,setSource]=useState(''),[raw,setRaw]=useState(false),[selected,setSelected]=useState(''),[active,setActive]=useState(0),[status,setStatus]=useState<SaveStatus>('saved'),[openError,setOpenError]=useState(false)
  const draft=useRef<Draft|null>(null),timer=useRef<ReturnType<typeof setTimeout>|null>(null),mounted=useRef(false),root=useRef<HTMLDivElement>(null),selection=useRef<Range|null>(null),focusIndex=useRef<number|null>(null)
@@ -308,8 +310,12 @@ export default function StudentTextNotes({studentId,onPending,registerSave,mater
     </div>}
    </div>
    {(overLimit||openError||status==='error'||status==='conflict')&&<div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-error"><span>{t(overLimit?'textNoteLimit':openError?'textNoteLoadError':status==='conflict'?'textNoteConflict':'textNoteSaveError')}</span>{!materialId&&status==='conflict'&&source.trim()&&!overLimit&&<Button type="button" size="sm" variant="outline" onClick={()=>void saveCopy()}>{t('noteSaveCopy')}</Button>}{materialId&&status==='conflict'&&<Button type="button" size="sm" variant="outline" disabled={switching} onClick={()=>void reloadMaterial()}>{t('reloadSaved')}</Button>}</div>}
-   {!expanded&&!materialId&&<><h3 className="text-sm font-bold">{t('previousTextNotes')}</h3>
-   {notes.length?<div className="space-y-1">{notes.map(note=><button type="button" key={note.id} aria-pressed={selected===note.id} disabled={disabled} className={'flex min-h-9 w-full items-center gap-3 rounded-design-control px-2 text-left text-sm '+(selected===note.id?'bg-muted':'hover:bg-muted')} onClick={()=>void openNote(note)}><span className="text-muted-foreground tabular-nums">{date.format(new Date(note.created_at))}</span><span className="flex-1 min-w-0 truncate">{note.title}</span><ChevronRight size={16} className="shrink-0 text-muted-foreground"/></button>)}</div>:<p className="text-sm text-muted-foreground">{t('empty')}</p>}</>}
+   {!expanded&&!materialId&&<div className="min-w-0 space-y-1">
+    <h3 className="text-sm font-bold"><button type="button" aria-expanded={archiveOpen} aria-controls={archiveId} onClick={()=>setArchiveOpen(v=>!v)} className="inline-flex items-center gap-2 text-left appearance-none border-0 bg-transparent p-0 shadow-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" style={{font:'inherit',color:'inherit'}}><span>{t('previousTextNotes')}</span><ChevronDown size={16} className={'shrink-0 transition-transform '+(archiveOpen?'rotate-180':'')}/></button></h3>
+    <div id={archiveId} hidden={!archiveOpen}>
+   {archiveOpen&&(notes.length?<HistoryList count={notes.length} maxVisible={6} label={t('previousTextNotes')}><div className="space-y-1">{notes.map(note=><button type="button" data-history-row key={note.id} aria-pressed={selected===note.id} disabled={disabled} className={'flex min-h-9 w-full items-center gap-3 rounded-design-control px-2 text-left text-sm '+(selected===note.id?'bg-muted':'hover:bg-muted')} onClick={()=>void openNote(note)}><span className="shrink-0 whitespace-nowrap text-muted-foreground tabular-nums">{date.format(new Date(note.created_at))}</span><span className="flex-1 min-w-0 truncate">{note.title}</span><ChevronRight size={16} className="shrink-0 text-muted-foreground"/></button>)}</div></HistoryList>:<p className="text-sm text-muted-foreground">{t('empty')}</p>)}
+    </div>
+   </div>}
   </>}
  </>
  if(expanded)return <>{createPortal(<dialog ref={fullRoot} aria-label={displayTitle} className="fixed inset-0 m-0 h-[100dvh] max-h-none w-full min-w-0 max-w-none overflow-hidden overscroll-none border-0 p-0 bg-card text-card-foreground backdrop:bg-card [--design-utility-density:var(--design-density,1)] [--design-utility-type-scale:var(--design-type-scale,1)]" onCancel={e=>{e.preventDefault();void leaveFullscreen()}} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();void leaveFullscreen()}}}><div className="flex h-full w-full min-w-0 min-h-0 flex-col overflow-hidden">{content}</div></dialog>,document.body)}</>
