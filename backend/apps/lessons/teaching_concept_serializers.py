@@ -19,9 +19,10 @@ STARTER = {
     "ear": "rhythmicEar melodicEar intervalEar harmonicEar memory selective",
     "improvisation": "free motifs rhythmicImpro melodicImpro harmonicImpro",
     "composition": "ideas writeMelody form notation record",
-    "projects": "projectPiece projectRecording projectEnsemble projectTheme",
+    "projects": "projectPiece projectRecording projectEnsemble projectTheme projectInterest projectDevelopIdea projectInitiative projectFindWish projectPossibilities projectSpecify projectDecide projectMotivation",
 }
 STARTER_IDS = {f"{domain}:{key}": domain for domain, keys in STARTER.items() for key in keys.split()}
+PROJECT_CATEGORIES = ["ownPlay","musicExperience","socialMedia","familyFriends","occasions","lessons","discoveries"]
 
 
 def empty_state():
@@ -127,8 +128,12 @@ class ItemSerializer(serializers.Serializer):
     performanceReady = serializers.BooleanField(required=False)
     parts = PiecePartSerializer(many=True, max_length=200, required=False)
     materialIds = serializers.ListField(child=serializers.UUIDField(), max_length=100, required=False)
+    projectCategory = serializers.CharField(max_length=220, required=False)
+    projectCreated = serializers.DateField(required=False)
 
     def validate(self, value):
+        if value["domain"] != "projects" and any(k in value for k in ("projectCategory", "projectCreated")):
+            raise serializers.ValidationError("project_fields_on_non_project")
         if value["domain"] != "repertoire":
             if value["status"] == "begun" or any(k in value for k in ("composer", "startDate", "completionDate", "legacyId", "workId", "parts", "materialIds", "isExercise", "performanceReady")):
                 raise serializers.ValidationError("piece_fields_on_non_piece")
@@ -222,9 +227,10 @@ class StateSerializer(serializers.Serializer):
     plan = PlanSerializer(many=True, max_length=1000)
     drawings = serializers.DictField(child=DrawingSerializer())
     excludedLegacyIds = serializers.ListField(child=serializers.UUIDField(), max_length=2000, required=False)
+    projectCategories = serializers.ListField(child=serializers.CharField(max_length=200), max_length=100, required=False)
 
     def to_internal_value(self, data):
-        if not isinstance(data, dict) or not set(STATE_FIELDS).issubset(data) or set(data) - set(STATE_FIELDS) - {'excludedLegacyIds'}:
+        if not isinstance(data, dict) or not set(STATE_FIELDS).issubset(data) or set(data) - set(STATE_FIELDS) - {'excludedLegacyIds', 'projectCategories'}:
             raise serializers.ValidationError("invalid_state_fields")
         try:
             if len(json.dumps(data, ensure_ascii=False, allow_nan=False).encode("utf-8")) > 2_000_000:
@@ -238,6 +244,13 @@ class StateSerializer(serializers.Serializer):
             ids = [row["id"] for row in value[key]]
             if len(set(ids)) != len(ids):
                 raise serializers.ValidationError({key: "duplicate_id"})
+        categories = value.get("projectCategories", [])
+        if len({name.casefold() for name in categories}) != len(categories):
+            raise serializers.ValidationError({"projectCategories": "duplicate_category"})
+        allowed_categories = set(PROJECT_CATEGORIES) | {"custom:" + name for name in categories}
+        for item in value["items"]:
+            if "projectCategory" in item and item["projectCategory"] not in allowed_categories:
+                raise serializers.ValidationError({"items": "unknown_project_category"})
         topic_map = dict(STARTER_IDS)
         for topic in value["topics"]:
             if topic["id"] in topic_map or topic["id"].startswith("technique:"):

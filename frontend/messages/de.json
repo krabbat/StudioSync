@@ -3586,6 +3586,14 @@
     "overviewScroll": "Weitere Einträge durch Scrollen",
     "overviewProfileHint": "Themen antippen für die vollständige Bezeichnung und Details.",
     "overviewAlias": {
+      "projectInterest": "Interesse",
+      "projectDevelopIdea": "Idee entwickeln",
+      "projectInitiative": "Eigeninitiative",
+      "projectFindWish": "Wunschfindung",
+      "projectPossibilities": "Möglichkeiten",
+      "projectSpecify": "Konkretisieren",
+      "projectDecide": "Entscheiden",
+      "projectMotivation": "Motivation",
       "fingerIndependence": "Fingerunabh.",
       "handIndependence": "Handunabh.",
       "thumbUnder": "Daumen",
@@ -3855,6 +3863,14 @@
     "resetDraft": "Entwurf zurücksetzen",
     "resetConfirm": "Alle vorläufigen Eingaben dieser Sitzung verwerfen?",
     "topic": {
+      "projectInterest": "Interesse",
+      "projectDevelopIdea": "Idee entwickeln",
+      "projectInitiative": "Eigeninitiative",
+      "projectFindWish": "Wunschfindung",
+      "projectPossibilities": "Möglichkeiten",
+      "projectSpecify": "Konkretisieren",
+      "projectDecide": "Entscheiden",
+      "projectMotivation": "Motivation",
       "fingerIndependence": "Fingerunabhängigkeit",
       "handIndependence": "Unabhängigkeit beider Hände",
       "thumbUnder": "Daumenuntersatz",
@@ -4075,5 +4091,39 @@
     "travel_cutoff_before_settlement": "Der Stichtag liegt vor einem bereits abgerechneten Ausgleich.",
     "travel_recipient_changed": "Der Rechnungsempfänger hat sich geändert. Bitte Abrechnung prüfen.",
     "travel_balance_changed": "Der Betrag hat sich geändert. Bitte Fahrten aktualisieren und erneut prüfen."
+  },
+  "ProjectIdeas": {
+    "heading": "Projektideen und Wünsche",
+    "newIdea": "Neue Idee",
+    "editIdea": "Idee bearbeiten",
+    "idea": "Grobe Idee",
+    "rubric": "Rubrik",
+    "chooseCategory": "Rubrik auswählen",
+    "addCategory": "Rubrik ergänzen",
+    "categoryName": "Name der Rubrik",
+    "development": "Entwicklungsstand",
+    "uncategorized": "Noch keine Rubrik",
+    "unknownDate": "Datum unbekannt",
+    "empty": "Noch keine Projektideen und Wünsche erfasst.",
+    "history": "Bisherige Entwicklungen",
+    "delete": "Löschen",
+    "deleteConfirm": "Diese Projektidee und ihren Verlauf löschen?",
+    "cancel": "Abbrechen",
+    "save": "Speichern",
+    "stage": {
+      "planned": "Erster Impuls",
+      "working": "Wird erkundet",
+      "done": "Konkretisiert",
+      "abandoned": "Verworfen"
+    },
+    "category": {
+      "ownPlay": "Eigene Spielideen",
+      "musicExperience": "Eigenes Musikerleben",
+      "socialMedia": "Social Media",
+      "familyFriends": "Familie und Freunde",
+      "occasions": "Anlässe",
+      "lessons": "Unterricht",
+      "discoveries": "Musikalische Entdeckungen"
+    }
   }
 }

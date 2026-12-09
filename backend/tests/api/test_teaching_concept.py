@@ -332,3 +332,36 @@ def test_board_overview_sorts_by_last_played_not_student_name(authenticated_clie
     assert response.status_code == 200, response.data
     rows = [r for r in response.data if r["student"] == str(student.pk)]
     assert [r["title"] for r in rows] == ["Z recent", "A first", "No rating"]
+
+
+def test_future_project_categories_and_existing_history(authenticated_client, student, studio):
+    state = empty_state()
+    state["statuses"]["projects:projectTheme"] = "working"
+    old = {"id": str(uuid4()), "domain": "projects", "title": "Original idea",
+           "status": "paused", "note": "Original note"}
+    state["items"] = [old]
+    response = save(authenticated_client, student, state, 0)
+    assert response.status_code == 200, response.data
+    state = deepcopy(response.data["state"])
+    state["projectCategories"] = ["Film music"]
+    idea = {"id": str(uuid4()), "domain": "projects", "title": "Discover musical ideas",
+            "status": "working", "note": "", "projectCategory": "custom:Film music",
+            "projectCreated": "2026-12-09"}
+    state["items"].append(idea)
+    state["statuses"]["projects:projectInterest"] = "introduced"
+    state["plan"].append({"id": str(uuid4()), "title": "Explore interests",
+                          "topics": ["projects:projectInterest"], "done": False})
+    response = save(authenticated_client, student, state, 1)
+    assert response.status_code == 200, response.data
+    restored = authenticated_client.get(url(student)).data["state"]
+    assert restored["items"] == [old, idea]
+    assert restored["projectCategories"] == ["Film music"]
+    assert restored["statuses"]["projects:projectTheme"] == "working"
+    assert restored["statuses"]["projects:projectInterest"] == "introduced"
+    assert authenticated_client.get(url(new_student(studio, "project-peer"))).data["state"] == empty_state()
+    invalid = deepcopy(restored)
+    invalid["items"][1]["projectCategory"] = "custom:Missing"
+    assert save(authenticated_client, student, invalid, 2).status_code == 400
+    invalid = deepcopy(restored)
+    invalid["projectCategories"] = ["Film music", "FILM MUSIC"]
+    assert save(authenticated_client, student, invalid, 2).status_code == 400

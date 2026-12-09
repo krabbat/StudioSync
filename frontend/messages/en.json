@@ -3586,6 +3586,14 @@
     "overviewScroll": "Scroll for more entries",
     "overviewProfileHint": "Tap topics to open full names and details.",
     "overviewAlias": {
+      "projectInterest": "Interest",
+      "projectDevelopIdea": "Develop ideas",
+      "projectInitiative": "Initiative",
+      "projectFindWish": "Discover wishes",
+      "projectPossibilities": "Possibilities",
+      "projectSpecify": "Make concrete",
+      "projectDecide": "Decide",
+      "projectMotivation": "Motivation",
       "fingerIndependence": "Finger indep.",
       "handIndependence": "Hand indep.",
       "thumbUnder": "Thumb under",
@@ -3855,6 +3863,14 @@
     "resetDraft": "Reset draft",
     "resetConfirm": "Discard all temporary entries in this session?",
     "topic": {
+      "projectInterest": "Interest",
+      "projectDevelopIdea": "Develop ideas",
+      "projectInitiative": "Initiative",
+      "projectFindWish": "Discover wishes",
+      "projectPossibilities": "Possibilities",
+      "projectSpecify": "Make concrete",
+      "projectDecide": "Decide",
+      "projectMotivation": "Motivation",
       "fingerIndependence": "Finger independence",
       "handIndependence": "Hand independence",
       "thumbUnder": "Thumb under",
@@ -4075,5 +4091,39 @@
     "travel_cutoff_before_settlement": "The selected date precedes an existing settlement.",
     "travel_recipient_changed": "The invoice recipient has changed. Please review the settlement.",
     "travel_balance_changed": "The amount changed. Refresh journeys and review again."
+  },
+  "ProjectIdeas": {
+    "heading": "Project ideas and wishes",
+    "newIdea": "New idea",
+    "editIdea": "Edit idea",
+    "idea": "Initial idea",
+    "rubric": "Category",
+    "chooseCategory": "Choose category",
+    "addCategory": "Add category",
+    "categoryName": "Category name",
+    "development": "Development stage",
+    "uncategorized": "No category yet",
+    "unknownDate": "Date unknown",
+    "empty": "No project ideas or wishes recorded yet.",
+    "history": "Previous developments",
+    "delete": "Delete",
+    "deleteConfirm": "Delete this idea and its history?",
+    "cancel": "Cancel",
+    "save": "Save",
+    "stage": {
+      "planned": "Initial impulse",
+      "working": "Exploring",
+      "done": "Defined",
+      "abandoned": "Discarded"
+    },
+    "category": {
+      "ownPlay": "Own playing ideas",
+      "musicExperience": "Personal musical experiences",
+      "socialMedia": "Social media",
+      "familyFriends": "Family and friends",
+      "occasions": "Occasions",
+      "lessons": "Lessons",
+      "discoveries": "Musical discoveries"
+    }
   }
 }
