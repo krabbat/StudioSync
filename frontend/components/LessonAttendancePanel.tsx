@@ -9,7 +9,8 @@ type Evidence = {
     zone_name?: string; tracker?: string; checked_at?: string; present?: boolean
     attendance_seconds?: number; arrival?: string | null; departure?: string | null
     total_seconds?: number; total_arrival?: string | null; total_departure?: string | null
-    statistics_day?: string; error?: string; review_required?: boolean
+    statistics_day?: string; error?: string; review_required?: boolean; absence_review_required?: boolean
+    absence_resolution?: {reason:'student_cancelled'|'teacher_cancelled'|'tracking_error'|'other';comment?:string;credited:boolean}
 }
 type Detail = { status: string; ha_attendance?: Evidence; ha_manual_override?: boolean; ha_finalized_at?: string | null; scheduled_start?: string }
 
@@ -19,6 +20,7 @@ const duration = (value?: number) => value == null ? '–' : Math.floor(value / 
 
 export default function LessonAttendancePanel({ lessonId }: { lessonId: string }) {
     const groupT=useTranslations('TeachingGroups')
+    const t=useTranslations('TeachingConcept')
     const [detail, setDetail] = useState<Detail | null>(null)
     const [busy, setBusy] = useState(false)
     useEffect(() => {
@@ -61,6 +63,11 @@ export default function LessonAttendancePanel({ lessonId }: { lessonId: string }
                 <p className="text-xs text-muted-foreground">Letzte Prüfung: {new Date(data.checked_at).toLocaleString('de-DE', { timeZone: 'Europe/Berlin' })}</p>
             </> : <p className="text-muted-foreground">Noch keine Anwesenheitsdaten erfasst.</p>}
             {data.review_required && <p className="font-semibold text-warning">{groupT("reviewRequired")}</p>}
+            {data.absence_review_required && !data.absence_resolution && !detail?.ha_manual_override && detail?.status==='no_show' && <p className="font-semibold text-warning">{t('absencePendingLabel')}</p>}
+            {data.absence_resolution && <div className="space-y-1">
+                <p className="font-medium">{t('absenceReason_'+data.absence_resolution.reason)} · {t(data.absence_resolution.reason==='tracking_error'?'absenceCreditTaught':data.absence_resolution.credited?'absenceCreditYes':'absenceCreditNo')}</p>
+                {data.absence_resolution.comment&&<p className="whitespace-pre-wrap text-muted-foreground">{data.absence_resolution.comment}</p>}
+            </div>}
             {data.error && <p className="text-warning">{data.error}</p>}
             {data.statistics_day && <p>Gesamtaufenthalt: {duration(data.total_seconds)} · {clock(data.total_arrival)}–{clock(data.total_departure)}</p>}
             {detail?.ha_manual_override && <p className="text-muted-foreground">Status manuell festgelegt.</p>}

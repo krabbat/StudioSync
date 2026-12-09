@@ -18,6 +18,7 @@ import { isImageScore } from './MaterialImageScore'
 import { MaterialFolderPicker } from './MaterialFolderPicker'
 import { MaterialPopup } from './MaterialPopup'
 import { MaterialPdfViewer } from './MaterialPdfViewer'
+import {MaterialMarkdownEditor} from '../teaching-concept/StudentTextNotes'
 import { useResources } from '@/hooks/useDashboardData'
 import { fetchAllLibraryPages, filterLibraryResources, libraryFolderIds, libraryScoreFolderIds, sortLibraryResources } from '@/lib/materialLibrary.mjs'
 import api from '@/services/api'
@@ -1137,7 +1138,9 @@ function ResourceLibrary() {
                     <Button variant="outline" onClick={() => setPreparedScore(null)}>{t('cancel')}</Button>
                 </div>
             </MaterialDialog>}
-            {preview && (getResourceCategory(preview) === 'pdf' && preview.file_url
+            {preview && (preview.file_url?.split(/[?#]/)[0].toLowerCase().endsWith('.md')
+                ? <MaterialMarkdownEditor key={preview.id} file={preview} close={()=>{setPreview(null);refreshLibrary()}} />
+                : getResourceCategory(preview) === 'pdf' && preview.file_url
                 ? <MaterialPdfViewer key={preview.id} file={preview} close={() => setPreview(null)} />
                 : <MaterialPreview file={preview} close={() => setPreview(null)} />)}
         </div>

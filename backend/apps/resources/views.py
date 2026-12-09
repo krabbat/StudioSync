@@ -57,7 +57,7 @@ class MaterialPermission(BasePermission):
         if request.method in SAFE_METHODS or actor.role in ("admin", "teacher"):
             return True
         return actor.role == "student" and view.action in {
-            "create", "partial_update", "destroy", "bulk_upload", "playback", "practice_pair", "pdf_marks",
+            "create", "partial_update", "destroy", "bulk_upload", "playback", "practice_pair", "pdf_marks", "markdown",
         }
 
 
@@ -298,6 +298,40 @@ class ResourceViewSet(MaterialScope, viewsets.ModelViewSet):
             elif folder:
                 qs = qs.filter(folder_id=self.checked_uuid(folder))
         return qs
+
+    @action(detail=True, methods=["get", "patch"], url_path="markdown")
+    @transaction.atomic
+    def markdown(self, request, pk=None):
+        from apps.lessons import text_notes
+        if request.method == "PATCH":
+            self.lock_studio()
+        resource = self.get_object()
+        if request.method == "PATCH":
+            resource = get_object_or_404(Resource.objects.select_for_update(), pk=resource.pk, studio=self.studio)
+        if not resource.file or Path(resource.file.name).suffix.lower() != ".md":
+            raise Http404
+        can_edit = False
+        if request.user.role in ("admin", "teacher", "student"):
+            try:
+                self.check_target(resource.folder)
+                can_edit = not self.student or resource.uploaded_by_id == request.user.pk
+            except PermissionDenied:
+                pass
+        if request.method == "PATCH" and not can_edit:
+            raise PermissionDenied()
+        content = text_notes.read_markdown(resource)
+        if request.method == "PATCH":
+            serializer = text_notes.TextNoteInput(data={**request.data, "id": str(resource.pk)})
+            serializer.is_valid(raise_exception=True)
+            data = serializer.validated_data
+            if content != data["markdown"]:
+                if text_notes.version_for(resource, content) != data["version"]:
+                    return Response({"code": "note_conflict"}, status=409)
+                content = data["markdown"]
+                if resource.category == text_notes.CATEGORY:
+                    resource.title = text_notes.note_title(resource, content, resource.created_at)
+                text_notes.replace_markdown(resource, content)
+        return Response({**text_notes.metadata(resource, content), "markdown": content, "can_edit": can_edit})
 
     @action(detail=True, methods=["get"], url_path="thumbnail")
     def thumbnail(self, request, pk=None):

@@ -304,6 +304,8 @@ def update_live(lesson, zone, tracker, current, rows, assigned, now):
                 obj.status = decision
                 if decision == "completed":
                     info.pop("review_required", None)
+                if decision == "no_show" and obj.lesson_type == "private" and obj.student_id and not obj.band_id:
+                    info["absence_review_required"] = True
                 if decision in {"completed", "no_show"}:
                     obj.ha_finalized_at = now
                 if decision == "completed":

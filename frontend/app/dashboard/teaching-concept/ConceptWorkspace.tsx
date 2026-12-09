@@ -14,6 +14,7 @@ import api from '@/services/api'
 import {Metronome} from './ConceptTools'
 import DrawingPad from './DrawingPad'
 import StudentTextNotes from './StudentTextNotes'
+import AbsenceReview from './AbsenceReview'
 import {OverviewPieces,currentOverviewPieces,type OverviewPiece} from './OverviewPieces'
 import RepertoireWorkspace from './RepertoireWorkspace'
 import RepertoireBar from './RepertoireBar'
@@ -57,7 +58,7 @@ export default function ConceptWorkspace({children}:{children:ReactNode}){
 function StudentWorkspace({children,initial,selector,onPending,reload}:{children:ReactNode;initial:PupilSnapshot;selector:ReactNode;onPending:(value:boolean)=>void;reload:()=>void}){
  const t=useTranslations('TeachingConcept'),locale=useLocale(),router=useRouter(),pathname=usePathname(),params=useSearchParams()
  const view=resolveView(pathname.split('/').filter(Boolean)[2]??'overview')
- const profile=initial.profile
+ const [profile,setProfile]=useState(initial.profile)
  const uid=()=>crypto.randomUUID()
  const pendingParts=useRef({concept:false,notes:false,text:false}),noteSaver=useRef<(()=>Promise<boolean>)|null>(null),textSaver=useRef<(()=>Promise<boolean>)|null>(null)
  const conceptPending=useCallback((value:boolean)=>{pendingParts.current.concept=value;onPending(value||pendingParts.current.notes||pendingParts.current.text)},[onPending])
@@ -96,7 +97,7 @@ function StudentWorkspace({children,initial,selector,onPending,reload}:{children
  const stage=(id:string)=>state.statuses[id]??'open'
  const clearLegacyDrawing=useCallback((id:string)=>setState(s=>{if(!s.drawings[id])return s;const drawings={...s.drawings};delete drawings[id];return {...s,drawings}}),[setState])
  const sharedDrawing=<DrawingPad requireActivation key={profile.id+':shared-drawing'} studentId={profile.id} topicId="student:shared" topicTitle={t('sharedDrawing')} legacyDrawings={Object.entries(state.drawings).filter(([,drawing])=>drawing.strokes.length>0).map(([topic,drawing])=>({topic,title:topicName(topic),drawing}))} onClearLegacy={clearLegacyDrawing} onPending={notePending} registerSave={registerNoteSave}/>
- const sharedText=<StudentTextNotes key={profile.id+':text-notes'} studentId={profile.id} onPending={textPending} registerSave={registerTextSave}/>
+ const sharedText=<StudentTextNotes key={profile.id+':text-notes:'+view} studentId={profile.id} onPending={textPending} registerSave={registerTextSave}/>
  const sharedNotes=<>{view!=='projects'&&<WorkspacePanel className="min-w-0 p-2">{sharedDrawing}</WorkspacePanel>}{sharedText}</>
  const dateLabel=(date:string)=>new Intl.DateTimeFormat(locale,{day:'2-digit',month:'2-digit',year:'numeric'}).format(parseISO(date))
 
@@ -214,5 +215,6 @@ function StudentWorkspace({children,initial,selector,onPending,reload}:{children
   {(view==='chronology'||view==='planning')&&<WorkspacePanel className={panel}><Heading>{t('existingAppointments')}</Heading><p className="text-xs text-muted-foreground">{t('appointmentsHint')}</p>{profile.next_appointment&&<div className="text-sm font-medium">{t('next')} · {appointmentDate(profile.next_appointment.date)}</div>}{profile.lessons.filter(l=>view==='planning'?true:weeks.some(w=>format(w,'yyyy-MM-dd')===weekKey(format(parseISO(l.date),'yyyy-MM-dd')))).slice(0,view==='planning'?8:100).map(l=><div className="flex flex-wrap gap-2 items-center text-sm py-2" key={l.id}><span>{appointmentDate(l.date)}</span><span className="text-xs text-muted-foreground">{t('appointment_'+l.status)}</span>{l.summary&&<span className="flex-1 break-words">{l.summary}</span>}{view==='planning'&&['completed','in_progress'].includes(l.status)&&<Button size="sm" variant="outline" onClick={()=>setLessonId(l.id)}>{t('selectAppointment')}</Button>}</div>)}</WorkspacePanel>}
   {((domain&&view!=='reading')||view==='planning')&&<WorkspacePanel className={panel}><Heading>{t('materials')}</Heading><p className="text-xs text-muted-foreground">{t('materialsHint')}</p><div className="flex flex-wrap gap-x-4 gap-y-2">{profile.materials.slice(0,view==='overview'?6:100).map(m=><Link key={m.id} className="text-sm text-primary-text underline" href={'/dashboard/resources?resource='+m.id}>{m.title}</Link>)}</div>{!profile.materials.length&&<Empty t={t}/>}<Link className="text-sm underline" href={'/dashboard/resources'+(profile.material_folder?'?folder='+profile.material_folder:'')}>{t('resourceLibrary')}</Link></WorkspacePanel>}
   {children}<Metronome visible={metro} onClose={()=>setMetro(false)}/>
+  <AbsenceReview key={profile.id} studentId={profile.id} view={view} onResolved={(id,status)=>setProfile(previous=>({...previous,lessons:previous.lessons.map(row=>row.id===id?{...row,status}:row)}))}/>
  </section>
 }

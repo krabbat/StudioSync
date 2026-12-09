@@ -106,6 +106,7 @@ def test_short_visit_no_show_counted_once_and_manual_correction(studio, teacher,
         lesson.refresh_from_db()
         assert lesson.status == "no_show"
         assert lesson.ha_attendance["attendance_seconds"] == 1199
+        assert lesson.ha_attendance["absence_review_required"] is True
         assert lesson_account_response(student)["summary"]["credited"] == 1
         live_studio(studio, activation, start+63*MIN)
         assert lesson_account_response(student)["summary"]["credited"] == 1

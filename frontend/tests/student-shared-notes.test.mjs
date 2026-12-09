@@ -32,7 +32,7 @@ test('notes are scoped to a pupil and share one archive across the requested pag
  assert.match(pad,/params:\{all:'1'\}/)
  assert.match(pad,/params:\{topic:note.topic\}/)
  assert.match(pad,/topic:d.topic\?\?topicId/)
- assert.match(main,/<StudentTextNotes key=\{profile.id\+':text-notes'\}/)
+ assert.match(main,/<StudentTextNotes key=\{profile.id\+':text-notes:'\+view\}/)
  assert.match(main,/textNotes=\{sharedText\}/)
  assert.match(reading,/data-practice-drawing>\{children\}<\/WorkspacePanel>\s+\{textNotes\}/)
  const overview=main.slice(main.indexOf("{view==='overview'&&<>"),main.indexOf("{view==='chronology'&&"))

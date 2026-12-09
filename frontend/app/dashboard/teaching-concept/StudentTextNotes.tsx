@@ -1,7 +1,7 @@
 'use client'
 import {useCallback,useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 import {useLocale,useTranslations} from 'next-intl'
-import {Bold,Italic,Underline,Heading2,ListOrdered,ListChecks,List,Plus,Check,Save,ChevronRight,Code,Type} from 'lucide-react'
+import {Bold,Italic,Underline,Heading2,ListOrdered,ListChecks,List,Plus,Check,Save,ChevronRight,Code,Type,Maximize2,Minimize2,X} from 'lucide-react'
 import {Button} from '@/components/ui/button'
 import {WorkspacePanel} from '@/components/ui/workspace'
 import {useUser} from '@/contexts/UserContext'
@@ -12,9 +12,10 @@ import {parseBlocks,serializeBlocks,escapeInline,parseInline,isSimpleMarkdown,ty
 type Note={id:string;title:string;version:string;created_at:string;updated_at:string}
 type Draft={id:string;version:string;markdown:string;saved:string;queued?:{markdown:string;version:string};task?:Promise<boolean>}
 type SaveStatus='saved'|'dirty'|'saving'|'error'|'conflict'
-type Props={studentId:string;onPending:(value:boolean)=>void;registerSave:(save:(()=>Promise<boolean>)|null)=>void}
+type MaterialMode={id:string;title:string;close:()=>void}
+type Props={studentId:string;onPending:(value:boolean)=>void;registerSave:(save:(()=>Promise<boolean>)|null)=>void;material?:MaterialMode}
 const drafts=new Map<string,Draft>()
-const selectedByStudent=new Map<string,string>()
+const noop=()=>{}
 const fresh=():Draft=>({id:crypto.randomUUID(),version:'',markdown:'',saved:''})
 const dirty=(d:Draft)=>Boolean(d.queued||d.markdown!==d.saved)
 const MAX_BYTES=256000
@@ -71,9 +72,14 @@ function EditableLine({block,index,disabled,onEdit,onFocus,onEnter,onBackspace}:
  }}/>
 }
 
-export default function StudentTextNotes({studentId,onPending,registerSave}:Props){
+export default function StudentTextNotes({studentId,onPending,registerSave,material}:Props){
  const t=useTranslations('TeachingConcept'),locale=useLocale(),{currentUser}=useUser()
- const scope=(currentUser?.id??'')+':'+studentId,url=endpoint+studentId+'/text-notes/'
+ const scope=(currentUser?.id??'')+':'+(material?'material:'+material.id:studentId),url=endpoint+studentId+'/text-notes/'
+ const materialUrl=material?'/resources/library/'+material.id+'/markdown/':''
+ const [expanded,setExpanded]=useState(Boolean(material)),[canEdit,setCanEdit]=useState(!material)
+ const fullRoot=useRef<HTMLDialogElement>(null)
+ const materialId=material?.id
+ const closeMaterial=material?.close
  const [notes,setNotes]=useState<Note[]>([]),[load,setLoad]=useState<'loading'|'ready'|'error'>('loading'),[retry,setRetry]=useState(0),[switching,setSwitching]=useState(false)
  const [blocks,setBlocks]=useState<NoteBlock[]>([{kind:'paragraph',text:''}]),[source,setSource]=useState(''),[raw,setRaw]=useState(false),[selected,setSelected]=useState(''),[active,setActive]=useState(0),[status,setStatus]=useState<SaveStatus>('saved'),[openError,setOpenError]=useState(false)
  const draft=useRef<Draft|null>(null),timer=useRef<ReturnType<typeof setTimeout>|null>(null),mounted=useRef(false),root=useRef<HTMLDivElement>(null),selection=useRef<Range|null>(null),focusIndex=useRef<number|null>(null)
@@ -83,7 +89,11 @@ export default function StudentTextNotes({studentId,onPending,registerSave}:Prop
   clearTimer()
   const d=draft.current
   if(!d)return true
-  if(d.task)return d.task
+  if(d.task){
+   const ok=await d.task
+   if(mounted.current)report(ok?'saved':'error')
+   return ok
+  }
   if(!dirty(d)){report('saved');return true}
   if(!d.version&&!d.markdown.trim()&&!d.queued){d.saved=d.markdown;drafts.delete(scope);report('saved');return true}
   if(new TextEncoder().encode(d.markdown).length>MAX_BYTES){report('error');return false}
@@ -93,21 +103,20 @@ export default function StudentTextNotes({studentId,onPending,registerSave}:Prop
    try{
     while(dirty(d)){
      const q=d.queued??{markdown:d.markdown,version:d.version};d.queued=q
-     const {data}=await api.post<Note>(url,{id:d.id,...q})
+     const {data}=materialUrl?await api.patch<Note>(materialUrl,q):await api.post<Note>(url,{id:d.id,...q})
      d.version=data.version;d.saved=q.markdown;d.queued=undefined
-     if(mounted.current){setSelected(data.id);selectedByStudent.set(scope,data.id);setNotes(rows=>[data,...rows.filter(row=>row.id!==data.id)].sort((a,b)=>b.created_at.localeCompare(a.created_at)))}
+     if(mounted.current){setSelected(data.id);setNotes(rows=>[data,...rows.filter(row=>row.id!==data.id)].sort((a,b)=>b.created_at.localeCompare(a.created_at)))}
     }
     drafts.delete(scope);report('saved');return true
    }catch(error){drafts.set(scope,d);report((error as {response?:{status?:number}})?.response?.status===409?'conflict':'error');return false}
   }
   const task=run();d.task=task
   try{return await task}finally{if(d.task===task)d.task=undefined}
- },[url,scope,report])
+ },[url,materialUrl,scope,report])
  const flushLatest=useRef(flush);flushLatest.current=flush
  const adopt=useCallback((next:Draft)=>{
   draft.current=next;setSource(next.markdown);setBlocks(parseBlocks(next.markdown));setRaw(!isSimpleMarkdown(next.markdown));setSelected(next.version?next.id:'');setActive(0);selection.current=null;focusIndex.current=null
-  selectedByStudent.set(scope,next.version?next.id:'')
- },[scope])
+ },[])
  useEffect(()=>{
   mounted.current=true
   return()=>{mounted.current=false;clearTimer();if(draft.current&&dirty(draft.current))void flushLatest.current();onPending(false)}
@@ -117,25 +126,37 @@ export default function StudentTextNotes({studentId,onPending,registerSave}:Prop
   const abort=new AbortController();setLoad('loading');setOpenError(false)
   void (async()=>{
    try{
-    const {data}=await api.get<Note[]>(url,{signal:abort.signal})
-    if(abort.signal.aborted)return
-    setNotes(data)
-    const recovered=drafts.get(scope),preferred=selectedByStudent.get(scope)
-    if(recovered){adopt(recovered);report('dirty');void flushLatest.current()}
-    else{
-     const existing=preferred===undefined?data[0]:data.find(row=>row.id===preferred)
-     if(existing){
-      const {data:note}=await api.get<Note&{markdown:string}>(url+existing.id+'/',{signal:abort.signal})
+    if(materialUrl){
+     const {data:note}=await api.get<Note&{markdown:string;can_edit:boolean}>(materialUrl,{signal:abort.signal})
+     if(abort.signal.aborted)return
+     setCanEdit(note.can_edit);setNotes([note])
+     const recovered=drafts.get(scope)
+     if(recovered&&note.can_edit){adopt(recovered);report('dirty');void flushLatest.current()}
+     else{adopt({id:note.id,version:note.version,markdown:note.markdown,saved:note.markdown});report('saved')}
+    }else{
+     const {data}=await api.get<Note[]>(url,{signal:abort.signal})
+     if(abort.signal.aborted)return
+     setNotes(data)
+     let recovered=drafts.get(scope)
+     // A save already in flight from the page just left may complete while
+     // this page is loading. Do not reopen a successfully saved note.
+     if(recovered?.task){
+      await recovered.task
       if(abort.signal.aborted)return
-      adopt({id:note.id,version:note.version,markdown:note.markdown,saved:note.markdown})
-     }else adopt(fresh())
-     report('saved')
+      recovered=drafts.get(scope)
+      const {data:updated}=await api.get<Note[]>(url,{signal:abort.signal})
+      if(abort.signal.aborted)return
+      setNotes(updated)
+     }
+     // Do not reopen a saved note automatically. Only recover unsaved data.
+     if(recovered){adopt(recovered);report('dirty');void flushLatest.current()}
+     else{adopt(fresh());report('saved')}
     }
     setLoad('ready')
    }catch{if(!abort.signal.aborted)setLoad('error')}
   })()
   return()=>abort.abort()
- },[url,scope,retry,adopt,report])
+ },[url,materialUrl,scope,retry,adopt,report])
  useEffect(()=>{
   const warn=(e:BeforeUnloadEvent)=>{if(draft.current&&dirty(draft.current)){e.preventDefault();e.returnValue=''}}
   const remember=()=>{const sel=window.getSelection();if(sel?.rangeCount&&root.current?.contains(sel.getRangeAt(0).commonAncestorContainer))selection.current=sel.getRangeAt(0).cloneRange()}
@@ -192,7 +213,7 @@ export default function StudentTextNotes({studentId,onPending,registerSave}:Prop
   edit(Math.min(active,blocks.length-1),editableMarkdown(el))
  }
  async function openNote(note?:Note){
-  if(switching||load!=='ready'||(note&&note.id===selected))return
+  if(materialId||switching||load!=='ready'||(note&&note.id===selected))return
   setSwitching(true);setOpenError(false)
   try{
    if(!await flush())return
@@ -201,16 +222,50 @@ export default function StudentTextNotes({studentId,onPending,registerSave}:Prop
    report('saved')
   }catch{setOpenError(true)}finally{setSwitching(false)}
  }
- const disabled=load!=='ready'||switching
+ const disabled=load!=='ready'||switching||!canEdit
  const toolbar=(label:string,icon:ReactNode,action:()=>void,pressed?:boolean)=><Button type="button" size="icon" variant={pressed?'default':'ghost'} className="h-9 w-9 shrink-0" title={label} aria-label={label} aria-pressed={pressed} disabled={disabled||raw} onMouseDown={e=>e.preventDefault()} onClick={action}>{icon}</Button>
  const date=new Intl.DateTimeFormat(locale,{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Berlin'})
  const overLimit=new TextEncoder().encode(source).length>MAX_BYTES
- async function saveCopy(){const d=draft.current;if(!d||d.task||!d.markdown.trim()||overLimit)return;const next={...fresh(),markdown:d.markdown};adopt(next);drafts.set(scope,next);report('dirty');await flushLatest.current()}
- return <WorkspacePanel className="min-w-0 p-3 space-y-3" data-student-text-notes>
-  <div className="flex items-center justify-between gap-2"><h2 className="text-base font-bold">{t('sharedTextNotes')}</h2><Button type="button" size="sm" disabled={disabled} onClick={()=>void openNote()}><Plus size={16}/>{t('newTextNote')}</Button></div>
+ async function saveCopy(){const d=draft.current;if(materialId||!d||d.task||!d.markdown.trim()||overLimit)return;const next={...fresh(),markdown:d.markdown};adopt(next);drafts.set(scope,next);report('dirty');await flushLatest.current()}
+ async function reloadMaterial(){
+  const d=draft.current
+  if(!materialUrl||switching||d?.task||!window.confirm(t('textNoteReloadConfirm')))return
+  clearTimer();setSwitching(true)
+  try{
+   const {data:note}=await api.get<Note&{markdown:string;can_edit:boolean}>(materialUrl)
+   drafts.delete(scope);setCanEdit(note.can_edit);setNotes([note])
+   adopt({id:note.id,version:note.version,markdown:note.markdown,saved:note.markdown})
+   setOpenError(false);report('saved')
+  }catch{setOpenError(true)}finally{setSwitching(false)}
+ }
+ async function finishNote(){
+  if(switching||load!=='ready'||!canEdit)return
+  setSwitching(true)
+  try{
+   if(await flushLatest.current()&&!materialId){adopt(fresh());report('saved')}
+  }finally{setSwitching(false)}
+ }
+ async function leaveFullscreen(){
+  if(!await flushLatest.current())return
+  if(closeMaterial)closeMaterial();else setExpanded(false)
+ }
+ useLayoutEffect(()=>{
+  if(!expanded)return
+  const dialog=fullRoot.current;if(!dialog)return
+  dialog.showModal()
+  const roots=[document.documentElement,document.body],old=roots.map(el=>el.style.overflow)
+  roots.forEach(el=>{el.style.overflow='hidden'})
+  return()=>{if(dialog.open)dialog.close();roots.forEach((el,i)=>{el.style.overflow=old[i]})}
+ },[expanded])
+ const displayTitle=materialId?(notes.find(note=>note.id===materialId)?.title??material?.title??''):t('sharedTextNotes')
+ const content=<>
+  <div className="flex shrink-0 items-center justify-between gap-2"><h2 className="min-w-0 truncate text-base font-bold" title={displayTitle}>{displayTitle}</h2><div className="flex shrink-0 items-center gap-2">
+   {!materialId&&<Button type="button" size="sm" disabled={disabled} onClick={()=>void openNote()}><Plus size={16}/>{t('newTextNote')}</Button>}
+   <Button type="button" size="icon" variant="outline" aria-label={t(expanded?'textNoteCloseFullscreen':'textNoteFullscreen')} title={t(expanded?'textNoteCloseFullscreen':'textNoteFullscreen')} onClick={()=>expanded?void leaveFullscreen():setExpanded(true)}>{expanded?(materialId?<X size={18}/>:<Minimize2 size={18}/>):<Maximize2 size={18}/>}</Button>
+  </div></div>
   {load==='error'?<div role="alert" className="text-error text-sm">{t('textNoteLoadError')} <Button type="button" size="sm" variant="outline" onClick={()=>setRetry(x=>x+1)}>{t('retry')}</Button></div>:load==='loading'?<p className="text-sm text-muted-foreground">{t('loading')}</p>:<>
-   <div className="border border-border rounded-design-control overflow-hidden min-w-0">
-    <div className="flex flex-wrap items-center gap-1 px-2 py-1 bg-muted/50 border-b border-border">
+   <div className={'border border-border rounded-design-control overflow-hidden min-w-0 '+(expanded?'flex min-h-0 flex-1 flex-col':'')}>
+    <div className="flex shrink-0 flex-wrap items-center gap-1 px-2 py-1 bg-muted/50 border-b border-border">
      {toolbar(t('textHeading'),<Heading2 size={19}/>,()=>formatBlock('heading'),blocks[active]?.kind==='heading')}
      {toolbar(t('textParagraph'),<Type size={18}/>,()=>formatBlock('paragraph'))}
      <span className="h-5 border-l border-border"/>
@@ -221,12 +276,13 @@ export default function StudentTextNotes({studentId,onPending,registerSave}:Prop
      {toolbar(t('textNumbered'),<ListOrdered size={19}/>,()=>formatBlock('numbered'),blocks[active]?.kind==='numbered')}
      {toolbar(t('textBullets'),<List size={19}/>,()=>formatBlock('bullet'),blocks[active]?.kind==='bullet')}
      {toolbar(t('textChecklist'),<ListChecks size={19}/>,()=>formatBlock('task'),blocks[active]?.kind==='task')}
-     <Button type="button" size="icon" variant={raw?'default':'ghost'} className="h-9 w-9 shrink-0" title={t('textNoteRaw')} aria-label={t('textNoteRaw')} aria-pressed={raw} disabled={disabled||raw&&!isSimpleMarkdown(source)} onClick={()=>{if(raw)setBlocks(parseBlocks(source));selection.current=null;setRaw(v=>!v)}}><Code size={18}/></Button>
+     <Button type="button" size="icon" variant={raw?'default':'ghost'} className="h-9 w-9 shrink-0" title={t('textNoteRaw')} aria-label={t('textNoteRaw')} aria-pressed={raw} disabled={load!=='ready'||switching||raw&&!isSimpleMarkdown(source)} onClick={()=>{if(raw)setBlocks(parseBlocks(source));selection.current=null;setRaw(v=>!v)}}><Code size={18}/></Button>
      <span className="flex-1"/>
+     {!canEdit&&<span className="text-xs text-muted-foreground">{t('textNoteReadOnly')}</span>}
      <span role="status" className={'text-xs '+(status==='saved'?'text-success':status==='error'||status==='conflict'?'text-error':'text-muted-foreground')}>{t(status==='dirty'?'textNoteUnsaved':'save_'+status)}</span>
-     <Button type="button" size="icon" variant="ghost" className="h-9 w-9 shrink-0" aria-label={t('save')} title={t('save')} disabled={disabled||status==='saved'||status==='saving'||overLimit} onClick={()=>void flush()}>{status==='saved'?<Check size={18} className="text-success"/>:<Save size={18}/>}</Button>
+     <Button type="button" size={materialId?'icon':'sm'} variant="ghost" className={materialId?'h-9 w-9 shrink-0':'h-9 shrink-0 whitespace-nowrap'} aria-label={t(materialId?'save':'textNoteFinish')} title={t(materialId?'save':'textNoteFinish')} disabled={disabled||status==='saving'||overLimit||(materialId?status==='saved':!source.trim()&&!selected)} onClick={()=>void finishNote()}>{status==='saved'?<Check size={18} className="text-success"/>:<Save size={18}/>} {!materialId&&t('textNoteFinishShort')}</Button>
     </div>
-    {raw?<textarea aria-label={t('textNoteRaw')} className="block min-h-36 w-full resize-y bg-card text-card-foreground p-3 text-sm outline-none" value={source} disabled={disabled} onChange={e=>changed(e.target.value)}/>:<div ref={root} className="min-h-36 min-w-0 bg-card text-card-foreground p-3" aria-label={t('textNotePlaceholder')}>
+    {raw?<textarea aria-label={t('textNoteRaw')} className={'block w-full bg-card text-card-foreground p-3 text-sm outline-none '+(expanded?'min-h-0 flex-1 resize-none':'min-h-20 resize-y')} value={source} readOnly={disabled} onChange={e=>changed(e.target.value)}/>:<div ref={root} className={'min-w-0 bg-card text-card-foreground p-3 '+(expanded?'min-h-0 flex-1 overflow-y-auto overscroll-contain':'min-h-20')} aria-label={t('textNotePlaceholder')}>
      {blocks.map((block,index)=>{
       let number=1
       if(block.kind==='numbered'){let start=index;while(start>0&&blocks[start-1].kind==='numbered')start--;number=(blocks[start].number??1)+index-start}
@@ -239,9 +295,19 @@ export default function StudentTextNotes({studentId,onPending,registerSave}:Prop
      })}
     </div>}
    </div>
-   {(overLimit||openError||status==='error'||status==='conflict')&&<div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-error"><span>{t(overLimit?'textNoteLimit':openError?'textNoteLoadError':status==='conflict'?'textNoteConflict':'textNoteSaveError')}</span>{status==='conflict'&&source.trim()&&!overLimit&&<Button type="button" size="sm" variant="outline" onClick={()=>void saveCopy()}>{t('noteSaveCopy')}</Button>}</div>}
-   <h3 className="text-sm font-bold">{t('previousTextNotes')}</h3>
-   {notes.length?<div className="space-y-1">{notes.map(note=><button type="button" key={note.id} aria-pressed={selected===note.id} disabled={disabled} className={'flex min-h-9 w-full items-center gap-3 rounded-design-control px-2 text-left text-sm '+(selected===note.id?'bg-muted':'hover:bg-muted')} onClick={()=>void openNote(note)}><span className="text-muted-foreground tabular-nums">{date.format(new Date(note.created_at))}</span><span className="flex-1 min-w-0 truncate">{note.title}</span><ChevronRight size={16} className="shrink-0 text-muted-foreground"/></button>)}</div>:<p className="text-sm text-muted-foreground">{t('empty')}</p>}
+   {(overLimit||openError||status==='error'||status==='conflict')&&<div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-error"><span>{t(overLimit?'textNoteLimit':openError?'textNoteLoadError':status==='conflict'?'textNoteConflict':'textNoteSaveError')}</span>{!materialId&&status==='conflict'&&source.trim()&&!overLimit&&<Button type="button" size="sm" variant="outline" onClick={()=>void saveCopy()}>{t('noteSaveCopy')}</Button>}{materialId&&status==='conflict'&&<Button type="button" size="sm" variant="outline" disabled={switching} onClick={()=>void reloadMaterial()}>{t('reloadSaved')}</Button>}</div>}
+   {!expanded&&!materialId&&<><h3 className="text-sm font-bold">{t('previousTextNotes')}</h3>
+   {notes.length?<div className="space-y-1">{notes.map(note=><button type="button" key={note.id} aria-pressed={selected===note.id} disabled={disabled} className={'flex min-h-9 w-full items-center gap-3 rounded-design-control px-2 text-left text-sm '+(selected===note.id?'bg-muted':'hover:bg-muted')} onClick={()=>void openNote(note)}><span className="text-muted-foreground tabular-nums">{date.format(new Date(note.created_at))}</span><span className="flex-1 min-w-0 truncate">{note.title}</span><ChevronRight size={16} className="shrink-0 text-muted-foreground"/></button>)}</div>:<p className="text-sm text-muted-foreground">{t('empty')}</p>}</>}
   </>}
- </WorkspacePanel>
+ </>
+ if(expanded)return <dialog ref={fullRoot} aria-label={displayTitle} onCancel={e=>{e.preventDefault();void leaveFullscreen()}}
+  className="fixed inset-0 m-0 h-[100dvh] max-h-none w-full min-w-0 max-w-none overflow-hidden overscroll-none border-0 bg-card text-card-foreground p-0">
+  <div className="flex h-full min-h-0 min-w-0 flex-col gap-3 p-3 pb-[calc(.75rem+env(safe-area-inset-bottom))]">{content}</div>
+ </dialog>
+ return <WorkspacePanel className="min-w-0 p-3 space-y-3" data-student-text-notes>{content}</WorkspacePanel>
+}
+
+// Both surfaces use exactly the same editor, serialization and save queue.
+export function MaterialMarkdownEditor({file,close}:{file:{id:string;title:string};close:()=>void}){
+ return <StudentTextNotes studentId="" onPending={noop} registerSave={noop} material={{id:file.id,title:file.title,close}}/>
 }

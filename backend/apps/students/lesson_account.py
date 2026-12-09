@@ -84,6 +84,12 @@ def lesson_account_response(student, requested_year=None):
             lesson.cancellation_kind if lesson.status == "cancelled" and lesson.cancellation_kind
             else classification.kind if classification else ""
         )
+        resolution = (lesson.ha_attendance or {}).get("absence_resolution")
+        if (lesson.status == "no_show" and lesson.lesson_type == "private" and not kind
+                and isinstance(resolution, dict) and type(resolution.get("credited")) is bool):
+            # An explicitly reviewed tracker absence has a definite credit,
+            # without changing the calendar status to cancelled (iCloud deletion).
+            kind = "student_cancelled" if resolution["credited"] else "teacher_cancelled"
         impact = 0
         if lesson.status == "completed":
             delivered += 1

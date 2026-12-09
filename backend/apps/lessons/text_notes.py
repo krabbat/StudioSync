@@ -1,5 +1,8 @@
 """Student-scoped Markdown resources in the existing personal Notizen folder."""
 from hashlib import sha256
+import re
+import unicodedata
+from pathlib import PurePosixPath
 from uuid import uuid4
 from zoneinfo import ZoneInfo
 from django.core.files.base import ContentFile
@@ -24,6 +27,44 @@ class TextNoteInput(serializers.Serializer):
         if "\x00" in value or len(value.encode("utf-8")) > MAX_BYTES:
             raise serializers.ValidationError("invalid_note")
         return value
+
+
+def heading_slug(markdown):
+    """First ATX heading outside fenced code, with safe Unicode filename."""
+    fence = None
+    heading = ""
+    for line in markdown.splitlines():
+        marker = re.match(r"^ {0,3}(`{3,}|~{3,})", line)
+        if marker:
+            token = marker.group(1)
+            if fence is None:
+                fence = token
+            elif token[0] == fence[0] and len(token) >= len(fence):
+                fence = None
+            continue
+        if fence is None:
+            match = re.match(r"^ {0,3}#{1,6}\s+(.+?)\s*#*\s*$", line)
+            if match:
+                heading = match.group(1)
+                break
+    heading = re.sub(r"</?u>", "", heading)
+    heading = unicodedata.normalize("NFC", heading)
+    # Keep letters, digits and internal hyphens; remove separators, controls
+    # and markup. Limit UTF-8 bytes for FileField/storage name length.
+    slug = re.sub(r"[^\w-]+", "_", heading, flags=re.UNICODE).strip("_-")
+    return slug[:48].encode("utf-8")[:48].decode("utf-8", "ignore").rstrip("_-") or "Notiz"
+
+
+def note_title(row, markdown, created_at):
+    stamp = timezone.localtime(created_at, ZoneInfo("Europe/Berlin")).strftime("%Y-%m-%d_%H-%M")
+    stem = stamp + "-" + heading_slug(markdown)
+    title = stem + ".md"
+    siblings = Resource.objects.filter(studio_id=row.studio_id, folder_id=row.folder_id).exclude(pk=row.pk)
+    index = 2
+    while siblings.filter(title__iexact=title).exists():
+        title = f"{stem}_{index}.md"
+        index += 1
+    return title
 
 
 def resources(student, folder):
@@ -86,28 +127,43 @@ def save_note(student, actor, data):
             return Response({"code": "note_conflict"}, status=409)
         if not content.strip():
             raise serializers.ValidationError("empty_note")
-        stamp = timezone.localtime(timezone=ZoneInfo("Europe/Berlin")).strftime("%Y-%m-%d_%H-%M-%S")
         row = Resource(id=data["id"], studio_id=student.studio_id, folder=folder,
             uploaded_by=actor, category=CATEGORY, resource_type="other",
-            title=stamp + "_" + str(data["id"])[:8] + ".md", mime_type="text/markdown",
+            title="", mime_type="text/markdown",
             is_public=False, inherits_folder_access=False)
+    # On a deliberate edit, update the title to reflect the current heading.
+    # Old untouched resources are never renamed in bulk.
+    row.title = note_title(row, content, row.created_at if existing else timezone.now())
+    replace_markdown(row, content)
+    return Response(metadata(row, content), status=200 if existing else 201)
+
+
+def replace_markdown(row, content):
+    """Replace bytes atomically from the resource's perspective; retain its ID,
+    sharing grants and folder. Storage objects are versioned for rollback safety.
+    """
     raw = content.encode("utf-8")
-    # Write a new storage object, preserving the database identity and the old
-    # file until the database transaction has committed (same pattern as drawings).
     old_name = row.file.name if row.file else None
     storage = row.file.storage
-    row.file.save(f"textnotiz-{row.id}-{uuid4()}.md", ContentFile(raw), save=False)
+    # Keep a readable filename for notes. A short version directory makes the
+    # object unique without changing the displayed name; general files keep
+    # their existing filename (storage may shorten it to fit FileField).
+    basename = row.title if row.category == CATEGORY else PurePosixPath(old_name or row.title).name
+    if not basename.lower().endswith(".md"):
+        basename += ".md"
+    # Storage names may be Unicode. The random directory also prevents an
+    # overwrite of the previous file even on backends with overwrite enabled.
+    row.file.save(f"{uuid4().hex[:12]}/{basename}", ContentFile(raw), save=False)
     row.file_size = len(raw)
     row.mime_type = "text/markdown"
     row.save()
     new_name = row.file.name
     if old_name and old_name != new_name:
         def cleanup():
-            # Never remove an object still referenced by another resource.
             if not Resource.objects.filter(file=old_name).exists():
                 try:
                     storage.delete(old_name)
                 except OSError:
                     pass
         transaction.on_commit(cleanup)
-    return Response(metadata(row, content), status=200 if existing else 201)
+    return row

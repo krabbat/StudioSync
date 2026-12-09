@@ -23,6 +23,8 @@ def test_markdown_is_a_real_personal_resource_and_updates_in_place(authenticated
     row = Resource.objects.get(pk=body["id"])
     assert row.folder.name == "Notizen" and row.folder.parent_id == student.material_folder.pk
     assert row.mime_type == "text/markdown" and row.file.name.endswith(".md")
+    assert row.title.endswith("-Übung.md")
+    assert row.file.name.endswith("/" + row.title)
     with row.file.open("rb") as stream:
         assert stream.read().decode("utf-8") == body["markdown"]
     assert api.get(url(student) + body["id"] + "/").data["markdown"] == body["markdown"]
@@ -65,3 +67,43 @@ def test_external_markdown_edit_is_not_overwritten(authenticated_client, student
     current = api.get(url(student) + body["id"] + "/")
     assert current.data["markdown"] == "# Extern bearbeitet"
     assert current.data["version"] != result.data["version"]
+
+
+def test_material_editor_updates_same_markdown_resource_and_enforces_access(authenticated_client, student, studio, settings, tmp_path):
+    settings.MEDIA_ROOT = str(tmp_path)
+    api = authenticated_client
+    body = {"id": str(uuid4()), "version": "", "markdown": "## Testeintrag"}
+    saved = api.post(url(student), body, format="json")
+    assert saved.status_code == 201, saved.data
+    other = api.post(url(student), {**body, "id": str(uuid4())}, format="json")
+    assert other.status_code == 201
+    assert other.data["title"] != saved.data["title"]
+    resource = Resource.objects.get(pk=body["id"])
+    material_url = f"/api/resources/library/{resource.pk}/markdown/"
+    view = api.get(material_url)
+    assert view.status_code == 200 and view.data["can_edit"] is True
+    assert view.data["markdown"] == body["markdown"]
+    payload = {"version": view.data["version"], "markdown": "## Umbenannter Titel\n\nNeuer Text"}
+    # The protected personal note is visible to the pupil, but not writable
+    # because the administrator is its uploader.
+    pupil = client(student.user)
+    read = pupil.get(material_url)
+    assert read.status_code == 200 and read.data["can_edit"] is False
+    assert pupil.patch(material_url, payload, format="json").status_code == 403
+    changed = api.patch(material_url, payload, format="json")
+    assert changed.status_code == 200 and changed.data["id"] == body["id"]
+    assert changed.data["title"].endswith("-Umbenannter_Titel.md")
+    assert api.get(url(student) + body["id"] + "/").data["markdown"] == payload["markdown"]
+    assert api.patch(material_url, {**payload, "markdown": "Old version"}, format="json").status_code == 409
+    assert Resource.objects.filter(pk=resource.pk).count() == 1
+    peer = Student.objects.create(studio=studio, user=User.objects.create_user(email="markdown-peer@example.test", role="student"))
+    assert client(peer.user).get(material_url).status_code == 404
+
+
+def test_heading_filename_normalization():
+    from apps.lessons.text_notes import heading_slug
+    assert heading_slug("## Testeintrag falls noch was kommt") == "Testeintrag_falls_noch_was_kommt"
+    assert heading_slug("## ../../Übung / A:B?") == "Übung_A_B"
+    assert heading_slug("~~~\n# Falscher Titel\n~~~\n## Richtig") == "Richtig"
+    assert heading_slug("Keine Überschrift") == "Notiz"
+    assert len(heading_slug("## " + "ä" * 100).encode("utf-8")) <= 48

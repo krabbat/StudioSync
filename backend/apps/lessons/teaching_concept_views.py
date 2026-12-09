@@ -17,7 +17,7 @@ from .board_access import board_students
 from .models import Lesson, LessonParticipant, LessonPlan, StudentGoal, TeachingConceptProfile, TeachingConceptBlock, RepertoireWork
 from .teaching_concept_serializers import BlockSerializer, SaveSerializer, empty_state, ident
 from . import handwritten_notes as notes
-from . import text_notes
+from . import text_notes, absence_reviews
 from .repertoire import RepertoireInput, save_work, work_data, normalize, material_file_extension
 
 
@@ -241,6 +241,15 @@ class TeachingConceptViewSet(viewsets.ViewSet):
         serializer = notes.NoteInput(data=request.data)
         serializer.is_valid(raise_exception=True)
         return notes.save_note(student, request.user, serializer.validated_data)
+
+    @action(detail=True, methods=["get", "post"], url_path="absence-reviews")
+    def absence_reviews(self, request, pk=None):
+        student = pupil(request, pk)
+        if request.method == "GET":
+            return Response(absence_reviews.pending(student))
+        serializer = absence_reviews.AbsenceReviewInput(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return absence_reviews.resolve(student, request.user, serializer.validated_data)
 
     @action(detail=True, methods=["get", "post"], url_path="text-notes")
     def text_notes(self, request, pk=None):
