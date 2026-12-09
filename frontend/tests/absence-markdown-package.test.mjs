@@ -20,7 +20,8 @@ test('new note starts empty; only an unsaved draft or explicit archive selection
  assert.match(editor,/if\(recovered\)\{adopt\(recovered\);report\('dirty'\)/)
  assert.match(editor,/else\{adopt\(fresh\(\)\);report\('saved'\)\}/)
  assert.match(editor,/openNote\(note\)/)
- assert.match(editor,/min-h-20/)
+ assert.match(editor,/min-h-36/)
+ assert.doesNotMatch(editor,/min-h-20/)
  assert.match(editor,/await flushLatest.current\(\)&&!materialId\)\{adopt\(fresh\(\)\)/)
  assert.match(editor,/if\(recovered\?\.task\)\{/)
  assert.match(editor,/textNoteFinishShort/)
@@ -43,4 +44,21 @@ test('both Markdown surfaces share one editor, fullscreen and protected versione
   for(const key of ['absenceReviewTitle','absenceReason_other','absenceCreditTaught','textNoteFullscreen','textNoteReloadConfirm'])assert.ok(t[key])
   if(lang==='de')assert.equal(t.current,'Bisherige Unterrichtsinhalte')
  }
+})
+
+test('text editor fullscreen uses the existing drawing editor viewport and single-row toolbar',()=>{
+ const text=read('app/dashboard/teaching-concept/StudentTextNotes.tsx')
+ const drawing=read('app/dashboard/teaching-concept/DrawingPad.tsx')
+ const dialogClass=code=>code.match(/<dialog ref=\{fullRoot\}[^>]*?className="([^"]+)"/)?.[1]
+ assert.equal(dialogClass(text),dialogClass(drawing))
+ const shell=code=>code.match(/<div className="([^"]+)">\{(?:editor|content)\}<\/div><\/dialog>,document.body/)?.[1]
+ assert.equal(shell(text),shell(drawing))
+ assert.ok(dialogClass(text)&&shell(text))
+ assert.match(text,/createPortal\(<dialog/)
+ assert.match(text,/\{!expanded&&<div className="flex shrink-0 items-center justify-between gap-2"/)
+ assert.match(text,/flex h-11 min-w-0 items-center overflow-x-auto scrollbar-hide gap-3 px-3/)
+ assert.match(text,/\{expanded&&exitFullscreen\}\s*\{toolbar\(t\('textHeading'\)/)
+ assert.match(text,/expanded\?'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden'/)
+ assert.match(text,/root.style.overscrollBehavior='none'/)
+ assert.match(text,/min-h-36 resize-y/)
 })

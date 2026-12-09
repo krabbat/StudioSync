@@ -1,7 +1,8 @@
 'use client'
 import {useCallback,useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react'
 import {useLocale,useTranslations} from 'next-intl'
-import {Bold,Italic,Underline,Heading2,ListOrdered,ListChecks,List,Plus,Check,Save,ChevronRight,Code,Type,Maximize2,Minimize2,X} from 'lucide-react'
+import {createPortal} from 'react-dom'
+import {Bold,Italic,Underline,Heading2,ListOrdered,ListChecks,List,Plus,Check,Save,ChevronRight,Code,Type,Maximize2,Minimize2} from 'lucide-react'
 import {Button} from '@/components/ui/button'
 import {WorkspacePanel} from '@/components/ui/workspace'
 import {useUser} from '@/contexts/UserContext'
@@ -252,20 +253,29 @@ export default function StudentTextNotes({studentId,onPending,registerSave,mater
  useLayoutEffect(()=>{
   if(!expanded)return
   const dialog=fullRoot.current;if(!dialog)return
-  dialog.showModal()
-  const roots=[document.documentElement,document.body],old=roots.map(el=>el.style.overflow)
-  roots.forEach(el=>{el.style.overflow='hidden'})
-  return()=>{if(dialog.open)dialog.close();roots.forEach((el,i)=>{el.style.overflow=old[i]})}
+  const roots=[document.documentElement,document.body]
+  const saved=roots.map(root=>({overflow:root.style.overflow,overscroll:root.style.overscrollBehavior}))
+  if(!dialog.open)dialog.showModal()
+  roots.forEach(root=>{root.style.overflow='hidden';root.style.overscrollBehavior='none'})
+  dialog.querySelector<HTMLElement>('button:not([disabled])')?.focus({preventScroll:true})
+  return()=>{
+   if(dialog.open)dialog.close()
+   roots.forEach((root,i)=>{root.style.overflow=saved[i].overflow;root.style.overscrollBehavior=saved[i].overscroll})
+  }
  },[expanded])
  const displayTitle=materialId?(notes.find(note=>note.id===materialId)?.title??material?.title??''):t('sharedTextNotes')
+ const exitFullscreen=<Button type="button" size="icon" variant="ghost" className="h-9 w-9 shrink-0" aria-label={t('textNoteCloseFullscreen')} title={t('textNoteCloseFullscreen')} onClick={()=>void leaveFullscreen()}><Minimize2 size={19}/></Button>
  const content=<>
-  <div className="flex shrink-0 items-center justify-between gap-2"><h2 className="min-w-0 truncate text-base font-bold" title={displayTitle}>{displayTitle}</h2><div className="flex shrink-0 items-center gap-2">
+  {!expanded&&<div className="flex shrink-0 items-center justify-between gap-2"><h2 className="min-w-0 truncate text-base font-bold" title={displayTitle}>{displayTitle}</h2><div className="flex shrink-0 items-center gap-2">
    {!materialId&&<Button type="button" size="sm" disabled={disabled} onClick={()=>void openNote()}><Plus size={16}/>{t('newTextNote')}</Button>}
-   <Button type="button" size="icon" variant="outline" aria-label={t(expanded?'textNoteCloseFullscreen':'textNoteFullscreen')} title={t(expanded?'textNoteCloseFullscreen':'textNoteFullscreen')} onClick={()=>expanded?void leaveFullscreen():setExpanded(true)}>{expanded?(materialId?<X size={18}/>:<Minimize2 size={18}/>):<Maximize2 size={18}/>}</Button>
-  </div></div>
+   <Button type="button" size="icon" variant="outline" aria-label={t('textNoteFullscreen')} title={t('textNoteFullscreen')} onClick={()=>setExpanded(true)}><Maximize2 size={18}/></Button>
+  </div></div>}
+  {expanded&&load!=='ready'&&<div className="relative shrink-0 bg-card text-card-foreground border-b border-border"><div className="flex h-11 min-w-0 items-center overflow-x-auto scrollbar-hide gap-3 px-3">{exitFullscreen}</div></div>}
   {load==='error'?<div role="alert" className="text-error text-sm">{t('textNoteLoadError')} <Button type="button" size="sm" variant="outline" onClick={()=>setRetry(x=>x+1)}>{t('retry')}</Button></div>:load==='loading'?<p className="text-sm text-muted-foreground">{t('loading')}</p>:<>
-   <div className={'border border-border rounded-design-control overflow-hidden min-w-0 '+(expanded?'flex min-h-0 flex-1 flex-col':'')}>
-    <div className="flex shrink-0 flex-wrap items-center gap-1 px-2 py-1 bg-muted/50 border-b border-border">
+   <div className={expanded?'flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden':'border border-border rounded-design-control overflow-hidden min-w-0'}>
+    <div className={expanded?'relative shrink-0 bg-card text-card-foreground border-b border-border':'flex shrink-0 flex-wrap items-center gap-1 px-2 py-1 bg-muted/50 border-b border-border'}>
+     <div className={expanded?'flex h-11 min-w-0 items-center overflow-x-auto scrollbar-hide gap-3 px-3':'contents'}>
+     {expanded&&exitFullscreen}
      {toolbar(t('textHeading'),<Heading2 size={19}/>,()=>formatBlock('heading'),blocks[active]?.kind==='heading')}
      {toolbar(t('textParagraph'),<Type size={18}/>,()=>formatBlock('paragraph'))}
      <span className="h-5 border-l border-border"/>
@@ -277,12 +287,14 @@ export default function StudentTextNotes({studentId,onPending,registerSave,mater
      {toolbar(t('textBullets'),<List size={19}/>,()=>formatBlock('bullet'),blocks[active]?.kind==='bullet')}
      {toolbar(t('textChecklist'),<ListChecks size={19}/>,()=>formatBlock('task'),blocks[active]?.kind==='task')}
      <Button type="button" size="icon" variant={raw?'default':'ghost'} className="h-9 w-9 shrink-0" title={t('textNoteRaw')} aria-label={t('textNoteRaw')} aria-pressed={raw} disabled={load!=='ready'||switching||raw&&!isSimpleMarkdown(source)} onClick={()=>{if(raw)setBlocks(parseBlocks(source));selection.current=null;setRaw(v=>!v)}}><Code size={18}/></Button>
-     <span className="flex-1"/>
+     {expanded&&materialId?<span className="min-w-0 flex-1 truncate text-sm font-medium" title={displayTitle}>{displayTitle}</span>:<span className="flex-1"/>}
+     {expanded&&!materialId&&<Button type="button" size="sm" variant="ghost" className="h-9 shrink-0 whitespace-nowrap" disabled={disabled} onClick={()=>void openNote()}><Plus size={16}/>{t('newTextNote')}</Button>}
      {!canEdit&&<span className="text-xs text-muted-foreground">{t('textNoteReadOnly')}</span>}
-     <span role="status" className={'text-xs '+(status==='saved'?'text-success':status==='error'||status==='conflict'?'text-error':'text-muted-foreground')}>{t(status==='dirty'?'textNoteUnsaved':'save_'+status)}</span>
+     <span role="status" className={'shrink-0 whitespace-nowrap text-xs '+(status==='saved'?'text-success':status==='error'||status==='conflict'?'text-error':'text-muted-foreground')}>{t(status==='dirty'?'textNoteUnsaved':'save_'+status)}</span>
      <Button type="button" size={materialId?'icon':'sm'} variant="ghost" className={materialId?'h-9 w-9 shrink-0':'h-9 shrink-0 whitespace-nowrap'} aria-label={t(materialId?'save':'textNoteFinish')} title={t(materialId?'save':'textNoteFinish')} disabled={disabled||status==='saving'||overLimit||(materialId?status==='saved':!source.trim()&&!selected)} onClick={()=>void finishNote()}>{status==='saved'?<Check size={18} className="text-success"/>:<Save size={18}/>} {!materialId&&t('textNoteFinishShort')}</Button>
+     </div>
     </div>
-    {raw?<textarea aria-label={t('textNoteRaw')} className={'block w-full bg-card text-card-foreground p-3 text-sm outline-none '+(expanded?'min-h-0 flex-1 resize-none':'min-h-20 resize-y')} value={source} readOnly={disabled} onChange={e=>changed(e.target.value)}/>:<div ref={root} className={'min-w-0 bg-card text-card-foreground p-3 '+(expanded?'min-h-0 flex-1 overflow-y-auto overscroll-contain':'min-h-20')} aria-label={t('textNotePlaceholder')}>
+    {raw?<textarea aria-label={t('textNoteRaw')} className={'block w-full bg-card text-card-foreground p-3 text-sm outline-none '+(expanded?'min-h-0 flex-1 resize-none':'min-h-36 resize-y')} value={source} readOnly={disabled} onChange={e=>changed(e.target.value)}/>:<div ref={root} className={'min-w-0 bg-card text-card-foreground p-3 '+(expanded?'min-h-0 flex-1 overflow-y-auto overscroll-contain':'min-h-36')} aria-label={t('textNotePlaceholder')}>
      {blocks.map((block,index)=>{
       let number=1
       if(block.kind==='numbered'){let start=index;while(start>0&&blocks[start-1].kind==='numbered')start--;number=(blocks[start].number??1)+index-start}
@@ -300,10 +312,7 @@ export default function StudentTextNotes({studentId,onPending,registerSave,mater
    {notes.length?<div className="space-y-1">{notes.map(note=><button type="button" key={note.id} aria-pressed={selected===note.id} disabled={disabled} className={'flex min-h-9 w-full items-center gap-3 rounded-design-control px-2 text-left text-sm '+(selected===note.id?'bg-muted':'hover:bg-muted')} onClick={()=>void openNote(note)}><span className="text-muted-foreground tabular-nums">{date.format(new Date(note.created_at))}</span><span className="flex-1 min-w-0 truncate">{note.title}</span><ChevronRight size={16} className="shrink-0 text-muted-foreground"/></button>)}</div>:<p className="text-sm text-muted-foreground">{t('empty')}</p>}</>}
   </>}
  </>
- if(expanded)return <dialog ref={fullRoot} aria-label={displayTitle} onCancel={e=>{e.preventDefault();void leaveFullscreen()}}
-  className="fixed inset-0 m-0 h-[100dvh] max-h-none w-full min-w-0 max-w-none overflow-hidden overscroll-none border-0 bg-card text-card-foreground p-0">
-  <div className="flex h-full min-h-0 min-w-0 flex-col gap-3 p-3 pb-[calc(.75rem+env(safe-area-inset-bottom))]">{content}</div>
- </dialog>
+ if(expanded)return <>{createPortal(<dialog ref={fullRoot} aria-label={displayTitle} className="fixed inset-0 m-0 h-[100dvh] max-h-none w-full min-w-0 max-w-none overflow-hidden overscroll-none border-0 p-0 bg-card text-card-foreground backdrop:bg-card [--design-utility-density:var(--design-density,1)] [--design-utility-type-scale:var(--design-type-scale,1)]" onCancel={e=>{e.preventDefault();void leaveFullscreen()}} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();void leaveFullscreen()}}}><div className="flex h-full w-full min-w-0 min-h-0 flex-col overflow-hidden">{content}</div></dialog>,document.body)}</>
  return <WorkspacePanel className="min-w-0 p-3 space-y-3" data-student-text-notes>{content}</WorkspacePanel>
 }
 
