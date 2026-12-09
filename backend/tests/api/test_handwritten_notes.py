@@ -230,3 +230,29 @@ def test_all_drawings_share_one_pupil_archive(authenticated_client, student, stu
     assert api.get(url(peer), {"all": "1"}).data == []
     assert client(student.user).get(url(student), {"all": "1"}).status_code == 403
     assert api.get(url(student) + b.data["id"] + "/", {"topic": "rhythm:pulse"}).status_code == 200
+
+
+def test_compact_piano_template_matches_screen_geometry_and_keeps_legacy_notes():
+    height = 635
+    assert list(music_system_starts("piano", height, True, 2)) == [100, 284, 468]
+    lines = list(paper_lines("piano", height, True, 2))
+    horizontal = [y1 for x1,y1,x2,y2,_ in lines if x1 == 32 and y1 == y2]
+    assert len(horizontal) == 30
+    assert horizontal[:10] == [100,109,118,127,136,172,181,190,199,208]
+    assert min(min(y1,y2) for _,y1,_,y2,_ in lines) == 100
+    assert max(max(y1,y2) for _,y1,_,y2,_ in lines) == 576
+    for paper in ("blank", "grid", "lined", "staff", "tab"):
+        assert list(paper_lines(paper,height,True,2)) == list(paper_lines(paper,height,True))
+    drawing = {"paper":"piano", "height":height, "musicHeader":True, "pianoLayout":2, "strokes":[]}
+    serializer = DrawingSerializer(data=drawing)
+    assert serializer.is_valid(), serializer.errors
+    assert serializer.validated_data["pianoLayout"] == 2
+    image = raster(serializer.validated_data)
+    assert image.getpixel((100, 198)) == (255,253,248)
+    assert image.getpixel((100, 200)) == (85,85,85)
+    assert image.getpixel((100, 1152)) == (85,85,85)
+    legacy = {key:value for key,value in drawing.items() if key != "pianoLayout"}
+    legacy_serializer = DrawingSerializer(data=legacy)
+    assert legacy_serializer.is_valid()
+    assert "pianoLayout" not in legacy_serializer.validated_data
+    assert list(music_system_starts("piano",height,True)) == [76,286]

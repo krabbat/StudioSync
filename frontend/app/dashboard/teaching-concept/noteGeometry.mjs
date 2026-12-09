@@ -1,7 +1,13 @@
 // Paper coordinates are stable across embedded, full-screen and zoomed views.
 export const clamp = (n, min, max) => Math.max(min, Math.min(max, n))
 // Existing ink keeps its original template coordinates unless the note opts in.
-export function musicSystemStarts(paper,height=450,musicHeader=false){
+export function musicSystemStarts(paper,height=450,musicHeader=false,pianoLayout){
+ // Version 2 uses fixed paper coordinates, never reflows existing ink.
+ if(paper==='piano'&&pianoLayout===2){
+  const starts=[]
+  for(let y=100;y+108+4<=height;y+=184)starts.push(y)
+  return starts
+ }
  const offset=musicHeader?48:0
  const piano=paper==='piano'
  const first=(piano?28:30)+offset,step=piano?210:108
@@ -14,7 +20,7 @@ export function musicSystemStarts(paper,height=450,musicHeader=false){
 export function twoFingerTap(start,end,contacts,maxMovement,cancelled){
  return !cancelled&&contacts===2&&end>=start&&end-start<=280&&maxMovement<=10
 }
-export function paperLines(paper, height = 450, musicHeader=false) {
+export function paperLines(paper, height = 450, musicHeader=false,pianoLayout) {
  const result = []
  const line = (x1,y1,x2,y2,color='#555555') => result.push({x1,y1,x2,y2,color})
  if(paper==='grid')for(let x=0;x<=1000;x+=20)line(x,0,x,height,'#dce1e5')
@@ -22,10 +28,12 @@ export function paperLines(paper, height = 450, musicHeader=false) {
  if(paper==='staff'||paper==='tab')for(const start of musicSystemStarts(paper,height,musicHeader)){
   for(let j=0;j<(paper==='staff'?5:6);j++){const y=start+j*(paper==='staff'?12:10);line(paper==='staff'?20:40,y,980,y)}
  }
- if(paper==='piano')for(const y of musicSystemStarts(paper,height,musicHeader)){
-  for(const start of [y,y+90])for(let j=0;j<5;j++)line(32,start+j*12,980,start+j*12)
-  line(32,y,32,y+138)
-  const brace=[[28,0],[24,4],[22,12],[22,40],[18,56],[12,69],[18,82],[22,98],[22,126],[24,134],[28,138]]
+ if(paper==='piano')for(const y of musicSystemStarts(paper,height,musicHeader,pianoLayout)){
+  const compact=pianoLayout===2
+  const gap=compact?9:12,lower=compact?72:90,total=lower+4*gap
+  for(const start of [y,y+lower])for(let j=0;j<5;j++)line(32,start+j*gap,980,start+j*gap)
+  line(32,y,32,y+total)
+  const brace=compact?[[28,0],[24,3],[22,9],[22,31],[18,44],[12,54],[18,64],[22,77],[22,99],[24,105],[28,108]]:[[28,0],[24,4],[22,12],[22,40],[18,56],[12,69],[18,82],[22,98],[22,126],[24,134],[28,138]]
   for(let j=1;j<brace.length;j++)line(brace[j-1][0],y+brace[j-1][1],brace[j][0],y+brace[j][1])
  }
  return result

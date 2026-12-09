@@ -56,7 +56,9 @@ def encode_drawing(drawing):
     return raw
 
 
-def music_system_starts(paper, height=450, music_header=False):
+def music_system_starts(paper, height=450, music_header=False, piano_layout=None):
+    if paper == "piano" and piano_layout == 2:
+        return range(100, height - 108 - 3, 184)
     piano = paper == "piano"
     first = (28 if piano else 30) + (48 if music_header else 0)
     last = 138 if piano else 50 if paper == "tab" else 48
@@ -66,7 +68,7 @@ def music_system_starts(paper, height=450, music_header=False):
     return range(first, height - last - 3, step)
 
 
-def paper_lines(paper, height=450, music_header=False):
+def paper_lines(paper, height=450, music_header=False, piano_layout=None):
     if paper == "grid":
         for x in range(0, 1001, 20):
             yield (x, 0, x, height, "#dce1e5")
@@ -79,14 +81,21 @@ def paper_lines(paper, height=450, music_header=False):
                 y = start + j * (12 if paper == "staff" else 10)
                 yield (20 if paper == "staff" else 40, y, 980, y, "#555555")
     if paper == "piano":
-        for top in music_system_starts(paper, height, music_header):
-            for y0 in (top, top + 90):
+        compact = piano_layout == 2
+        gap, lower = (9, 72) if compact else (12, 90)
+        total = lower + 4 * gap
+        for top in music_system_starts(paper, height, music_header, piano_layout):
+            for y0 in (top, top + lower):
                 for j in range(5):
-                    y = y0 + j * 12
+                    y = y0 + j * gap
                     yield (32, y, 980, y, "#555555")
-            yield (32, top, 32, top + 138, "#555555")
-            # Brace joins the two staves of a grand staff.
-            brace = [(28,0),(24,4),(22,12),(22,40),(18,56),(12,69),(18,82),(22,98),(22,126),(24,134),(28,138)]
+            yield (32, top, 32, top + total, "#555555")
+            # Same versioned geometry as the interactive SVG.
+            brace = (
+                [(28,0),(24,3),(22,9),(22,31),(18,44),(12,54),(18,64),(22,77),(22,99),(24,105),(28,108)]
+                if compact else
+                [(28,0),(24,4),(22,12),(22,40),(18,56),(12,69),(18,82),(22,98),(22,126),(24,134),(28,138)]
+            )
             for (x1,y1),(x2,y2) in zip(brace, brace[1:]):
                 yield (x1, top+y1, x2, top+y2, "#555555")
 
@@ -97,7 +106,7 @@ def render_note(drawing):
     height = drawing.get("height", 450)
     image = Image.new("RGB", (2000, height*scale), "#fffdf8")
     draw = ImageDraw.Draw(image)
-    for x1, y1, x2, y2, color in paper_lines(drawing["paper"], height, drawing.get("musicHeader", False)):
+    for x1, y1, x2, y2, color in paper_lines(drawing["paper"], height, drawing.get("musicHeader", False), drawing.get("pianoLayout")):
         draw.line((x1*scale, y1*scale, x2*scale, y2*scale), fill=color, width=scale)
     if drawing["paper"] == "tab":
         for start in music_system_starts("tab", height, drawing.get("musicHeader", False)):
