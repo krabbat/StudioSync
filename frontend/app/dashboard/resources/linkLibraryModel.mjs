@@ -10,10 +10,26 @@ export function categoryContains(categories, ancestor, child) {
  }
  return false
 }
-export function sortCategories(categories, alphabetical, locale){
- if(!alphabetical)return categories
- const collator=new Intl.Collator(locale,{sensitivity:'base',numeric:true})
- return [...categories].sort((a,b)=>collator.compare(a.label,b.label))
+export function sortCategories(categories, alphabetical, locale, manualOrder){
+ if(alphabetical){
+  const collator=new Intl.Collator(locale,{sensitivity:'base',numeric:true})
+  return [...categories].sort((a,b)=>collator.compare(a.label,b.label))
+ }
+ if(!Array.isArray(manualOrder))return categories
+ const rank=new Map(manualOrder.filter(id=>typeof id==='string').map((id,i)=>[id,i]))
+ return [...categories].sort((a,b)=>(rank.get(a.id)??Infinity)-(rank.get(b.id)??Infinity))
+}
+// Only reorder siblings. Never change parentId, even when dropping over a different level.
+export function reorderCategories(categories,sourceId,targetId,after=false){
+ const source=categories.find(c=>c.id===sourceId),target=categories.find(c=>c.id===targetId)
+ if(!source||!target||sourceId===targetId||(source.parentId||'')!==(target.parentId||''))return null
+ const ids=categories.map(c=>c.id).filter(id=>id!==sourceId)
+ const position=ids.indexOf(targetId)
+ ids.splice(position+(after?1:0),0,sourceId)
+ const siblings=categories.filter(c=>(c.parentId||'')===(source.parentId||'')).map(c=>c.id)
+ const siblingSet=new Set(siblings)
+ if(ids.filter(id=>siblingSet.has(id)).every((id,i)=>id===siblings[i]))return null
+ return ids
 }
 export function filterLinks(entries,categories,selected,query,sort,locale){
  const terms=query.trim().toLocaleLowerCase(locale).split(/\s+/).filter(Boolean)

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {categoryContains,filterLinks,safeExternalUrl,sortCategories} from '../app/dashboard/resources/linkLibraryModel.mjs'
+import {categoryContains,filterLinks,safeExternalUrl,sortCategories,reorderCategories} from '../app/dashboard/resources/linkLibraryModel.mjs'
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
 const dir='app/dashboard/resources/'
 test('materials remain default and deep links still open the material library',()=>{
@@ -68,4 +68,28 @@ test('alphabetical category order preserves hierarchy and original order when di
  assert.match(s,/link_library_categories_alphabetical:!alphabetical/)
  assert.match(s,/orderedCategories.filter\(c=>c.parentId===item.id\)/)
  assert.match(s,/orderedCategories.filter\(c=>!c.parentId\)/)
+})
+
+test('manual sibling order survives alphabetical mode and rejects cross-level drops',()=>{
+ const categories=[{id:'z',label:'Zither'},{id:'a',label:'Akkordeon'},{id:'c',parentId:'z',label:'Übungen'},{id:'b',parentId:'z',label:'Anfänger'},{id:'x',parentId:'a',label:'Zwei'}]
+ const manual=reorderCategories(categories,'b','c',false)
+ assert.ok(manual)
+ assert.equal(reorderCategories(categories,'b','x'),null)
+ assert.equal(reorderCategories(categories,'b','a'),null)
+ assert.equal(reorderCategories(categories,'c','b',false),null)
+ const restored=sortCategories(categories,false,'de',manual)
+ assert.deepEqual(restored.filter(c=>c.parentId==='z').map(c=>c.id),['b','c'])
+ const rootOrder=reorderCategories(restored,'a','z',false)
+ assert.deepEqual(sortCategories(categories,false,'de',rootOrder).filter(c=>!c.parentId).map(c=>c.id),['a','z'])
+ const saved=reorderCategories(restored,'a','z',false)
+ const newest=[...categories,{id:'n',parentId:'z',label:'AAA'}]
+ assert.deepEqual(sortCategories(newest,true,'de',saved).filter(c=>c.parentId==='z').map(c=>c.id),['n','b','c'])
+ assert.deepEqual(sortCategories(newest,false,'de',saved).filter(c=>c.parentId==='z').map(c=>c.id),['b','c','n'])
+ assert.deepEqual(categories.map(c=>c.id),['z','a','c','b','x'])
+ const s=read(dir+'LinkLibrary.tsx'),hook=read(dir+'useCategoryReorder.tsx')
+ assert.match(s,/link_library_categories_manual_order:ids/)
+ assert.match(s,/!alphabetical&&<CategoryGrip/)
+ assert.match(hook,/setPointerCapture/)
+ assert.match(hook,/onPointerCancel/)
+ assert.match(hook,/requestAnimationFrame/)
 })

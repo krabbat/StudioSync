@@ -4203,6 +4203,7 @@
     "links": "Links",
     "categories": "Rubriken",
     "alphabeticalCategories": "Alphabetisch ordnen",
+    "reorderCategory": "{name} verschieben (ziehen oder Pfeiltasten)",
     "collections": "Meine Rubriken",
     "all": "Alle",
     "unsorted": "Unsortiert",

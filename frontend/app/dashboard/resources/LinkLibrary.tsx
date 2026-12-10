@@ -12,6 +12,7 @@ import ResourceSectionHeading from './ResourceSectionHeading'
 import {CategoryDialog,CategoryDeleteDialog,LinkEntryDialog,VideoImportDialog,VideoPlaybackDialog,errorCode} from './LinkLibraryDialogs'
 import api from '@/services/api'
 import {MaterialPopup} from './MaterialPopup'
+import {useCategoryReorder,CategoryGrip} from './useCategoryReorder'
 import Link from 'next/link'
 import GestureInfo from '@/components/ui/gesture-info'
 import {useUser} from '@/contexts/UserContext'
@@ -68,7 +69,17 @@ export default function LinkLibrary(){
  ],[board,t,customCategories])
  const alphabetical=currentUser?.preferences?.link_library_categories_alphabetical===true
  const [savingCategoryOrder,setSavingCategoryOrder]=useState(false)
- const orderedCategories=useMemo(()=>sortCategories(categories,alphabetical,locale),[categories,alphabetical,locale])
+ const manualOrder=currentUser?.preferences?.link_library_categories_manual_order
+ const orderedCategories=useMemo(()=>sortCategories(categories,alphabetical,locale,manualOrder),[categories,alphabetical,locale,manualOrder])
+ const canReorder=!!currentUser&&loaded&&!alphabetical&&!savingCategoryOrder
+ const saveManualOrder=async (ids:string[])=>{
+  if(!canReorder||!currentUser)return
+  setSavingCategoryOrder(true)
+  try{const {data}=await api.patch('/core/users/me/',{preferences:{link_library_categories_manual_order:ids}});if(data.id===currentUser.id)setCurrentUser(data)}
+  catch{toast.error(t('requestFailed'))}
+  finally{setSavingCategoryOrder(false)}
+ }
+ const reorder=useCategoryReorder(orderedCategories,canReorder,saveManualOrder)
  async function toggleCategoryOrder(){
   if(!currentUser||savingCategoryOrder)return
   setSavingCategoryOrder(true)
@@ -105,13 +116,17 @@ export default function LinkLibrary(){
  function moveHold(event:PointerEvent<HTMLButtonElement>){const p=hold.current;if(p&&p.pointer===event.pointerId&&Math.hypot(event.clientX-p.x,event.clientY-p.y)>9)clearHold()}
  function categoryRow(item:LibraryCategory,depth=0):ReactNode{
   const children=orderedCategories.filter(c=>c.parentId===item.id),open=expanded.includes(item.id)
+  const marker=reorder.target?.id===item.id?reorder.target.after?'after':'before':null
   return <div key={item.id}>
-   <button id={'link-category-'+item.id} type="button" aria-haspopup="true" aria-pressed={category===item.id} aria-expanded={children.length>0?open:undefined} className={'flex w-full min-w-0 items-center gap-2 rounded-design-control px-2 py-1.5 text-left text-sm focus-visible:outline focus-visible:outline-ring '+(category===item.id?'bg-accent text-accent-foreground':'hover:bg-muted/50')} style={{paddingInlineStart:8+depth*14}} onPointerDown={e=>beginHold(e,item)} onPointerMove={moveHold} onPointerUp={clearHold} onPointerCancel={clearHold} onPointerLeave={clearHold}
+   <div data-category-row={item.id} className={'relative flex min-w-0 items-center rounded-design-control '+(marker==='before'?'before:pointer-events-none before:absolute before:inset-x-0 before:top-0 before:z-10 before:border-t-2 before:border-primary':marker==='after'?'after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:z-10 after:border-b-2 after:border-primary':'')+(reorder.sourceId===item.id?' opacity-60':'')} style={{paddingInlineStart:depth*14}}>
+    {!alphabetical&&<CategoryGrip item={item} disabled={!canReorder} label={t('reorderCategory',{name:item.label})} reorder={reorder}/>}
+   <button id={'link-category-'+item.id} type="button" aria-haspopup="true" aria-pressed={category===item.id} aria-expanded={children.length>0?open:undefined} className={'flex w-full min-w-0 flex-1 items-center gap-2 rounded-design-control px-2 py-1.5 text-left text-sm focus-visible:outline focus-visible:outline-ring '+(category===item.id?'bg-accent text-accent-foreground':'hover:bg-muted/50')} onPointerDown={e=>beginHold(e,item)} onPointerMove={moveHold} onPointerUp={clearHold} onPointerCancel={clearHold} onPointerLeave={clearHold}
     onContextMenu={e=>{e.preventDefault();showCategoryMenu(item)}} onKeyDown={e=>{if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){e.preventDefault();showCategoryMenu(item)}}}
     onClick={()=>{if(suppress.current?.id===item.id&&suppress.current.until>Date.now()){suppress.current=null;return}choose(item.id);if(children.length)expand(item.id)}}>
     <Folder size={16} className="shrink-0 text-primary-text" aria-hidden="true"/><span className="flex-1 break-words">{item.label}</span><span className="shrink-0 text-xs tabular-nums text-muted-foreground">{count(item.id)||''}</span>
     {children.length>0&&(open?<ChevronDown size={16} className="shrink-0" aria-hidden="true"/>:<ChevronRight size={16} className="shrink-0" aria-hidden="true"/>)}
    </button>
+   </div>
    {open&&children.map(child=>categoryRow(child,depth+1))}
   </div>
  }
@@ -120,8 +135,8 @@ export default function LinkLibrary(){
   {error&&<div role="alert" className="flex items-center gap-2 text-sm text-error">{t(error)}<Button variant="outline" size="sm" onClick={()=>setReload(x=>x+1)}>{t('retry')}</Button></div>}
   <div data-link-library-panes className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3">
    <WorkspacePanel className="flex min-h-0 min-w-0 flex-col overflow-hidden">
-    <div className={header}><h2 className={'flex-1 '+heading}>{t('categories')}</h2><Button type="button" variant="ghost" size="sm" disabled={!currentUser||savingCategoryOrder} aria-pressed={alphabetical} aria-label={t('alphabeticalCategories')} title={t('alphabeticalCategories')} className={'shrink-0 '+(alphabetical?'bg-accent text-accent-foreground':'')} onClick={toggleCategoryOrder}><span className="font-semibold">A–Z</span></Button><Button type="button" variant="ghost" size="icon" disabled={!loaded} onClick={()=>startCategory('')} aria-label={t('newRootCategory')} title={t('newRootCategory')}><Plus size={18}/></Button></div>
-    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2" aria-label={t('categories')}>
+    <div className={header}><h2 className={'flex-1 '+heading}>{t('categories')}</h2><Button type="button" variant="ghost" size="sm" disabled={!currentUser||savingCategoryOrder||!!reorder.sourceId} aria-pressed={alphabetical} aria-label={t('alphabeticalCategories')} title={t('alphabeticalCategories')} className={'shrink-0 '+(alphabetical?'bg-accent text-accent-foreground':'')} onClick={toggleCategoryOrder}><span className="font-semibold">A–Z</span></Button><Button type="button" variant="ghost" size="icon" disabled={!loaded} onClick={()=>startCategory('')} aria-label={t('newRootCategory')} title={t('newRootCategory')}><Plus size={18}/></Button></div>
+    <div ref={reorder.scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2" aria-label={t('categories')}>
      {(['all','unsorted'] as const).map(id=>{const Icon=id==='all'?Library:Inbox;return <button key={id} type="button" aria-pressed={category===id} onClick={()=>choose(id)} className={'flex w-full min-w-0 items-center gap-2 rounded-design-control px-2 py-1.5 text-left text-sm focus-visible:outline focus-visible:outline-ring '+(category===id?'bg-accent text-accent-foreground':'hover:bg-muted/50')}>
       <Icon size={16} className="shrink-0 text-primary-text"/><span className="flex-1">{name(id)}</span><span className="text-xs tabular-nums text-muted-foreground">{count(id)}</span></button>})}
      <div className="mt-3 px-2 pb-1 text-design-10 font-black uppercase tracking-widest text-muted-foreground">{t('collections')}</div>

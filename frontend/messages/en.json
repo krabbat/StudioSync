@@ -4203,6 +4203,7 @@
     "links": "Links",
     "categories": "Categories",
     "alphabeticalCategories": "Sort alphabetically",
+    "reorderCategory": "Move {name} (drag or use arrow keys)",
     "collections": "My categories",
     "all": "All",
     "unsorted": "Unsorted",
