@@ -1,4 +1,13 @@
 {
+  "ICloudAbsenceCalendar": {
+      "label": "Ausfallkalender",
+      "none": "Kein Ausfallkalender",
+      "savedChoice": "Gespeicherte Ausfallkalenderauswahl",
+      "hint": "Separater iCloud-Kalender für abgesagte und ausgefallene Unterrichtstermine. Die Farbe stellst du in Apple Kalender ein.",
+      "different": "Unterrichts- und Ausfallkalender müssen verschieden sein.",
+      "regularHint": "Nur die beiden ausgewählten Kalender werden synchronisiert.",
+      "changeWarning": "Beim Wechsel oder Deaktivieren des Ausfallkalenders bleiben vorhandene Markierungen im bisherigen Kalender erhalten. Fortfahren?"
+  },
   "MailWorkspace": {
     "workspace": "StudioSync E-Mail-Zentrale",
     "folderSelect": "Postfach auswählen",

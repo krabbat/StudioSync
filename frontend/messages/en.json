@@ -1,4 +1,13 @@
 {
+  "ICloudAbsenceCalendar": {
+      "label": "Cancellation calendar",
+      "none": "No cancellation calendar",
+      "savedChoice": "Saved cancellation calendar",
+      "hint": "Separate iCloud calendar for cancelled and missed lessons. Set its color in Apple Calendar.",
+      "different": "The regular and cancellation calendars must be different.",
+      "regularHint": "Only the two selected calendars are synchronized.",
+      "changeWarning": "Changing or disabling the cancellation calendar leaves existing markers in the previous calendar. Continue?"
+  },
   "MailWorkspace": {
     "workspace": "StudioSync mail workspace",
     "folderSelect": "Choose mailbox",

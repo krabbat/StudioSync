@@ -9,7 +9,7 @@ from django.core.management.base import BaseCommand, CommandError
 from django.utils import timezone
 
 from apps.core.models import Student, User
-from apps.core.views.icloud_calendar import _allowed_calendar_url, _connect, _credentials, _discover, _settings
+from apps.core.views.icloud_calendar import _allowed_calendar_url, _connect, _credentials, _discover, _settings, _sync_calendar_urls
 from apps.lessons.icloud_notes import normal
 from apps.lessons.icloud_sync import LOCAL_TZ, _dt, _expand, _key, _master_and_overrides, _raw
 
@@ -245,21 +245,21 @@ class Command(BaseCommand):
         studios = list(user.owned_studios.all()[:2])
         if len(studios) != 1:
             raise CommandError("Export erfordert eindeutige Studio-Zuordnung.")
-        sync_url = str(_settings(user).get("icloud_calendar_url") or "").rstrip("/")
+        sync_urls = _sync_calendar_urls(user)
         username, password = _credentials(user)
         try:
             with _connect(username, password) as client:
                 calendars = _discover(client)
                 if options["list_calendars"]:
                     for item in calendars:
-                        marker = " [laufender StudioSync-Kalender]" if item["url"].rstrip("/") == sync_url else ""
+                        marker = " [laufender StudioSync-Kalender]" if item["url"].rstrip("/") in sync_urls else ""
                         self.stdout.write(item["name"] + marker)
                     return
                 matches = [item for item in calendars if item["name"] == options["calendar"]]
                 if len(matches) != 1:
                     raise CommandError("Kalendername fehlt oder ist nicht eindeutig.")
                 target = _allowed_calendar_url(matches[0]["url"])
-                if target.rstrip("/") == sync_url:
+                if target.rstrip("/") in sync_urls:
                     raise CommandError("Bitte ursprünglichen Unterrichtskalender statt Synchronisationskalender auswählen.")
                 students = list(Student.objects.filter(studio=studios[0]).select_related("user"))
                 rows, stats = calendar_rows(client.calendar(url=target), students, from_date=options["from_date"])

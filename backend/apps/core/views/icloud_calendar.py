@@ -42,6 +42,22 @@ def _settings(user):
     return technical if isinstance(technical, dict) else {}
 
 
+def _absence_calendar_url(cfg, regular_url):
+    value = str(cfg.get("icloud_absence_calendar_url") or "").strip()
+    if not value:
+        return None
+    target = _allowed_calendar_url(value)
+    if target.rstrip("/") == str(regular_url).rstrip("/"):
+        raise ICloudSetupError("Unterrichts- und Ausfallkalender müssen verschieden sein.")
+    return target
+
+
+def _sync_calendar_urls(user):
+    cfg = _settings(user)
+    return {str(cfg.get(key) or "").rstrip("/") for key in
+            ("icloud_calendar_url", "icloud_absence_calendar_url")}
+
+
 def _credentials(user):
     cfg = _settings(user)
     username = str(cfg.get("icloud_username") or "").strip()
@@ -109,48 +125,50 @@ class ICloudCalendarWriteTestView(_AdminICloudView):
         try:
             cfg = _settings(request.user)
             target = _allowed_calendar_url(cfg.get("icloud_calendar_url") or "")
+            absence = _absence_calendar_url(cfg, target)
             username, password = _credentials(request.user)
             with _connect(username, password) as client:
                 calendars = _discover(client)
-                if target not in [item["url"] for item in calendars]:
+                if any(url not in [item["url"] for item in calendars] for url in (target, absence) if url):
                     raise ICloudSetupError(
                         "Kalender nicht gefunden. Bitte die Kalenderliste erneut laden und auswählen."
                     )
-                calendar = client.calendar(url=target)
-                marker = uuid.uuid4().hex
-                uid = f"studiosync-connection-check-{marker}@musart.de"
-                start = timezone.now() - timedelta(days=2)
-                end = start + timedelta(minutes=5)
-                data = Calendar()
-                data.add("prodid", "-//MUSart StudioSync//CalDAV check//DE")
-                data.add("version", "2.0")
-                event = Event()
-                event.add("uid", uid)
-                event.add("summary", f"StudioSync Verbindungstest {marker[:8]}")
-                event.add("dtstamp", timezone.now())
-                event.add("dtstart", start)
-                event.add("dtend", end)
-                data.add_component(event)
+                for url in ((target, absence) if absence else (target,)):
+                    calendar = client.calendar(url=url)
+                    marker = uuid.uuid4().hex
+                    uid = f"studiosync-connection-check-{marker}@musart.de"
+                    start = timezone.now() - timedelta(days=2)
+                    end = start + timedelta(minutes=5)
+                    data = Calendar()
+                    data.add("prodid", "-//MUSart StudioSync//CalDAV check//DE")
+                    data.add("version", "2.0")
+                    event = Event()
+                    event.add("uid", uid)
+                    event.add("summary", f"StudioSync Verbindungstest {marker[:8]}")
+                    event.add("dtstamp", timezone.now())
+                    event.add("dtstart", start)
+                    event.add("dtend", end)
+                    data.add_component(event)
 
-                created = None
-                try:
-                    created = calendar.save_event(data.to_ical().decode("utf-8"))
-                    created.load()
-                    verified = Calendar.from_ical(created.data)
-                    if not any(
-                        comp.name == "VEVENT" and str(comp.get("UID", "")) == uid
-                        for comp in verified.walk()
-                    ):
-                        raise ICloudSetupError("Testtermin konnte nicht aus iCloud zurückgelesen werden.")
-                finally:
-                    if created is not None:
-                        try:
-                            created.delete()
-                        except Exception:
-                            raise ICloudSetupError(
-                                "Testtermin wurde angelegt, konnte aber nicht gelöscht werden. "
-                                f"Bitte im Apple-Kalender nach 'StudioSync Verbindungstest {marker[:8]}' suchen."
-                            )
+                    created = None
+                    try:
+                        created = calendar.save_event(data.to_ical().decode("utf-8"))
+                        created.load()
+                        verified = Calendar.from_ical(created.data)
+                        if not any(
+                            comp.name == "VEVENT" and str(comp.get("UID", "")) == uid
+                            for comp in verified.walk()
+                        ):
+                            raise ICloudSetupError("Testtermin konnte nicht aus iCloud zurückgelesen werden.")
+                    finally:
+                        if created is not None:
+                            try:
+                                created.delete()
+                            except Exception:
+                                raise ICloudSetupError(
+                                    "Testtermin wurde angelegt, konnte aber nicht gelöscht werden. "
+                                    f"Bitte im Apple-Kalender nach 'StudioSync Verbindungstest {marker[:8]}' suchen."
+                                )
             return Response({
                 "detail": "Lesen, Schreiben und Löschen im ausgewählten iCloud-Kalender erfolgreich."
             })

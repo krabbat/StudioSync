@@ -9,7 +9,7 @@ from rest_framework.response import Response
 
 from apps.core.views.icloud_calendar import (
     _AdminICloudView, _allowed_calendar_url, _connect, _credentials, _discover,
-    _settings, ICloudSetupError,
+    _settings, _sync_calendar_urls, ICloudSetupError,
 )
 from apps.lessons.icloud_sync import LOCAL_TZ, _expand, _key, _master_and_overrides, _raw
 from apps.lessons.icloud_notes import normal
@@ -126,7 +126,7 @@ class ICloudHistoryView(_AdminICloudView):
             if not source:
                 raise ICloudSetupError("Bitte den ursprünglichen Apple-Kalender für die historische Abfrage auswählen.")
             target = _allowed_calendar_url(source)
-            if target.rstrip("/") == str(_settings(request.user).get("icloud_calendar_url") or "").rstrip("/"):
+            if target.rstrip("/") in _sync_calendar_urls(request.user):
                 raise ICloudSetupError("Bitte einen anderen Kalender als den laufenden MUSart-Synchronisationskalender auswählen.")
             username, password = _credentials(request.user)
             with _connect(username, password) as client:

@@ -860,11 +860,18 @@ def _sync_icloud_user_impl(user):
             try:
                 item.load()
                 _, master, _ = _master_and_overrides(_raw(item.data))
+                if str(master["UID"]).startswith("studiosync-absence-"):
+                    continue  # Never import our display-only markers as lessons.
                 remote_items[str(master["UID"])] = item
             except (ICloudSetupError, ValueError, TypeError):
                 # All-day, malformed and unrelated entries are not lessons.
                 continue
 
+        # The optional second calendar is a write-only projection.
+        from apps.lessons.icloud_absences import AbsenceCalendar, is_absence
+        absences = AbsenceCalendar.open(client, cfg, available, studio, user, calendar_url, remote_calendar, remote_items)
+        if absences:
+            absences.restore()
         for uid, item in remote_items.items():
             try:
                 with transaction.atomic():
@@ -876,6 +883,8 @@ def _sync_icloud_user_impl(user):
                     user=user, calendar_url=calendar_url, uid=uid
                 ).update(last_error="Importfehler: " + str(exc)[:200])
 
+        if absences:
+            stats["exported"] += absences.project()
         all_series = ICloudCalendarSeries.objects.filter(user=user, calendar_url=calendar_url)
         for series in all_series:
             remote = remote_items.get(series.uid)
@@ -912,7 +921,7 @@ def _sync_icloud_user_impl(user):
             Q(student__isnull=False) | ~Q(guest_name="") | Q(teaching_family__isnull=False) | Q(teaching_group__isnull=False)
         ).exclude(icloud_occurrence__isnull=False).select_related("student__user", "teacher")
         for lesson in local_lessons:
-            if lesson.status == "cancelled":
+            if lesson.status == "cancelled" or (absences and is_absence(lesson)):
                 continue
             if any(
                 item["start"] == lesson.scheduled_start and item["end"] == lesson.scheduled_end
@@ -948,6 +957,9 @@ def _sync_icloud_user_impl(user):
                 stats["conflicts"] += 1
                 # Avoid leaking secrets or mail contents in user-facing errors.
                 stats["last_error"] = "Export eines StudioSync-Termins fehlgeschlagen."
+        if absences:
+            stats["exported"] += absences.project()
+            stats["exported"] += absences.cleanup()
     return stats
 
 

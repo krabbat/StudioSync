@@ -14,8 +14,8 @@ type TitleMatch = { title: string; count: number; first_date: string; dates: Dat
 type Result = { title: string; mode: SearchMode; from_date: string | null; calendar_name: string; count: number; first_date: string | null; dates: DateCount[]; matches: TitleMatch[]; duplicate_count?: number }
 const field = 'w-full rounded-design-control border border-border bg-card px-3 py-2 text-sm'
 
-export default function ICloudHistoryPanel({ students, studentsLoading, studentsError, syncCalendarUrl }: {
-    students: StudentChoice[]; studentsLoading: boolean; studentsError: boolean; syncCalendarUrl?: string
+export default function ICloudHistoryPanel({ students, studentsLoading, studentsError, syncCalendarUrl, absenceCalendarUrl }: {
+    students: StudentChoice[]; studentsLoading: boolean; studentsError: boolean; syncCalendarUrl?: string; absenceCalendarUrl?: string
 }) {
     const [title, setTitle] = useState('')
     const [mode, setMode] = useState<SearchMode>('exact')
@@ -29,8 +29,8 @@ export default function ICloudHistoryPanel({ students, studentsLoading, students
         setCalendarsLoading(true); setCalendarError('')
         try {
             const { data } = await api.get<{ calendars: CalendarChoice[] }>('/core/calendar/icloud/calendars/')
-            const sync = (syncCalendarUrl || '').replace(/\/$/, '')
-            const choices = (data.calendars || []).filter(c => c.url.replace(/\/$/, '') !== sync)
+            const sync = [syncCalendarUrl, absenceCalendarUrl].map(url => (url || '').replace(/\/$/, ''))
+            const choices = (data.calendars || []).filter(c => !sync.includes(c.url.replace(/\/$/, '')))
             setCalendars(choices)
             setCalendarUrl(previous => {
                 if (choices.some(c => c.url === previous)) return previous
@@ -41,7 +41,7 @@ export default function ICloudHistoryPanel({ students, studentsLoading, students
             setCalendarError(e?.response?.data?.detail || 'Apple-Kalender konnten nicht geladen werden.')
             setCalendars([]); setCalendarUrl('')
         } finally { setCalendarsLoading(false) }
-    }, [syncCalendarUrl])
+    }, [syncCalendarUrl, absenceCalendarUrl])
     useEffect(() => { void loadCalendars() }, [loadCalendars])
     const [result, setResult] = useState<Result | null>(null)
     const [studentId, setStudentId] = useState('')

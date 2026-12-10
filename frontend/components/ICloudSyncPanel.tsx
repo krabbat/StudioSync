@@ -16,7 +16,7 @@ type SyncPayload = {
     students: StudentChoice[]; series: LinkedSeries[]
 }
 
-export default function ICloudSyncPanel({ enabled, syncCalendarUrl }: { enabled: boolean; syncCalendarUrl?: string }) {
+export default function ICloudSyncPanel({ enabled, syncCalendarUrl, absenceCalendarUrl }: { enabled: boolean; syncCalendarUrl?: string; absenceCalendarUrl?: string }) {
     const [rows, setRows] = useState<LinkedSeries[]>([])
     const [students, setStudents] = useState<StudentChoice[]>([])
     const [studentsLoading, setStudentsLoading] = useState(true)
@@ -126,7 +126,7 @@ export default function ICloudSyncPanel({ enabled, syncCalendarUrl }: { enabled:
                 </div>
             )}
 
-            {enabled && <ICloudHistoryPanel students={students} studentsLoading={studentsLoading} studentsError={studentsError} syncCalendarUrl={syncCalendarUrl} />}
+            {enabled && <ICloudHistoryPanel students={students} studentsLoading={studentsLoading} studentsError={studentsError} syncCalendarUrl={syncCalendarUrl} absenceCalendarUrl={absenceCalendarUrl} />}
             <details className="space-y-3 rounded-design-control border border-border p-3">
                 <summary className="cursor-pointer text-sm font-semibold text-secondary-foreground">Synchronisationsmeldungen ({pending.length + problems.length})</summary>
             {pending.length > 0 && (

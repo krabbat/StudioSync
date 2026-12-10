@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { CalendarDays, CheckCircle2, Loader2, RefreshCw, Save, ShieldCheck } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import api from '@/services/api'
@@ -8,17 +9,20 @@ import { useUser } from '@/contexts/UserContext'
 import ICloudSyncPanel from '@/components/ICloudSyncPanel'
 
 type CalendarChoice = { name: string; url: string }
-type ICloudState = { icloud_username?: string; icloud_calendar_url?: string; icloud_app_password_set?: boolean }
+type ICloudState = { icloud_username?: string; icloud_calendar_url?: string; icloud_absence_calendar_url?: string; icloud_app_password_set?: boolean }
 
 const field = 'technical-field'
 const action = 'technical-action'
 
 export default function ICloudCalendarSettings() {
+    const t = useTranslations('ICloudAbsenceCalendar')
     const { currentUser, setCurrentUser } = useUser()
     const saved = (currentUser?.preferences?.technical || {}) as ICloudState
     const [username, setUsername] = useState(saved.icloud_username || '')
     const [password, setPassword] = useState('')
     const [calendarUrl, setCalendarUrl] = useState(saved.icloud_calendar_url || '')
+    const [absenceUrl, setAbsenceUrl] = useState(saved.icloud_absence_calendar_url || '')
+    const sameCalendar = !!absenceUrl && absenceUrl.replace(/\/$/, '') === calendarUrl.replace(/\/$/, '')
     const [calendars, setCalendars] = useState<CalendarChoice[]>([])
     const [loading, setLoading] = useState<'save' | 'list' | 'test' | null>(null)
     const [tested, setTested] = useState(false)
@@ -26,7 +30,8 @@ export default function ICloudCalendarSettings() {
     useEffect(() => {
         setUsername(saved.icloud_username || '')
         setCalendarUrl(saved.icloud_calendar_url || '')
-    }, [saved.icloud_username, saved.icloud_calendar_url])
+        setAbsenceUrl(saved.icloud_absence_calendar_url || '')
+    }, [saved.icloud_username, saved.icloud_calendar_url, saved.icloud_absence_calendar_url])
 
     const refreshProfile = async () => {
         const response = await api.get('/core/users/me/')
@@ -34,12 +39,15 @@ export default function ICloudCalendarSettings() {
     }
 
     const save = async () => {
+        if (sameCalendar) return toast.error(t('different'))
+        if (saved.icloud_absence_calendar_url && saved.icloud_absence_calendar_url !== absenceUrl && !window.confirm(t('changeWarning'))) return
         setLoading('save')
         setTested(false)
         try {
             const technical = {
                 icloud_username: username.trim(),
                 icloud_calendar_url: calendarUrl,
+                icloud_absence_calendar_url: absenceUrl,
                 ...(password.trim() ? { icloud_app_password: password.trim() } : {}),
             }
             await api.patch('/core/users/me/', { preferences: { technical } })
@@ -122,7 +130,7 @@ export default function ICloudCalendarSettings() {
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                    <button type="button" onClick={save} disabled={working || !username.trim()}
+                    <button type="button" onClick={save} disabled={working || !username.trim() || sameCalendar}
                         className={action + ' technical-action-primary'}>
                         {loading === 'save' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                         Zugang speichern
@@ -151,18 +159,34 @@ export default function ICloudCalendarSettings() {
                     </select>
                     <p className="mt-1 text-xs text-muted-foreground">
                         Bitte „MUSart Unterricht“ auswählen und anschließend die Auswahl speichern.
-                        Andere iCloud-Kalender werden nicht verändert.
+                        {t('regularHint')}
                     </p>
+                </div>
+
+                <div>
+                    <label htmlFor="icloud-absence-calendar" className="mb-1 block text-xs font-medium text-secondary-foreground">{t('label')}</label>
+                    <select id="icloud-absence-calendar" value={absenceUrl}
+                        onChange={e => { setAbsenceUrl(e.target.value); setTested(false) }} className={field}>
+                        <option value="">{t('none')}</option>
+                        {absenceUrl && !calendars.some(item => item.url === absenceUrl) && (
+                            <option value={absenceUrl}>{t('savedChoice')}</option>
+                        )}
+                        {calendars.filter(item => item.url.replace(/\/$/, '') !== calendarUrl.replace(/\/$/, '')).map(item => (
+                            <option key={item.url} value={item.url}>{item.name}</option>
+                        ))}
+                    </select>
+                    <p className="mt-1 text-xs text-muted-foreground">{t('hint')}</p>
+                    {sameCalendar && <p role="alert" className="text-xs text-error">{t('different')}</p>}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
                     <button type="button" onClick={save}
-                        disabled={working || !calendarUrl || !username.trim()}
+                        disabled={working || !calendarUrl || !username.trim() || sameCalendar}
                         className={action + ' technical-action-primary'}>
                         <Save className="h-4 w-4" /> Kalenderauswahl speichern
                     </button>
                     <button type="button" onClick={testReadWrite}
-                        disabled={working || !calendarUrl || calendarUrl !== saved.icloud_calendar_url || !saved.icloud_app_password_set}
+                        disabled={working || !calendarUrl || calendarUrl !== saved.icloud_calendar_url || absenceUrl !== (saved.icloud_absence_calendar_url || '') || sameCalendar || !saved.icloud_app_password_set}
                         className={action + ' technical-action-secondary'}>
                         {loading === 'test' ? <Loader2 className="h-4 w-4 animate-spin" /> : <ShieldCheck className="h-4 w-4" />}
                         Lesen und Schreiben testen
@@ -174,7 +198,7 @@ export default function ICloudCalendarSettings() {
                         <CheckCircle2 className="h-4 w-4" /> iCloud-Kalender ist für lesenden und schreibenden Zugriff bereit.
                     </p>
                 )}
-                <ICloudSyncPanel enabled={Boolean(saved.icloud_app_password_set && saved.icloud_calendar_url)} syncCalendarUrl={saved.icloud_calendar_url} />
+                <ICloudSyncPanel enabled={Boolean(saved.icloud_app_password_set && saved.icloud_calendar_url)} syncCalendarUrl={saved.icloud_calendar_url} absenceCalendarUrl={saved.icloud_absence_calendar_url} />
             </div>
         </section>
     )

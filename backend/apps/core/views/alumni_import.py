@@ -16,7 +16,7 @@ from rest_framework.response import Response
 
 from apps.core.models import AlumniImport, AlumniImportDraft, Student, Studio, TeachingContract, User
 from apps.core.views.icloud_calendar import (
-    _AdminICloudView, _allowed_calendar_url, _connect, _credentials, _discover, _settings,
+    _AdminICloudView, _allowed_calendar_url, _connect, _credentials, _discover, _settings, _sync_calendar_urls,
 )
 from apps.lessons.management.commands.export_icloud_student_history import calendar_rows
 from apps.lessons.icloud_notes import normal
@@ -65,10 +65,10 @@ def saved_index(studio, source):
 
 
 def calendar_options(user, client):
-    sync = str(_settings(user).get("icloud_calendar_url") or "").rstrip("/")
+    sync = _sync_calendar_urls(user)
     result = []
     for item in _discover(client):
-        if item["url"].rstrip("/") == sync:
+        if item["url"].rstrip("/") in sync:
             continue
         color = ""
         # Apple's calendar-color is a collection property, not a VEVENT color.
@@ -412,8 +412,8 @@ class AlumniImportView(_AdminICloudView):
         try:
             username, password = _credentials(request.user)
             with _connect(username, password) as client:
-                sync = str(_settings(request.user).get("icloud_calendar_url") or "").rstrip("/")
-                allowed = {r["url"] for r in _discover(client) if r["url"].rstrip("/") != sync}
+                sync = _sync_calendar_urls(request.user)
+                allowed = {r["url"] for r in _discover(client) if r["url"].rstrip("/") not in sync}
                 target = _allowed_calendar_url(args["calendar"])
                 if target not in allowed:
                     raise ValidationError("Bitte ursprünglichen Unterrichtskalender auswählen.")
