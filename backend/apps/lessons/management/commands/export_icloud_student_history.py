@@ -45,6 +45,30 @@ def name_candidate(title):
                 and all(NAME_TOKEN.fullmatch(p) for p in parts))
 
 
+# A calendar title can be suitable for manual review without being a single
+# person's name. Keep the original title and slot identity unchanged.
+ADDRESS_SUFFIX = re.compile(
+    r"(?:,\s*|\s+)(?:[^\W\d_]+(?:[-’'][^\W\d_]+)*\s+){0,3}"
+    r"[^\W\d_]*(?:straße|strasse|str\.|weg|allee|platz|ring|damm|gasse|chaussee)\s+\d+[a-z]?"
+    r"(?:\s*[-/]\s*\d+[a-z]?)?(?:\s*,?\s*\d{5}\s+[^\W\d_][^\d]*)?$", re.I
+)
+PERSON_SEPARATOR = re.compile(r"\s*[,;&+]\s*|\s+und\s+", re.I)
+GROUP_PREFIX = re.compile(r"^(?:familie|gruppe|gruppenunterricht|duo|paarunterricht)\s*[:\-]?\s+", re.I)
+
+
+def review_candidate(title):
+    if NON_PERSON.search(title) or CANCEL.search(title):
+        return False
+    if name_candidate(title):
+        return True
+    # Strip a recognizable trailing street/house number for classification
+    # only. Arbitrary numbered events (e.g. "Anna 123") remain excluded.
+    names = ADDRESS_SUFFIX.sub("", title).strip()
+    names = GROUP_PREFIX.sub("", names).strip()
+    parts = PERSON_SEPARATOR.split(names)
+    return bool(parts and all(name_candidate(part) for part in parts))
+
+
 def calendar_rows(calendar, students, *, now=None, from_date=None, details=None, names_only=False):
     now = now or timezone.now()
     low = datetime.combine(from_date or date(1900, 1, 1), datetime.min.time(), LOCAL_TZ)
@@ -89,7 +113,7 @@ def calendar_rows(calendar, students, *, now=None, from_date=None, details=None,
             if not title or normal(title).startswith("studiosync verbindungstest"):
                 stats["empty_or_test"] += 1
                 continue
-            if names_only and not name_candidate(title) and normal(title) not in roster:
+            if names_only and not review_candidate(title) and normal(title) not in roster:
                 stats["non_name"] += 1
                 continue
             cancelled = bool(occ["cancelled"] or CANCEL.search(title))
@@ -154,8 +178,12 @@ def calendar_rows(calendar, students, *, now=None, from_date=None, details=None,
             parts = title.split()
             if name_candidate(title):
                 first, last = parts[0], " ".join(parts[1:])
-        if GROUP.search(title):
+        if GROUP.search(title) or PERSON_SEPARATOR.search(ADDRESS_SUFFIX.sub("", title)):
             hints.append("Familie/Gruppe: Teilnehmer manuell aufteilen")
+            if not matches:
+                first, last = "", ""
+        if ADDRESS_SUFFIX.search(title):
+            hints.append("Anschrift im Kalendertitel: Namen und Anschrift prüfen")
             if not matches:
                 first, last = "", ""
         if CANCEL.search(title):

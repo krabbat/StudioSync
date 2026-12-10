@@ -9,7 +9,7 @@ from rest_framework.test import APIClient
 
 from apps.core.models import AlumniImport, Student, User, TeachingContract
 from apps.core.views.alumni_import import SALT
-from apps.lessons.management.commands.export_icloud_student_history import calendar_rows, name_candidate
+from apps.lessons.management.commands.export_icloud_student_history import calendar_rows, name_candidate, review_candidate
 from apps.students.lesson_history import history_response
 
 URL = "/api/core/calendar/icloud/alumni-import/"
@@ -53,6 +53,47 @@ def test_calendar_query_filters_and_exposes_occurrence_slots():
     assert len(details[0]["slots"]) == 1
     assert stats["duplicates"] == 1
     assert stats["non_name"] == 2
+
+
+def test_review_candidate_accepts_shared_names_and_address_suffixes():
+    for title in (
+        "Anna Beispiel, Ben Muster", "Anna Beispiel und Ben Muster",
+        "Anna Beispiel & Ben Muster", "Familie Muster",
+        "Anna Beispiel Ben Muster Goethestr. 33",
+        "Anna Beispiel, Ben Muster, Alte Straße 12a",
+    ):
+        assert review_candidate(title), title
+        assert not name_candidate(title), title
+    for title in ("Zahnarzt", "Geburtstag Anna, Ben", "Urlaub", "Anna 123",
+                  "Anna abgesagt", "Meeting, Ben", "Familie"):
+        assert not review_candidate(title), title
+
+
+def test_preview_keeps_shared_and_address_titles_with_original_slots():
+    start = datetime(2014, 1, 2, 15, tzinfo=timezone.utc)
+    titles = [
+        ("Anna Beispiel, Ben Muster", 133),
+        ("Ben Muster Anna Beispiel", 76),
+        ("Ben Muster Anna Beispiel Goethestr. 33", 1),
+    ]
+    events = []
+    for index, (title, count) in enumerate(titles):
+        for day in range(count):
+            events.append(make_event(title, f"{index}-{day}", start + timedelta(days=day)))
+    events.append(make_event("Zahnarzt", "non-name", start))
+    details = []
+    _, stats = calendar_rows(SimpleNamespace(events=lambda: events), [],
+                             now=start+timedelta(days=200), names_only=True, details=details)
+    assert stats["past_occurrences"] == 210
+    assert stats["non_name"] == 1
+    by_title = {item["row"]["Kalendertitel"]: item for item in details}
+    for title, count in titles:
+        assert len(by_title[title]["slots"]) == count
+        assert by_title[title]["row"]["Unterrichtseinheiten laut Kalender"] == count
+    for title in (titles[0][0], titles[2][0]):
+        row = by_title[title]["row"]
+        assert row["Vorname (korrigieren)"] == ""
+        assert row["Nachname (korrigieren)"] == ""
 
 
 def payload(studio, title="Anna", day="2014-01-02", target=None):
