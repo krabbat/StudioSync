@@ -117,28 +117,67 @@ export function VideoImportDialog({categories,initialCategory,close,onSaved,onCa
  </Dialog>
 }
 
+// iPads can identify as desktop Safari, including in an installed web app.
+// Keep our existing in-app surface on Apple mobile devices.
+function supportsNativeVideoSurface(element:HTMLElement) {
+ const appleMobile=/iPad|iPhone|iPod/i.test(navigator.userAgent) ||
+  (/Mac/i.test(navigator.platform) && navigator.maxTouchPoints>1)
+ return !appleMobile && document.fullscreenEnabled && typeof element.requestFullscreen==='function'
+}
+
 export function VideoPlaybackDialog({entry,close,initialUrl,videoElementRef}:{entry:LibraryLink;close:()=>void;initialUrl:string;videoElementRef:RefObject<HTMLVideoElement|null>}){
  const t=useTranslations('LinkLibrary'),[url,setUrl]=useState(initialUrl),[error,setError]=useState(false),[retry,setRetry]=useState(0)
  const [fullscreen,setFullscreen]=useState(false)
  const dialog=useRef<HTMLDialogElement>(null)
+ const surface=useRef<HTMLDivElement>(null)
+ const nativeActive=useRef(false)
+ const nativeExitedAt=useRef(-Infinity)
  useLayoutEffect(()=>{
-  const element=dialog.current
-  if(!element)return
+  const element=dialog.current,target=surface.current
+  if(!element||!target)return
   const roots=[document.documentElement,document.body]
   const saved=roots.map(root=>({overflow:root.style.overflow,overscroll:root.style.overscrollBehavior}))
   roots.forEach(root=>{root.style.overflow='hidden';root.style.overscrollBehavior='none'})
   element.showModal()
-  return()=>{if(element.open)element.close();roots.forEach((root,index)=>{root.style.overflow=saved[index].overflow;root.style.overscrollBehavior=saved[index].overscroll})}
+  const syncFullscreen=()=>{
+   if(document.fullscreenElement===target){nativeActive.current=true;setFullscreen(true)}
+   else if(nativeActive.current){nativeActive.current=false;nativeExitedAt.current=performance.now();setFullscreen(false)}
+  }
+  document.addEventListener('fullscreenchange',syncFullscreen)
+  return()=>{
+   document.removeEventListener('fullscreenchange',syncFullscreen)
+   if(document.fullscreenElement===target)void document.exitFullscreen().catch(()=>undefined)
+   if(element.open)element.close()
+   roots.forEach((root,index)=>{root.style.overflow=saved[index].overflow;root.style.overscrollBehavior=saved[index].overscroll})
+  }
  },[])
+ function leaveFullscreen(){
+  if(surface.current&&document.fullscreenElement===surface.current){
+   void document.exitFullscreen().catch(()=>undefined)
+  }else setFullscreen(false)
+ }
+ function toggleFullscreen(){
+  if(fullscreen){leaveFullscreen();return}
+  const target=surface.current
+  setFullscreen(true)
+  // Request the whole custom player, not the video or the dialog. Must be
+  // invoked in the original click, not in an effect after user activation.
+  // If the request is unsupported or rejected, retain in-app fullscreen.
+  if(target&&supportsNativeVideoSurface(target)){
+   void target.requestFullscreen().catch(()=>undefined)
+  }
+ }
  useEffect(()=>{
   if(initialUrl&&!retry)return
   const abort=new AbortController();setError(false);setUrl('')
   api.post<{url:string}>(endpoint+'playback/',{id:entry.id},{signal:abort.signal}).then(({data})=>{if(!abort.signal.aborted)setUrl(data.url)}).catch(()=>{if(!abort.signal.aborted)setError(true)})
   return()=>abort.abort()
  },[entry.id,initialUrl,retry])
- return createPortal(<dialog ref={dialog} aria-label={entry.title} onCancel={e=>{e.preventDefault();e.stopPropagation();if(fullscreen)setFullscreen(false);else close()}}
+ return createPortal(<dialog ref={dialog} aria-label={entry.title} onCancel={e=>{e.preventDefault();e.stopPropagation();if(performance.now()-nativeExitedAt.current<250)return;if(fullscreen)leaveFullscreen();else close()}}
   onClick={e=>{if(!fullscreen&&e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}}}
   className={fullscreen?'fixed inset-0 m-0 h-dvh w-full max-h-none max-w-none overflow-hidden border-0 bg-black text-white p-0 overscroll-none backdrop:bg-black':'m-auto h-[min(85dvh,52.875vw,40.5rem)] w-[min(94vw,72rem)] max-h-none max-w-none overflow-hidden rounded-xl border-0 bg-black p-0 text-white shadow-2xl backdrop:bg-black/65'}>
-   {url&&!error?<LinkVideoPlayer key={url} url={url} fullscreen={fullscreen} title={entry.title} note={entry.note} close={close} videoElementRef={videoElementRef} autoStart={!initialUrl||retry>0} toggleFullscreen={()=>setFullscreen(v=>!v)} onError={()=>setError(true)}/>:<div className="relative grid h-full w-full place-items-center bg-black p-5 text-center text-sm text-white/80" role="status"><button type="button" className="absolute right-3 top-3 flex size-10 items-center justify-center rounded-full text-white hover:bg-white/10" aria-label={t('cancel')} onClick={close}><X size={21}/></button><div>{t(error?'previewFailed':'loadingPreview')}{error&&<button type="button" className="ml-2 underline" onClick={()=>setRetry(i=>i+1)}>{t('retry')}</button>}</div></div>}
+  <div ref={surface} className="relative h-full w-full bg-black fullscreen:h-full fullscreen:w-full">
+   {url&&!error?<LinkVideoPlayer key={url} url={url} fullscreen={fullscreen} title={entry.title} note={entry.note} close={close} videoElementRef={videoElementRef} autoStart={!initialUrl||retry>0} toggleFullscreen={toggleFullscreen} onError={()=>setError(true)}/>:<div className="relative grid h-full w-full place-items-center bg-black p-5 text-center text-sm text-white/80" role="status"><button type="button" className="absolute right-3 top-3 flex size-10 items-center justify-center rounded-full text-white hover:bg-white/10" aria-label={t('cancel')} onClick={close}><X size={21}/></button><div>{t(error?'previewFailed':'loadingPreview')}{error&&<button type="button" className="ml-2 underline" onClick={()=>setRetry(i=>i+1)}>{t('retry')}</button>}</div></div>}
+  </div>
  </dialog>,document.body)
 }
