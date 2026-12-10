@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {categoryContains,filterLinks,safeExternalUrl} from '../app/dashboard/resources/linkLibraryModel.mjs'
+import {categoryContains,filterLinks,safeExternalUrl,sortCategories} from '../app/dashboard/resources/linkLibraryModel.mjs'
 const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
 const dir='app/dashboard/resources/'
 test('materials remain default and deep links still open the material library',()=>{
@@ -53,4 +53,19 @@ test('both language dictionaries cover the same UI keys and topic labels',()=>{
  assert.equal(de.LinkLibrary.links,'Links')
  for(const key of ['importVideo','newLink','newCategory','listView','gridView','selectedCount','empty','emptyHint','search'])assert.ok(de.LinkLibrary[key]&&en.LinkLibrary[key])
  for(const key of Object.keys(de.TeachingConcept.topic))assert.ok(en.TeachingConcept.topic[key])
+})
+
+test('alphabetical category order preserves hierarchy and original order when disabled',()=>{
+ const categories=[{id:'z',label:'Zither'},{id:'a',label:'Akkordeon'},{id:'c',parentId:'z',label:'Übungen'},{id:'b',parentId:'z',label:'Anfänger'},{id:'x',parentId:'a',label:'Zwei'}]
+ assert.deepEqual(sortCategories(categories,false,'de'),categories)
+ const ordered=sortCategories(categories,true,'de')
+ assert.deepEqual(ordered.filter(c=>!c.parentId).map(c=>c.id),['a','z'])
+ assert.deepEqual(ordered.filter(c=>c.parentId==='z').map(c=>c.id),['b','c'])
+ assert.deepEqual(ordered.filter(c=>c.parentId==='a').map(c=>c.id),['x'])
+ assert.deepEqual(categories.map(c=>c.id),['z','a','c','b','x'])
+ const s=read(dir+'LinkLibrary.tsx')
+ assert.match(s,/aria-pressed=\{alphabetical\}/)
+ assert.match(s,/link_library_categories_alphabetical:!alphabetical/)
+ assert.match(s,/orderedCategories.filter\(c=>c.parentId===item.id\)/)
+ assert.match(s,/orderedCategories.filter\(c=>!c.parentId\)/)
 })

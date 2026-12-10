@@ -4,6 +4,7 @@ import {useEffect,useMemo,useRef,useState,type ReactNode,type PointerEvent} from
 import {useLocale,useTranslations} from 'next-intl'
 import {ArrowUpRight,Bookmark,Check,ChevronDown,ChevronRight,Folder,Globe,Grid2X2,Inbox,Instagram,Library,List,Music2,Plus,Search,Video,Youtube,Pencil,Trash2} from 'lucide-react'
 import {Button} from '@/components/ui/button'
+import {toast} from 'react-hot-toast'
 import {PageHeading,PageAction,WorkspacePanel,WorkspaceInput,WorkspaceSelect,FilterGroup} from '@/components/ui/workspace'
 import {useDashboardSubsection} from '@/contexts/DashboardLocationContext'
 import {domains,catalogTopics} from '../teaching-concept/concept'
@@ -14,7 +15,7 @@ import {MaterialPopup} from './MaterialPopup'
 import Link from 'next/link'
 import GestureInfo from '@/components/ui/gesture-info'
 import {useUser} from '@/contexts/UserContext'
-import {categoryContains,filterLinks,safeExternalUrl,type LibraryCategory,type LibraryLink,type LibrarySort} from './linkLibraryModel.mjs'
+import {categoryContains,filterLinks,safeExternalUrl,sortCategories,type LibraryCategory,type LibraryLink,type LibrarySort} from './linkLibraryModel.mjs'
 
 const header='teaching-panel-header teaching-panel-header-top flex h-14 shrink-0 items-center gap-2 px-3 py-1'
 const heading='text-design-10 font-black uppercase tracking-widest text-muted-foreground'
@@ -49,7 +50,7 @@ function LinkRow({entry,tiles,locale,selected,toggle,play}:{entry:LibraryLink;ti
 export default function LinkLibrary(){
  const t=useTranslations('LinkLibrary'),board=useTranslations('TeachingConcept'),locale=useLocale()
  useDashboardSubsection(t('links'))
- const {currentUser}=useUser()
+ const {currentUser,setCurrentUser}=useUser()
  const [entries,setEntries]=useState<LibraryLink[]>([]),[customCategories,setCustomCategories]=useState<LibraryCategory[]>([]),[configured,setConfigured]=useState(false),[loaded,setLoaded]=useState(false),[error,setError]=useState(''),[reload,setReload]=useState(0)
  const [dialog,setDialog]=useState<'link'|'category'|'import'|null>(null),[playing,setPlaying]=useState<LibraryLink|null>(null)
  const [categoryParent,setCategoryParent]=useState(''),[categoryMenu,setCategoryMenu]=useState<LibraryCategory|null>(null),[editingCategory,setEditingCategory]=useState<LibraryCategory|null>(null),[deletingCategory,setDeletingCategory]=useState<LibraryCategory|null>(null)
@@ -65,6 +66,16 @@ export default function LinkLibrary(){
   {id:'pedagogy:methods',parentId:'pedagogy',label:t('methods')},
   ...customCategories
  ],[board,t,customCategories])
+ const alphabetical=currentUser?.preferences?.link_library_categories_alphabetical===true
+ const [savingCategoryOrder,setSavingCategoryOrder]=useState(false)
+ const orderedCategories=useMemo(()=>sortCategories(categories,alphabetical,locale),[categories,alphabetical,locale])
+ async function toggleCategoryOrder(){
+  if(!currentUser||savingCategoryOrder)return
+  setSavingCategoryOrder(true)
+  try{const {data}=await api.patch('/core/users/me/',{preferences:{link_library_categories_alphabetical:!alphabetical}});if(data.id===currentUser.id)setCurrentUser(data)}
+  catch{toast.error(t('requestFailed'))}
+  finally{setSavingCategoryOrder(false)}
+ }
  const [expanded,setExpanded]=useState<string[]>([])
  const [category,setCategory]=useState('all')
  const [query,setQuery]=useState('')
@@ -93,7 +104,7 @@ export default function LinkLibrary(){
  }
  function moveHold(event:PointerEvent<HTMLButtonElement>){const p=hold.current;if(p&&p.pointer===event.pointerId&&Math.hypot(event.clientX-p.x,event.clientY-p.y)>9)clearHold()}
  function categoryRow(item:LibraryCategory,depth=0):ReactNode{
-  const children=categories.filter(c=>c.parentId===item.id),open=expanded.includes(item.id)
+  const children=orderedCategories.filter(c=>c.parentId===item.id),open=expanded.includes(item.id)
   return <div key={item.id}>
    <button id={'link-category-'+item.id} type="button" aria-haspopup="true" aria-pressed={category===item.id} aria-expanded={children.length>0?open:undefined} className={'flex w-full min-w-0 items-center gap-2 rounded-design-control px-2 py-1.5 text-left text-sm focus-visible:outline focus-visible:outline-ring '+(category===item.id?'bg-accent text-accent-foreground':'hover:bg-muted/50')} style={{paddingInlineStart:8+depth*14}} onPointerDown={e=>beginHold(e,item)} onPointerMove={moveHold} onPointerUp={clearHold} onPointerCancel={clearHold} onPointerLeave={clearHold}
     onContextMenu={e=>{e.preventDefault();showCategoryMenu(item)}} onKeyDown={e=>{if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){e.preventDefault();showCategoryMenu(item)}}}
@@ -109,12 +120,12 @@ export default function LinkLibrary(){
   {error&&<div role="alert" className="flex items-center gap-2 text-sm text-error">{t(error)}<Button variant="outline" size="sm" onClick={()=>setReload(x=>x+1)}>{t('retry')}</Button></div>}
   <div data-link-library-panes className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3">
    <WorkspacePanel className="flex min-h-0 min-w-0 flex-col overflow-hidden">
-    <div className={header}><h2 className={'flex-1 '+heading}>{t('categories')}</h2><Button type="button" variant="ghost" size="icon" disabled={!loaded} onClick={()=>startCategory('')} aria-label={t('newRootCategory')} title={t('newRootCategory')}><Plus size={18}/></Button></div>
+    <div className={header}><h2 className={'flex-1 '+heading}>{t('categories')}</h2><Button type="button" variant="ghost" size="sm" disabled={!currentUser||savingCategoryOrder} aria-pressed={alphabetical} aria-label={t('alphabeticalCategories')} title={t('alphabeticalCategories')} className={'shrink-0 '+(alphabetical?'bg-accent text-accent-foreground':'')} onClick={toggleCategoryOrder}><span className="font-semibold">A–Z</span></Button><Button type="button" variant="ghost" size="icon" disabled={!loaded} onClick={()=>startCategory('')} aria-label={t('newRootCategory')} title={t('newRootCategory')}><Plus size={18}/></Button></div>
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2" aria-label={t('categories')}>
      {(['all','unsorted'] as const).map(id=>{const Icon=id==='all'?Library:Inbox;return <button key={id} type="button" aria-pressed={category===id} onClick={()=>choose(id)} className={'flex w-full min-w-0 items-center gap-2 rounded-design-control px-2 py-1.5 text-left text-sm focus-visible:outline focus-visible:outline-ring '+(category===id?'bg-accent text-accent-foreground':'hover:bg-muted/50')}>
       <Icon size={16} className="shrink-0 text-primary-text"/><span className="flex-1">{name(id)}</span><span className="text-xs tabular-nums text-muted-foreground">{count(id)}</span></button>})}
      <div className="mt-3 px-2 pb-1 text-design-10 font-black uppercase tracking-widest text-muted-foreground">{t('collections')}</div>
-     {categories.filter(c=>!c.parentId).map(c=>categoryRow(c))}
+     {orderedCategories.filter(c=>!c.parentId).map(c=>categoryRow(c))}
     </div>
    </WorkspacePanel>
    <WorkspacePanel className="flex min-h-0 min-w-0 flex-col overflow-hidden">

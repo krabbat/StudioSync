@@ -10,6 +10,11 @@ export function categoryContains(categories, ancestor, child) {
  }
  return false
 }
+export function sortCategories(categories, alphabetical, locale){
+ if(!alphabetical)return categories
+ const collator=new Intl.Collator(locale,{sensitivity:'base',numeric:true})
+ return [...categories].sort((a,b)=>collator.compare(a.label,b.label))
+}
 export function filterLinks(entries,categories,selected,query,sort,locale){
  const terms=query.trim().toLocaleLowerCase(locale).split(/\s+/).filter(Boolean)
  return entries.filter(e=>categoryContains(categories,selected,e.categoryId)&&terms.every(term=>
