@@ -8,6 +8,7 @@ from django.db import models
 from django.utils import timezone
 
 from apps.core.models import Student, Studio, User
+from apps.core.encrypted_fields import EncryptedSecretField
 
 
 class ResourceFolder(models.Model):
@@ -267,3 +268,50 @@ class MaterialPdfMark(models.Model):
 
     class Meta:
         indexes = [models.Index(fields=["resource", "student", "version"])]
+
+
+class LinkMediaStorage(models.Model):
+    """The first storage adapter is SFTP with a separately protected HTTPS gateway."""
+    studio = models.OneToOneField(Studio, on_delete=models.CASCADE, related_name="link_media_storage")
+    name = models.CharField(max_length=100)
+    host = models.CharField(max_length=253)
+    port = models.PositiveIntegerField(default=23)
+    username = models.CharField(max_length=200)
+    password = EncryptedSecretField(blank=True)
+    fingerprint = models.CharField(max_length=80)
+    root = models.CharField(max_length=500)
+    gateway = models.URLField(max_length=500)
+    gateway_secret = EncryptedSecretField(blank=True)
+    quota_gb = models.PositiveIntegerField(default=40)
+    revision = models.UUIDField(default=uuid.uuid4, editable=False)
+
+
+class LinkLibraryCategory(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    studio = models.ForeignKey(Studio, on_delete=models.CASCADE)
+    label = models.CharField(max_length=120)
+    parent_key = models.CharField(max_length=160, blank=True)
+
+
+class LinkLibraryEntry(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    studio = models.ForeignKey(Studio, on_delete=models.CASCADE)
+    kind = models.CharField(max_length=10, choices=[("link", "Link"), ("video", "Video")])
+    title = models.CharField(max_length=300)
+    category_key = models.CharField(max_length=160, blank=True)
+    original_url = models.URLField(max_length=2048, blank=True)
+    tags = models.JSONField(default=list, blank=True)
+    note = models.TextField(blank=True)
+    media_path = models.CharField(max_length=1000, blank=True)
+    size_bytes = models.PositiveBigIntegerField(default=0)
+    duration = models.FloatField(null=True, blank=True)
+    width = models.PositiveIntegerField(null=True, blank=True)
+    height = models.PositiveIntegerField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["studio", "media_path"], condition=models.Q(kind="video"), name="unique_library_video_path"),
+            models.UniqueConstraint(fields=["studio", "original_url"], condition=models.Q(kind="link"), name="unique_library_external_url"),
+        ]

@@ -1,23 +1,25 @@
 'use client'
 
-import {useMemo,useState,type ReactNode} from 'react'
+import {useEffect,useMemo,useState,type ReactNode} from 'react'
 import {useLocale,useTranslations} from 'next-intl'
-import {ArrowUpRight,Bookmark,Check,ChevronDown,ChevronRight,Folder,Globe,Grid2X2,Inbox,Instagram,Library,List,Music2,Plus,Search,Youtube} from 'lucide-react'
+import {ArrowUpRight,Bookmark,Check,ChevronDown,ChevronRight,Folder,Globe,Grid2X2,Inbox,Instagram,Library,List,Music2,Plus,Search,Video,Youtube} from 'lucide-react'
 import {Button} from '@/components/ui/button'
 import {PageHeading,PageAction,WorkspacePanel,WorkspaceInput,WorkspaceSelect,FilterGroup} from '@/components/ui/workspace'
 import {useDashboardSubsection} from '@/contexts/DashboardLocationContext'
 import {domains,catalogTopics} from '../teaching-concept/concept'
 import ResourceSectionHeading from './ResourceSectionHeading'
+import {CategoryDialog,LinkEntryDialog,VideoImportDialog,VideoPlaybackDialog,errorCode} from './LinkLibraryDialogs'
+import api from '@/services/api'
+import Link from 'next/link'
+import {useUser} from '@/contexts/UserContext'
 import {categoryContains,filterLinks,safeExternalUrl,type LibraryCategory,type LibraryLink,type LibrarySort} from './linkLibraryModel.mjs'
 
-const emptyEntries:LibraryLink[]=[]
-const emptyCategories:LibraryCategory[]=[]
-const header='teaching-panel-header teaching-panel-header-top flex min-h-11 shrink-0 items-center gap-2 px-3 py-2'
+const header='teaching-panel-header teaching-panel-header-top flex h-14 shrink-0 items-center gap-2 px-3 py-1'
 const heading='text-design-10 font-black uppercase tracking-widest text-muted-foreground'
 
 function LinkPreview({entry}:{entry:LibraryLink}){
  const [failed,setFailed]=useState(false)
- const Icon=entry.platform==='youtube'?Youtube:entry.platform==='instagram'?Instagram:entry.platform==='tiktok'?Music2:Globe
+ const Icon=entry.kind==='video'?Video:entry.platform==='youtube'?Youtube:entry.platform==='instagram'?Instagram:entry.platform==='tiktok'?Music2:Globe
  // Only a trusted, same-origin preview endpoint will populate this field.
  const preview=entry.previewUrl?.startsWith('/')&&!entry.previewUrl.startsWith('//')&&!entry.previewUrl.includes('\\')?entry.previewUrl:undefined
  return <span className="flex aspect-[4/3] w-20 shrink-0 items-center justify-center overflow-hidden rounded-design-control bg-muted text-muted-foreground">
@@ -25,7 +27,7 @@ function LinkPreview({entry}:{entry:LibraryLink}){
  </span>
 }
 
-function LinkRow({entry,tiles,locale,selected,toggle}:{entry:LibraryLink;tiles:boolean;locale:string;selected:boolean;toggle?:()=>void}){
+function LinkRow({entry,tiles,locale,selected,toggle,play}:{entry:LibraryLink;tiles:boolean;locale:string;selected:boolean;toggle?:()=>void;play:()=>void}){
  const t=useTranslations('LinkLibrary')
  const url=safeExternalUrl(entry.url)
  const date=new Date(entry.createdAt)
@@ -34,17 +36,21 @@ function LinkRow({entry,tiles,locale,selected,toggle}:{entry:LibraryLink;tiles:b
   {toggle&&<input type="checkbox" checked={selected} onChange={toggle} aria-label={entry.title} className="mt-1 h-4 w-4 shrink-0 accent-primary"/>}
   <LinkPreview entry={entry}/>
   <div className="min-w-0 flex-1 space-y-1">
-   {url?<a href={url} target="_blank" rel="noopener noreferrer" className="block break-words text-sm font-semibold text-card-foreground hover:text-primary-text focus-visible:outline focus-visible:outline-ring">{entry.title}</a>:<p className="break-words text-sm font-semibold">{entry.title}</p>}
+   {entry.kind==='video'?<button type="button" className="block text-left break-words text-sm font-semibold hover:text-primary-text" onClick={play}>{entry.title}</button>:url?<a href={url} target="_blank" rel="noopener noreferrer" className="block break-words text-sm font-semibold text-card-foreground hover:text-primary-text focus-visible:outline focus-visible:outline-ring">{entry.title}</a>:<p className="break-words text-sm font-semibold">{entry.title}</p>}
    {entry.tags.length>0&&<div className="flex flex-wrap gap-1">{entry.tags.map(tag=><span key={tag} className="rounded-full bg-muted px-2 py-0.5 text-xs text-secondary-foreground">{tag}</span>)}</div>}
-   <p className="break-words text-xs text-muted-foreground">{[entry.domain,dateText].filter(Boolean).join(' · ')}</p>
+   <p className="break-words text-xs text-muted-foreground">{[entry.kind==='video'?t('storedVideo'):entry.domain,dateText].filter(Boolean).join(' · ')}</p>
   </div>
-  {url&&<a href={url} target="_blank" rel="noopener noreferrer" aria-label={t('openLink')+' · '+entry.title} className="shrink-0 rounded-design-control p-1 text-muted-foreground hover:text-primary-text focus-visible:outline focus-visible:outline-ring"><ArrowUpRight size={16}/></a>}
+  {entry.kind==='video'?<Button type="button" variant="ghost" size="icon" aria-label={t('playVideo')} onClick={play}><Video size={16}/></Button>:url&&<a href={url} target="_blank" rel="noopener noreferrer" aria-label={t('openLink')+' · '+entry.title} className="shrink-0 rounded-design-control p-1 text-muted-foreground hover:text-primary-text focus-visible:outline focus-visible:outline-ring"><ArrowUpRight size={16}/></a>}
  </div>
 }
 
-export default function LinkLibrary({entries=emptyEntries,customCategories=emptyCategories}:{entries?:LibraryLink[];customCategories?:LibraryCategory[]}){
+export default function LinkLibrary(){
  const t=useTranslations('LinkLibrary'),board=useTranslations('TeachingConcept'),locale=useLocale()
  useDashboardSubsection(t('links'))
+ const {currentUser}=useUser()
+ const [entries,setEntries]=useState<LibraryLink[]>([]),[customCategories,setCustomCategories]=useState<LibraryCategory[]>([]),[configured,setConfigured]=useState(false),[loaded,setLoaded]=useState(false),[error,setError]=useState(''),[reload,setReload]=useState(0)
+ const [dialog,setDialog]=useState<'link'|'category'|'import'|null>(null),[playing,setPlaying]=useState<LibraryLink|null>(null)
+ useEffect(()=>{const abort=new AbortController();setLoaded(false);setError('');api.get<{entries:LibraryLink[];categories:LibraryCategory[];storageConfigured:boolean}>('/resources/link-library/',{signal:abort.signal}).then(({data})=>{if(!abort.signal.aborted){setEntries(data.entries);setCustomCategories(data.categories);setConfigured(data.storageConfigured);setLoaded(true)}}).catch(e=>{if(!abort.signal.aborted)setError(errorCode(e))});return()=>abort.abort()},[reload])
  const categories=useMemo<LibraryCategory[]>(()=>[
   ...domains.map(domain=>({id:domain,label:board(domain)})),
   ...catalogTopics.map(topic=>({id:topic.id,parentId:topic.domain,label:board('topic.'+topic.labelKey)})),
@@ -63,6 +69,8 @@ export default function LinkLibrary({entries=emptyEntries,customCategories=empty
  const visible=useMemo(()=>filterLinks(entries,categories,category,query,sort,locale),[entries,categories,category,query,sort,locale])
  const count=(id:string)=>entries.filter(entry=>categoryContains(categories,id,entry.categoryId)).length
  const name=(id:string)=>id==='all'?t('all'):id==='unsorted'?t('unsorted'):categories.find(c=>c.id===id)?.label??t('all')
+ const initialCategory=category==='all'||category==='unsorted'?'':category
+ const saved=(entry:LibraryLink)=>setEntries(old=>[entry,...old.filter(x=>x.id!==entry.id)])
  const current=categories.find(c=>c.id===category)
  const currentTitle=current?.parentId?name(current.parentId)+' · '+name(category):name(category)
  const choose=(id:string)=>{setCategory(id);setSelected([])}
@@ -80,11 +88,11 @@ export default function LinkLibrary({entries=emptyEntries,customCategories=empty
   </div>
  }
  return <div data-link-library className="flex h-full min-h-[24rem] min-w-0 flex-col gap-3 px-3 pb-5 sm:px-4">
-  <PageHeading className="mx-1 shrink-0 pt-4 sm:mx-2 lg:mx-4" title={<ResourceSectionHeading active="links"/>} actions={<PageAction disabled><Plus size={16}/>{t('newLink')}</PageAction>}/>
-  <div role="status" className="shrink-0 px-1 text-xs text-muted-foreground">{t('phaseNotice')}</div>
+  <PageHeading className="mx-1 shrink-0 pt-4 sm:mx-2 lg:mx-4" title={<ResourceSectionHeading active="links"/>} actions={<><PageAction variant="outline" disabled={!loaded||!configured} onClick={()=>setDialog('import')}><Video size={16}/>{t('importVideo')}</PageAction><PageAction disabled={!loaded} onClick={()=>setDialog('link')}><Plus size={16}/>{t('newLink')}</PageAction></>}/>
+  {!configured&&loaded&&<div className="shrink-0 px-1 text-xs text-muted-foreground">{t('configureStorageHint')} {currentUser?.role==='admin'&&<Link href="/dashboard/settings/media-storage/" className="text-primary-text underline">{t('storageSettings')}</Link>}</div>}{error&&<div role="alert" className="flex items-center gap-2 text-sm text-error">{t(error)}<Button variant="outline" size="sm" onClick={()=>setReload(x=>x+1)}>{t('retry')}</Button></div>}
   <div data-link-library-panes className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3">
    <WorkspacePanel className="flex min-h-0 min-w-0 flex-col overflow-hidden">
-    <div className={header}><h2 className={'flex-1 '+heading}>{t('categories')}</h2><Button type="button" variant="ghost" size="icon" disabled aria-label={t('newCategory')} title={t('newCategory')}><Plus size={18}/></Button></div>
+    <div className={header}><h2 className={'flex-1 '+heading}>{t('categories')}</h2><Button type="button" variant="ghost" size="icon" disabled={!loaded} onClick={()=>setDialog('category')} aria-label={t('newCategory')} title={t('newCategory')}><Plus size={18}/></Button></div>
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2" aria-label={t('categories')}>
      {(['all','unsorted'] as const).map(id=>{const Icon=id==='all'?Library:Inbox;return <button key={id} type="button" aria-pressed={category===id} onClick={()=>choose(id)} className={'flex w-full min-w-0 items-center gap-2 rounded-design-control px-2 py-1.5 text-left text-sm focus-visible:outline focus-visible:outline-ring '+(category===id?'bg-accent text-accent-foreground':'hover:bg-muted/50')}>
       <Icon size={16} className="shrink-0 text-primary-text"/><span className="flex-1">{name(id)}</span><span className="text-xs tabular-nums text-muted-foreground">{count(id)}</span></button>})}
@@ -93,9 +101,9 @@ export default function LinkLibrary({entries=emptyEntries,customCategories=empty
     </div>
    </WorkspacePanel>
    <WorkspacePanel className="flex min-h-0 min-w-0 flex-col overflow-hidden">
-    <div className={header+' flex-wrap'}>
-     <h2 className="min-w-0 flex-1 break-words text-sm font-bold">{currentTitle}</h2><span className="text-xs tabular-nums text-muted-foreground">{visible.length}</span>
-     <FilterGroup className="shrink-0">
+    <div className={header}>
+     <h2 className="min-w-0 flex-1 truncate text-sm font-bold" title={currentTitle}>{currentTitle}</h2><span className="text-xs tabular-nums text-muted-foreground">{visible.length}</span>
+     <FilterGroup className="shrink-0 p-0.5">
       <Button type="button" variant="ghost" size="icon" aria-pressed={multi} aria-label={t('selectMultiple')} title={t('selectMultiple')} className={multi?'bg-accent':''} onClick={()=>{setMulti(v=>!v);setSelected([])}}><Check size={16}/></Button>
       <Button type="button" variant="ghost" size="icon" aria-pressed={!tiles} aria-label={t('listView')} title={t('listView')} className={!tiles?'bg-accent':''} onClick={()=>setTiles(false)}><List size={16}/></Button>
       <Button type="button" variant="ghost" size="icon" aria-pressed={tiles} aria-label={t('gridView')} title={t('gridView')} className={tiles?'bg-accent':''} onClick={()=>setTiles(true)}><Grid2X2 size={16}/></Button>
@@ -109,10 +117,15 @@ export default function LinkLibrary({entries=emptyEntries,customCategories=empty
     </div>
     {multi&&<div className="flex shrink-0 items-center gap-2 px-3 pb-2 text-xs text-muted-foreground"><span className="flex-1">{t('selectedCount',{count:selected.length})}</span><Button variant="ghost" size="sm" onClick={()=>setSelected(visible.map(e=>e.id))} disabled={!visible.length}>{t('selectAll')}</Button><Button variant="ghost" size="sm" onClick={()=>setSelected([])} disabled={!selected.length}>{t('clearSelection')}</Button></div>}
     <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2">
-     {visible.length?<div role="list" className={tiles?'grid grid-cols-2 gap-2 xl:grid-cols-3':'space-y-0.5'}>{visible.map(entry=><LinkRow key={entry.id} entry={entry} tiles={tiles} locale={locale} selected={selected.includes(entry.id)} toggle={multi?()=>setSelected(old=>old.includes(entry.id)?old.filter(id=>id!==entry.id):[...old,entry.id]):undefined}/>)}</div>
-      :<div className="flex h-full min-h-36 flex-col items-center justify-center gap-2 px-3 text-center text-muted-foreground"><Bookmark size={30} aria-hidden="true"/><p className="text-sm font-semibold">{t(query.trim()?'noResults':'empty')}</p><p className="text-xs">{t(query.trim()?'changeSearch':'emptyHint')}</p></div>}
+     {visible.length?<div role="list" className={tiles?'grid grid-cols-2 gap-2 xl:grid-cols-3':'space-y-0.5'}>{visible.map(entry=><LinkRow key={entry.id} entry={entry} tiles={tiles} locale={locale} selected={selected.includes(entry.id)} play={()=>setPlaying(entry)} toggle={multi?()=>setSelected(old=>old.includes(entry.id)?old.filter(id=>id!==entry.id):[...old,entry.id]):undefined}/>)}</div>
+      :<div className="flex h-full min-h-36 flex-col items-center justify-center gap-2 px-3 text-center text-muted-foreground"><Bookmark size={30} aria-hidden="true"/><p className="text-sm font-semibold">{t(!loaded&&!error?'loadingLibrary':query.trim()?'noResults':'empty')}</p><p className="text-xs">{t(query.trim()?'changeSearch':'emptyHint')}</p></div>}
     </div>
    </WorkspacePanel>
   </div>
+  {dialog==='link'&&<LinkEntryDialog categories={categories} initialCategory={initialCategory} close={()=>setDialog(null)} onSaved={saved}/>}
+  {dialog==='category'&&<CategoryDialog categories={categories} initialCategory={initialCategory} close={()=>setDialog(null)} onSaved={c=>{setCustomCategories(old=>[...old,c]);if(c.parentId)setExpanded(old=>[...new Set([...old,c.parentId!])]);choose(c.id)}}/>}
+  {dialog==='import'&&<VideoImportDialog categories={categories} initialCategory={initialCategory} close={()=>setDialog(null)} onSaved={saved}/>}
+  {playing&&<VideoPlaybackDialog entry={playing} close={()=>setPlaying(null)}/>}
+
  </div>
 }

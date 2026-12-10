@@ -76,3 +76,6 @@ isort==5.13.2
 ruff==0.14.11
 pre-commit==4.0.1
 stream-chat
+
+# Read-only external media import
+paramiko>=3.5,<5

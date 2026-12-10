@@ -95,6 +95,13 @@ const SECTIONS = [
         roles: ['admin'],
     },
     {
+        title: tr('sectionMediaStorage'),
+        description: tr('sectionMediaStorageDescription'),
+        icon: Database,
+        href: '/dashboard/settings/media-storage/',
+        roles: ['admin'],
+    },
+    {
         title: tr('sectionTechnical'),
         description: tr('sectionTechnicalDescription'),
         icon: Server,

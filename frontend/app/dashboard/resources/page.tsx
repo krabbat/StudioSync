@@ -213,7 +213,8 @@ export default function ResourcesPage() {
 
 function ResourceSection(){
     const route = useSearchParams()
-    return route.get('view')==='links'&&!route.get('folder')&&!route.get('resource')?<LinkLibrary/>:<ResourceLibrary/>
+    const {currentUser}=useUser()
+    return (currentUser?.role==='admin'||currentUser?.role==='teacher')&&route.get('view')==='links'&&!route.get('folder')&&!route.get('resource')?<LinkLibrary/>:<ResourceLibrary/>
 }
 
 function ResourceLibrary() {
