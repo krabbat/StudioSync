@@ -76,15 +76,14 @@ export default function LinkLibrary(){
  const currentTitle=current?.parentId?name(current.parentId)+' · '+name(category):name(category)
  const choose=(id:string)=>{setCategory(id);setSelected([])}
  const expand=(id:string)=>setExpanded(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id])
+ const categoryCreated=(item:LibraryCategory)=>{setCustomCategories(old=>[...old.filter(c=>c.id!==item.id),item]);const ancestors:string[]=[];let parent=item.parentId;while(parent&&!ancestors.includes(parent)){ancestors.push(parent);parent=categories.find(c=>c.id===parent)?.parentId}if(ancestors.length)setExpanded(old=>[...new Set([...old,...ancestors])])}
  function categoryRow(item:LibraryCategory,depth=0):ReactNode{
   const children=categories.filter(c=>c.parentId===item.id),open=expanded.includes(item.id)
   return <div key={item.id}>
-   <div className={'flex min-w-0 items-center gap-1 rounded-design-control '+(category===item.id?'bg-accent text-accent-foreground':'hover:bg-muted/50')} style={{paddingInlineStart:depth*14}}>
-    <button type="button" aria-pressed={category===item.id} className="flex min-w-0 flex-1 items-center gap-2 rounded-design-control px-2 py-1.5 text-left text-sm focus-visible:outline focus-visible:outline-ring" onClick={()=>choose(item.id)}>
-     <Folder size={16} className="shrink-0 text-primary-text" aria-hidden="true"/><span className="flex-1 break-words">{item.label}</span><span className="shrink-0 text-xs tabular-nums text-muted-foreground">{count(item.id)||''}</span>
-    </button>
-    {children.length>0&&<Button type="button" size="list-icon" variant="ghost" aria-expanded={open} aria-label={t(open?'collapse':'expand')+' · '+item.label} onClick={()=>expand(item.id)}>{open?<ChevronDown size={16}/>:<ChevronRight size={16}/>}</Button>}
-   </div>
+   <button type="button" aria-pressed={category===item.id} aria-expanded={children.length>0?open:undefined} className={'flex w-full min-w-0 items-center gap-2 rounded-design-control px-2 py-1.5 text-left text-sm focus-visible:outline focus-visible:outline-ring '+(category===item.id?'bg-accent text-accent-foreground':'hover:bg-muted/50')} style={{paddingInlineStart:8+depth*14}} onClick={()=>{choose(item.id);if(children.length)expand(item.id)}}>
+    <Folder size={16} className="shrink-0 text-primary-text" aria-hidden="true"/><span className="flex-1 break-words">{item.label}</span><span className="shrink-0 text-xs tabular-nums text-muted-foreground">{count(item.id)||''}</span>
+    {children.length>0&&(open?<ChevronDown size={16} className="shrink-0" aria-hidden="true"/>:<ChevronRight size={16} className="shrink-0" aria-hidden="true"/>)}
+   </button>
    {open&&children.map(child=>categoryRow(child,depth+1))}
   </div>
  }
@@ -123,9 +122,9 @@ export default function LinkLibrary(){
     </div>
    </WorkspacePanel>
   </div>
-  {dialog==='link'&&<LinkEntryDialog categories={categories} initialCategory={initialCategory} close={()=>setDialog(null)} onSaved={saved}/>}
-  {dialog==='category'&&<CategoryDialog categories={categories} initialCategory={initialCategory} close={()=>setDialog(null)} onSaved={c=>{setCustomCategories(old=>[...old,c]);if(c.parentId)setExpanded(old=>[...new Set([...old,c.parentId!])]);choose(c.id)}}/>}
-  {dialog==='import'&&<VideoImportDialog categories={categories} initialCategory={initialCategory} close={()=>setDialog(null)} onSaved={saved}/>}
+  {dialog==='link'&&<LinkEntryDialog categories={categories} initialCategory={initialCategory} close={()=>setDialog(null)} onSaved={saved} onCategoryCreated={categoryCreated}/>}
+  {dialog==='category'&&<CategoryDialog categories={categories} initialCategory={initialCategory} close={()=>setDialog(null)} onSaved={c=>{categoryCreated(c);choose(c.id)}}/>}
+  {dialog==='import'&&<VideoImportDialog categories={categories} initialCategory={initialCategory} close={()=>setDialog(null)} onSaved={saved} onCategoryCreated={categoryCreated}/>}
   {playing&&<VideoPlaybackDialog entry={playing} close={()=>setPlaying(null)}/>}
 
  </div>

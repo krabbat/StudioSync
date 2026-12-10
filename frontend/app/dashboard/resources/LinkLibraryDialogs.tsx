@@ -3,6 +3,7 @@
 import {useEffect,useState} from 'react'
 import {useLocale,useTranslations} from 'next-intl'
 import {Button} from '@/components/ui/button'
+import {Plus} from 'lucide-react'
 import {Dialog,DialogHeader,DialogContent,DialogFooter} from '@/components/ui/dialog'
 import {WorkspaceInput,WorkspaceSelect} from '@/components/ui/workspace'
 import api from '@/services/api'
@@ -21,7 +22,7 @@ export const errorCode=(error:unknown)=>{
 }
 const payload=(d:Draft)=>({...d,tags:[...new Set(d.tags.split(',').map(s=>s.trim()).filter(Boolean))]})
 
-function EntryFields({draft,change,categories,video=false}:{draft:Draft;change:(d:Draft)=>void;categories:LibraryCategory[];video?:boolean}){
+function EntryFields({draft,change,categories,video=false,creatingCategory,setCreatingCategory,onCategoryCreated,busy}:{draft:Draft;change:(d:Draft)=>void;categories:LibraryCategory[];video?:boolean;creatingCategory:boolean;setCreatingCategory:(v:boolean)=>void;onCategoryCreated:(entry:LibraryCategory)=>void;busy:boolean}){
  const t=useTranslations('LinkLibrary')
  const roots=categories.filter(c=>!c.parentId)
  const root=roots.find(c=>categoryContains(categories,c.id,draft.categoryId))?.id??''
@@ -33,17 +34,31 @@ function EntryFields({draft,change,categories,video=false}:{draft:Draft;change:(
    <label className={field}>{t('category')}<WorkspaceSelect className="block w-full" value={root} onChange={e=>change({...draft,categoryId:e.target.value})}><option value="">{t('unsorted')}</option>{roots.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}</WorkspaceSelect></label>
    <label className={field}>{t('subcategory')}<WorkspaceSelect className="block w-full" disabled={!root||!sub.length} value={draft.categoryId===root?'':draft.categoryId} onChange={e=>change({...draft,categoryId:e.target.value||root})}><option value="">{t('noSubcategory')}</option>{sub.map(c=><option key={c.id} value={c.id}>{label(c)}</option>)}</WorkspaceSelect></label>
   </div>
+  {creatingCategory?<InlineCategoryEditor categories={categories} initialCategory={draft.categoryId} close={()=>setCreatingCategory(false)} onSaved={onCategoryCreated}/>:<div className="flex justify-end"><Button type="button" variant="outline" size="sm" disabled={busy} onClick={()=>setCreatingCategory(true)}><Plus size={16}/>{t('newCategory')}</Button></div>}
   <label className={field}>{t('tags')}<WorkspaceInput className="block w-full" value={draft.tags} onChange={e=>change({...draft,tags:e.target.value})} placeholder={t('tagsHint')}/></label>
   <label className={field}>{t('note')}<textarea className="workspace-control block w-full min-w-0" rows={3} maxLength={16000} value={draft.note} onChange={e=>change({...draft,note:e.target.value})}/></label>
   <label className={field}>{t(video?'originalUrl':'url')}<WorkspaceInput className="block w-full" type="url" maxLength={2048} value={draft.url} onChange={e=>change({...draft,url:e.target.value})}/></label>
  </div>
 }
 
-export function LinkEntryDialog({categories,initialCategory,close,onSaved}:{categories:LibraryCategory[];initialCategory:string;close:()=>void;onSaved:(entry:LibraryLink)=>void}){
+function InlineCategoryEditor({categories,initialCategory,close,onSaved}:{categories:LibraryCategory[];initialCategory:string;close:()=>void;onSaved:(entry:LibraryCategory)=>void}){
+ const t=useTranslations('LinkLibrary'),[label,setLabel]=useState(''),[parent,setParent]=useState(initialCategory),[busy,setBusy]=useState(false),[error,setError]=useState('')
+ const pathLabel=(c:LibraryCategory):string=>{const p=categories.find(x=>x.id===c.parentId);return p?pathLabel(p)+' / '+c.label:c.label}
+ async function save(){setBusy(true);setError('');try{const {data}=await api.post<LibraryCategory>(endpoint+'categories/',{label,parentId:parent});onSaved(data);close()}catch(e){setError(errorCode(e))}finally{setBusy(false)}}
+ return <div className="workspace-panel min-w-0 space-y-3 p-3" role="group" aria-label={t('newCategory')}>
+  <label className={field}>{t('categoryName')}<WorkspaceInput className="w-full" maxLength={120} value={label} disabled={busy} onChange={e=>setLabel(e.target.value)}/></label>
+  <label className={field}>{t('parentCategory')}<WorkspaceSelect className="w-full" value={parent} disabled={busy} onChange={e=>setParent(e.target.value)}><option value="">{t('rootCategory')}</option>{categories.map(c=><option key={c.id} value={c.id}>{pathLabel(c)}</option>)}</WorkspaceSelect></label>
+  {error&&<p role="alert" className="text-sm text-error">{t(error)}</p>}
+  <div className="flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" disabled={busy} onClick={close}>{t('cancel')}</Button><Button type="button" disabled={busy||!label.trim()} onClick={save}>{t('save')}</Button></div>
+ </div>
+}
+
+export function LinkEntryDialog({categories,initialCategory,close,onSaved,onCategoryCreated}:{categories:LibraryCategory[];initialCategory:string;close:()=>void;onSaved:(entry:LibraryLink)=>void;onCategoryCreated:(entry:LibraryCategory)=>void}){
  const t=useTranslations('LinkLibrary')
- const [draft,setDraft]=useState(()=>emptyDraft(initialCategory)),[busy,setBusy]=useState(false),[error,setError]=useState('')
+ const [draft,setDraft]=useState(()=>emptyDraft(initialCategory)),[busy,setBusy]=useState(false),[error,setError]=useState(''),[creatingCategory,setCreatingCategory]=useState(false)
+ const categoryCreated=(item:LibraryCategory)=>{onCategoryCreated(item);setDraft(old=>({...old,categoryId:item.id}))}
  async function save(){setBusy(true);setError('');try{const {data}=await api.post<LibraryLink>(endpoint,payload(draft));onSaved(data);close()}catch(e){setError(errorCode(e))}finally{setBusy(false)}}
- return <Dialog open size="lg" closeOnBackdrop={false} closeOnEsc={!busy} onOpenChange={v=>{if(!v&&!busy)close()}}><DialogHeader title={t('newLink')}/><DialogContent><EntryFields draft={draft} change={setDraft} categories={categories}/>{error&&<p role="alert" className="text-sm text-error mt-2">{t(error)}</p>}</DialogContent><DialogFooter><Button variant="outline" disabled={busy} onClick={close}>{t('cancel')}</Button><Button disabled={busy||!draft.title.trim()||!draft.url.trim()} onClick={save}>{t('save')}</Button></DialogFooter></Dialog>
+ return <Dialog open size="lg" closeOnBackdrop={false} closeOnEsc={!busy&&!creatingCategory} onOpenChange={v=>{if(!v&&!busy&&!creatingCategory)close()}}><DialogHeader title={t('newLink')}/><DialogContent><EntryFields draft={draft} change={setDraft} categories={categories} creatingCategory={creatingCategory} setCreatingCategory={setCreatingCategory} onCategoryCreated={categoryCreated} busy={busy}/>{error&&<p role="alert" className="text-sm text-error mt-2">{t(error)}</p>}</DialogContent><DialogFooter><Button variant="outline" disabled={busy||creatingCategory} onClick={close}>{t('cancel')}</Button><Button disabled={busy||creatingCategory||!draft.title.trim()||!draft.url.trim()} onClick={save}>{t('save')}</Button></DialogFooter></Dialog>
 }
 
 export function CategoryDialog({categories,initialCategory,close,onSaved}:{categories:LibraryCategory[];initialCategory:string;close:()=>void;onSaved:(entry:LibraryCategory)=>void}){
@@ -53,10 +68,12 @@ export function CategoryDialog({categories,initialCategory,close,onSaved}:{categ
  return <Dialog open size="md" closeOnBackdrop={false} closeOnEsc={!busy} onOpenChange={v=>{if(!v&&!busy)close()}}><DialogHeader title={t('newCategory')}/><DialogContent className="space-y-3"><label className={field}>{t('categoryName')}<WorkspaceInput className="w-full" maxLength={120} value={label} onChange={e=>setLabel(e.target.value)}/></label><label className={field}>{t('parentCategory')}<WorkspaceSelect className="w-full" value={parent} onChange={e=>setParent(e.target.value)}><option value="">{t('rootCategory')}</option>{categories.map(c=><option key={c.id} value={c.id}>{pathLabel(c)}</option>)}</WorkspaceSelect></label>{error&&<p role="alert" className="text-sm text-error">{t(error)}</p>}</DialogContent><DialogFooter><Button variant="outline" disabled={busy} onClick={close}>{t('cancel')}</Button><Button disabled={busy||!label.trim()} onClick={save}>{t('save')}</Button></DialogFooter></Dialog>
 }
 
-export function VideoImportDialog({categories,initialCategory,close,onSaved}:{categories:LibraryCategory[];initialCategory:string;close:()=>void;onSaved:(entry:LibraryLink)=>void}){
+export function VideoImportDialog({categories,initialCategory,close,onSaved,onCategoryCreated}:{categories:LibraryCategory[];initialCategory:string;close:()=>void;onSaved:(entry:LibraryLink)=>void;onCategoryCreated:(entry:LibraryCategory)=>void}){
  const t=useTranslations('LinkLibrary'),locale=useLocale()
  const [files,setFiles]=useState<Candidate[]>([]),[index,setIndex]=useState(0),[loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(''),[limited,setLimited]=useState(false),[scanKey,setScanKey]=useState(0)
  const [draft,setDraft]=useState(()=>emptyDraft(initialCategory)),[metadata,setMetadata]=useState<Metadata>({}),[playback,setPlayback]=useState(''),[previewError,setPreviewError]=useState(false),[previewKey,setPreviewKey]=useState(0)
+ const [creatingCategory,setCreatingCategory]=useState(false)
+ const categoryCreated=(item:LibraryCategory)=>{onCategoryCreated(item);setDraft(old=>({...old,categoryId:item.id}))}
  const file=files[index]
  const mb=(bytes:number)=>new Intl.NumberFormat(locale,{maximumFractionDigits:1}).format(bytes/1000000)+' MB'
  useEffect(()=>{const abort=new AbortController();setLoading(true);setError('');setFiles([]);setIndex(0)
@@ -70,17 +87,17 @@ export function VideoImportDialog({categories,initialCategory,close,onSaved}:{ca
  },[file,previewKey])
  function next(){setDraft(old=>emptyDraft(old.categoryId));setMetadata({});setPlayback('');setIndex(i=>i+1)}
  async function save(){if(!file)return;setBusy(true);setError('');try{const {data}=await api.post<LibraryLink>(endpoint,{...payload(draft),token:file.token,...metadata});onSaved(data);next()}catch(e){setError(errorCode(e))}finally{setBusy(false)}}
- return <Dialog open size="xl" closeOnBackdrop={false} closeOnEsc={!busy} onOpenChange={v=>{if(!v&&!busy)close()}}><DialogHeader title={t('importVideo')}/>
+ return <Dialog open size="xl" closeOnBackdrop={false} closeOnEsc={!busy&&!creatingCategory} onOpenChange={v=>{if(!v&&!busy&&!creatingCategory)close()}}><DialogHeader title={t('importVideo')}/>
   <DialogContent className="space-y-3">
    {loading?<p role="status" className="text-sm text-muted-foreground">{t('scanning')}</p>:file?<><p className="text-sm font-semibold">{t('fileProgress',{current:index+1,total:files.length})}</p><div className="grid grid-cols-2 gap-3 min-w-0">
     <div className="workspace-panel min-w-0 flex flex-col gap-2 p-2">
      {playback&&!previewError?<video key={playback} src={playback} controls playsInline preload="metadata" className="w-full max-h-[45dvh] rounded-design-control bg-muted object-contain" onError={()=>setPreviewError(true)} onLoadedMetadata={e=>{const v=e.currentTarget;setMetadata({duration:Number.isFinite(v.duration)&&v.duration<=86400?Math.round(v.duration*100)/100:undefined,width:v.videoWidth||undefined,height:v.videoHeight||undefined})}}/>:<div className="flex min-h-36 items-center justify-center p-2 text-sm text-muted-foreground">{t(previewError?'previewFailed':'loadingPreview')}</div>}
      {previewError&&<Button variant="outline" onClick={()=>setPreviewKey(k=>k+1)}>{t('retry')}</Button>}
      <p className="break-all text-sm font-semibold">{file.path}</p><p className="text-xs text-muted-foreground">{[mb(file.size),metadata.duration!==undefined?Math.floor(metadata.duration/60)+':'+String(Math.floor(metadata.duration%60)).padStart(2,'0'):'',metadata.width&&metadata.height?metadata.width+' × '+metadata.height:''].filter(Boolean).join(' · ')}</p>
-    </div><EntryFields draft={draft} change={setDraft} categories={categories} video/>
+    </div><EntryFields draft={draft} change={setDraft} categories={categories} video creatingCategory={creatingCategory} setCreatingCategory={setCreatingCategory} onCategoryCreated={categoryCreated} busy={busy}/>
    </div></>:<p className="text-sm text-muted-foreground">{t('noUnimported')}</p>}
    {limited&&<p className="text-xs text-warning">{t('scanLimited')}</p>}{error&&<p role="alert" className="text-sm text-error">{t(error)}</p>}
-  </DialogContent><DialogFooter><Button variant="outline" disabled={busy} onClick={close}>{t('cancel')}</Button>{file?<><Button variant="outline" disabled={busy} onClick={()=>{setError('');next()}}>{t('skip')}</Button><Button disabled={busy||!draft.title.trim()} onClick={save}>{t('saveNext')}</Button></>:<Button disabled={loading||busy} onClick={()=>setScanKey(k=>k+1)}>{t('scanAgain')}</Button>}</DialogFooter>
+  </DialogContent><DialogFooter><Button variant="outline" disabled={busy||creatingCategory} onClick={close}>{t('cancel')}</Button>{file?<><Button variant="outline" disabled={busy||creatingCategory} onClick={()=>{setError('');next()}}>{t('skip')}</Button><Button disabled={busy||creatingCategory||!draft.title.trim()} onClick={save}>{t('saveNext')}</Button></>:<Button disabled={loading||busy} onClick={()=>setScanKey(k=>k+1)}>{t('scanAgain')}</Button>}</DialogFooter>
  </Dialog>
 }
 
