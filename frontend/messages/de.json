@@ -4195,5 +4195,37 @@
       "action": "Am Ende eines geraden Strichs kurz halten",
       "detail": "Strich begradigen."
     }
+  },
+  "LinkLibrary": {
+    "materials": "Materialien",
+    "links": "Links",
+    "categories": "Rubriken",
+    "collections": "Meine Rubriken",
+    "all": "Alle",
+    "unsorted": "Unsortiert",
+    "pedagogy": "Pädagogik",
+    "motivation": "Motivation",
+    "methods": "Lernmethoden",
+    "newCategory": "Neue Rubrik",
+    "newLink": "Neuer Link",
+    "phaseNotice": "Oberfläche vorbereitet – Speichern und Rubrikenverwaltung folgen im nächsten Schritt.",
+    "expand": "Ausklappen",
+    "collapse": "Einklappen",
+    "search": "Links suchen …",
+    "sort": "Sortieren",
+    "newest": "Neueste zuerst",
+    "oldest": "Älteste zuerst",
+    "titleSort": "Titel A–Z",
+    "listView": "Listenansicht",
+    "gridView": "Kachelansicht",
+    "selectMultiple": "Mehrfachauswahl",
+    "selectedCount": "{count} ausgewählt",
+    "selectAll": "Alle auswählen",
+    "clearSelection": "Auswahl aufheben",
+    "openLink": "Link öffnen",
+    "empty": "Noch keine Links vorhanden",
+    "emptyHint": "Gespeicherte Links erscheinen hier mit Vorschau, Schlagworten, Quelle und Datum.",
+    "noResults": "Keine passenden Links",
+    "changeSearch": "Suche oder Rubrik ändern."
   }
 }

@@ -1,0 +1,118 @@
+'use client'
+
+import {useMemo,useState,type ReactNode} from 'react'
+import {useLocale,useTranslations} from 'next-intl'
+import {ArrowUpRight,Bookmark,Check,ChevronDown,ChevronRight,Folder,Globe,Grid2X2,Inbox,Instagram,Library,List,Music2,Plus,Search,Youtube} from 'lucide-react'
+import {Button} from '@/components/ui/button'
+import {PageHeading,PageAction,WorkspacePanel,WorkspaceInput,WorkspaceSelect,FilterGroup} from '@/components/ui/workspace'
+import {useDashboardSubsection} from '@/contexts/DashboardLocationContext'
+import {domains,catalogTopics} from '../teaching-concept/concept'
+import ResourceSectionHeading from './ResourceSectionHeading'
+import {categoryContains,filterLinks,safeExternalUrl,type LibraryCategory,type LibraryLink,type LibrarySort} from './linkLibraryModel.mjs'
+
+const emptyEntries:LibraryLink[]=[]
+const emptyCategories:LibraryCategory[]=[]
+const header='teaching-panel-header teaching-panel-header-top flex min-h-11 shrink-0 items-center gap-2 px-3 py-2'
+const heading='text-design-10 font-black uppercase tracking-widest text-muted-foreground'
+
+function LinkPreview({entry}:{entry:LibraryLink}){
+ const [failed,setFailed]=useState(false)
+ const Icon=entry.platform==='youtube'?Youtube:entry.platform==='instagram'?Instagram:entry.platform==='tiktok'?Music2:Globe
+ // Only a trusted, same-origin preview endpoint will populate this field.
+ const preview=entry.previewUrl?.startsWith('/')&&!entry.previewUrl.startsWith('//')&&!entry.previewUrl.includes('\\')?entry.previewUrl:undefined
+ return <span className="flex aspect-[4/3] w-20 shrink-0 items-center justify-center overflow-hidden rounded-design-control bg-muted text-muted-foreground">
+  {preview&&!failed?<img src={preview} alt="" className="h-full w-full object-cover" loading="lazy" onError={()=>setFailed(true)}/>:<Icon size={24} aria-hidden="true"/>}
+ </span>
+}
+
+function LinkRow({entry,tiles,locale,selected,toggle}:{entry:LibraryLink;tiles:boolean;locale:string;selected:boolean;toggle?:()=>void}){
+ const t=useTranslations('LinkLibrary')
+ const url=safeExternalUrl(entry.url)
+ const date=new Date(entry.createdAt)
+ const dateText=Number.isNaN(date.getTime())?'':new Intl.DateTimeFormat(locale,{dateStyle:'short',timeStyle:'short'}).format(date)
+ return <div role="listitem" className={'min-w-0 flex gap-3 rounded-design-control p-2 '+(tiles?'flex-col border border-border bg-card':'items-start hover:bg-muted/40')}>
+  {toggle&&<input type="checkbox" checked={selected} onChange={toggle} aria-label={entry.title} className="mt-1 h-4 w-4 shrink-0 accent-primary"/>}
+  <LinkPreview entry={entry}/>
+  <div className="min-w-0 flex-1 space-y-1">
+   {url?<a href={url} target="_blank" rel="noopener noreferrer" className="block break-words text-sm font-semibold text-card-foreground hover:text-primary-text focus-visible:outline focus-visible:outline-ring">{entry.title}</a>:<p className="break-words text-sm font-semibold">{entry.title}</p>}
+   {entry.tags.length>0&&<div className="flex flex-wrap gap-1">{entry.tags.map(tag=><span key={tag} className="rounded-full bg-muted px-2 py-0.5 text-xs text-secondary-foreground">{tag}</span>)}</div>}
+   <p className="break-words text-xs text-muted-foreground">{[entry.domain,dateText].filter(Boolean).join(' · ')}</p>
+  </div>
+  {url&&<a href={url} target="_blank" rel="noopener noreferrer" aria-label={t('openLink')+' · '+entry.title} className="shrink-0 rounded-design-control p-1 text-muted-foreground hover:text-primary-text focus-visible:outline focus-visible:outline-ring"><ArrowUpRight size={16}/></a>}
+ </div>
+}
+
+export default function LinkLibrary({entries=emptyEntries,customCategories=emptyCategories}:{entries?:LibraryLink[];customCategories?:LibraryCategory[]}){
+ const t=useTranslations('LinkLibrary'),board=useTranslations('TeachingConcept'),locale=useLocale()
+ useDashboardSubsection(t('links'))
+ const categories=useMemo<LibraryCategory[]>(()=>[
+  ...domains.map(domain=>({id:domain,label:board(domain)})),
+  ...catalogTopics.map(topic=>({id:topic.id,parentId:topic.domain,label:board('topic.'+topic.labelKey)})),
+  {id:'pedagogy',label:t('pedagogy')},
+  {id:'pedagogy:motivation',parentId:'pedagogy',label:t('motivation')},
+  {id:'pedagogy:methods',parentId:'pedagogy',label:t('methods')},
+  ...customCategories
+ ],[board,t,customCategories])
+ const [expanded,setExpanded]=useState<string[]>([])
+ const [category,setCategory]=useState('all')
+ const [query,setQuery]=useState('')
+ const [sort,setSort]=useState<LibrarySort>('newest')
+ const [tiles,setTiles]=useState(false)
+ const [multi,setMulti]=useState(false)
+ const [selected,setSelected]=useState<string[]>([])
+ const visible=useMemo(()=>filterLinks(entries,categories,category,query,sort,locale),[entries,categories,category,query,sort,locale])
+ const count=(id:string)=>entries.filter(entry=>categoryContains(categories,id,entry.categoryId)).length
+ const name=(id:string)=>id==='all'?t('all'):id==='unsorted'?t('unsorted'):categories.find(c=>c.id===id)?.label??t('all')
+ const current=categories.find(c=>c.id===category)
+ const currentTitle=current?.parentId?name(current.parentId)+' · '+name(category):name(category)
+ const choose=(id:string)=>{setCategory(id);setSelected([])}
+ const expand=(id:string)=>setExpanded(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id])
+ function categoryRow(item:LibraryCategory,depth=0):ReactNode{
+  const children=categories.filter(c=>c.parentId===item.id),open=expanded.includes(item.id)
+  return <div key={item.id}>
+   <div className={'flex min-w-0 items-center gap-1 rounded-design-control '+(category===item.id?'bg-accent text-accent-foreground':'hover:bg-muted/50')} style={{paddingInlineStart:depth*14}}>
+    <button type="button" aria-pressed={category===item.id} className="flex min-w-0 flex-1 items-center gap-2 rounded-design-control px-2 py-1.5 text-left text-sm focus-visible:outline focus-visible:outline-ring" onClick={()=>choose(item.id)}>
+     <Folder size={16} className="shrink-0 text-primary-text" aria-hidden="true"/><span className="flex-1 break-words">{item.label}</span><span className="shrink-0 text-xs tabular-nums text-muted-foreground">{count(item.id)||''}</span>
+    </button>
+    {children.length>0&&<Button type="button" size="list-icon" variant="ghost" aria-expanded={open} aria-label={t(open?'collapse':'expand')+' · '+item.label} onClick={()=>expand(item.id)}>{open?<ChevronDown size={16}/>:<ChevronRight size={16}/>}</Button>}
+   </div>
+   {open&&children.map(child=>categoryRow(child,depth+1))}
+  </div>
+ }
+ return <div data-link-library className="flex h-full min-h-[24rem] min-w-0 flex-col gap-3 px-3 pb-5 sm:px-4">
+  <PageHeading className="mx-1 shrink-0 pt-4 sm:mx-2 lg:mx-4" title={<ResourceSectionHeading active="links"/>} actions={<PageAction disabled><Plus size={16}/>{t('newLink')}</PageAction>}/>
+  <div role="status" className="shrink-0 px-1 text-xs text-muted-foreground">{t('phaseNotice')}</div>
+  <div data-link-library-panes className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3">
+   <WorkspacePanel className="flex min-h-0 min-w-0 flex-col overflow-hidden">
+    <div className={header}><h2 className={'flex-1 '+heading}>{t('categories')}</h2><Button type="button" variant="ghost" size="icon" disabled aria-label={t('newCategory')} title={t('newCategory')}><Plus size={18}/></Button></div>
+    <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2" aria-label={t('categories')}>
+     {(['all','unsorted'] as const).map(id=>{const Icon=id==='all'?Library:Inbox;return <button key={id} type="button" aria-pressed={category===id} onClick={()=>choose(id)} className={'flex w-full min-w-0 items-center gap-2 rounded-design-control px-2 py-1.5 text-left text-sm focus-visible:outline focus-visible:outline-ring '+(category===id?'bg-accent text-accent-foreground':'hover:bg-muted/50')}>
+      <Icon size={16} className="shrink-0 text-primary-text"/><span className="flex-1">{name(id)}</span><span className="text-xs tabular-nums text-muted-foreground">{count(id)}</span></button>})}
+     <div className="mt-3 px-2 pb-1 text-design-10 font-black uppercase tracking-widest text-muted-foreground">{t('collections')}</div>
+     {categories.filter(c=>!c.parentId).map(c=>categoryRow(c))}
+    </div>
+   </WorkspacePanel>
+   <WorkspacePanel className="flex min-h-0 min-w-0 flex-col overflow-hidden">
+    <div className={header+' flex-wrap'}>
+     <h2 className="min-w-0 flex-1 break-words text-sm font-bold">{currentTitle}</h2><span className="text-xs tabular-nums text-muted-foreground">{visible.length}</span>
+     <FilterGroup className="shrink-0">
+      <Button type="button" variant="ghost" size="icon" aria-pressed={multi} aria-label={t('selectMultiple')} title={t('selectMultiple')} className={multi?'bg-accent':''} onClick={()=>{setMulti(v=>!v);setSelected([])}}><Check size={16}/></Button>
+      <Button type="button" variant="ghost" size="icon" aria-pressed={!tiles} aria-label={t('listView')} title={t('listView')} className={!tiles?'bg-accent':''} onClick={()=>setTiles(false)}><List size={16}/></Button>
+      <Button type="button" variant="ghost" size="icon" aria-pressed={tiles} aria-label={t('gridView')} title={t('gridView')} className={tiles?'bg-accent':''} onClick={()=>setTiles(true)}><Grid2X2 size={16}/></Button>
+     </FilterGroup>
+    </div>
+    <div className="flex shrink-0 flex-wrap items-center gap-2 p-2">
+     <div className="relative min-w-[8rem] flex-1"><Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><WorkspaceInput type="search" className="w-full pl-9" placeholder={t('search')} aria-label={t('search')} value={query} onChange={e=>{setQuery(e.target.value);setSelected([])}}/></div>
+     <WorkspaceSelect aria-label={t('sort')} value={sort} onChange={e=>setSort(e.target.value as LibrarySort)} className="max-w-full">
+      <option value="newest">{t('newest')}</option><option value="oldest">{t('oldest')}</option><option value="title">{t('titleSort')}</option>
+     </WorkspaceSelect>
+    </div>
+    {multi&&<div className="flex shrink-0 items-center gap-2 px-3 pb-2 text-xs text-muted-foreground"><span className="flex-1">{t('selectedCount',{count:selected.length})}</span><Button variant="ghost" size="sm" onClick={()=>setSelected(visible.map(e=>e.id))} disabled={!visible.length}>{t('selectAll')}</Button><Button variant="ghost" size="sm" onClick={()=>setSelected([])} disabled={!selected.length}>{t('clearSelection')}</Button></div>}
+    <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2">
+     {visible.length?<div role="list" className={tiles?'grid grid-cols-2 gap-2 xl:grid-cols-3':'space-y-0.5'}>{visible.map(entry=><LinkRow key={entry.id} entry={entry} tiles={tiles} locale={locale} selected={selected.includes(entry.id)} toggle={multi?()=>setSelected(old=>old.includes(entry.id)?old.filter(id=>id!==entry.id):[...old,entry.id]):undefined}/>)}</div>
+      :<div className="flex h-full min-h-36 flex-col items-center justify-center gap-2 px-3 text-center text-muted-foreground"><Bookmark size={30} aria-hidden="true"/><p className="text-sm font-semibold">{t(query.trim()?'noResults':'empty')}</p><p className="text-xs">{t(query.trim()?'changeSearch':'emptyHint')}</p></div>}
+    </div>
+   </WorkspacePanel>
+  </div>
+ </div>
+}

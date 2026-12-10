@@ -1,6 +1,8 @@
 'use client'
 
 import GestureInfo from '@/components/ui/gesture-info'
+import ResourceSectionHeading from './ResourceSectionHeading'
+import LinkLibrary from './LinkLibrary'
 
 import { PageHeading, PageAction } from '@/components/ui/workspace'
 
@@ -206,7 +208,12 @@ function ResourceTileArt({ type, label, extension, compact = false }: { type: Di
 export default function ResourcesPage() {
     const { currentUser } = useUser()
     // A changed identity always fetches a fresh, permission-scoped list.
-    return <Suspense fallback={null}>{currentUser && <ResourceLibrary key={currentUser.id} />}</Suspense>
+    return <Suspense fallback={null}>{currentUser && <ResourceSection key={currentUser.id} />}</Suspense>
+}
+
+function ResourceSection(){
+    const route = useSearchParams()
+    return route.get('view')==='links'&&!route.get('folder')&&!route.get('resource')?<LinkLibrary/>:<ResourceLibrary/>
 }
 
 function ResourceLibrary() {
@@ -805,7 +812,7 @@ function ResourceLibrary() {
             )}
 
             {/* ── Header ── */}
-            <PageHeading title={<>{t('resourcesLibrary')}<GestureInfo className="ml-2" gestures={['openMaterial','materialContext']}/></>} className="pt-4 mx-1 sm:mx-2 lg:mx-4" actions={<>{admin && <><PageAction variant="outline" onClick={provisionFolders} disabled={provisioning}>{t('provisionStudents')}</PageAction><PageAction variant="outline" onClick={() => {setManagerEntry(null); setShowManager(true)}}><Columns2 className="size-4" />{t('manager')}</PageAction></>}{canWriteHere && <PageAction onClick={() => setShowUploadPanel(true)}><CloudUpload className="size-4" />{t('uploadFiles')}</PageAction>}</>} />
+            <PageHeading title={<ResourceSectionHeading active="materials"><GestureInfo className="ml-2" gestures={['openMaterial','materialContext']}/></ResourceSectionHeading>} className="pt-4 mx-1 sm:mx-2 lg:mx-4" actions={<>{admin && <><PageAction variant="outline" onClick={provisionFolders} disabled={provisioning}>{t('provisionStudents')}</PageAction><PageAction variant="outline" onClick={() => {setManagerEntry(null); setShowManager(true)}}><Columns2 className="size-4" />{t('manager')}</PageAction></>}{canWriteHere && <PageAction onClick={() => setShowUploadPanel(true)}><CloudUpload className="size-4" />{t('uploadFiles')}</PageAction>}</>} />
 
             {practiceScore && <div className="flex flex-wrap items-center gap-2 rounded-md border bg-card p-2">
                 <p className="text-sm font-semibold">{t('choosePracticeAudio', { title: practiceScore.title })}</p>

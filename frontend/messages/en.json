@@ -4195,5 +4195,37 @@
       "action": "Briefly hold at the end of a straight stroke",
       "detail": "Straighten the stroke."
     }
+  },
+  "LinkLibrary": {
+    "materials": "Materials",
+    "links": "Links",
+    "categories": "Categories",
+    "collections": "My categories",
+    "all": "All",
+    "unsorted": "Unsorted",
+    "pedagogy": "Pedagogy",
+    "motivation": "Motivation",
+    "methods": "Learning methods",
+    "newCategory": "New category",
+    "newLink": "New link",
+    "phaseNotice": "Interface ready – saving and category management will be added next.",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "search": "Search links…",
+    "sort": "Sort",
+    "newest": "Newest first",
+    "oldest": "Oldest first",
+    "titleSort": "Title A–Z",
+    "listView": "List view",
+    "gridView": "Grid view",
+    "selectMultiple": "Multiple selection",
+    "selectedCount": "{count} selected",
+    "selectAll": "Select all",
+    "clearSelection": "Clear selection",
+    "openLink": "Open link",
+    "empty": "No links yet",
+    "emptyHint": "Saved links will appear here with a preview, tags, source and date.",
+    "noResults": "No matching links",
+    "changeSearch": "Change your search or category."
   }
 }
