@@ -893,14 +893,14 @@ function ResourceLibrary() {
                     return <div key={resource.id} role={view.list ? 'row' : undefined}
                         className={view.list
                             ? 'grid min-w-[35rem] grid-cols-[2fr_1fr_1.5fr_5rem_7rem_3rem] items-center gap-2 border-b px-2 text-sm'
-                            : 'relative flex min-w-0 flex-col rounded-design-control border border-border bg-card shadow-design'}>
+                            : 'relative isolate flex min-w-0 flex-col rounded-design-control border border-border bg-card shadow-design'}>
                         <div role={view.list ? 'cell' : undefined} className={view.list ? 'min-w-0' : 'flex min-w-0 flex-1 flex-col'}>
                             <MaterialOpenButton className={view.list
                                 ? 'flex min-h-10 w-full items-center gap-2 text-left'
                                 : `flex h-full min-w-0 w-full flex-1 select-none flex-col items-center justify-start rounded-design-control p-2 text-center text-sm ${compactTiles ? 'gap-1' : 'gap-2'}`}
                                 open={open} singleClick={Boolean(practiceScore)} context={() => setOpenMenuId(resource.id)} title={resource.title}>
                                 {view.list ? <ResourceIcon type={type} /> :
-                                    <span className={`relative flex w-full shrink-0 items-center justify-center overflow-hidden rounded-design-control ${compactTiles ? 'h-16 sm:h-20' : 'aspect-[210/297]'}`}>
+                                    <span className={`relative z-0 flex w-full shrink-0 items-center justify-center overflow-hidden rounded-design-control ${compactTiles ? 'h-16 sm:h-20' : 'aspect-[210/297]'}`}>
                                         {currentUser && resource.file_url && (type === 'pdf' || type === 'image')
                                             ? <MaterialThumbnail key={JSON.stringify([currentUser.id, resource.id, resource.thumbnail_version ?? resource.file_version ?? resource.file_url])}
                                                 file={resource} kind={type} userId={currentUser.id}
@@ -920,8 +920,8 @@ function ResourceLibrary() {
                             <span role="cell">{resource.file_size == null ? '—' : formatBytes(resource.file_size)}</span>
                             <span role="cell">{new Date(resource.updated_at).toLocaleDateString(locale)}</span>
                         </>}
-                        <div role={view.list ? 'cell' : undefined} className={view.list ? 'relative' : 'absolute right-0 top-0'}>
-                            <Button id={'material-menu-' + resource.id} variant="ghost" size="icon" className={view.list ? undefined : 'm-1 bg-card/90 text-secondary-foreground shadow-design hover:bg-accent'}
+                        <div role={view.list ? 'cell' : undefined} className={view.list ? 'relative' : 'absolute right-0 top-0 z-10'}>
+                            <Button id={'material-menu-' + resource.id} variant="ghost" size="icon" className={view.list ? undefined : 'm-1 border border-border bg-secondary text-secondary-foreground shadow-design hover:bg-accent'}
                                 aria-label={t('entryActions')} aria-expanded={openMenuId === resource.id}
                                 onClick={toggleMenu}><MoreVertical className="size-4" /></Button>
                             {openMenuId === resource.id && <MaterialPopup anchorId={'material-menu-' + resource.id}
