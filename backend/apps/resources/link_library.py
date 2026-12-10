@@ -4,6 +4,7 @@ import uuid
 from urllib.parse import urlsplit
 
 from django.core import signing
+from django.http import FileResponse, HttpResponse
 from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import serializers
@@ -16,6 +17,8 @@ from apps.core.models import Studio
 from .access import material_studios
 from .models import LinkMediaStorage, LinkLibraryCategory, LinkLibraryEntry
 from .link_media import sftp_connection, scan_videos, playback_url, validate_gateway, relative_path, is_video
+from .link_video_thumbnails import enqueue, get_cached
+from .thumbnails import ThumbnailBusy, ThumbnailUnsupported
 
 BUILTINS = set(["repertoire","repertoire:pieces","repertoire:review","repertoire:performance","reading","reading:clefTreble","reading:clefBass","reading:ledger","reading:accidentals","reading:sight","reading:rhythmNotation","rhythm","rhythm:pulse","rhythm:rhythmSense","rhythm:values","rhythm:metres","rhythm:dotted","rhythm:syncopation","rhythm:triplets","rhythm:rhythmIndependence","harmony","harmony:majorMinor","harmony:intervals","harmony:scales","harmony:fifths","harmony:triads","harmony:inversions","harmony:cadences","harmony:harmonicUse","technique","technique:posture","technique:coordination","technique:articulation","technique:sound","technique:fingering","technique:expression","ear","ear:rhythmicEar","ear:melodicEar","ear:intervalEar","ear:harmonicEar","ear:memory","ear:selective","improvisation","improvisation:free","improvisation:motifs","improvisation:rhythmicImpro","improvisation:melodicImpro","improvisation:harmonicImpro","composition","composition:ideas","composition:writeMelody","composition:form","composition:notation","composition:record","projects","projects:projectInterest","projects:projectDevelopIdea","projects:projectInitiative","projects:projectFindWish","projects:projectPossibilities","projects:projectSpecify","projects:projectDecide","projects:projectMotivation","technique:fingerIndependence","technique:handIndependence","technique:thumbUnder","technique:pedal","technique:fretting","technique:picking","technique:barre","technique:stringCrossing","technique:bellows","technique:bassButtons","technique:bellowsChanges","technique:breath","technique:tongue","technique:fingerHoles","technique:register","technique:embouchure","technique:bowing","technique:intonation","technique:shifting","technique:handAlternation","technique:strokeTechnique","technique:rhythmIndependenceTech","pedagogy","pedagogy:motivation","pedagogy:methods"])
 SALT = "link-library-video-v1"
@@ -281,6 +284,8 @@ class LibraryView(StaffView):
                 row = LinkLibraryEntry.objects.create(studio=studio, **fields)
         except IntegrityError:
             fail("duplicate_entry")
+        if row.kind == "video":
+            transaction.on_commit(lambda pk=row.pk: enqueue(pk))
         return Response(entry_data(row), status=201)
 
 
@@ -322,3 +327,24 @@ class PlaybackView(StaffView):
         else:
             path = get_object_or_404(LinkLibraryEntry, studio=studio, pk=data["id"], kind="video").media_path
         return Response({"url": playback_url(config, path)}, headers={"Cache-Control": "private, no-store"})
+
+
+class VideoThumbnailView(StaffView):
+    def get(self, request, pk):
+        studio = self.studio(request)
+        entry = get_object_or_404(LinkLibraryEntry, studio=studio, pk=pk, kind="video")
+        config = storage(studio)
+        try:
+            path = get_cached(entry, config)
+            response = FileResponse(path.open("rb"), content_type="image/png")
+        except ThumbnailUnsupported:
+            response = HttpResponse(status=415)
+        except (ThumbnailBusy, OSError):
+            enqueue(entry.pk)
+            response = HttpResponse(status=202)
+            response["Retry-After"] = "3"
+        response["Cache-Control"] = "private, no-store"
+        response["Vary"] = "Authorization"
+        response["X-Content-Type-Options"] = "nosniff"
+        response["Content-Security-Policy"] = "sandbox; default-src 'none'"
+        return response

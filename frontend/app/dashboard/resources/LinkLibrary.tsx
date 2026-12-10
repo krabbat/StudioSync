@@ -13,6 +13,7 @@ import {CategoryDialog,CategoryDeleteDialog,LinkEntryDialog,VideoImportDialog,Vi
 import api from '@/services/api'
 import {MaterialPopup} from './MaterialPopup'
 import {useCategoryReorder,CategoryGrip} from './useCategoryReorder'
+import LinkVideoThumbnail from './LinkVideoThumbnail'
 import Link from 'next/link'
 import GestureInfo from '@/components/ui/gesture-info'
 import {useUser} from '@/contexts/UserContext'
@@ -21,24 +22,24 @@ import {categoryContains,filterLinks,safeExternalUrl,sortCategories,type Library
 const header='teaching-panel-header teaching-panel-header-top flex h-14 shrink-0 items-center gap-2 px-3 py-1'
 const heading='text-design-10 font-black uppercase tracking-widest text-muted-foreground'
 
-function LinkPreview({entry}:{entry:LibraryLink}){
+function LinkPreview({entry,userId}:{entry:LibraryLink;userId:string}){
  const [failed,setFailed]=useState(false)
  const Icon=entry.kind==='video'?Video:entry.platform==='youtube'?Youtube:entry.platform==='instagram'?Instagram:entry.platform==='tiktok'?Music2:Globe
  // Only a trusted, same-origin preview endpoint will populate this field.
  const preview=entry.previewUrl?.startsWith('/')&&!entry.previewUrl.startsWith('//')&&!entry.previewUrl.includes('\\')?entry.previewUrl:undefined
  return <span className="flex aspect-[4/3] w-20 shrink-0 items-center justify-center overflow-hidden rounded-design-control bg-muted text-muted-foreground">
-  {preview&&!failed?<img src={preview} alt="" className="h-full w-full object-cover" loading="lazy" onError={()=>setFailed(true)}/>:<Icon size={24} aria-hidden="true"/>}
+  {entry.kind==='video'?<LinkVideoThumbnail entry={entry} userId={userId} fallback={<Icon size={24} aria-hidden="true"/>}/>:preview&&!failed?<img src={preview} alt="" className="h-full w-full object-cover" loading="lazy" onError={()=>setFailed(true)}/>:<Icon size={24} aria-hidden="true"/>}
  </span>
 }
 
-function LinkRow({entry,tiles,locale,selected,toggle,play}:{entry:LibraryLink;tiles:boolean;locale:string;selected:boolean;toggle?:()=>void;play:()=>void}){
+function LinkRow({entry,tiles,locale,selected,toggle,play,userId}:{entry:LibraryLink;tiles:boolean;locale:string;selected:boolean;toggle?:()=>void;play:()=>void;userId:string}){
  const t=useTranslations('LinkLibrary')
  const url=safeExternalUrl(entry.url)
  const date=new Date(entry.createdAt)
  const dateText=Number.isNaN(date.getTime())?'':new Intl.DateTimeFormat(locale,{dateStyle:'short',timeStyle:'short'}).format(date)
  return <div role="listitem" className={'min-w-0 flex gap-3 rounded-design-control p-2 '+(tiles?'flex-col border border-border bg-card':'items-start hover:bg-muted/40')}>
   {toggle&&<input type="checkbox" checked={selected} onChange={toggle} aria-label={entry.title} className="mt-1 h-4 w-4 shrink-0 accent-primary"/>}
-  <LinkPreview entry={entry}/>
+  <LinkPreview entry={entry} userId={userId}/>
   <div className="min-w-0 flex-1 space-y-1">
    {entry.kind==='video'?<button type="button" className="block text-left break-words text-sm font-semibold hover:text-primary-text" onClick={play}>{entry.title}</button>:url?<a href={url} target="_blank" rel="noopener noreferrer" className="block break-words text-sm font-semibold text-card-foreground hover:text-primary-text focus-visible:outline focus-visible:outline-ring">{entry.title}</a>:<p className="break-words text-sm font-semibold">{entry.title}</p>}
    {entry.tags.length>0&&<div className="flex flex-wrap gap-1">{entry.tags.map(tag=><span key={tag} className="rounded-full bg-muted px-2 py-0.5 text-xs text-secondary-foreground">{tag}</span>)}</div>}
@@ -160,7 +161,7 @@ export default function LinkLibrary(){
     </div>
     {multi&&<div className="flex shrink-0 items-center gap-2 px-3 pb-2 text-xs text-muted-foreground"><span className="flex-1">{t('selectedCount',{count:selected.length})}</span><Button variant="ghost" size="sm" onClick={()=>setSelected(visible.map(e=>e.id))} disabled={!visible.length}>{t('selectAll')}</Button><Button variant="ghost" size="sm" onClick={()=>setSelected([])} disabled={!selected.length}>{t('clearSelection')}</Button></div>}
     <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2">
-     {visible.length?<div role="list" className={tiles?'grid grid-cols-2 gap-2 xl:grid-cols-3':'space-y-0.5'}>{visible.map(entry=><LinkRow key={entry.id} entry={entry} tiles={tiles} locale={locale} selected={selected.includes(entry.id)} play={()=>setPlaying(entry)} toggle={multi?()=>setSelected(old=>old.includes(entry.id)?old.filter(id=>id!==entry.id):[...old,entry.id]):undefined}/>)}</div>
+     {visible.length?<div role="list" className={tiles?'grid grid-cols-2 gap-2 xl:grid-cols-3':'space-y-0.5'}>{visible.map(entry=><LinkRow key={entry.id} entry={entry} userId={String(currentUser?.id??'')} tiles={tiles} locale={locale} selected={selected.includes(entry.id)} play={()=>setPlaying(entry)} toggle={multi?()=>setSelected(old=>old.includes(entry.id)?old.filter(id=>id!==entry.id):[...old,entry.id]):undefined}/>)}</div>
       :<div className="flex h-full min-h-36 flex-col items-center justify-center gap-2 px-3 text-center text-muted-foreground"><Bookmark size={30} aria-hidden="true"/><p className="text-sm font-semibold">{t(!loaded&&!error?'loadingLibrary':query.trim()?'noResults':'empty')}</p><p className="text-xs">{t(query.trim()?'changeSearch':'emptyHint')}</p></div>}
     </div>
    </WorkspacePanel>
