@@ -24,6 +24,8 @@ CONFIG = {
 @pytest.mark.django_db
 def test_storage_secrets_and_import(authenticated_client, studio, student, student_authenticated_client, monkeypatch):
     client = authenticated_client
+    empty = client.get(BASE + "storage/")
+    assert empty.status_code == 200 and empty.json() == {"configured": False}
     response = client.put(BASE + "storage/", CONFIG, format="json")
     assert response.status_code == 200, response.data
     assert "password" not in response.data and "gateway_secret" not in response.data

@@ -76,7 +76,7 @@ class StorageFields(serializers.Serializer):
 
 def storage_data(row):
     if not row:
-        return None
+        return {"configured": False}
     data = StorageFields(row).data
     data.update(password_set=bool(row.password), gateway_secret_set=bool(row.gateway_secret))
     return data

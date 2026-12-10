@@ -8,23 +8,24 @@ import {useUser} from '@/contexts/UserContext'
 import {BackLink} from '@/components/ui/back-navigation'
 import {PageHeading,PageAction,WorkspacePanel,WorkspaceInput} from '@/components/ui/workspace'
 import {errorCode} from '../../resources/LinkLibraryDialogs'
+import {parseStorageConfig,type Config} from './storageConfig.mjs'
 
 const endpoint='/resources/link-library/storage/'
-type Config={name:string;host:string;port:number;username:string;fingerprint:string;root:string;gateway:string;quota_gb:number;password_set?:boolean;gateway_secret_set?:boolean}
 const initial:Config={name:'Manitu',host:'',port:23,username:'',fingerprint:'',root:'',gateway:'',quota_gb:40}
 const label='block min-w-0 space-y-1 text-sm font-medium'
 export default function MediaStoragePage(){
  const t=useTranslations('MediaStorage'),common=useTranslations('LinkLibrary'),{currentUser}=useUser()
  const [draft,setDraft]=useState<Config>(initial),[password,setPassword]=useState(''),[secret,setSecret]=useState('')
- const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[saved,setSaved]=useState(false),[dirty,setDirty]=useState(false),[connected,setConnected]=useState(false),[error,setError]=useState(''),[reload,setReload]=useState(0)
+ const [loading,setLoading]=useState(true),[loaded,setLoaded]=useState(false),[busy,setBusy]=useState(false),[saved,setSaved]=useState(false),[dirty,setDirty]=useState(false),[connected,setConnected]=useState(false),[error,setError]=useState(''),[reload,setReload]=useState(0)
  const admin=currentUser?.role==='admin'
- useEffect(()=>{if(!admin)return;const abort=new AbortController();setLoading(true);setError('');api.get<Config|null>(endpoint,{signal:abort.signal}).then(({data})=>{if(!abort.signal.aborted){setDraft(data??initial);setSaved(Boolean(data));setDirty(false);setConnected(false)}}).catch(()=>{if(!abort.signal.aborted)setError('requestFailed')}).finally(()=>{if(!abort.signal.aborted)setLoading(false)});return()=>abort.abort()},[admin,reload])
+ useEffect(()=>{if(!admin)return;const abort=new AbortController();setLoading(true);setLoaded(false);setError('');api.get<unknown>(endpoint,{signal:abort.signal}).then(({data})=>{if(!abort.signal.aborted){const config=parseStorageConfig(data);setDraft(config??initial);setSaved(config!==null);setDirty(false);setConnected(false);setLoaded(true)}}).catch(()=>{if(!abort.signal.aborted)setError('requestFailed')}).finally(()=>{if(!abort.signal.aborted)setLoading(false)});return()=>abort.abort()},[admin,reload])
  const update=<K extends keyof Config,>(key:K,value:Config[K])=>{setDraft(old=>({...old,[key]:value}));setDirty(true);setConnected(false)}
- const ready=!!(draft.name.trim()&&draft.host.trim()&&draft.username.trim()&&draft.fingerprint.trim()&&draft.root.trim()&&draft.gateway.trim()&&draft.port>=1&&draft.port<=65535&&draft.quota_gb>=1&&(password||draft.password_set)&&(secret||draft.gateway_secret_set))
+ const ready=!!(loaded&&draft.name.trim()&&draft.host.trim()&&draft.username.trim()&&draft.fingerprint.trim()&&draft.root.trim()&&draft.gateway.trim()&&draft.port>=1&&draft.port<=65535&&draft.quota_gb>=1&&(password||draft.password_set)&&(secret||draft.gateway_secret_set))
  async function save(){setBusy(true);setError('');setConnected(false);try{
  const {name,host,port,username,fingerprint,root,gateway,quota_gb}=draft
  const {data}=await api.put<Config>(endpoint,{name,host,port,username,fingerprint,root,gateway,quota_gb,...(password?{password}:{}),...(secret?{gateway_secret:secret}:{})})
- setDraft(data);setPassword('');setSecret('');setSaved(true);setDirty(false)
+ const config=parseStorageConfig(data);if(!config)throw new TypeError('Missing saved storage configuration')
+ setDraft(config);setPassword('');setSecret('');setSaved(true);setDirty(false)
  }catch(e){setError(errorCode(e))}finally{setBusy(false)}}
  async function test(){setBusy(true);setError('');setConnected(false);try{await api.post(endpoint+'test/',{});setConnected(true)}catch(e){setError(errorCode(e))}finally{setBusy(false)}}
  if(!currentUser)return null
@@ -51,7 +52,7 @@ export default function MediaStoragePage(){
     {error&&<div role="alert" className="flex items-center gap-2 text-sm text-error">{common(error)}<PageAction variant="outline" onClick={()=>setReload(i=>i+1)}>{common('retry')}</PageAction></div>}
     {connected&&<p role="status" className="flex items-center gap-2 text-sm text-success"><CheckCircle2 size={16}/>{t('connected')}</p>}
     {saved&&!dirty&&!connected&&<p role="status" className="text-sm text-muted-foreground">{t('saved')}</p>}
-    <div className="flex flex-wrap justify-end gap-2"><PageAction variant="outline" disabled={!saved||dirty||busy} onClick={test}>{t('test')}</PageAction><PageAction disabled={!ready||busy} onClick={save}>{common('save')}</PageAction></div>
+    <div className="flex flex-wrap justify-end gap-2"><PageAction variant="outline" disabled={!loaded||!saved||dirty||busy} onClick={test}>{t('test')}</PageAction><PageAction disabled={!ready||busy} onClick={save}>{common('save')}</PageAction></div>
    </div>}
   </WorkspacePanel>
  </div>
