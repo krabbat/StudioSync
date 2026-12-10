@@ -4208,6 +4208,10 @@
     }
   },
   "LinkLibrary": {
+    "videoPlayer": "Videoplayer",
+    "muteVideo": "Ton ausschalten",
+    "unmuteVideo": "Ton einschalten",
+    "deviceVolume": "Die Lautstärke wird auf diesem Gerät über die Gerätetasten geregelt.",
     "materials": "Materialien",
     "links": "Links",
     "categories": "Rubriken",

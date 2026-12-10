@@ -4208,6 +4208,10 @@
     }
   },
   "LinkLibrary": {
+    "videoPlayer": "Video player",
+    "muteVideo": "Mute video",
+    "unmuteVideo": "Unmute video",
+    "deviceVolume": "Use the device volume buttons on this device.",
     "materials": "Materials",
     "links": "Links",
     "categories": "Categories",

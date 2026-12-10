@@ -1,9 +1,11 @@
 'use client'
 
-import {useEffect,useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
+import {createPortal} from 'react-dom'
+import LinkVideoPlayer from './LinkVideoPlayer'
 import {useLocale,useTranslations} from 'next-intl'
 import {Button} from '@/components/ui/button'
-import {Plus} from 'lucide-react'
+import {Plus,X} from 'lucide-react'
 import {Dialog,DialogHeader,DialogContent,DialogFooter} from '@/components/ui/dialog'
 import {WorkspaceInput,WorkspaceSelect} from '@/components/ui/workspace'
 import api from '@/services/api'
@@ -105,7 +107,7 @@ export function VideoImportDialog({categories,initialCategory,close,onSaved,onCa
   <DialogContent className="space-y-3">
    {loading?<p role="status" className="text-sm text-muted-foreground">{t('scanning')}</p>:file?<><p className="text-sm font-semibold">{t('fileProgress',{current:index+1,total:files.length})}</p><div className="grid grid-cols-2 gap-3 min-w-0">
     <div className="workspace-panel min-w-0 flex flex-col gap-2 p-2">
-     {playback&&!previewError?<video key={playback} src={playback} controls playsInline preload="metadata" className="w-full max-h-[45dvh] rounded-design-control bg-muted object-contain" onError={()=>setPreviewError(true)} onLoadedMetadata={e=>{const v=e.currentTarget;setMetadata({duration:Number.isFinite(v.duration)&&v.duration<=86400?Math.round(v.duration*100)/100:undefined,width:v.videoWidth||undefined,height:v.videoHeight||undefined})}}/>:<div className="flex min-h-36 items-center justify-center p-2 text-sm text-muted-foreground">{t(previewError?'previewFailed':'loadingPreview')}</div>}
+     {playback&&!previewError?<LinkVideoPlayer key={playback} url={playback} preview onError={()=>setPreviewError(true)} onMetadata={setMetadata}/>:<div className="flex min-h-36 items-center justify-center p-2 text-sm text-muted-foreground">{t(previewError?'previewFailed':'loadingPreview')}</div>}
      {previewError&&<Button variant="outline" onClick={()=>setPreviewKey(k=>k+1)}>{t('retry')}</Button>}
      <p className="break-all text-sm font-semibold">{file.path}</p><p className="text-xs text-muted-foreground">{[mb(file.size),metadata.duration!==undefined?Math.floor(metadata.duration/60)+':'+String(Math.floor(metadata.duration%60)).padStart(2,'0'):'',metadata.width&&metadata.height?metadata.width+' × '+metadata.height:''].filter(Boolean).join(' · ')}</p>
     </div><EntryFields draft={draft} change={setDraft} categories={categories} video creatingCategory={creatingCategory} setCreatingCategory={setCreatingCategory} onCategoryCreated={categoryCreated} busy={busy}/>
@@ -117,6 +119,31 @@ export function VideoImportDialog({categories,initialCategory,close,onSaved,onCa
 
 export function VideoPlaybackDialog({entry,close}:{entry:LibraryLink;close:()=>void}){
  const t=useTranslations('LinkLibrary'),[url,setUrl]=useState(''),[error,setError]=useState(false),[retry,setRetry]=useState(0)
+ const [fullscreen,setFullscreen]=useState(false),[mounted,setMounted]=useState(false)
+ const dialog=useRef<HTMLDialogElement>(null)
+ useEffect(()=>{setMounted(true)},[])
+ useEffect(()=>{
+  if(!mounted)return
+  const element=dialog.current
+  if(!element)return
+  const roots=[document.documentElement,document.body]
+  const saved=roots.map(root=>({overflow:root.style.overflow,overscroll:root.style.overscrollBehavior}))
+  roots.forEach(root=>{root.style.overflow='hidden';root.style.overscrollBehavior='none'})
+  element.showModal()
+  return()=>{if(element.open)element.close();roots.forEach((root,index)=>{root.style.overflow=saved[index].overflow;root.style.overscrollBehavior=saved[index].overscroll})}
+ },[mounted])
  useEffect(()=>{const abort=new AbortController();setError(false);setUrl('');api.post<{url:string}>(endpoint+'playback/',{id:entry.id},{signal:abort.signal}).then(({data})=>{if(!abort.signal.aborted)setUrl(data.url)}).catch(()=>{if(!abort.signal.aborted)setError(true)});return()=>abort.abort()},[entry.id,retry])
- return <Dialog open size="xl" onOpenChange={v=>{if(!v)close()}}><DialogHeader title={entry.title}/><DialogContent>{url&&!error?<video src={url} controls playsInline className="w-full max-h-[65dvh] bg-muted rounded-design-control object-contain" onError={()=>setError(true)}/>:<p className="text-sm text-muted-foreground">{t(error?'previewFailed':'loadingPreview')}</p>}{entry.note&&<p className="mt-2 whitespace-pre-wrap text-sm">{entry.note}</p>}</DialogContent><DialogFooter>{error&&<Button onClick={()=>setRetry(i=>i+1)}>{t('retry')}</Button>}<Button variant="outline" onClick={close}>{t('cancel')}</Button></DialogFooter></Dialog>
+ if(!mounted)return null
+ return createPortal(<dialog ref={dialog} aria-label={entry.title} onCancel={e=>{e.preventDefault();e.stopPropagation();if(fullscreen)setFullscreen(false);else close()}}
+  className={fullscreen?'fixed inset-0 m-0 h-dvh w-full max-h-none max-w-none overflow-hidden border-0 bg-black text-media-stage-text p-0 overscroll-none backdrop:bg-black':'m-auto w-[min(94vw,56rem)] max-h-[94dvh] overflow-y-auto rounded-design-group border border-border bg-popover text-popover-foreground p-0 shadow-design-raised backdrop:bg-black/50'}>
+  <div className={'flex min-h-0 min-w-0 flex-col '+(fullscreen?'h-full overflow-hidden bg-black':'')}>
+   <header className={'flex shrink-0 items-center justify-between gap-3 px-4 py-2 '+(fullscreen?'bg-media-stage pt-[max(0.5rem,env(safe-area-inset-top))]':'border-b border-border')}>
+    <h2 className="min-w-0 truncate text-lg font-semibold">{entry.title}</h2><Button size="icon" variant="ghost" className="min-h-11 min-w-11" aria-label={t('cancel')} onClick={close}><X size={22}/></Button>
+   </header>
+   <div className={fullscreen?'flex flex-1 min-h-0 flex-col':'p-4 space-y-3'}>
+    {url&&!error?<LinkVideoPlayer key={url} url={url} fullscreen={fullscreen} toggleFullscreen={()=>setFullscreen(v=>!v)} onError={()=>setError(true)}/>:<div className="p-3 text-sm text-muted-foreground" role="status">{t(error?'previewFailed':'loadingPreview')}{error&&<Button className="ml-2" onClick={()=>setRetry(i=>i+1)}>{t('retry')}</Button>}</div>}
+    {!fullscreen&&entry.note&&<p className="whitespace-pre-wrap text-sm">{entry.note}</p>}
+   </div>
+  </div>
+ </dialog>,document.body)
 }
