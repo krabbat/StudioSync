@@ -11,6 +11,7 @@ import ResourceSectionHeading from './ResourceSectionHeading'
 import {CategoryDialog,LinkEntryDialog,VideoImportDialog,VideoPlaybackDialog,errorCode} from './LinkLibraryDialogs'
 import api from '@/services/api'
 import Link from 'next/link'
+import GestureInfo from '@/components/ui/gesture-info'
 import {useUser} from '@/contexts/UserContext'
 import {categoryContains,filterLinks,safeExternalUrl,type LibraryCategory,type LibraryLink,type LibrarySort} from './linkLibraryModel.mjs'
 
@@ -88,8 +89,8 @@ export default function LinkLibrary(){
   </div>
  }
  return <div data-link-library className="flex h-full min-h-[24rem] min-w-0 flex-col gap-3 px-3 pb-5 sm:px-4">
-  <PageHeading className="mx-1 shrink-0 pt-4 sm:mx-2 lg:mx-4" title={<ResourceSectionHeading active="links"/>} actions={<><PageAction variant="outline" disabled={!loaded||!configured} onClick={()=>setDialog('import')}><Video size={16}/>{t('importVideo')}</PageAction><PageAction disabled={!loaded} onClick={()=>setDialog('link')}><Plus size={16}/>{t('newLink')}</PageAction></>}/>
-  {!configured&&loaded&&<div className="shrink-0 px-1 text-xs text-muted-foreground">{t('configureStorageHint')} {currentUser?.role==='admin'&&<Link href="/dashboard/settings/media-storage/" className="text-primary-text underline">{t('storageSettings')}</Link>}</div>}{error&&<div role="alert" className="flex items-center gap-2 text-sm text-error">{t(error)}<Button variant="outline" size="sm" onClick={()=>setReload(x=>x+1)}>{t('retry')}</Button></div>}
+  <PageHeading className="mx-1 shrink-0 pt-4 sm:mx-2 lg:mx-4" title={<ResourceSectionHeading active="links">{!configured&&loaded&&<GestureInfo title={t('storageSettings')}><p className="text-muted-foreground">{t('configureStorageHint')} {currentUser?.role==='admin'&&<Link href="/dashboard/settings/media-storage/" className="text-primary-text underline">{t('storageSettings')}</Link>}</p></GestureInfo>}</ResourceSectionHeading>} actions={<><PageAction variant="outline" disabled={!loaded||!configured} onClick={()=>setDialog('import')}><Video size={16}/>{t('importVideo')}</PageAction><PageAction disabled={!loaded} onClick={()=>setDialog('link')}><Plus size={16}/>{t('newLink')}</PageAction></>}/>
+  {error&&<div role="alert" className="flex items-center gap-2 text-sm text-error">{t(error)}<Button variant="outline" size="sm" onClick={()=>setReload(x=>x+1)}>{t('retry')}</Button></div>}
   <div data-link-library-panes className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3">
    <WorkspacePanel className="flex min-h-0 min-w-0 flex-col overflow-hidden">
     <div className={header}><h2 className={'flex-1 '+heading}>{t('categories')}</h2><Button type="button" variant="ghost" size="icon" disabled={!loaded} onClick={()=>setDialog('category')} aria-label={t('newCategory')} title={t('newCategory')}><Plus size={18}/></Button></div>
