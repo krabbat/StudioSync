@@ -93,3 +93,26 @@ def test_private_addresses_are_denied(monkeypatch):
         (socket.AF_INET, socket.SOCK_STREAM, 6, "", ("127.0.0.1", 23))])
     with pytest.raises(ValueError):
         link_media.public_addresses("example.org", 23)
+
+
+@pytest.mark.django_db
+def test_category_edit_move_and_safe_delete(authenticated_client, student_authenticated_client):
+    client = authenticated_client
+    def create(label, parent=""):
+        response = client.post(BASE + "categories/", {"label": label, "parentId": parent}, format="json")
+        assert response.status_code == 201
+        return response.data["id"]
+    def url(key):
+        return BASE + "categories/" + key[7:] + "/"
+    root = create("Pieces")
+    child = create("Piano", root)
+    other = create("Other")
+    assert client.patch(url(root), {"label": "Cycle", "parentId": child}, format="json").status_code == 400
+    assert client.delete(url(root)).status_code == 400
+    assert student_authenticated_client.delete(url(child)).status_code == 403
+    result = client.patch(url(child), {"label": "Guitar", "parentId": other}, format="json")
+    assert result.status_code == 200 and result.data["parentId"] == other and result.data["label"] == "Guitar"
+    assert client.delete(url(root)).status_code == 204
+    assert client.delete(url(other)).status_code == 400
+    assert client.delete(url(child)).status_code == 204
+    assert client.delete(url(other)).status_code == 204

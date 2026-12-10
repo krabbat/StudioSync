@@ -1,15 +1,16 @@
 'use client'
 
-import {useEffect,useMemo,useState,type ReactNode} from 'react'
+import {useEffect,useMemo,useRef,useState,type ReactNode,type PointerEvent} from 'react'
 import {useLocale,useTranslations} from 'next-intl'
-import {ArrowUpRight,Bookmark,Check,ChevronDown,ChevronRight,Folder,Globe,Grid2X2,Inbox,Instagram,Library,List,Music2,Plus,Search,Video,Youtube} from 'lucide-react'
+import {ArrowUpRight,Bookmark,Check,ChevronDown,ChevronRight,Folder,Globe,Grid2X2,Inbox,Instagram,Library,List,Music2,Plus,Search,Video,Youtube,Pencil,Trash2} from 'lucide-react'
 import {Button} from '@/components/ui/button'
 import {PageHeading,PageAction,WorkspacePanel,WorkspaceInput,WorkspaceSelect,FilterGroup} from '@/components/ui/workspace'
 import {useDashboardSubsection} from '@/contexts/DashboardLocationContext'
 import {domains,catalogTopics} from '../teaching-concept/concept'
 import ResourceSectionHeading from './ResourceSectionHeading'
-import {CategoryDialog,LinkEntryDialog,VideoImportDialog,VideoPlaybackDialog,errorCode} from './LinkLibraryDialogs'
+import {CategoryDialog,CategoryDeleteDialog,LinkEntryDialog,VideoImportDialog,VideoPlaybackDialog,errorCode} from './LinkLibraryDialogs'
 import api from '@/services/api'
+import {MaterialPopup} from './MaterialPopup'
 import Link from 'next/link'
 import GestureInfo from '@/components/ui/gesture-info'
 import {useUser} from '@/contexts/UserContext'
@@ -51,6 +52,10 @@ export default function LinkLibrary(){
  const {currentUser}=useUser()
  const [entries,setEntries]=useState<LibraryLink[]>([]),[customCategories,setCustomCategories]=useState<LibraryCategory[]>([]),[configured,setConfigured]=useState(false),[loaded,setLoaded]=useState(false),[error,setError]=useState(''),[reload,setReload]=useState(0)
  const [dialog,setDialog]=useState<'link'|'category'|'import'|null>(null),[playing,setPlaying]=useState<LibraryLink|null>(null)
+ const [categoryParent,setCategoryParent]=useState(''),[categoryMenu,setCategoryMenu]=useState<LibraryCategory|null>(null),[editingCategory,setEditingCategory]=useState<LibraryCategory|null>(null),[deletingCategory,setDeletingCategory]=useState<LibraryCategory|null>(null)
+ const hold=useRef<{id:string;pointer:number;x:number;y:number;timer:number}|null>(null),suppress=useRef<{id:string;until:number}|null>(null)
+ const clearHold=()=>{if(hold.current){window.clearTimeout(hold.current.timer);hold.current=null}}
+ useEffect(()=>()=>{if(hold.current)window.clearTimeout(hold.current.timer)},[])
  useEffect(()=>{const abort=new AbortController();setLoaded(false);setError('');api.get<{entries:LibraryLink[];categories:LibraryCategory[];storageConfigured:boolean}>('/resources/link-library/',{signal:abort.signal}).then(({data})=>{if(!abort.signal.aborted){setEntries(data.entries);setCustomCategories(data.categories);setConfigured(data.storageConfigured);setLoaded(true)}}).catch(e=>{if(!abort.signal.aborted)setError(errorCode(e))});return()=>abort.abort()},[reload])
  const categories=useMemo<LibraryCategory[]>(()=>[
   ...domains.map(domain=>({id:domain,label:board(domain)})),
@@ -76,11 +81,23 @@ export default function LinkLibrary(){
  const currentTitle=current?.parentId?name(current.parentId)+' · '+name(category):name(category)
  const choose=(id:string)=>{setCategory(id);setSelected([])}
  const expand=(id:string)=>setExpanded(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id])
- const categoryCreated=(item:LibraryCategory)=>{setCustomCategories(old=>[...old.filter(c=>c.id!==item.id),item]);const ancestors:string[]=[];let parent=item.parentId;while(parent&&!ancestors.includes(parent)){ancestors.push(parent);parent=categories.find(c=>c.id===parent)?.parentId}if(ancestors.length)setExpanded(old=>[...new Set([...old,...ancestors])])}
+ const categoryCreated=(item:LibraryCategory)=>{setCustomCategories(old=>old.some(c=>c.id===item.id)?old.map(c=>c.id===item.id?item:c):[...old,item]);const ancestors:string[]=[];let parent=item.parentId;while(parent&&!ancestors.includes(parent)){ancestors.push(parent);parent=categories.find(c=>c.id===parent)?.parentId}if(ancestors.length)setExpanded(old=>[...new Set([...old,...ancestors])])}
+ const startCategory=(parent:string)=>{setCategoryParent(parent);setCategoryMenu(null);setDialog('category')}
+ const showCategoryMenu=(item:LibraryCategory)=>{clearHold();suppress.current={id:item.id,until:Date.now()+1000};setCategoryMenu(item)}
+ function beginHold(event:PointerEvent<HTMLButtonElement>,item:LibraryCategory){
+  if(!event.isPrimary||event.button!==0)return
+  clearHold();suppress.current=null
+  const p={id:item.id,pointer:event.pointerId,x:event.clientX,y:event.clientY,timer:0}
+  p.timer=window.setTimeout(()=>{if(hold.current===p)showCategoryMenu(item)},500)
+  hold.current=p
+ }
+ function moveHold(event:PointerEvent<HTMLButtonElement>){const p=hold.current;if(p&&p.pointer===event.pointerId&&Math.hypot(event.clientX-p.x,event.clientY-p.y)>9)clearHold()}
  function categoryRow(item:LibraryCategory,depth=0):ReactNode{
   const children=categories.filter(c=>c.parentId===item.id),open=expanded.includes(item.id)
   return <div key={item.id}>
-   <button type="button" aria-pressed={category===item.id} aria-expanded={children.length>0?open:undefined} className={'flex w-full min-w-0 items-center gap-2 rounded-design-control px-2 py-1.5 text-left text-sm focus-visible:outline focus-visible:outline-ring '+(category===item.id?'bg-accent text-accent-foreground':'hover:bg-muted/50')} style={{paddingInlineStart:8+depth*14}} onClick={()=>{choose(item.id);if(children.length)expand(item.id)}}>
+   <button id={'link-category-'+item.id} type="button" aria-haspopup="true" aria-pressed={category===item.id} aria-expanded={children.length>0?open:undefined} className={'flex w-full min-w-0 items-center gap-2 rounded-design-control px-2 py-1.5 text-left text-sm focus-visible:outline focus-visible:outline-ring '+(category===item.id?'bg-accent text-accent-foreground':'hover:bg-muted/50')} style={{paddingInlineStart:8+depth*14}} onPointerDown={e=>beginHold(e,item)} onPointerMove={moveHold} onPointerUp={clearHold} onPointerCancel={clearHold} onPointerLeave={clearHold}
+    onContextMenu={e=>{e.preventDefault();showCategoryMenu(item)}} onKeyDown={e=>{if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){e.preventDefault();showCategoryMenu(item)}}}
+    onClick={()=>{if(suppress.current?.id===item.id&&suppress.current.until>Date.now()){suppress.current=null;return}choose(item.id);if(children.length)expand(item.id)}}>
     <Folder size={16} className="shrink-0 text-primary-text" aria-hidden="true"/><span className="flex-1 break-words">{item.label}</span><span className="shrink-0 text-xs tabular-nums text-muted-foreground">{count(item.id)||''}</span>
     {children.length>0&&(open?<ChevronDown size={16} className="shrink-0" aria-hidden="true"/>:<ChevronRight size={16} className="shrink-0" aria-hidden="true"/>)}
    </button>
@@ -92,7 +109,7 @@ export default function LinkLibrary(){
   {error&&<div role="alert" className="flex items-center gap-2 text-sm text-error">{t(error)}<Button variant="outline" size="sm" onClick={()=>setReload(x=>x+1)}>{t('retry')}</Button></div>}
   <div data-link-library-panes className="grid min-h-0 min-w-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(0,2fr)] gap-3">
    <WorkspacePanel className="flex min-h-0 min-w-0 flex-col overflow-hidden">
-    <div className={header}><h2 className={'flex-1 '+heading}>{t('categories')}</h2><Button type="button" variant="ghost" size="icon" disabled={!loaded} onClick={()=>setDialog('category')} aria-label={t('newCategory')} title={t('newCategory')}><Plus size={18}/></Button></div>
+    <div className={header}><h2 className={'flex-1 '+heading}>{t('categories')}</h2><Button type="button" variant="ghost" size="icon" disabled={!loaded} onClick={()=>startCategory('')} aria-label={t('newRootCategory')} title={t('newRootCategory')}><Plus size={18}/></Button></div>
     <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-2" aria-label={t('categories')}>
      {(['all','unsorted'] as const).map(id=>{const Icon=id==='all'?Library:Inbox;return <button key={id} type="button" aria-pressed={category===id} onClick={()=>choose(id)} className={'flex w-full min-w-0 items-center gap-2 rounded-design-control px-2 py-1.5 text-left text-sm focus-visible:outline focus-visible:outline-ring '+(category===id?'bg-accent text-accent-foreground':'hover:bg-muted/50')}>
       <Icon size={16} className="shrink-0 text-primary-text"/><span className="flex-1">{name(id)}</span><span className="text-xs tabular-nums text-muted-foreground">{count(id)}</span></button>})}
@@ -123,7 +140,15 @@ export default function LinkLibrary(){
    </WorkspacePanel>
   </div>
   {dialog==='link'&&<LinkEntryDialog categories={categories} initialCategory={initialCategory} close={()=>setDialog(null)} onSaved={saved} onCategoryCreated={categoryCreated}/>}
-  {dialog==='category'&&<CategoryDialog categories={categories} initialCategory={initialCategory} close={()=>setDialog(null)} onSaved={c=>{categoryCreated(c);choose(c.id)}}/>}
+  {categoryMenu&&<MaterialPopup anchorId={'link-category-'+categoryMenu.id} align="left" label={t('categoryActions')} close={()=>setCategoryMenu(null)}>
+   <div className="truncate px-3 py-2 text-xs font-semibold">{categoryMenu.label}</div>
+   <button type="button" className="flex min-h-11 w-full items-center gap-3 rounded-design-control px-3 text-left text-sm hover:bg-muted/50 focus-visible:outline focus-visible:outline-ring" onClick={()=>startCategory(categoryMenu.id)}><Plus size={16}/>{t('newSubcategory')}</button>
+   {categoryMenu.id.startsWith('custom:')&&<><button type="button" className="flex min-h-11 w-full items-center gap-3 rounded-design-control px-3 text-left text-sm hover:bg-muted/50 focus-visible:outline focus-visible:outline-ring" onClick={()=>{setEditingCategory(categoryMenu);setCategoryMenu(null)}}><Pencil size={16}/>{t('editCategory')}</button>
+    <button type="button" className="flex min-h-11 w-full items-center gap-3 rounded-design-control px-3 text-left text-sm text-error hover:bg-muted/50 focus-visible:outline focus-visible:outline-ring" onClick={()=>{setDeletingCategory(categoryMenu);setCategoryMenu(null)}}><Trash2 size={16}/>{t('deleteCategory')}</button></>}
+  </MaterialPopup>}
+  {dialog==='category'&&<CategoryDialog categories={categories} initialCategory={categoryParent} close={()=>setDialog(null)} onSaved={c=>{categoryCreated(c);choose(c.id)}}/>}
+  {editingCategory&&<CategoryDialog categories={categories} initialCategory={editingCategory.parentId??''} editing={editingCategory} close={()=>setEditingCategory(null)} onSaved={c=>{categoryCreated(c);choose(c.id)}}/>}
+  {deletingCategory&&<CategoryDeleteDialog item={deletingCategory} close={()=>setDeletingCategory(null)} onDeleted={()=>{setCustomCategories(old=>old.filter(c=>c.id!==deletingCategory.id));setExpanded(old=>old.filter(id=>id!==deletingCategory.id));if(category===deletingCategory.id)choose(deletingCategory.parentId??'all')}}/>}
   {dialog==='import'&&<VideoImportDialog categories={categories} initialCategory={initialCategory} close={()=>setDialog(null)} onSaved={saved} onCategoryCreated={categoryCreated}/>}
   {playing&&<VideoPlaybackDialog entry={playing} close={()=>setPlaying(null)}/>}
 

@@ -138,6 +138,21 @@ class CategoryFields(serializers.Serializer):
     parentId = serializers.CharField(max_length=160, allow_blank=True, required=False)
 
 
+def validate_category_tree(studio, row, parent):
+    # Validate the resulting whole custom subtree, including descendants.
+    parents = {"custom:" + str(pk): key for pk, key in
+               LinkLibraryCategory.objects.filter(studio=studio).values_list("pk", "parent_key")}
+    parents["custom:" + str(row.pk)] = parent
+    for start in parents:
+        seen = set()
+        current = start
+        while current.startswith("custom:"):
+            if current in seen or current not in parents or len(seen) >= 8:
+                fail("invalid_category")
+            seen.add(current)
+            current = parents[current]
+
+
 class CategoryView(StaffView):
     @transaction.atomic
     def post(self, request):
@@ -160,6 +175,35 @@ class CategoryView(StaffView):
             fail("category_limit")
         row = LinkLibraryCategory.objects.create(studio=studio, label=data["label"], parent_key=parent)
         return Response(category_data(row), status=201)
+
+
+class CategoryDetailView(StaffView):
+    @transaction.atomic
+    def patch(self, request, pk):
+        studio = self.studio(request)
+        Studio.objects.select_for_update().get(pk=studio.pk)
+        row = get_object_or_404(LinkLibraryCategory, studio=studio, pk=pk)
+        form = CategoryFields(data=request.data)
+        form.is_valid(raise_exception=True)
+        data = form.validated_data
+        parent = category(studio, data.get("parentId", row.parent_key))
+        validate_category_tree(studio, row, parent)
+        row.label = data["label"]
+        row.parent_key = parent
+        row.save(update_fields=["label", "parent_key"])
+        return Response(category_data(row))
+
+    @transaction.atomic
+    def delete(self, request, pk):
+        studio = self.studio(request)
+        Studio.objects.select_for_update().get(pk=studio.pk)
+        row = get_object_or_404(LinkLibraryCategory, studio=studio, pk=pk)
+        key = "custom:" + str(row.pk)
+        if (LinkLibraryCategory.objects.filter(studio=studio, parent_key=key).exists() or
+                LinkLibraryEntry.objects.filter(studio=studio, category_key=key).exists()):
+            fail("category_not_empty")
+        row.delete()
+        return Response(status=204)
 
 
 class EntryFields(serializers.Serializer):
