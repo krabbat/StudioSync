@@ -1,9 +1,8 @@
 'use client'
 
-import { useEffect, useRef, useState, type TouchEvent } from 'react'
+import { useEffect, useRef, useState, type TouchEvent, type RefObject, type ReactNode } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import { Bookmark, Maximize, Minimize, Pause, Play, Repeat2, SkipBack, SkipForward, Trash, Volume2, VolumeX } from 'lucide-react'
-import { Button } from '@/components/ui/button'
+import { Bookmark, Maximize, Minimize, Pause, Play, Repeat2, SkipBack, SkipForward, Trash, Volume2, VolumeX, Settings, X } from 'lucide-react'
 import GestureInfo from '@/components/ui/gesture-info'
 
 const JUMPS = [2, 5, 10, 15, 30]
@@ -17,17 +16,28 @@ function timeLabel(seconds: number) {
     return Math.floor(whole / 60) + ':' + String(whole % 60).padStart(2, '0')
 }
 
-export default function LinkVideoPlayer({ url, fullscreen = false, toggleFullscreen, preview = false, onError, onMetadata }: {
+function Control({label, children, onClick, disabled, pressed, expanded}: {label:string;children:ReactNode;onClick:()=>void;disabled?:boolean;pressed?:boolean;expanded?:boolean}) {
+    return <button type="button" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white/90 hover:text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white disabled:opacity-40 touch-manipulation" aria-label={label} title={label} aria-pressed={pressed} aria-expanded={expanded} disabled={disabled} onClick={onClick}>{children}</button>
+}
+
+export default function LinkVideoPlayer({ url, fullscreen = false, toggleFullscreen, preview = false, onError, onMetadata, title, note, close, videoElementRef, autoStart = false }: {
     url: string; fullscreen?: boolean; toggleFullscreen?: () => void; preview?: boolean
     onError: () => void; onMetadata?: (metadata: VideoMetadata) => void
+    title?:string;note?:string;close?:()=>void;videoElementRef?:RefObject<HTMLVideoElement|null>;autoStart?:boolean
 }) {
     const t = useTranslations('Resources')
     const v = useTranslations('LinkLibrary')
     const locale = useLocale()
-    const video = useRef<HTMLVideoElement>(null)
+    const localVideo = useRef<HTMLVideoElement>(null)
+    const video = videoElementRef ?? localVideo
     const [duration, setDuration] = useState(0)
     const [position, setPosition] = useState(0)
     const [playing, setPlaying] = useState(false)
+    const [overlay, setOverlay] = useState(true)
+    const [menu, setMenu] = useState(false)
+    const [scrubbing, setScrubbing] = useState(false)
+    const hideTimer = useRef<ReturnType<typeof setTimeout>|null>(null)
+    const menuButton = useRef<HTMLDivElement>(null)
     const [volume, setVolume] = useState(1)
     const [muted, setMuted] = useState(false)
     const [volumeAvailable, setVolumeAvailable] = useState(false)
@@ -75,8 +85,26 @@ export default function LinkVideoPlayer({ url, fullscreen = false, toggleFullscr
     }
     const jump = (direction: number) => seek((video.current?.currentTime ?? 0) + direction * jumpLength)
     const reportPlaybackError = (error: unknown) => {
-        if (!(error instanceof DOMException && error.name === "AbortError")) onError()
+        if (error instanceof DOMException && (error.name === 'AbortError' || error.name === 'NotAllowedError')) { setOverlay(true); return }
+        onError()
     }
+    useEffect(() => {
+        if (autoStart) void video.current?.play().catch(reportPlaybackError)
+        // Only attempt autoplay once per resolved source; never restart on render.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [url, autoStart])
+    const clearHide = () => { if(hideTimer.current!==null){ clearTimeout(hideTimer.current); hideTimer.current=null } }
+    const reveal = () => {
+        setOverlay(true)
+        clearHide()
+        if(playing&&!menu&&!scrubbing) hideTimer.current=setTimeout(()=>setOverlay(false),2800)
+    }
+    useEffect(()=>{
+        reveal()
+        return clearHide
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    },[playing,menu,scrubbing,fullscreen])
+    const visible = overlay || !playing || menu || scrubbing
     const toggle = () => {
         const element = video.current
         if (!element) return
@@ -115,24 +143,38 @@ export default function LinkVideoPlayer({ url, fullscreen = false, toggleFullscr
         const start = gesture.current
         gesture.current = null
         if (!start || start.moved) { tap.current = null; return }
-        if (start.count === 2) { tap.current = null; toggle(); return }
+        if (start.count === 2) { tap.current = null; toggle(); reveal(); return }
         const rect = event.currentTarget.getBoundingClientRect()
         const side = start.x < rect.left + rect.width / 2 ? -1 : 1
         const now = performance.now()
-        if (tap.current?.side === side && now - tap.current.time < 380) { jump(side); tap.current = null }
-        else tap.current = { side, time: now }
+        if (tap.current?.side === side && now - tap.current.time < 380) { jump(side); tap.current = null; reveal() }
+        else { tap.current = { side, time: now }; if(menu){setMenu(false);reveal()}else if(visible&&playing){clearHide();setOverlay(false)}else reveal() }
     }
 
-    const controlStyle = 'min-h-11 min-w-11 bg-media-control text-media-control-text hover:bg-media-hover hover:text-media-control-text border-media-border'
-    return <section aria-label={v('videoPlayer')} className={'flex min-h-0 min-w-0 flex-col overflow-hidden bg-media-panel text-media-text '+(fullscreen?'flex-1':'rounded-design-control')}>
-        <div className={'relative flex min-h-0 min-w-0 items-center justify-center overflow-hidden bg-black touch-none select-none '+(fullscreen?'flex-1':preview?'h-[min(34dvh,22rem)]':'h-[min(53dvh,36rem)]')}
+    const menuRow = 'flex min-h-9 w-full items-center justify-between gap-3 rounded px-2 py-1 text-left text-sm text-white/90 hover:bg-white/10 disabled:opacity-40'
+    const menuSelect = 'max-w-[8rem] rounded bg-white/10 px-2 py-1.5 text-sm text-white [&_option]:bg-neutral-900'
+    const overlayStyle = visible?'opacity-100':'pointer-events-none opacity-0'
+    return <section aria-label={v('videoPlayer')} tabIndex={0} className={'relative isolate min-h-0 min-w-0 overflow-hidden bg-black text-white outline-none '+(preview?'aspect-video max-h-[34dvh] w-full rounded-design-control':'h-full w-full')}
+        onPointerMove={event=>{if(event.pointerType==='mouse')reveal()}}
+        onFocusCapture={event=>{if(event.target===event.currentTarget||event.target.matches(':focus-visible'))reveal()}}
+        onKeyDown={event=>{
+            reveal()
+            if(event.key==='Escape'&&menu){event.preventDefault();event.stopPropagation();setMenu(false);menuButton.current?.querySelector('button')?.focus();return}
+            if(event.target!==event.currentTarget)return
+            if(event.key===' '||event.key==='k'){event.preventDefault();toggle()}
+            if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();jump(event.key==='ArrowLeft'?-1:1)}
+            if(event.key==='f'&&toggleFullscreen){event.preventDefault();toggleFullscreen()}
+        }}>
+        <div className={'absolute inset-0 flex items-center justify-center bg-black touch-none select-none '+(!visible&&playing?'cursor-none':'')}
             onTouchStart={touchStart} onTouchMove={touchMove} onTouchEnd={touchEnd} onTouchCancel={()=>{gesture.current=null;tap.current=null}}
+            onClick={()=>{if(performance.now()-lastTouch.current<500)return;if(menu){setMenu(false);reveal()}else{toggle();reveal()}}}
             onDoubleClick={event => {
                 if (performance.now() - lastTouch.current < 500) return
                 const rect=event.currentTarget.getBoundingClientRect()
                 jump(event.clientX < rect.left + rect.width/2 ? -1 : 1)
+                reveal()
             }}>
-            <video ref={video} src={url} playsInline disablePictureInPicture disableRemotePlayback preload="metadata"
+            <video ref={video} src={url} playsInline disablePictureInPicture disableRemotePlayback preload={preview?'metadata':'auto'}
                 className="pointer-events-none h-full w-full object-contain bg-black"
                 onError={onError}
                 onLoadedMetadata={()=>{
@@ -145,35 +187,49 @@ export default function LinkVideoPlayer({ url, fullscreen = false, toggleFullscr
                 onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
                 onEnded={()=>{if(loop&&a!==null&&b!==null){seek(a);void video.current?.play().catch(reportPlaybackError)}else setPlaying(false)}}/>
         </div>
-        <div className={'shrink-0 flex flex-col gap-1 px-3 py-2 '+(fullscreen?'pb-[max(1rem,env(safe-area-inset-bottom))]':'')}>
-            <div className="flex items-center gap-2 tabular-nums text-sm">
-                <span>{timeLabel(position)}</span><input aria-label={t('playbackPosition')} className="h-8 min-w-0 flex-1 accent-primary" type="range" min={0} max={duration} step={0.05} value={Math.min(position,duration)} disabled={!duration} onChange={e=>seek(Number(e.target.value))}/><span>{timeLabel(duration)}</span>
+        {!preview&&<div inert={!visible} className={'absolute inset-x-0 top-0 flex items-center justify-between gap-2 bg-gradient-to-b from-black/75 to-transparent px-3 pt-[max(0.25rem,env(safe-area-inset-top))] pb-5 transition-opacity duration-200 '+overlayStyle}>
+            <span className="min-w-0 truncate pl-2 text-sm font-medium text-white/95 drop-shadow-sm">{title}</span>
+            {close&&<Control label={v('cancel')} onClick={close}><X size={21}/></Control>}
+        </div>}
+        {!playing&&<div className="pointer-events-none absolute inset-0 grid place-items-center">
+            <button type="button" className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full bg-black/35 text-white hover:bg-black/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label={t('playAudio')} onClick={()=>{toggle();reveal()}}><Play size={26} fill="currentColor" className="ml-0.5"/></button>
+        </div>}
+        <div inert={!visible} className={'absolute inset-x-0 bottom-0 flex flex-col gap-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent px-3 pt-8 pb-[max(0.25rem,env(safe-area-inset-bottom))] transition-opacity duration-200 '+overlayStyle} onPointerDown={reveal}>
+            <input aria-label={t('playbackPosition')} className="h-5 w-full cursor-pointer appearance-none bg-transparent accent-white [&::-webkit-slider-runnable-track]:h-[3px] [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:-mt-[4.5px] [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-moz-range-track]:h-[3px] [&::-moz-range-thumb]:h-3 [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-white"
+                style={{background:'linear-gradient(to right, #fff '+(duration?position/duration*100:0)+'%, rgba(255,255,255,.32) '+(duration?position/duration*100:0)+'%) center / 100% 3px no-repeat'}}
+                type="range" min={0} max={duration} step={0.05} value={Math.min(position,duration)} disabled={!duration}
+                onPointerDown={()=>setScrubbing(true)} onPointerUp={()=>setScrubbing(false)} onPointerCancel={()=>setScrubbing(false)} onBlur={()=>setScrubbing(false)} onChange={e=>{seek(Number(e.target.value));reveal()}}/>
+            <div className="flex min-w-0 items-center gap-0">
+                <Control label={t(playing?'pauseAudio':'playAudio')} onClick={toggle}>{playing?<Pause size={20} fill="currentColor"/>:<Play size={20} fill="currentColor"/>}</Control>
+                {!preview&&<Control label={t('seekBackward',{count:jumpLength})} disabled={!duration} onClick={()=>jump(-1)}><SkipBack size={18}/></Control>}
+                {!preview&&<Control label={t('seekForward',{count:jumpLength})} disabled={!duration} onClick={()=>jump(1)}><SkipForward size={18}/></Control>}
+                <Control label={v(muted?'unmuteVideo':'muteVideo')} pressed={muted} onClick={()=>setMuted(!muted)}>{muted?<VolumeX size={19}/>:<Volume2 size={19}/>}</Control>
+                <span className="min-w-0 truncate pl-1 text-xs tabular-nums text-white/90">{timeLabel(position)} / {timeLabel(duration)}</span>
+                <div className="flex-1"/>
+                {!preview&&<div ref={menuButton}><Control label={v('videoSettings')} expanded={menu} onClick={()=>setMenu(!menu)}><Settings size={19}/></Control></div>}
+                {toggleFullscreen&&<Control label={t(fullscreen?'exitFullscreen':'enterFullscreen')} onClick={toggleFullscreen}>{fullscreen?<Minimize size={20}/>:<Maximize size={20}/>}</Control>}
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-2">
-                {!preview&&<Button size="icon" variant="ghost" className={controlStyle} aria-label={t('seekBackward',{count:jumpLength})} disabled={!duration} onClick={()=>jump(-1)}><SkipBack size={22}/></Button>}
-                <Button size="icon" className="min-h-11 min-w-14 !bg-primary !text-primary-foreground" aria-label={t(playing?'pauseAudio':'playAudio')} onClick={toggle}>{playing?<Pause size={25}/>:<Play size={25}/>}</Button>
-                {!preview&&<Button size="icon" variant="ghost" className={controlStyle} aria-label={t('seekForward',{count:jumpLength})} disabled={!duration} onClick={()=>jump(1)}><SkipForward size={22}/></Button>}
-                {!preview&&<Button size="sm" variant="outline" className={controlStyle+(loop?' !bg-primary !text-primary-foreground':'')} aria-pressed={loop} disabled={!validLoop} onClick={()=>{if(!loop&&a!==null&&b!==null&&(position<a||position>=b))seek(a);setLoop(!loop)}}><Repeat2 size={18}/> A–B</Button>}
-                <Button size="icon" variant="ghost" className={controlStyle} aria-label={v(muted?'unmuteVideo':'muteVideo')} aria-pressed={muted} onClick={()=>setMuted(!muted)}>{muted?<VolumeX size={20}/>:<Volume2 size={20}/>}</Button>
-                {volumeAvailable&&!preview&&<input className="h-10 w-24 accent-primary" aria-label={t('playerVolume')} type="range" min={0} max={1} step={0.01} value={volume} onChange={e=>setVolume(Number(e.target.value))}/>}
-                {toggleFullscreen&&<Button size="icon" variant="ghost" className={controlStyle} aria-label={t(fullscreen?'exitFullscreen':'enterFullscreen')} title={t(fullscreen?'exitFullscreen':'enterFullscreen')} onClick={toggleFullscreen}>{fullscreen?<Minimize size={22}/>:<Maximize size={22}/>}</Button>}
-                {!preview&&<GestureInfo gestures={volumeAvailable?['audioJump','audioToggle','audioVolume']:['audioJump','audioToggle']}>{!volumeAvailable&&<p className="text-sm">{v('deviceVolume')}</p>}</GestureInfo>}
-            </div>
-            {!preview&&<div className="flex flex-wrap items-center justify-center gap-2 text-sm">
-                <label className="flex items-center gap-1">{t('skipLength')}<select className="min-h-10 rounded border border-media-border bg-media-control px-2 text-media-control-text" value={jumpLength} onChange={e=>setJumpLength(Number(e.target.value))}>{JUMPS.map(value=><option key={value} value={value}>{value} s</option>)}</select></label>
-                <label className="flex items-center gap-1">{t('playbackSpeed')}<select className="min-h-10 rounded border border-media-border bg-media-control px-2 text-media-control-text" value={speed} onChange={e=>setSpeed(Number(e.target.value))}>{SPEEDS.map(value=><option key={value} value={value}>{value.toLocaleString(locale,{minimumFractionDigits:1})}×</option>)}</select></label>
-                <Button size="sm" variant="outline" className={controlStyle} disabled={!duration} onClick={()=>{setA(position);if(b!==null&&position>=b){setB(null);setLoop(false)}}}>{t('setLoopStart')} {a===null?'':timeLabel(a)}</Button>
-                <Button size="sm" variant="outline" className={controlStyle} disabled={a===null||position<=a} onClick={()=>setB(position)}>{t('setLoopEnd')} {b===null?'':timeLabel(b)}</Button>
-                <Button size="sm" variant="outline" className={controlStyle} disabled={!duration} onClick={()=>setMarkers(old=>[...old,{id:++serial.current,time:position,color:COLORS[old.length%COLORS.length]}])}><Bookmark size={16}/> {t('addAudioMarker')}</Button>
-            </div>}
-            {!!markers.length&&<div className="flex min-w-0 items-center gap-1 overflow-x-auto">
-                {markers.map(marker=><div key={marker.id} className="flex shrink-0 items-center gap-1 rounded border p-0.5" style={{borderColor:marker.color}}>
-                    <Button size="sm" variant="ghost" onClick={()=>seek(marker.time)}>{timeLabel(marker.time)}</Button>
-                    <Button size="sm" variant="ghost" onClick={()=>setMarkers(old=>old.map(item=>item.id===marker.id?{...item,time:position}:item))}>{t('moveAudioMarker')}</Button>
-                    <input type="color" aria-label={t('markerColor')} value={marker.color} onChange={e=>setMarkers(old=>old.map(item=>item.id===marker.id?{...item,color:e.target.value}:item))}/>
-                    <Button size="icon" variant="ghost" aria-label={t('delete')} onClick={()=>setMarkers(old=>old.filter(item=>item.id!==marker.id))}><Trash size={16}/></Button>
-                </div>)}
-            </div>}
         </div>
+        {menu&&<div className="absolute bottom-16 right-3 z-10 w-[min(20rem,calc(100%_-_1.5rem))] max-h-[calc(100%_-_6rem)] overflow-y-auto overscroll-contain rounded-xl bg-neutral-900/95 p-2 text-white shadow-xl" role="group" aria-label={v('videoSettings')}>
+            <div className="flex items-center justify-between px-2 text-sm font-medium">{v('videoSettings')}<Control label={v('cancel')} onClick={()=>setMenu(false)}><X size={17}/></Control></div>
+            <label className={menuRow}>{t('playbackSpeed')}<select className={menuSelect} value={speed} onChange={e=>setSpeed(Number(e.target.value))}>{SPEEDS.map(value=><option key={value} value={value}>{value.toLocaleString(locale,{minimumFractionDigits:1})}×</option>)}</select></label>
+            <label className={menuRow}>{t('skipLength')}<select className={menuSelect} value={jumpLength} onChange={e=>setJumpLength(Number(e.target.value))}>{JUMPS.map(value=><option key={value} value={value}>{value} s</option>)}</select></label>
+            {volumeAvailable?<label className={menuRow}>{t('playerVolume')}<input className="w-24 accent-white" type="range" min={0} max={1} step={0.01} value={volume} onChange={e=>setVolume(Number(e.target.value))}/></label>:null}
+            <div className="my-1 border-t border-white/10"/>
+            <button type="button" className={menuRow} disabled={!duration} onClick={()=>{setA(position);if(b!==null&&position>=b){setB(null);setLoop(false)}}}>{t('setLoopStart')}<span>{a===null?'—':timeLabel(a)}</span></button>
+            <button type="button" className={menuRow} disabled={a===null||position<=a} onClick={()=>setB(position)}>{t('setLoopEnd')}<span>{b===null?'—':timeLabel(b)}</span></button>
+            <button type="button" className={menuRow} aria-pressed={loop} disabled={!validLoop} onClick={()=>{if(!loop&&a!==null&&b!==null&&(position<a||position>=b))seek(a);setLoop(!loop)}}><span className="flex items-center gap-2"><Repeat2 size={16}/> A–B</span><span>{v(loop?'loopOn':'loopOff')}</span></button>
+            <button type="button" className={menuRow} disabled={!duration} onClick={()=>setMarkers(old=>[...old,{id:++serial.current,time:position,color:COLORS[old.length%COLORS.length]}])}><span className="flex items-center gap-2"><Bookmark size={16}/>{t('addAudioMarker')}</span></button>
+            {markers.map(marker=><div key={marker.id} className="flex items-center justify-between gap-1 px-2 py-1">
+                <button type="button" className="rounded px-2 py-1 text-sm hover:bg-white/10" style={{borderLeft:'2px solid '+marker.color}} onClick={()=>seek(marker.time)}>{timeLabel(marker.time)}</button>
+                <button type="button" className="rounded px-1 py-1 text-xs hover:bg-white/10" onClick={()=>setMarkers(old=>old.map(item=>item.id===marker.id?{...item,time:position}:item))}>{t('moveAudioMarker')}</button>
+                <input type="color" className="h-6 w-6" aria-label={t('markerColor')} value={marker.color} onChange={e=>setMarkers(old=>old.map(item=>item.id===marker.id?{...item,color:e.target.value}:item))}/>
+                <Control label={t('delete')} onClick={()=>setMarkers(old=>old.filter(item=>item.id!==marker.id))}><Trash size={15}/></Control>
+            </div>)}
+            <div className="flex items-center justify-between gap-2 border-t border-white/10 px-2 pt-1 text-sm">
+                <span>{v('videoGestures')}</span><GestureInfo className="[&_button]:!text-white/90" gestures={volumeAvailable?['audioJump','audioToggle','audioVolume']:['audioJump','audioToggle']}>{!volumeAvailable&&<p className="text-sm">{v('deviceVolume')}</p>}</GestureInfo>
+            </div>
+            {note&&<div className="border-t border-white/10 px-2 py-2 text-sm"><p className="mb-1 font-medium">{v('note')}</p><p className="whitespace-pre-wrap break-words text-white/75">{note}</p></div>}
+        </div>}
     </section>
 }

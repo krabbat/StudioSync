@@ -1,5 +1,6 @@
 """Private staff-only library and media configuration API."""
 import stat
+import time
 import uuid
 from urllib.parse import urlsplit
 
@@ -228,17 +229,27 @@ class EntryFields(serializers.Serializer):
         return value
 
 
-def entry_data(row):
+def entry_data(row, config=None, issued_at=None):
     host = urlsplit(row.original_url).hostname or "" if row.original_url else ""
     platform = "web"
     for domain, key in (("youtube.com", "youtube"), ("youtu.be", "youtube"), ("instagram.com", "instagram"), ("tiktok.com", "tiktok")):
         if host == domain or host.endswith("." + domain):
             platform = key
-    return {"id": str(row.pk), "kind": row.kind, "title": row.title, "categoryId": row.category_key or None,
+    data = {"id": str(row.pk), "kind": row.kind, "title": row.title, "categoryId": row.category_key or None,
             "url": row.original_url, "domain": host, "tags": row.tags, "note": row.note,
             "platform": platform, "createdAt": row.created_at.isoformat(),
             "mediaPath": row.media_path, "size": row.size_bytes,
             "duration": row.duration, "width": row.width, "height": row.height}
+    # Issue the same bounded playback ticket before the user's click, so
+    # iPadOS can start sound directly inside the original gesture.
+    if config is not None and row.kind == "video" and row.studio_id == config.studio_id:
+        issued_at = int(time.time()) if issued_at is None else issued_at
+        try:
+            data["playbackUrl"] = playback_url(config, row.media_path, now=issued_at)
+            data["playbackExpiresAt"] = issued_at + 3600
+        except ValueError:
+            pass
+    return data
 
 
 def candidate(studio, config, token):
@@ -257,9 +268,11 @@ def candidate(studio, config, token):
 class LibraryView(StaffView):
     def get(self, request):
         studio = self.studio(request)
-        return Response({"entries": [entry_data(row) for row in LinkLibraryEntry.objects.filter(studio=studio)],
+        config = LinkMediaStorage.objects.filter(studio=studio).first()
+        issued_at = int(time.time())
+        return Response({"entries": [entry_data(row, config, issued_at) for row in LinkLibraryEntry.objects.filter(studio=studio)],
                          "categories": [category_data(row) for row in LinkLibraryCategory.objects.filter(studio=studio)],
-                         "storageConfigured": LinkMediaStorage.objects.filter(studio=studio).exists()})
+                         "storageConfigured": config is not None}, headers={"Cache-Control": "private, no-store"})
 
     @transaction.atomic
     def post(self, request):
@@ -286,7 +299,8 @@ class LibraryView(StaffView):
             fail("duplicate_entry")
         if row.kind == "video":
             transaction.on_commit(lambda pk=row.pk: enqueue(pk))
-        return Response(entry_data(row), status=201)
+        return Response(entry_data(row, config if row.kind == "video" else None), status=201,
+                        headers={"Cache-Control": "private, no-store"})
 
 
 class ScanView(StaffView):

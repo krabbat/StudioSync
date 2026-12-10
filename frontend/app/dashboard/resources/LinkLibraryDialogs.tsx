@@ -1,6 +1,6 @@
 'use client'
 
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useLayoutEffect,useRef,useState,type RefObject} from 'react'
 import {createPortal} from 'react-dom'
 import LinkVideoPlayer from './LinkVideoPlayer'
 import {useLocale,useTranslations} from 'next-intl'
@@ -117,13 +117,11 @@ export function VideoImportDialog({categories,initialCategory,close,onSaved,onCa
  </Dialog>
 }
 
-export function VideoPlaybackDialog({entry,close}:{entry:LibraryLink;close:()=>void}){
- const t=useTranslations('LinkLibrary'),[url,setUrl]=useState(''),[error,setError]=useState(false),[retry,setRetry]=useState(0)
- const [fullscreen,setFullscreen]=useState(false),[mounted,setMounted]=useState(false)
+export function VideoPlaybackDialog({entry,close,initialUrl,videoElementRef}:{entry:LibraryLink;close:()=>void;initialUrl:string;videoElementRef:RefObject<HTMLVideoElement|null>}){
+ const t=useTranslations('LinkLibrary'),[url,setUrl]=useState(initialUrl),[error,setError]=useState(false),[retry,setRetry]=useState(0)
+ const [fullscreen,setFullscreen]=useState(false)
  const dialog=useRef<HTMLDialogElement>(null)
- useEffect(()=>{setMounted(true)},[])
- useEffect(()=>{
-  if(!mounted)return
+ useLayoutEffect(()=>{
   const element=dialog.current
   if(!element)return
   const roots=[document.documentElement,document.body]
@@ -131,19 +129,16 @@ export function VideoPlaybackDialog({entry,close}:{entry:LibraryLink;close:()=>v
   roots.forEach(root=>{root.style.overflow='hidden';root.style.overscrollBehavior='none'})
   element.showModal()
   return()=>{if(element.open)element.close();roots.forEach((root,index)=>{root.style.overflow=saved[index].overflow;root.style.overscrollBehavior=saved[index].overscroll})}
- },[mounted])
- useEffect(()=>{const abort=new AbortController();setError(false);setUrl('');api.post<{url:string}>(endpoint+'playback/',{id:entry.id},{signal:abort.signal}).then(({data})=>{if(!abort.signal.aborted)setUrl(data.url)}).catch(()=>{if(!abort.signal.aborted)setError(true)});return()=>abort.abort()},[entry.id,retry])
- if(!mounted)return null
+ },[])
+ useEffect(()=>{
+  if(initialUrl&&!retry)return
+  const abort=new AbortController();setError(false);setUrl('')
+  api.post<{url:string}>(endpoint+'playback/',{id:entry.id},{signal:abort.signal}).then(({data})=>{if(!abort.signal.aborted)setUrl(data.url)}).catch(()=>{if(!abort.signal.aborted)setError(true)})
+  return()=>abort.abort()
+ },[entry.id,initialUrl,retry])
  return createPortal(<dialog ref={dialog} aria-label={entry.title} onCancel={e=>{e.preventDefault();e.stopPropagation();if(fullscreen)setFullscreen(false);else close()}}
-  className={fullscreen?'fixed inset-0 m-0 h-dvh w-full max-h-none max-w-none overflow-hidden border-0 bg-black text-media-stage-text p-0 overscroll-none backdrop:bg-black':'m-auto w-[min(94vw,56rem)] max-h-[94dvh] overflow-y-auto rounded-design-group border border-border bg-popover text-popover-foreground p-0 shadow-design-raised backdrop:bg-black/50'}>
-  <div className={'flex min-h-0 min-w-0 flex-col '+(fullscreen?'h-full overflow-hidden bg-black':'')}>
-   <header className={'flex shrink-0 items-center justify-between gap-3 px-4 py-2 '+(fullscreen?'bg-media-stage pt-[max(0.5rem,env(safe-area-inset-top))]':'border-b border-border')}>
-    <h2 className="min-w-0 truncate text-lg font-semibold">{entry.title}</h2><Button size="icon" variant="ghost" className="min-h-11 min-w-11" aria-label={t('cancel')} onClick={close}><X size={22}/></Button>
-   </header>
-   <div className={fullscreen?'flex flex-1 min-h-0 flex-col':'p-4 space-y-3'}>
-    {url&&!error?<LinkVideoPlayer key={url} url={url} fullscreen={fullscreen} toggleFullscreen={()=>setFullscreen(v=>!v)} onError={()=>setError(true)}/>:<div className="p-3 text-sm text-muted-foreground" role="status">{t(error?'previewFailed':'loadingPreview')}{error&&<Button className="ml-2" onClick={()=>setRetry(i=>i+1)}>{t('retry')}</Button>}</div>}
-    {!fullscreen&&entry.note&&<p className="whitespace-pre-wrap text-sm">{entry.note}</p>}
-   </div>
-  </div>
+  onClick={e=>{if(!fullscreen&&e.target===e.currentTarget){const r=e.currentTarget.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)close()}}}
+  className={fullscreen?'fixed inset-0 m-0 h-dvh w-full max-h-none max-w-none overflow-hidden border-0 bg-black text-white p-0 overscroll-none backdrop:bg-black':'m-auto h-[min(85dvh,52.875vw,40.5rem)] w-[min(94vw,72rem)] max-h-none max-w-none overflow-hidden rounded-xl border-0 bg-black p-0 text-white shadow-2xl backdrop:bg-black/65'}>
+   {url&&!error?<LinkVideoPlayer key={url} url={url} fullscreen={fullscreen} title={entry.title} note={entry.note} close={close} videoElementRef={videoElementRef} autoStart={!initialUrl||retry>0} toggleFullscreen={()=>setFullscreen(v=>!v)} onError={()=>setError(true)}/>:<div className="relative grid h-full w-full place-items-center bg-black p-5 text-center text-sm text-white/80" role="status"><button type="button" className="absolute right-3 top-3 flex size-10 items-center justify-center rounded-full text-white hover:bg-white/10" aria-label={t('cancel')} onClick={close}><X size={21}/></button><div>{t(error?'previewFailed':'loadingPreview')}{error&&<button type="button" className="ml-2 underline" onClick={()=>setRetry(i=>i+1)}>{t('retry')}</button>}</div></div>}
  </dialog>,document.body)
 }

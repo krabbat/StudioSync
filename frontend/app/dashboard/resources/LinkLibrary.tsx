@@ -1,6 +1,7 @@
 'use client'
 
 import {useEffect,useMemo,useRef,useState,type ReactNode,type PointerEvent} from 'react'
+import {flushSync} from 'react-dom'
 import {useLocale,useTranslations} from 'next-intl'
 import {ArrowUpRight,Bookmark,Check,ChevronDown,ChevronRight,Folder,Globe,Grid2X2,Inbox,Instagram,Library,List,Music2,Plus,Search,Video,Youtube,Pencil,Trash2} from 'lucide-react'
 import {Button} from '@/components/ui/button'
@@ -55,11 +56,42 @@ export default function LinkLibrary(){
  const {currentUser,setCurrentUser}=useUser()
  const [entries,setEntries]=useState<LibraryLink[]>([]),[customCategories,setCustomCategories]=useState<LibraryCategory[]>([]),[configured,setConfigured]=useState(false),[loaded,setLoaded]=useState(false),[error,setError]=useState(''),[reload,setReload]=useState(0)
  const [dialog,setDialog]=useState<'link'|'category'|'import'|null>(null),[playing,setPlaying]=useState<LibraryLink|null>(null)
+ const playerElement=useRef<HTMLVideoElement>(null)
+ const [initialPlaybackUrl,setInitialPlaybackUrl]=useState('')
+ function openVideo(entry:LibraryLink){
+  const url=entry.playbackUrl&&Number(entry.playbackExpiresAt)>Date.now()/1000+120?entry.playbackUrl:''
+  // Mount the actual video and open its dialog before leaving the click/tap.
+  // Awaiting an API request first would lose WebKit's user activation.
+  flushSync(()=>{setInitialPlaybackUrl(url);setPlaying(entry)})
+  if(url)void playerElement.current?.play().catch(()=>undefined)
+ }
  const [categoryParent,setCategoryParent]=useState(''),[categoryMenu,setCategoryMenu]=useState<LibraryCategory|null>(null),[editingCategory,setEditingCategory]=useState<LibraryCategory|null>(null),[deletingCategory,setDeletingCategory]=useState<LibraryCategory|null>(null)
  const hold=useRef<{id:string;pointer:number;x:number;y:number;timer:number}|null>(null),suppress=useRef<{id:string;until:number}|null>(null)
  const clearHold=()=>{if(hold.current){window.clearTimeout(hold.current.timer);hold.current=null}}
  useEffect(()=>()=>{if(hold.current)window.clearTimeout(hold.current.timer)},[])
  useEffect(()=>{const abort=new AbortController();setLoaded(false);setError('');api.get<{entries:LibraryLink[];categories:LibraryCategory[];storageConfigured:boolean}>('/resources/link-library/',{signal:abort.signal}).then(({data})=>{if(!abort.signal.aborted){setEntries(data.entries);setCustomCategories(data.categories);setConfigured(data.storageConfigured);setLoaded(true)}}).catch(e=>{if(!abort.signal.aborted)setError(errorCode(e))});return()=>abort.abort()},[reload])
+ // Refresh expiring tickets without reloading the library or its selections.
+ useEffect(()=>{
+  if(!loaded||!configured||!currentUser)return
+  const abort=new AbortController()
+  let updated=Date.now(),busy=false
+  const refresh=async()=>{
+   if(busy||document.visibilityState!=='visible'||Date.now()-updated<25*60*1000)return
+   busy=true
+   try{
+    const {data}=await api.get<{entries:LibraryLink[]}>('/resources/link-library/',{signal:abort.signal})
+    if(abort.signal.aborted)return
+    const tickets=new Map(data.entries.map(row=>[row.id,row]))
+    setEntries(old=>old.map(row=>{const fresh=tickets.get(row.id);return fresh?.kind==='video'&&Number(fresh.playbackExpiresAt)>Number(row.playbackExpiresAt||0)?{...row,playbackUrl:fresh.playbackUrl,playbackExpiresAt:fresh.playbackExpiresAt}:row}))
+    updated=Date.now()
+   }catch{/* A fresh ticket is requested on opening if this refresh fails. */}finally{busy=false}
+  }
+  const timer=window.setInterval(()=>void refresh(),60000)
+  const onVisible=()=>void refresh()
+  document.addEventListener('visibilitychange',onVisible)
+  window.addEventListener('focus',onVisible)
+  return()=>{abort.abort();window.clearInterval(timer);document.removeEventListener('visibilitychange',onVisible);window.removeEventListener('focus',onVisible)}
+ },[loaded,configured,currentUser?.id])
  const categories=useMemo<LibraryCategory[]>(()=>[
   ...domains.map(domain=>({id:domain,label:board(domain)})),
   ...catalogTopics.map(topic=>({id:topic.id,parentId:topic.domain,label:board('topic.'+topic.labelKey)})),
@@ -161,7 +193,7 @@ export default function LinkLibrary(){
     </div>
     {multi&&<div className="flex shrink-0 items-center gap-2 px-3 pb-2 text-xs text-muted-foreground"><span className="flex-1">{t('selectedCount',{count:selected.length})}</span><Button variant="ghost" size="sm" onClick={()=>setSelected(visible.map(e=>e.id))} disabled={!visible.length}>{t('selectAll')}</Button><Button variant="ghost" size="sm" onClick={()=>setSelected([])} disabled={!selected.length}>{t('clearSelection')}</Button></div>}
     <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2">
-     {visible.length?<div role="list" className={tiles?'grid grid-cols-2 gap-2 xl:grid-cols-3':'space-y-0.5'}>{visible.map(entry=><LinkRow key={entry.id} entry={entry} userId={String(currentUser?.id??'')} tiles={tiles} locale={locale} selected={selected.includes(entry.id)} play={()=>setPlaying(entry)} toggle={multi?()=>setSelected(old=>old.includes(entry.id)?old.filter(id=>id!==entry.id):[...old,entry.id]):undefined}/>)}</div>
+     {visible.length?<div role="list" className={tiles?'grid grid-cols-2 gap-2 xl:grid-cols-3':'space-y-0.5'}>{visible.map(entry=><LinkRow key={entry.id} entry={entry} userId={String(currentUser?.id??'')} tiles={tiles} locale={locale} selected={selected.includes(entry.id)} play={()=>openVideo(entry)} toggle={multi?()=>setSelected(old=>old.includes(entry.id)?old.filter(id=>id!==entry.id):[...old,entry.id]):undefined}/>)}</div>
       :<div className="flex h-full min-h-36 flex-col items-center justify-center gap-2 px-3 text-center text-muted-foreground"><Bookmark size={30} aria-hidden="true"/><p className="text-sm font-semibold">{t(!loaded&&!error?'loadingLibrary':query.trim()?'noResults':'empty')}</p><p className="text-xs">{t(query.trim()?'changeSearch':'emptyHint')}</p></div>}
     </div>
    </WorkspacePanel>
@@ -177,7 +209,7 @@ export default function LinkLibrary(){
   {editingCategory&&<CategoryDialog categories={categories} initialCategory={editingCategory.parentId??''} editing={editingCategory} close={()=>setEditingCategory(null)} onSaved={c=>{categoryCreated(c);choose(c.id)}}/>}
   {deletingCategory&&<CategoryDeleteDialog item={deletingCategory} close={()=>setDeletingCategory(null)} onDeleted={()=>{setCustomCategories(old=>old.filter(c=>c.id!==deletingCategory.id));setExpanded(old=>old.filter(id=>id!==deletingCategory.id));if(category===deletingCategory.id)choose(deletingCategory.parentId??'all')}}/>}
   {dialog==='import'&&<VideoImportDialog categories={categories} initialCategory={initialCategory} close={()=>setDialog(null)} onSaved={saved} onCategoryCreated={categoryCreated}/>}
-  {playing&&<VideoPlaybackDialog entry={playing} close={()=>setPlaying(null)}/>}
+  {playing&&<VideoPlaybackDialog key={playing.id} entry={playing} initialUrl={initialPlaybackUrl} videoElementRef={playerElement} close={()=>setPlaying(null)}/>}
 
  </div>
 }

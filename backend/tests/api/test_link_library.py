@@ -59,6 +59,15 @@ def test_storage_secrets_and_import(authenticated_client, studio, student, stude
     saved = client.post(BASE, payload, format="json")
     assert saved.status_code == 201, saved.data
     assert saved.data["size"] == 1234 and saved.data["kind"] == "video"
+    assert saved.data["playbackUrl"].startswith(CONFIG["gateway"] + "?")
+    assert "no-store" in saved["Cache-Control"]
+    listed = client.get(BASE)
+    assert "no-store" in listed["Cache-Control"]
+    ticket = listed.data["entries"][0]
+    query = parse_qs(urlsplit(ticket["playbackUrl"]).query)
+    assert int(query["exp"][0]) == ticket["playbackExpiresAt"]
+    assert hmac.compare_digest(query["sig"][0], hmac.new(CONFIG["gateway_secret"].encode(),
+        (query["exp"][0] + "." + query["p"][0]).encode(), hashlib.sha256).hexdigest())
     assert client.post(BASE, payload, format="json").status_code == 400
     assert client.post(BASE + "scan/", {}, format="json").data["files"] == []
     assert client.get(BASE).data["entries"][0]["id"] == saved.data["id"]

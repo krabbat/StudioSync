@@ -4208,6 +4208,10 @@
     }
   },
   "LinkLibrary": {
+    "videoSettings": "Settings",
+    "videoGestures": "Gestures",
+    "loopOn": "On",
+    "loopOff": "Off",
     "videoPlayer": "Video player",
     "muteVideo": "Mute video",
     "unmuteVideo": "Unmute video",
