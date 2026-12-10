@@ -74,12 +74,15 @@ export default function LinkVideoPlayer({ url, fullscreen = false, toggleFullscr
         setPosition(element.currentTime)
     }
     const jump = (direction: number) => seek((video.current?.currentTime ?? 0) + direction * jumpLength)
+    const reportPlaybackError = (error: unknown) => {
+        if (!(error instanceof DOMException && error.name === "AbortError")) onError()
+    }
     const toggle = () => {
         const element = video.current
-        if (!element || !duration) return
+        if (!element) return
         if (!element.paused) { element.pause(); return }
         if (loop && a !== null && b !== null && (element.currentTime < a || element.currentTime >= b)) element.currentTime = a
-        void element.play().catch(onError)
+        void element.play().catch(reportPlaybackError)
     }
 
     useEffect(() => {
@@ -140,7 +143,7 @@ export default function LinkVideoPlayer({ url, fullscreen = false, toggleFullscr
                 }}
                 onTimeUpdate={()=>setPosition(video.current!.currentTime)}
                 onPlay={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
-                onEnded={()=>{if(loop&&a!==null&&b!==null){seek(a);void video.current?.play().catch(onError)}else setPlaying(false)}}/>
+                onEnded={()=>{if(loop&&a!==null&&b!==null){seek(a);void video.current?.play().catch(reportPlaybackError)}else setPlaying(false)}}/>
         </div>
         <div className={'shrink-0 flex flex-col gap-1 px-3 py-2 '+(fullscreen?'pb-[max(1rem,env(safe-area-inset-bottom))]':'')}>
             <div className="flex items-center gap-2 tabular-nums text-sm">
@@ -148,7 +151,7 @@ export default function LinkVideoPlayer({ url, fullscreen = false, toggleFullscr
             </div>
             <div className="flex flex-wrap items-center justify-center gap-2">
                 {!preview&&<Button size="icon" variant="ghost" className={controlStyle} aria-label={t('seekBackward',{count:jumpLength})} disabled={!duration} onClick={()=>jump(-1)}><SkipBack size={22}/></Button>}
-                <Button size="icon" className="min-h-11 min-w-14 !bg-primary !text-primary-foreground" aria-label={t(playing?'pauseAudio':'playAudio')} disabled={!duration} onClick={toggle}>{playing?<Pause size={25}/>:<Play size={25}/>}</Button>
+                <Button size="icon" className="min-h-11 min-w-14 !bg-primary !text-primary-foreground" aria-label={t(playing?'pauseAudio':'playAudio')} onClick={toggle}>{playing?<Pause size={25}/>:<Play size={25}/>}</Button>
                 {!preview&&<Button size="icon" variant="ghost" className={controlStyle} aria-label={t('seekForward',{count:jumpLength})} disabled={!duration} onClick={()=>jump(1)}><SkipForward size={22}/></Button>}
                 {!preview&&<Button size="sm" variant="outline" className={controlStyle+(loop?' !bg-primary !text-primary-foreground':'')} aria-pressed={loop} disabled={!validLoop} onClick={()=>{if(!loop&&a!==null&&b!==null&&(position<a||position>=b))seek(a);setLoop(!loop)}}><Repeat2 size={18}/> A–B</Button>}
                 <Button size="icon" variant="ghost" className={controlStyle} aria-label={v(muted?'unmuteVideo':'muteVideo')} aria-pressed={muted} onClick={()=>setMuted(!muted)}>{muted?<VolumeX size={20}/>:<Volume2 size={20}/>}</Button>

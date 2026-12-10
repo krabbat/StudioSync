@@ -100,13 +100,13 @@ def get_cached(entry, config):
 
 def enqueue(entry_id):
     """Deduplicate lazy requests and imports without a schema migration."""
-    entry = LinkLibraryEntry.objects.filter(pk=entry_id, kind="video").first()
-    if not entry:
-        return
-    config = LinkMediaStorage.objects.filter(studio_id=entry.studio_id).first()
-    if not config:
-        return
     try:
+        entry = LinkLibraryEntry.objects.filter(pk=entry_id, kind="video").first()
+        if not entry:
+            return
+        config = LinkMediaStorage.objects.filter(studio_id=entry.studio_id).first()
+        if not config:
+            return
         root, target, stripe = cache_paths(entry, config)
         with lock(stripe):
             queued = target.with_suffix(".queued")
@@ -122,6 +122,8 @@ def enqueue(entry_id):
                 logger.warning("Could not queue link video thumbnail %s", entry.pk)
     except (ThumbnailBusy, ThumbnailUnsupported, OSError):
         return
+    except Exception:
+        logger.warning("Could not prepare thumbnail queue for %s", entry_id)
 
 
 def warm_video_thumbnail(entry_id):
@@ -150,6 +152,14 @@ def warm_video_thumbnail(entry_id):
                 # not occupy the whole teaching/calendar queue.
                 with lock(root / "video-render.lock"):
                     try:
+                        # A killed worker can leave its private temporary copy.
+                        # No other video renderer is active while we hold this lock.
+                        for old in root.glob("video-*"):
+                            if old.is_dir() and not old.is_symlink() and not recent(old, 180):
+                                shutil.rmtree(old, ignore_errors=True)
+                        for old in root.glob("*.queued"):
+                            if not recent(old, QUEUE_TTL):
+                                old.unlink(missing_ok=True)
                         with tempfile.TemporaryDirectory(prefix="video-", dir=root) as work:
                             source = Path(work) / ("source" + Path(entry.media_path).suffix.lower())
                             output = Path(work) / "preview.png"
