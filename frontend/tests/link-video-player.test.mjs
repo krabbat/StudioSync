@@ -70,3 +70,14 @@ test('tile view emphasizes the image, uses a single truncated title and opens th
  assert.match(library,/setEditingEntry\(\{entry:entryMenu,moveOnly:false\}\)/)
  assert.match(library,/setDeletingEntry\(entryMenu\)/)
 })
+
+test('entry menu is anchored at the actual press and search text clears the icon',()=>{
+ const popup=readFileSync(new URL('MaterialPopup.tsx',root),'utf8')
+ assert.match(library,/showMenu\(\{x:pending.x,y:pending.y\}\)/)
+ assert.match(library,/showMenu\(\{x:e.clientX,y:e.clientY\}\)/)
+ assert.match(library,/point=\{entryMenuPoint\?\?undefined\}/)
+ assert.match(popup,/if \(point\)/)
+ assert.match(popup,/point.x \+ gap/)
+ assert.match(popup,/point.y \+ gap/)
+ assert.match(library,/paddingInlineStart:'2.75rem'/)
+})

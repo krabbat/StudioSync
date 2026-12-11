@@ -4,9 +4,9 @@ import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 // A single overlay consumes outside taps; they cannot fall through to a file.
-export function MaterialPopup({ anchorId, align = 'right', label, close, children, tree = false }: {
+export function MaterialPopup({ anchorId, align = 'right', label, close, children, tree = false, point }: {
     anchorId: string; align?: 'left' | 'right'; label: string; close: () => void
-    children: ReactNode; tree?: boolean
+    children: ReactNode; tree?: boolean; point?: { x: number; y: number }
 }) {
     const panel = useRef<HTMLDivElement>(null)
     const closeRef = useRef(close)
@@ -18,9 +18,23 @@ export function MaterialPopup({ anchorId, align = 'right', label, close, childre
         const place = () => {
             const rect = anchor.getBoundingClientRect()
             const width = panel.current?.offsetWidth ?? 240
+            const desired = panel.current?.scrollHeight ?? 360
+            // Entry menus follow the actual press, not the full-width list row.
+            if (point) {
+                const gap = 10, edge = 8
+                const availableHeight = Math.max(0, window.innerHeight - edge * 2)
+                const height = Math.min(desired, availableHeight)
+                const right = point.x + gap
+                const left = right + width <= window.innerWidth - edge ? right : point.x - width - gap
+                setPosition({
+                    left: Math.max(edge, Math.min(left, window.innerWidth - width - edge)),
+                    top: Math.max(edge, Math.min(point.y + gap, window.innerHeight - height - edge)),
+                    maxHeight: availableHeight,
+                })
+                return
+            }
             const below = Math.max(0, window.innerHeight - rect.bottom - 12)
             const above = Math.max(0, rect.top - 12)
-            const desired = panel.current?.scrollHeight ?? 360
             const up = below < desired && above > below
             const maxHeight = Math.max(0, up ? above : below)
             const height = Math.min(desired, maxHeight)
@@ -48,7 +62,7 @@ export function MaterialPopup({ anchorId, align = 'right', label, close, childre
             window.removeEventListener('resize', place)
             document.removeEventListener('keydown', key, true)
         }
-    }, [anchorId, align])
+    }, [anchorId, align, point])
     return createPortal(<>
         <div className="fixed inset-0 z-[80] touch-none" aria-hidden="true" onClick={event => {
             event.stopPropagation()

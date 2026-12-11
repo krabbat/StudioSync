@@ -4208,6 +4208,7 @@
     }
   },
   "LinkLibrary": {
+    "openInternally": "In StudioSync abspielen",
     "openOnYoutube": "Auf YouTube öffnen",
     "importMenu": "Video importieren",
     "directImport": "Direktimport (Medienspeicher)",

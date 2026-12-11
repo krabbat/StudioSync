@@ -20,7 +20,7 @@ import YoutubePlaybackDialog from './YoutubePlaybackDialog'
 import Link from 'next/link'
 import GestureInfo from '@/components/ui/gesture-info'
 import {useUser} from '@/contexts/UserContext'
-import {categoryContains,filterLinks,safeExternalUrl,youtubeVideoId,sortCategories,type LibraryCategory,type LibraryLink,type LibrarySort} from './linkLibraryModel.mjs'
+import {categoryContains,filterLinks,safeExternalUrl,youtubeVideoId,isIpadDevice,sortCategories,type LibraryCategory,type LibraryLink,type LibrarySort} from './linkLibraryModel.mjs'
 
 const header='teaching-panel-header teaching-panel-header-top flex h-14 shrink-0 items-center gap-2 px-3 py-1'
 const heading='text-design-10 font-black uppercase tracking-widest text-muted-foreground'
@@ -37,30 +37,33 @@ function LinkPreview({entry,userId,large=false}:{entry:LibraryLink;userId:string
  </span>
 }
 
-function LinkRow({entry,tiles,locale,selected,toggle,play,userId,openMenu}:{entry:LibraryLink;tiles:boolean;locale:string;selected:boolean;toggle?:()=>void;play:()=>void;userId:string;openMenu:()=>void}){
+type MenuPoint={x:number;y:number}
+
+function LinkRow({entry,tiles,locale,selected,toggle,play,userId,openMenu,externalYoutube}:{entry:LibraryLink;tiles:boolean;locale:string;selected:boolean;toggle?:()=>void;play:()=>void;userId:string;openMenu:(point:MenuPoint)=>void;externalYoutube:boolean}){
  const t=useTranslations('LinkLibrary')
- const url=safeExternalUrl(entry.url)
- const playable=entry.kind==='video'||!!youtubeVideoId(entry.url)
+ const youtubeId=entry.kind!=='video'?youtubeVideoId(entry.url):undefined
+ const url=externalYoutube&&youtubeId?'https://www.youtube.com/watch?v='+youtubeId:safeExternalUrl(entry.url)
+ const playable=entry.kind==='video'||(!!youtubeId&&!externalYoutube)
  const date=new Date(entry.createdAt)
  const dateText=Number.isNaN(date.getTime())?'':new Intl.DateTimeFormat(locale,{dateStyle:'short',timeStyle:'short'}).format(date)
  const hold=useRef<{timer:number;pointer:number;x:number;y:number}|null>(null)
  const suppress=useRef(false)
  const clearHold=()=>{if(hold.current){window.clearTimeout(hold.current.timer);hold.current=null}}
  useEffect(()=>()=>{if(hold.current)window.clearTimeout(hold.current.timer)},[])
- const showMenu=()=>{clearHold();suppress.current=true;openMenu()}
+ const showMenu=(point:MenuPoint)=>{clearHold();suppress.current=true;openMenu(point)}
  const interactions={
   onPointerDown:(e:PointerEvent<HTMLDivElement>)=>{
    if(!e.isPrimary||e.button!==0||(e.target instanceof Element&&e.target.closest('input[type="checkbox"]')))return
    clearHold();suppress.current=false
    const target=e.target instanceof Element?e.target:null
    const pending={pointer:e.pointerId,x:e.clientX,y:e.clientY,timer:0}
-   pending.timer=window.setTimeout(()=>{if(hold.current!==pending)return;try{target?.setPointerCapture(pending.pointer)}catch{}showMenu()},500)
+   pending.timer=window.setTimeout(()=>{if(hold.current!==pending)return;try{target?.setPointerCapture(pending.pointer)}catch{}showMenu({x:pending.x,y:pending.y})},500)
    hold.current=pending
   },
   onPointerMove:(e:PointerEvent<HTMLDivElement>)=>{const p=hold.current;if(p&&p.pointer===e.pointerId&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>9)clearHold()},
   onPointerUp:clearHold,onPointerCancel:clearHold,onPointerLeave:clearHold,
-  onContextMenu:(e:MouseEvent<HTMLDivElement>)=>{e.preventDefault();showMenu()},
-  onKeyDown:(e:KeyboardEvent<HTMLDivElement>)=>{if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){e.preventDefault();showMenu()}},
+  onContextMenu:(e:MouseEvent<HTMLDivElement>)=>{e.preventDefault();showMenu({x:e.clientX,y:e.clientY})},
+  onKeyDown:(e:KeyboardEvent<HTMLDivElement>)=>{if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){e.preventDefault();const rect=(e.target instanceof Element?e.target:e.currentTarget).getBoundingClientRect();showMenu({x:rect.left,y:rect.bottom})}},
   onClickCapture:(e:MouseEvent<HTMLDivElement>)=>{if(suppress.current){e.preventDefault();e.stopPropagation();suppress.current=false}},
  }
  if(tiles){
@@ -91,6 +94,8 @@ export default function LinkLibrary(){
  const [entries,setEntries]=useState<LibraryLink[]>([]),[customCategories,setCustomCategories]=useState<LibraryCategory[]>([]),[configured,setConfigured]=useState(false),[loaded,setLoaded]=useState(false),[error,setError]=useState(''),[reload,setReload]=useState(0)
  const [dialog,setDialog]=useState<'link'|'category'|'import'|'youtube'|null>(null),[playing,setPlaying]=useState<LibraryLink|null>(null)
  const [importMenu,setImportMenu]=useState(false)
+ const [externalYoutube,setExternalYoutube]=useState(false)
+ useEffect(()=>{setExternalYoutube(isIpadDevice(navigator.userAgent,navigator.platform,navigator.maxTouchPoints))},[])
  const [youtubePlaying,setYoutubePlaying]=useState<{entry:LibraryLink;videoId:string}|null>(null)
  const playerElement=useRef<HTMLVideoElement>(null)
  const [initialPlaybackUrl,setInitialPlaybackUrl]=useState('')
@@ -106,6 +111,7 @@ export default function LinkLibrary(){
   flushSync(()=>{setInitialPlaybackUrl(url);setPlaying(entry)})
   if(url)void playerElement.current?.play().catch(()=>undefined)
  }
+ const [entryMenuPoint,setEntryMenuPoint]=useState<MenuPoint|null>(null)
  const [entryMenu,setEntryMenu]=useState<LibraryLink|null>(null),[editingEntry,setEditingEntry]=useState<{entry:LibraryLink;moveOnly:boolean}|null>(null),[deletingEntry,setDeletingEntry]=useState<LibraryLink|null>(null)
  const [categoryParent,setCategoryParent]=useState(''),[categoryMenu,setCategoryMenu]=useState<LibraryCategory|null>(null),[editingCategory,setEditingCategory]=useState<LibraryCategory|null>(null),[deletingCategory,setDeletingCategory]=useState<LibraryCategory|null>(null)
  const hold=useRef<{id:string;pointer:number;x:number;y:number;timer:number}|null>(null),suppress=useRef<{id:string;until:number}|null>(null)
@@ -265,14 +271,14 @@ export default function LinkLibrary(){
      </FilterGroup>
     </div>
     <div className="flex shrink-0 flex-wrap items-center gap-2 p-2">
-     <div className="relative min-w-[8rem] flex-1"><Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><WorkspaceInput type="search" className="w-full pl-9" placeholder={t('search')} aria-label={t('search')} value={query} onChange={e=>{setQuery(e.target.value);setSelected([])}}/></div>
+     <div className="relative min-w-[8rem] flex-1"><Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><WorkspaceInput type="search" className="w-full" style={{paddingInlineStart:'2.75rem'}} placeholder={t('search')} aria-label={t('search')} value={query} onChange={e=>{setQuery(e.target.value);setSelected([])}}/></div>
      <WorkspaceSelect aria-label={t('sort')} value={sort} onChange={e=>setSort(e.target.value as LibrarySort)} className="max-w-full">
       <option value="newest">{t('newest')}</option><option value="oldest">{t('oldest')}</option><option value="title">{t('titleSort')}</option>
      </WorkspaceSelect>
     </div>
     {multi&&<div className="flex shrink-0 items-center gap-2 px-3 pb-2 text-xs text-muted-foreground"><span className="flex-1">{t('selectedCount',{count:selected.length})}</span><Button variant="ghost" size="sm" onClick={()=>setSelected(visible.map(e=>e.id))} disabled={!visible.length}>{t('selectAll')}</Button><Button variant="ghost" size="sm" onClick={()=>setSelected([])} disabled={!selected.length}>{t('clearSelection')}</Button></div>}
     <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2">
-     {visible.length?<div role="list" className={tiles?'grid grid-cols-2 gap-2 xl:grid-cols-3':'space-y-0.5'}>{visible.map(entry=><LinkRow key={entry.id} entry={entry} userId={String(currentUser?.id??'')} tiles={tiles} locale={locale} selected={selected.includes(entry.id)} play={()=>openVideo(entry)} openMenu={()=>setEntryMenu(entry)} toggle={multi?()=>setSelected(old=>old.includes(entry.id)?old.filter(id=>id!==entry.id):[...old,entry.id]):undefined}/>)}</div>
+     {visible.length?<div role="list" className={tiles?'grid grid-cols-2 gap-2 xl:grid-cols-3':'space-y-0.5'}>{visible.map(entry=><LinkRow key={entry.id} entry={entry} userId={String(currentUser?.id??'')} tiles={tiles} locale={locale} selected={selected.includes(entry.id)} play={()=>openVideo(entry)} externalYoutube={externalYoutube} openMenu={point=>{setEntryMenuPoint(point);setEntryMenu(entry)}} toggle={multi?()=>setSelected(old=>old.includes(entry.id)?old.filter(id=>id!==entry.id):[...old,entry.id]):undefined}/>)}</div>
       :<div className="flex h-full min-h-36 flex-col items-center justify-center gap-2 px-3 text-center text-muted-foreground"><Bookmark size={30} aria-hidden="true"/><p className="text-sm font-semibold">{t(!loaded&&!error?'loadingLibrary':query.trim()?'noResults':'empty')}</p><p className="text-xs">{t(query.trim()?'changeSearch':'emptyHint')}</p></div>}
     </div>
    </WorkspacePanel>
@@ -282,9 +288,9 @@ export default function LinkLibrary(){
    <button type="button" className="flex min-h-11 w-full items-center gap-3 rounded-design-control px-3 text-left text-sm hover:bg-muted/50 focus-visible:outline focus-visible:outline-ring" onClick={()=>{setImportMenu(false);setDialog('youtube')}}><Youtube size={16}/>{t('youtubeImport')}</button>
   </MaterialPopup>}
   {dialog==='youtube'&&<YoutubePlaylistDialog categories={categories} initialCategory={initialCategory} close={()=>setDialog(null)} onSaved={rows=>setEntries(old=>[...rows,...old.filter(entry=>!rows.some(row=>row.id===entry.id))])} onCategoryCreated={categoryCreated}/>}
-  {entryMenu&&<MaterialPopup anchorId={'link-entry-'+entryMenu.id} align="right" label={t('entryActions')} close={()=>setEntryMenu(null)}>
+  {entryMenu&&<MaterialPopup anchorId={'link-entry-'+entryMenu.id} point={entryMenuPoint??undefined} align="left" label={t('entryActions')} close={()=>setEntryMenu(null)}>
    <div className="truncate px-3 py-2 text-xs font-semibold">{entryMenu.title}</div>
-   {entryMenu.kind!=='video'&&youtubeVideoId(entryMenu.url)&&<a href={'https://www.youtube.com/watch?v='+youtubeVideoId(entryMenu.url)} target="_blank" rel="noopener noreferrer" className="flex min-h-11 w-full items-center gap-3 rounded-design-control px-3 text-left text-sm hover:bg-muted/50 focus-visible:outline focus-visible:outline-ring" onClick={()=>setEntryMenu(null)}><ArrowUpRight size={16}/>{t('openOnYoutube')}</a>}
+   {entryMenu.kind!=='video'&&youtubeVideoId(entryMenu.url)&&(externalYoutube?<button type="button" className="flex min-h-11 w-full items-center gap-3 rounded-design-control px-3 text-left text-sm hover:bg-muted/50 focus-visible:outline focus-visible:outline-ring" onClick={()=>{openVideo(entryMenu);setEntryMenu(null)}}><Video size={16}/>{t('openInternally')}</button>:<a href={'https://www.youtube.com/watch?v='+youtubeVideoId(entryMenu.url)} target="_blank" rel="noopener noreferrer" className="flex min-h-11 w-full items-center gap-3 rounded-design-control px-3 text-left text-sm hover:bg-muted/50 focus-visible:outline focus-visible:outline-ring" onClick={()=>setEntryMenu(null)}><ArrowUpRight size={16}/>{t('openOnYoutube')}</a>)}
    <button type="button" className="flex min-h-11 w-full items-center gap-3 rounded-design-control px-3 text-left text-sm hover:bg-muted/50 focus-visible:outline focus-visible:outline-ring" onClick={()=>{setEditingEntry({entry:entryMenu,moveOnly:false});setEntryMenu(null)}}><Pencil size={16}/>{t('editEntry')}</button>
    <button type="button" className="flex min-h-11 w-full items-center gap-3 rounded-design-control px-3 text-left text-sm hover:bg-muted/50 focus-visible:outline focus-visible:outline-ring" onClick={()=>{setEditingEntry({entry:entryMenu,moveOnly:true});setEntryMenu(null)}}><Folder size={16}/>{t('moveEntry')}</button>
    <button type="button" className="flex min-h-11 w-full items-center gap-3 rounded-design-control px-3 text-left text-sm text-error hover:bg-muted/50 focus-visible:outline focus-visible:outline-ring" onClick={()=>{setDeletingEntry(entryMenu);setEntryMenu(null)}}><Trash2 size={16}/>{t('deleteEntry')}</button>

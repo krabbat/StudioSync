@@ -56,3 +56,9 @@ export function youtubeVideoId(value){
   return typeof id==='string'&&/^[A-Za-z0-9_-]{11}$/.test(id)?id:undefined
  }catch{return undefined}
 }
+
+
+// iPadOS can report a desktop Safari user agent, unlike a regular Mac.
+export function isIpadDevice(userAgent,platform,maxTouchPoints){
+ return /iPad/i.test(userAgent)||(/Mac/i.test(platform)&&maxTouchPoints>1)
+}

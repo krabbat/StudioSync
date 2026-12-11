@@ -8,3 +8,5 @@ export function filterLinks(entries:LibraryLink[],categories:LibraryCategory[],s
 export function safeExternalUrl(value:string):string|undefined
 
 export function youtubeVideoId(value:string):string|undefined
+
+export function isIpadDevice(userAgent:string,platform:string,maxTouchPoints:number):boolean
