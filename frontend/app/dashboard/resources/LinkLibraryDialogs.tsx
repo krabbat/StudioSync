@@ -42,11 +42,17 @@ export function EntryFields({draft,change,categories,video=false,creatingCategor
   </section>}
   <section className={formGroup}>
    <h3 className={formHeading}>{t('entryOrganization')}</h3>
-   <div className="grid grid-cols-2 gap-3 min-w-0">
-   <label className={field}>{t('category')}<WorkspaceSelect className="block w-full" value={root} disabled={busy} onChange={e=>change({...draft,categoryId:e.target.value})}><option value="">{t('unsorted')}</option>{roots.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}</WorkspaceSelect></label>
-   <label className={field}>{t('subcategory')}<WorkspaceSelect className="block w-full" disabled={busy||!root||!sub.length} value={draft.categoryId===root?'':draft.categoryId} onChange={e=>change({...draft,categoryId:e.target.value||root})}><option value="">{t('noSubcategory')}</option>{sub.map(c=><option key={c.id} value={c.id}>{label(c)}</option>)}</WorkspaceSelect></label>
-  </div>
-  {creatingCategory?<InlineCategoryEditor categories={categories} initialCategory={newParent} close={()=>setCreatingCategory(false)} onSaved={onCategoryCreated}/>:<div className="flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" size="sm" disabled={busy} onClick={()=>{setNewParent('');setCreatingCategory(true)}}><Plus size={16}/>{t('newRootCategory')}</Button>{draft.categoryId&&<Button type="button" variant="outline" size="sm" disabled={busy} onClick={()=>{setNewParent(draft.categoryId);setCreatingCategory(true)}}><Plus size={16}/>{t('newSubcategory')}</Button>}</div>}
+   <div className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] gap-3">
+    <div className="flex min-w-0 items-end gap-2">
+     <label className={field+' flex-1'}>{t('category')}<WorkspaceSelect className="block h-10 w-full" value={root} disabled={busy||creatingCategory} onChange={e=>change({...draft,categoryId:e.target.value})}><option value="">{t('unsorted')}</option>{roots.map(c=><option key={c.id} value={c.id}>{c.label}</option>)}</WorkspaceSelect></label>
+     <Button type="button" variant="outline" size="icon" className="h-10 w-10 shrink-0" disabled={busy||creatingCategory} aria-label={t('newRootCategory')} title={t('newRootCategory')} onClick={()=>{setNewParent('');setCreatingCategory(true)}}><Plus size={18}/></Button>
+    </div>
+    <div className="flex min-w-0 items-end gap-2">
+     <label className={field+' flex-1'}>{t('subcategory')}<WorkspaceSelect className="block h-10 w-full" disabled={busy||creatingCategory||!root||!sub.length} value={draft.categoryId===root?'':draft.categoryId} onChange={e=>change({...draft,categoryId:e.target.value||root})}><option value="">{t('noSubcategory')}</option>{sub.map(c=><option key={c.id} value={c.id}>{label(c)}</option>)}</WorkspaceSelect></label>
+     <Button type="button" variant="outline" size="icon" className="h-10 w-10 shrink-0" disabled={busy||creatingCategory||!draft.categoryId} aria-label={t('newSubcategory')} title={t('newSubcategory')} onClick={()=>{setNewParent(draft.categoryId);setCreatingCategory(true)}}><Plus size={18}/></Button>
+    </div>
+   </div>
+   {creatingCategory&&<InlineCategoryEditor categories={categories} initialCategory={newParent} close={()=>setCreatingCategory(false)} onSaved={onCategoryCreated}/>}
    {(!moveOnly||showMoveTags)&&<label className={field}>{t('tags')}<WorkspaceInput className="block w-full" value={draft.tags} disabled={busy} onChange={e=>change({...draft,tags:e.target.value})} placeholder={t('tagsHint')}/></label>}
   </section>
  </div>
