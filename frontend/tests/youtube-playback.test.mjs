@@ -34,3 +34,14 @@ test('official YouTube iframe with standard controls and explicit fallback',()=>
  assert.match(dialog,/element.showModal\(\)/)
  assert.doesNotMatch(dialog,/LinkVideoPlayer|<video\b/)
 })
+
+test('YouTube context menu offers direct external playback without changing ordinary playback',()=>{
+ const menu=library.slice(library.indexOf('{entryMenu&&<MaterialPopup'),library.indexOf('{editingEntry&&<LinkEntryDialog'))
+ assert.match(menu,/entryMenu.kind!=='video'&&youtubeVideoId\(entryMenu.url\)/)
+ assert.match(menu,/href=\{'https:\/\/www.youtube.com\/watch\?v='\+youtubeVideoId\(entryMenu.url\)\}/)
+ assert.match(menu,/target="_blank" rel="noopener noreferrer"/)
+ assert.match(menu,/onClick=\{\(\)=>setEntryMenu\(null\)\}/)
+ assert.match(menu,/t\('openOnYoutube'\)/)
+ assert.match(library,/onClick=\{play\}/)
+ assert.match(library,/\{youtubePlaying&&<YoutubePlaybackDialog/)
+})
