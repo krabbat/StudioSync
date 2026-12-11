@@ -7,6 +7,7 @@ import posixpath
 import socket
 import stat
 import time
+import unicodedata
 from contextlib import contextmanager
 from urllib.parse import urlencode, urlsplit
 
@@ -27,6 +28,15 @@ def relative_path(path):
 
 def is_video(path):
     return posixpath.splitext(path)[1].lower() in VIDEO_EXTENSIONS
+
+
+def video_identity(path, size):
+    """Compare the original filename (not the display title) and exact bytes.
+
+    Normalize Unicode and letter case to recognize copies from other devices.
+    This is a lightweight heuristic, not a content hash.
+    """
+    return (unicodedata.normalize("NFC", posixpath.basename(path)).casefold(), int(size))
 
 
 def public_addresses(host, port):
@@ -69,7 +79,8 @@ def sftp_connection(config):
         sock.close()
 
 
-def scan_videos(client, root, excluded):
+def scan_videos(client, root, excluded, excluded_identities=()):
+    seen_identities = set(excluded_identities)
     root = client.normalize(root)
     deadline = time.monotonic() + 25
     files, seen, depth_limited = [], 0, False
@@ -99,7 +110,12 @@ def scan_videos(client, root, excluded):
                 else:
                     depth_limited = True
             elif stat.S_ISREG(mode) and is_video(path) and path not in excluded:
-                files.append({"path": path, "size": max(0, item.st_size or 0)})
+                size = max(0, item.st_size or 0)
+                identity = video_identity(path, size)
+                if identity in seen_identities:
+                    continue
+                seen_identities.add(identity)
+                files.append({"path": path, "size": size})
     return files, depth_limited
 
 

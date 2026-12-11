@@ -45,7 +45,7 @@ def test_storage_secrets_and_import(authenticated_client, studio, student, stude
         yield object()
 
     monkeypatch.setattr(link_library, "sftp_connection", fake_connection)
-    monkeypatch.setattr(link_library, "scan_videos", lambda client, root, excluded: (
+    monkeypatch.setattr(link_library, "scan_videos", lambda client, root, excluded, identities: (
         [] if "clip.mp4" in excluded else [{"path": "clip.mp4", "size": 1234}], False))
     scan = client.post(BASE + "scan/", {}, format="json")
     assert scan.status_code == 200, scan.data
@@ -205,3 +205,57 @@ def test_remove_video_rejects_changed_files_and_symlinks():
     client.lstat.return_value = SimpleNamespace(st_mode=stat.S_IFREG, st_size=1234)
     link_media.remove_video(client, "/videos", "clip.mov", 1234)
     client.remove.assert_called_once_with("/videos/clip.mov")
+
+
+def test_scan_skips_imported_names_and_sizes_and_duplicate_candidates():
+    import stat
+    from unittest.mock import MagicMock
+    client = MagicMock()
+    client.normalize.side_effect = lambda path: path.rstrip("/") or "/"
+    client.lstat.return_value = SimpleNamespace(st_mode=stat.S_IFDIR)
+    def file(name, size):
+        return SimpleNamespace(filename=name, st_mode=stat.S_IFREG, st_size=size)
+    folder = SimpleNamespace(filename="sub", st_mode=stat.S_IFDIR, st_size=0)
+    client.listdir_iter.side_effect = lambda path, **kwargs: (
+        [folder, file("CLIP.MOV", 123), file("other.mov", 123), file("new.mp4", 42)]
+        if path.rstrip("/") == "/videos" else
+        [file("clip.mov", 456), file("new.mp4", 42), file("samepath.mov", 999)])
+    files, limited = link_media.scan_videos(
+        client, "/videos", {"sub/samepath.mov"},
+        {link_media.video_identity("old/clip.mov", 123)})
+    assert not limited
+    assert {row["path"] for row in files} == {"other.mov", "new.mp4", "sub/clip.mov"}
+    assert link_media.video_identity("a/Übung.MOV", 100) == link_media.video_identity("b/U\u0308bung.mov", 100)
+
+
+@pytest.mark.django_db
+def test_duplicate_import_rejected_even_with_preexisting_scan_ticket(authenticated_client, studio, monkeypatch):
+    from django.core import signing
+    client = authenticated_client
+    assert client.put(BASE + "storage/", CONFIG, format="json").status_code == 200
+    config = LinkMediaStorage.objects.get(studio=studio)
+    row = LinkLibraryEntry.objects.create(studio=studio, kind="video", title="Edited display title",
+                                         media_path="original/Clip.mov", size_bytes=1234)
+    @contextmanager
+    def connect(config):
+        yield object()
+    monkeypatch.setattr(link_library, "sftp_connection", connect)
+    def scan(client, root, excluded, identities):
+        assert excluded == {"original/Clip.mov"}
+        assert identities == {link_media.video_identity("other/clip.MOV", 1234)}
+        return [], False
+    monkeypatch.setattr(link_library, "scan_videos", scan)
+    assert client.post(BASE + "scan/", {}, format="json").data["files"] == []
+    def ticket(path, size):
+        return signing.dumps({"path": path, "size": size, "studio": str(studio.pk),
+                              "revision": str(config.revision)}, salt=link_library.SALT)
+    payload = {"title": "New title", "token": ticket("other/clip.MOV", 1234)}
+    assert client.post(BASE, payload, format="json").status_code == 400
+    assert LinkLibraryEntry.objects.filter(studio=studio).count() == 1
+    # Same name but a different size is a different candidate.
+    assert client.post(BASE, {"title": "New version", "token": ticket("other/clip.MOV", 5678)}, format="json").status_code == 201
+    assert LinkLibraryEntry.objects.filter(studio=studio).count() == 2
+    # Deliberately removing only the entry allows the original to be imported again.
+    assert client.delete(BASE + str(row.pk) + "/", {"deleteFile": False}, format="json").status_code == 204
+    assert client.post(BASE, payload, format="json").status_code == 400  # path now used by new version
+    assert client.post(BASE, {"title": "Reimport", "token": ticket("original/Clip.mov", 1234)}, format="json").status_code == 201

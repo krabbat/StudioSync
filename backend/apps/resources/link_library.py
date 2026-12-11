@@ -17,7 +17,7 @@ from rest_framework.views import APIView
 from apps.core.models import Studio
 from .access import material_studios
 from .models import LinkMediaStorage, LinkLibraryCategory, LinkLibraryEntry
-from .link_media import sftp_connection, scan_videos, playback_url, validate_gateway, relative_path, is_video, remove_video
+from .link_media import sftp_connection, scan_videos, playback_url, validate_gateway, relative_path, is_video, remove_video, video_identity
 from .link_video_thumbnails import enqueue, get_cached
 from .thumbnails import ThumbnailBusy, ThumbnailUnsupported
 
@@ -265,6 +265,10 @@ def candidate(studio, config, token):
         fail("expired_candidate")
 
 
+def imported_videos(studio):
+    return LinkLibraryEntry.objects.filter(studio=studio, kind="video").values_list("media_path", "size_bytes")
+
+
 class LibraryView(StaffView):
     def get(self, request):
         studio = self.studio(request)
@@ -286,6 +290,12 @@ class LibraryView(StaffView):
         if data.get("token"):
             config = storage(studio)
             item = candidate(studio, config, data["token"])
+            identity = video_identity(item["path"], item["size"])
+            # The studio row is locked above; recheck here even when a scan
+            # ticket predates another successful import.
+            if any(path == item["path"] or video_identity(path, size) == identity
+                   for path, size in imported_videos(studio).iterator()):
+                fail("duplicate_entry")
             fields.update(kind="video", media_path=item["path"], size_bytes=item["size"],
                           duration=data.get("duration"), width=data.get("width"), height=data.get("height"))
         else:
@@ -363,10 +373,12 @@ class ScanView(StaffView):
     def post(self, request):
         studio = self.studio(request)
         config = storage(studio)
-        excluded = set(LinkLibraryEntry.objects.filter(studio=studio, kind="video").values_list("media_path", flat=True))
+        imported = list(imported_videos(studio))
+        excluded = {path for path, _ in imported}
+        identities = {video_identity(path, size) for path, size in imported}
         try:
             with sftp_connection(config) as client:
-                files, limited = scan_videos(client, config.root, excluded)
+                files, limited = scan_videos(client, config.root, excluded, identities)
         except Exception:
             fail("sftp_failed")
         files.sort(key=lambda item: item["path"].casefold())
