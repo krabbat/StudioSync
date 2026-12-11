@@ -1,5 +1,6 @@
 'use client'
 
+import { ClearableSearchInput } from '@/components/ui/search-input'
 import { BackLink } from '@/components/ui/back-navigation'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {useLocale,useTranslations} from 'next-intl'
@@ -185,7 +186,7 @@ export default function AlumniImportPage(){
    <div className="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 bg-card py-2">
     <h2 className="font-bold">{t('results',{count:showHidden?rows.length:rows.length-hiddenCount})}</h2>
     <label className="flex items-center gap-2 text-sm text-muted-foreground"><input type="checkbox" className="size-4 accent-primary" checked={showHidden} onChange={e=>{setShowHidden(e.target.checked);dirty()}} disabled={busy}/>{t('showHidden',{count:hiddenCount})}</label>
-    <WorkspaceInput type="search" value={search} onChange={e=>{setSearch(e.target.value);dirty()}} placeholder={t('search')} className="max-w-xs"/>
+    <ClearableSearchInput type="search" value={search} onChange={e=>{setSearch(e.target.value);dirty()}} placeholder={t('search')} className="workspace-control" onClear={()=>{setSearch('');dirty()}} wrapperClassName="max-w-xs"/>
     <div className="flex flex-wrap items-center justify-end gap-2"><PageAction variant="outline" onClick={()=>void persist()} disabled={blocked}>{draftSaving?<Loader2 size={16} className="animate-spin"/>:<Save size={16}/>} {t('saveDraft')}</PageAction>
     <PageAction onClick={()=>void transfer()} disabled={blocked||!picked.length}>{saving&&<Loader2 size={16} className="animate-spin"/>}{t('transfer',{count:picked.length})}</PageAction></div>
     <p role="status" className="w-full text-xs text-muted-foreground">{draftSaving?t('draftSaving'):unsaved?t('draftDirty'):savedAt?t('draftSaved',{time:new Date(savedAt).toLocaleString(locale)}):t('draftNotSaved')}</p>

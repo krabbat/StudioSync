@@ -2,15 +2,16 @@
 
 import { BackButton } from '@/components/ui/back-navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { ArrowDown, ArrowUp, ChevronRight, File, Folder, GripVertical, Home } from 'lucide-react'
+import { ArrowDown, ArrowUp, Check, ChevronRight, File, Folder, GripVertical, Home } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { ClearableSearchInput } from '@/components/ui/search-input'
 import { materialName, materialPath, type MaterialEntry, type MaterialFolder } from '@/lib/materialManager'
 import type { useMaterialDrag } from './useMaterialDrag'
 
 export type Side = 'left' | 'right'
 type Sort = 'name' | 'size' | 'date' | 'type'
-export type Pane = { folder: string | null; history: (string | null)[]; query: string; sort: Sort; desc: boolean; selected: string[] }
-export const startingPane: Pane = { folder: null, history: [], query: '', sort: 'name', desc: false, selected: [] }
+export type Pane = { folder: string | null; history: (string | null)[]; query: string; sort: Sort; desc: boolean; selected: string[]; selecting: boolean }
+export const startingPane: Pane = { folder: null, history: [], query: '', sort: 'name', desc: false, selected: [], selecting: false }
 export const touchButton = 'min-h-11 shrink-0 gap-1.5 px-2.5'
 export const entryId = (row: MaterialEntry) => row.kind + ':' + row.item.id
 export const isMovable = (row: MaterialEntry) => row.kind === 'resource' || row.item.kind === 'normal'
@@ -37,6 +38,7 @@ export function MaterialPane({ side, pane, active, activate, all, folders, ready
     const path = materialPath(folders, pane.folder)
     const roster = path.at(-1)?.kind === 'students'
     const selected = all.filter(row => pane.selected.includes(entryId(row)))
+    const toggleRow = (key: string) => update({ selected: pane.selected.includes(key) ? pane.selected.filter(id => id !== key) : [...pane.selected, key] })
     const targetKey = side + ':' + (pane.folder ?? '')
     const query = pane.query.trim().toLocaleLowerCase(locale)
     const folderLabel = (folder: MaterialFolder) => folder.kind === 'students' ? t('studentFolders') : folder.name
@@ -88,12 +90,13 @@ export function MaterialPane({ side, pane, active, activate, all, folders, ready
                         onClick={() => navigate(folder.id)} title={folderLabel(folder)}>{folderLabel(folder)}</button>
                 </div>)}
             </div>
-            <span className="hidden px-2 text-xs font-semibold md:inline">{t(side)}</span>
+            <Button type="button" variant={pane.selecting ? 'default' : 'outline'} className="min-h-11 shrink-0 px-2 text-xs" aria-pressed={pane.selecting}
+                disabled={!ready} onClick={() => update({ selecting: !pane.selecting, selected: pane.selecting ? [] : pane.selected })}>{t(pane.selecting ? 'selectionDone' : 'selectionStart')}</Button>
         </div>
         <div className="flex min-w-0 shrink-0 gap-1 border-b px-2 py-1">
-            <input className="min-h-11 min-w-0 flex-1 rounded border px-2 text-sm"
+            <ClearableSearchInput wrapperClassName="flex-1 w-auto" className="min-h-11 min-w-0 rounded border px-2 text-sm"
                 placeholder={t('searchResources')} aria-label={t('searchResources')} value={pane.query}
-                onChange={event => update({ query: event.target.value, selected: [] })} />
+                onChange={event => update({ query: event.target.value, selected: [] })} onClear={() => update({ query: '', selected: [] })} />
             <select className="min-h-11 max-w-[35%] rounded border text-sm" aria-label={t('sort')}
                 value={pane.sort} onChange={event => update({ sort: event.target.value as Sort })}>
                 {(['name', 'size', 'date', 'type'] as const).map(value => <option key={value} value={value}>{t('sort_' + value)}</option>)}
@@ -112,13 +115,13 @@ export function MaterialPane({ side, pane, active, activate, all, folders, ready
                     (drag.dragging?.key === side + ':' + row.item.id ? 'bg-information-soft ring-2 ring-inset ring-information'
                         : checked ? 'bg-primary/10' : '')}
                     data-material-drop={row.kind === 'folder' ? row.item.kind === 'students' ? 'blocked' : row.item.id : undefined}>
-                    <label className="grid min-h-11 w-9 shrink-0 place-items-center">
-                        <input type="checkbox" checked={checked}
-                            aria-label={t('selectNamed', { name })}
-                            onChange={() => update({ selected: checked ? pane.selected.filter(id => id !== key) : [...pane.selected, key] })} />
-                    </label>
+                    {pane.selecting && <label className="relative grid min-h-11 w-9 shrink-0 place-items-center">
+                        <input type="checkbox" checked={checked} className="peer size-5 appearance-none rounded-full border border-muted-foreground checked:border-primary checked:bg-primary focus-visible:outline focus-visible:outline-ring"
+                            aria-label={t('selectNamed', { name })} onChange={() => toggleRow(key)} />
+                        {checked && <Check size={14} className="pointer-events-none absolute text-primary-foreground" aria-hidden="true"/>}
+                    </label>}
                     <button className="flex min-h-11 min-w-0 flex-1 items-center gap-2 text-left text-sm"
-                        title={name} onClick={() => row.kind === 'folder' ? navigate(row.item.id) : update({ selected: [key] })}>
+                        title={name} onClick={() => pane.selecting ? toggleRow(key) : row.kind === 'folder' ? navigate(row.item.id) : update({ selected: [key] })}>
                         {row.kind === 'folder' ? <Folder className="size-4 shrink-0 text-warning" /> : <File className="size-4 shrink-0 text-muted-foreground" />}
                         <span className="truncate">{name}</span>
                     </button>
@@ -144,12 +147,11 @@ export function MaterialPane({ side, pane, active, activate, all, folders, ready
             })}
         </div>
         <footer className="flex shrink-0 justify-between gap-1 border-t px-2 py-1 text-xs text-secondary-foreground">
-            <label className="flex min-h-11 items-center gap-2">
-                <input type="checkbox" checked={rows.length > 0 && rows.every(row => pane.selected.includes(entryId(row)))}
-                    onChange={event => update({ selected: event.target.checked ? rows.map(entryId) : [] })} />
-                {t('selectAll')}
-            </label>
-            <div className="self-center text-right">{t('entryCount', { count: rows.length })} · {t('selectedCount', { count: selected.length })}</div>
+            {pane.selecting && <Button type="button" variant="ghost" size="sm" disabled={!rows.length}
+                onClick={() => update({ selected: rows.every(row => pane.selected.includes(entryId(row))) ? [] : rows.map(entryId) })}>
+                {t(rows.length > 0 && rows.every(row => pane.selected.includes(entryId(row))) ? 'selectionClear' : 'selectAll')}
+            </Button>}
+            <div className="ml-auto self-center text-right">{t('entryCount', { count: rows.length })} · {t('selectedCount', { count: selected.length })}</div>
         </footer>
     </section>
 }

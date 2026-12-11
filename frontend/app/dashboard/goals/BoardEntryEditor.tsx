@@ -1,5 +1,6 @@
 'use client'
 
+import { ClearableSearchInput } from '@/components/ui/search-input'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useTranslations } from 'next-intl'
 import { Plus, X } from 'lucide-react'
@@ -204,8 +205,8 @@ function MaterialPicker({ student, selected, changed }: {
             </li>)}
         </ul>}
         {open && <div className="space-y-2 rounded-design-control border p-2">
-            <input type="search" className={`${control} w-full`} aria-label={t('searchMaterial')} placeholder={t('searchMaterial')}
-                value={query} onChange={(event) => setQuery(event.target.value)} />
+            <ClearableSearchInput type="search" className={`${control} w-full`} aria-label={t('searchMaterial')} placeholder={t('searchMaterial')}
+                value={query} onChange={(event) => setQuery(event.target.value)}  onClear={()=>setQuery('')}/>
             {loading ? <p className="text-sm">{t('loading')}</p>
                 : failed ? <p role="alert" className="text-sm text-error">{t('loadFailed')}</p>
                     : result.length === 0 ? <p className="text-sm">{t('noMaterials')}</p>

@@ -1,5 +1,6 @@
 'use client'
 
+import { ClearableSearchInput } from '@/components/ui/search-input'
 import { useTranslations } from 'next-intl'
 import { useStudioFormatting } from '@/lib/useStudioFormatting'
 import { useState, useEffect, useCallback } from 'react'
@@ -511,9 +512,9 @@ function MarketplaceTab({ gigs, bands, isAdmin, onClaim, onRefresh }: {
     return (
         <div className="space-y-6">
             <div className="relative max-w-md">
-                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                <input type="text" placeholder={t('searchByTitleOrVenue')} value={search} onChange={e => setSearch(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2.5 bg-card border border-border rounded-design-control text-sm focus:outline-none focus:border-primary transition-colors" />
+                <Search className="z-10 pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                <ClearableSearchInput type="text" placeholder={t('searchByTitleOrVenue')} value={search} onChange={e => setSearch(e.target.value)}
+                    className="w-full pl-10 pr-4 py-2.5 bg-card border border-border rounded-design-control text-sm focus:outline-none focus:border-primary transition-colors"  onClear={()=>setSearch('')}/>
             </div>
 
             {open.length === 0 ? (

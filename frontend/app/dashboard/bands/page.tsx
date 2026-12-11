@@ -1,5 +1,6 @@
 'use client'
 
+import { ClearableSearchInput } from '@/components/ui/search-input'
 import PrivateImage from '@/components/PrivateImage'
 import { StatTile, PageHeading, PageAction } from '@/components/ui/workspace'
 import { useTranslations } from 'next-intl'
@@ -182,14 +183,14 @@ export default function BandsPage() {
             {/* Controls */}
             <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-card p-4 rounded-design-panel border border-border shadow-design-raised">
                  <div className="relative flex-1 w-full max-w-xl">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <input
+                    <Search className="z-10 pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <ClearableSearchInput
                         type="text"
                         placeholder={t('searchCollectiveIdentityOrAdministration')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="w-full pl-12 pr-4 py-3.5 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all"
-                    />
+                     onClear={()=>setSearchQuery('')}/>
                 </div>
                 <div className="flex items-center gap-3 overflow-x-auto w-full md:w-auto no-scrollbar">
                      <div className="flex p-1 bg-muted rounded-design-group border border-border">
@@ -502,14 +503,14 @@ export default function BandsPage() {
                             </div>
 
                             <div className="relative">
-                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                                <input
+                                <Search className="z-10 pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                                <ClearableSearchInput
                                     type="text"
                                     placeholder={t('searchStudents')}
                                     value={studentSearchTerm}
                                     onChange={(e) => setStudentSearchTerm(e.target.value)}
                                     className="w-full pl-12 pr-6 py-4 bg-card border-transparent focus:border-primary border-2 rounded-design-group font-bold text-secondary-foreground outline-none transition-all"
-                                />
+                                 onClear={()=>setStudentSearchTerm('')}/>
                             </div>
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[320px] overflow-y-auto px-1 custom-scrollbar">

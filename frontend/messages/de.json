@@ -1657,7 +1657,11 @@
     "userSavedPhotoFailed": "Das Benutzerkonto wurde gespeichert, aber das Profilfoto konnte nicht hochgeladen werden.",
     "studentAccountsFromRoster": "Schüler werden ausschließlich in der Schülerverwaltung angelegt. Ihr Login wird anschließend im Schülerprofil eingerichtet."
   },
+  "SearchControls": {"clear": "Suche löschen"},
   "Resources": {
+    "selectionStart": "Auswählen",
+    "selectionDone": "Fertig",
+    "selectionClear": "Auswahl aufheben",
     "pdfCloseUnsaved": "Die Anmerkungen konnten nicht gespeichert werden. Trotzdem schließen?",
     "pdfText": "Textanmerkung",
     "pdfApply": "Einfügen",

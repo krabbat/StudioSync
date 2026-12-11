@@ -1,5 +1,6 @@
 'use client'
 
+import { ClearSearchButton } from '@/components/ui/search-input'
 import {
     useCallback, useEffect, useMemo, useRef, useState,
     type CSSProperties, type PointerEvent as ReactPointerEvent,
@@ -1706,6 +1707,7 @@ export default function MailWorkspace() {
                                             aria-label="StudioSync-Dateien suchen"
                                             placeholder="Dateiname, Titel, Instrument oder Ordner suchen …"
                                             onChange={(e) => setResourceQuery(e.target.value)} />
+                                        {!!resourceQuery && <ClearSearchButton disabled={mailSending} onClear={()=>{setResourceQuery('');resourceSearchRef.current?.focus()}}/>}
                                     </div>
                                     <div className="mail-resource-dialog-list">
                                         {resourcesLoading && <p>StudioSync-Dateien werden geladen …</p>}

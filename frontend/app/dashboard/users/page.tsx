@@ -1,5 +1,6 @@
 'use client'
 
+import { ClearableSearchInput } from '@/components/ui/search-input'
 import { StatTile, PageHeading, PageAction } from '@/components/ui/workspace'
 import PrivateImage from '@/components/PrivateImage'
 import { useTranslations } from 'next-intl'
@@ -291,14 +292,14 @@ export default function UsersPage() {
             {/* Filters */}
             <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-card p-4 rounded-design-panel border border-border shadow-design-raised">
                 <div className="relative w-full md:w-96">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <input
+                    <Search className="z-10 pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <ClearableSearchInput
                         type="text"
                         placeholder={t('searchDirectory')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="w-full pl-12 pr-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all"
-                    />
+                     onClear={()=>setSearchQuery('')}/>
                 </div>
                 <div className="flex p-1 bg-muted rounded-design-group border border-border overflow-x-auto w-full md:w-auto no-scrollbar">
                     {[
@@ -351,7 +352,7 @@ export default function UsersPage() {
                                                 <span className="font-black text-foreground uppercase tracking-tighter leading-tight">
                                                     {user.full_name || `${user.first_name} ${user.last_name}`}
                                                 </span>
-                                                <span className="text-design-10 font-bold text-muted-foreground uppercase tracking-widest">{user.email}</span>
+                                                {user.email && !/^student-[a-f0-9]+@example\.invalid$/i.test(user.email) && <span className="text-design-10 font-bold text-muted-foreground uppercase tracking-widest">{user.email}</span>}
                                             </div>
                                         </div>
                                     </td>

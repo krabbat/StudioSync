@@ -1,4 +1,5 @@
 'use client'
+import { ClearableSearchInput } from '@/components/ui/search-input'
 import {useEffect,useRef,useState,type CSSProperties} from 'react'
 import {useLocale,useTranslations} from 'next-intl'
 import {Mail,Paperclip,RefreshCw,Search} from 'lucide-react'
@@ -61,7 +62,7 @@ export default function StudentMailWorkspace(){
                 </div>
                 <button type="button" className="mail-icon" aria-label={t('refresh')} onClick={()=>setRevision(v=>v+1)}><RefreshCw size={17}/></button>
             </div>
-            <div className="flex gap-2 items-center px-3 py-2 border-b"><Search size={16}/><input className="w-full min-w-0 rounded-design-control border px-3 py-2 text-sm" aria-label={t('search')} placeholder={t('search')} value={query} onChange={e=>{setQuery(e.target.value);setOffset(0)}}/></div>
+            <div className="flex gap-2 items-center px-3 py-2 border-b"><Search size={16}/><ClearableSearchInput className="w-full min-w-0 rounded-design-control border px-3 py-2 text-sm" aria-label={t('search')} placeholder={t('search')} value={query} onChange={e=>{setQuery(e.target.value);setOffset(0)}} onClear={()=>{setQuery('');setOffset(0)}} wrapperClassName="flex-1 w-auto"/></div>
             <div className="mail-list-scroll">
                 {loading?<p className="p-4 text-sm">{t('loading')}</p>:error?<p role="alert" className="p-4 text-sm text-error">{t('error')}</p>:!page?.enabled?<p className="p-4 text-sm">{t('notGranted')}</p>:!page.configured?<p className="p-4 text-sm">{t('notConfigured')}</p>:rows.length===0?<p className="p-4 text-sm">{t('empty')}</p>:rows.map(row=>
                     <button className="mail-message-content mail-student-message w-full text-left" aria-pressed={detail?.id===row.id} key={row.id} type="button" onClick={()=>void open(row)}>

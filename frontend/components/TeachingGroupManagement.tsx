@@ -1,5 +1,6 @@
 'use client'
 
+import { ClearableSearchInput } from '@/components/ui/search-input'
 import { PageHeading, PageAction } from '@/components/ui/workspace'
 
 import {useEffect,useState} from 'react'
@@ -52,7 +53,7 @@ export default function TeachingGroupManagement(){
 
             <h3 className="font-semibold">{t('members')}</h3>
             <div className="divide-y">{draft.student_ids.map(id=><div key={id} className="flex justify-between py-2"><span>{students.find(s=>s.id===id)?.name||groups.find(g=>g.id===draft.id)?.members.find(s=>s.id===id)?.name||id}</span><button className="text-sm underline" onClick={()=>setDraft(old=>old?{...old,student_ids:old.student_ids.filter(x=>x!==id)}:null)}>{t('remove')}</button></div>)}</div>
-            <label className="block text-sm">{t('addMembers')}<input className="block w-full min-w-0 box-border rounded-design-control border border-input bg-card text-card-foreground px-3 py-2 mt-1" value={search} placeholder={t('search')} onChange={e=>setSearch(e.target.value)}/></label>
+            <label className="block text-sm">{t('addMembers')}<ClearableSearchInput className="block w-full min-w-0 box-border rounded-design-control border border-input bg-card text-card-foreground px-3 py-2 mt-1" value={search} placeholder={t('search')} onChange={e=>setSearch(e.target.value)} onClear={()=>setSearch('')}/></label>
             <div className="max-h-60 overflow-y-auto border border-border bg-card rounded-design-control p-2">{students.filter(s=>s.is_active&&!draft.student_ids.includes(s.id)&&s.name.toLocaleLowerCase().includes(search.toLocaleLowerCase())).map(s=><label key={s.id} className="flex gap-2 p-2 text-sm"><input type="checkbox" checked={false} onChange={()=>setDraft(old=>old?{...old,student_ids:[...old.student_ids,s.id]}:null)}/>{s.name}</label>)}</div>
             </div>
             <div className="flex flex-wrap gap-2"><Button disabled={busy||!draft.name.trim()} onClick={()=>void save()}>{t('save')}</Button><Button variant="outline" onClick={()=>setDraft(null)}>{t('cancel')}</Button>{draft.id&&<Button variant="outline" disabled={busy} onClick={()=>void archive()}>{t('archive')}</Button>}</div>

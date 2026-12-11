@@ -1,5 +1,6 @@
 'use client'
 
+import { ClearableSearchInput } from '@/components/ui/search-input'
 import {useEffect,useMemo,useRef,useState,type ReactNode,type PointerEvent,type MouseEvent,type KeyboardEvent} from 'react'
 import {flushSync} from 'react-dom'
 import {useLocale,useTranslations} from 'next-intl'
@@ -271,7 +272,7 @@ export default function LinkLibrary(){
      </FilterGroup>
     </div>
     <div className="flex shrink-0 flex-wrap items-center gap-2 p-2">
-     <div className="relative min-w-[8rem] flex-1"><Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><WorkspaceInput type="search" className="w-full" style={{paddingInlineStart:'2.75rem'}} placeholder={t('search')} aria-label={t('search')} value={query} onChange={e=>{setQuery(e.target.value);setSelected([])}}/></div>
+     <div className="relative min-w-[8rem] flex-1"><Search size={16} aria-hidden="true" className="z-10 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><ClearableSearchInput type="search" className="workspace-control w-full" style={{paddingInlineStart:'2.75rem'}} placeholder={t('search')} aria-label={t('search')} value={query} onChange={e=>{setQuery(e.target.value);setSelected([])}} onClear={()=>{setQuery('');setSelected([])}}/></div>
      <WorkspaceSelect aria-label={t('sort')} value={sort} onChange={e=>setSort(e.target.value as LibrarySort)} className="max-w-full">
       <option value="newest">{t('newest')}</option><option value="oldest">{t('oldest')}</option><option value="title">{t('titleSort')}</option>
      </WorkspaceSelect>

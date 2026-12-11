@@ -1657,7 +1657,11 @@
     "userSavedPhotoFailed": "The user account was saved, but the profile photo upload failed.",
     "studentAccountsFromRoster": "Students are created only in student management. Set up their login from their student profile."
   },
+  "SearchControls": {"clear": "Clear search"},
   "Resources": {
+    "selectionStart": "Select",
+    "selectionDone": "Done",
+    "selectionClear": "Clear selection",
     "pdfCloseUnsaved": "Unable to save the annotations. Close anyway?",
     "pdfText": "Text note",
     "pdfApply": "Apply",

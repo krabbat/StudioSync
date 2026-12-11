@@ -1,5 +1,6 @@
 'use client'
 
+import { ClearableSearchInput } from '@/components/ui/search-input'
 import { useState, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 import { X, Search, FileText, Music, Video, Image, Link as LinkIcon, Package, CheckCircle2 } from 'lucide-react'
@@ -88,14 +89,14 @@ export default function ResourceSelector({ selectedIds, onSelectionChange, isOpe
         {/* Search and Filter */}
         <div className="flex gap-3 mb-4">
           <div className="flex-1 relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-            <input
+            <Search className="z-10 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+            <ClearableSearchInput
               type="text"
               placeholder={tr('search')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-4 py-2 border border-input rounded-design-control focus:ring-2 focus:ring-primary/20 focus:ring-inset focus:border-primary/30 outline-none"
-            />
+             onClear={()=>setSearchQuery('')}/>
           </div>
           <select
             value={filterType}

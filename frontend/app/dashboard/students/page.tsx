@@ -1,5 +1,6 @@
 'use client'
 
+import { ClearableSearchInput } from '@/components/ui/search-input'
 import { StatTile, WorkspaceTable, PageHeading, PageAction } from '@/components/ui/workspace'
 import PrivateImage from '@/components/PrivateImage'
 import { useState, useEffect } from 'react'
@@ -276,14 +277,14 @@ export default function StudentsPage() {
                 </div>
 
                 <div className="relative flex-1 w-full max-w-xl">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <input
+                    <Search className="z-10 pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <ClearableSearchInput
                         type="text"
                         placeholder={t('searchPlaceholder')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="w-full pl-12 pr-4 py-3.5 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all shadow-design"
-                    />
+                     onClear={()=>setSearchQuery('')}/>
                 </div>
             </div>
 

@@ -188,8 +188,8 @@ export default function LinkVideoPlayer({ url, fullscreen = false, toggleFullscr
                 onEnded={()=>{if(loop&&a!==null&&b!==null){seek(a);void video.current?.play().catch(reportPlaybackError)}else setPlaying(false)}}/>
         </div>
         {!preview&&<div inert={!visible} className={'absolute inset-x-0 top-0 flex items-center justify-between gap-2 bg-gradient-to-b from-black/75 to-transparent px-3 pt-[max(0.25rem,env(safe-area-inset-top))] pb-5 transition-opacity duration-200 '+overlayStyle}>
-            <span className="min-w-0 truncate pl-2 text-sm font-medium text-white/95 drop-shadow-sm">{title}</span>
             {close&&<Control label={v('cancel')} onClick={close}><X size={21}/></Control>}
+            <span className="ml-auto min-w-0 truncate pr-2 text-right text-sm font-medium text-white/95 drop-shadow-sm">{title}</span>
         </div>}
         {!playing&&<div className="pointer-events-none absolute inset-0 grid place-items-center">
             <button type="button" className="pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full bg-black/35 text-white hover:bg-black/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white" aria-label={t('playAudio')} onClick={()=>{toggle();reveal()}}><Play size={26} fill="currentColor" className="ml-0.5"/></button>

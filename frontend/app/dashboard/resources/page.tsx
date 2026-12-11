@@ -1,5 +1,6 @@
 'use client'
 
+import { ClearableSearchInput } from '@/components/ui/search-input'
 import GestureInfo from '@/components/ui/gesture-info'
 import ResourceSectionHeading from './ResourceSectionHeading'
 import LinkLibrary from './LinkLibrary'
@@ -840,9 +841,9 @@ function ResourceLibrary() {
                     {typeFilters.map(type => <option key={type} value={type}>{typeLabel(type)}</option>)}
                 </select>
                 </div>
-                <input type="search" aria-label={t('searchResources')} className="h-11 min-w-[5rem] flex-1 rounded-design-group border-2 border-transparent bg-muted px-3 text-sm font-medium text-card-foreground outline-none focus:border-primary"
+                <ClearableSearchInput type="search" aria-label={t('searchResources')} className="h-11 rounded-design-group border-2 border-transparent bg-muted px-3 text-sm font-medium text-card-foreground outline-none focus:border-primary"
                     placeholder={t('searchResources')} value={searchQuery}
-                    onChange={event => { setSearchQuery(event.target.value); setPage(0) }} />
+                    onChange={event => { setSearchQuery(event.target.value); setPage(0) }}  onClear={()=>{setSearchQuery('');setPage(0)}} wrapperClassName="flex-1 w-auto min-w-[5rem]"/>
                 <div className={toolbarGroup}>
                     <select aria-label={t('sortOrder')} className={toolbarSelect} value={sort}
                         onChange={event => {

@@ -1,5 +1,6 @@
 'use client'
 
+import { ClearableSearchInput } from '@/components/ui/search-input'
 import { useTranslations, useLocale } from 'next-intl'
 import { useState, type FormEvent } from 'react'
 import { addMinutes, format, parseISO } from 'date-fns'
@@ -404,14 +405,14 @@ export default function LessonsPage() {
 
                     <div className="flex flex-col sm:flex-row sm:flex-wrap lg:flex-nowrap items-center gap-2 min-w-0 w-full sm:w-auto lg:flex-1">
                         <div className="relative flex-1 min-w-[5rem] w-full sm:w-auto">
-                            <Search className="w-4 h-4 absolute left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground" />
-                            <WorkspaceInput
+                            <Search className="z-10 pointer-events-none w-4 h-4 absolute left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground" />
+                            <ClearableSearchInput
                                 type="text"
                                 placeholder={tr('search')}
-                                className="pl-12 pr-4 py-3 bg-muted focus:bg-card font-bold w-full"
+                                className="workspace-control pl-12 pr-4 py-3 bg-muted focus:bg-card font-bold w-full"
                                 value={searchQuery}
                                 onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-                            />
+                             onClear={()=>{setSearchQuery('');setCurrentPage(1)}}/>
                         </div>
                         <LessonRangePicker range={dateRange} onChange={range => { setDateRange(range); setCurrentPage(1); }} />
                     </div>

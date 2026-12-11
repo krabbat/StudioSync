@@ -945,3 +945,7 @@ button {
 [data-practice-rating-panel] [data-practice-status-choices] > button:first-child {
   margin-inline-start: calc(-0.5rem * var(--design-utility-density, 1) - 1px);
 }
+
+/* Clearable search controls provide a consistent accessible X, independent of browser-native controls. */
+.studio-search-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.studio-search-input::-ms-clear { display: none; }

@@ -1,5 +1,6 @@
 'use client'
 
+import { ClearableSearchInput } from '@/components/ui/search-input'
 import { BackButton } from '@/components/ui/back-navigation'
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {useLocale,useTranslations} from 'next-intl'
@@ -83,7 +84,7 @@ export default function RepertoireWorkspace({state,setState,profile,selected,onS
  return <div ref={contentRef} className="min-w-0 h-auto max-h-none overflow-visible space-y-3" data-repertoire-view={current?'detail':'list'}>
  {current?legacy?<WorkspacePanel className="overflow-hidden shadow-design-raised"><div className="flex flex-wrap items-center gap-2 border-b border-border p-3 bg-secondary text-secondary-foreground"><BackToList t={t} onBack={()=>onSelect(null)}/><h2 className="flex-1 min-w-0 text-lg font-bold break-words">{current.title}</h2><Button type="button" onClick={()=>setEditing(current)}><Pencil size={16}/>{t('repEdit')}</Button><DeleteButton t={t} onDelete={()=>deletePiece(current)} compact={false}/></div><div className="p-3 space-y-3"><p className="text-sm">{current.composer}</p><p className="text-sm">{t('status')}: {t(current.status)} · {t('repStart')}: {dateLabel(current.startDate)}</p></div></WorkspacePanel>:<PieceDetail key={current.id} item={current} history={history(current)} profile={profile} uid={uid} eventContext={eventContext} setState={setState} onEdit={()=>setEditing(current)} onBack={()=>onSelect(null)} onDelete={()=>deletePiece(current)}/>:<>
   <WorkspacePanel className="p-3 flex flex-wrap items-center gap-2 shadow-design-raised"><h2 className="text-lg font-bold text-card-foreground mr-2">{t('repListTitle')}</h2>
-   <input aria-label={t('repSearch')} placeholder={t('repSearch')} className="workspace-control flex-1 min-w-[12rem] max-w-full" value={search} onChange={e=>setSearch(e.target.value)}/>
+   <ClearableSearchInput aria-label={t('repSearch')} placeholder={t('repSearch')} className="workspace-control max-w-full" value={search} onChange={e=>setSearch(e.target.value)} onClear={()=>setSearch('')} wrapperClassName="flex-1 w-auto min-w-[12rem] max-w-full"/>
    <label className="flex items-center gap-2 text-xs text-muted-foreground">{t('repSort')}<select className="workspace-control max-w-full" value={sort} onChange={e=>onSort(e.target.value as RepertoireSort)}><option value="last">{t('repSortLast')}</option><option value="title">{t('repSortTitle')}</option><option value="start">{t('repSortStart')}</option></select></label>
    <Button type="button" onClick={newPiece}><Plus size={16}/>{t('repAdd')}</Button>
   </WorkspacePanel>

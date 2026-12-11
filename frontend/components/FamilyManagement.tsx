@@ -1,5 +1,6 @@
 'use client'
 
+import { ClearableSearchInput } from '@/components/ui/search-input'
 import { BackButton } from '@/components/ui/back-navigation'
 import { PageHeading, PageAction } from '@/components/ui/workspace'
 
@@ -188,7 +189,7 @@ export default function FamilyManagement() {
     if (loadError) return <div className="p-8"><p>{studentT('familyLoadFailed')}</p><Button onClick={() => void load()}>{shellT('retry')}</Button></div>
     if (!draft) return <section className="space-y-5">
         <PageHeading title={groupsT('families')} description={t('intro')} actions={<PageAction onClick={create}><Plus className="w-4 h-4"/>{t('addFamily')}</PageAction>} />
-        <input className={inputClass} placeholder={t('searchFamilies')} value={search} onChange={e=>setSearch(e.target.value)}/>
+        <ClearableSearchInput className={inputClass} placeholder={t('searchFamilies')} value={search} onChange={e=>setSearch(e.target.value)} onClear={()=>setSearch('')}/>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {families.filter(f => (f.display_name + ' ' + f.students.map(s=>s.name).join(' ')).toLowerCase().includes(search.toLowerCase())).map(f =>
                 <button key={f.id} onClick={()=>open(f)} className="text-left rounded-design-group bg-card border border-border p-5 space-y-3 hover:border-primary">
@@ -261,7 +262,7 @@ export default function FamilyManagement() {
                     <div className="relative w-full sm:max-w-md">
                         <button type="button" aria-expanded={memberDropdown} onClick={()=>setMemberDropdown(v=>!v)} className={inputClass+' flex justify-between items-center text-left'}><span>{t('selectStudents', { count: memberIds.length })}</span><span aria-hidden="true">⌄</span></button>
                         {memberDropdown&&<div className="absolute z-20 bottom-full mb-1 w-full rounded-design-control border bg-card shadow-design-raised p-3 space-y-2">
-                            <input className={inputClass} placeholder={groupsT('search')} value={memberSearch} onChange={e=>setMemberSearch(e.target.value)}/>
+                            <ClearableSearchInput className={inputClass} placeholder={groupsT('search')} value={memberSearch} onChange={e=>setMemberSearch(e.target.value)} onClear={()=>setMemberSearch('')}/>
                             <div className="max-h-64 overflow-y-auto space-y-1">
                                 {choices.filter(s=>s.name.toLowerCase().includes(memberSearch.toLowerCase())).map(s=><label key={s.id} className="flex items-center gap-3 p-2 hover:bg-accent rounded-design-control"><input type="checkbox" checked={memberIds.includes(s.id)} onChange={e=>setMemberIds(old=>e.target.checked?[...old,s.id]:old.filter(x=>x!==s.id))}/><span>{s.name} <small className="text-muted-foreground">{s.instrument}</small></span></label>)}
                             </div>

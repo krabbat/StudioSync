@@ -1,5 +1,6 @@
 'use client'
 
+import { ClearableSearchInput } from '@/components/ui/search-input'
 import { useTranslations } from 'next-intl'
 import { useStudioFormatting } from '@/lib/useStudioFormatting'
 import { useState } from 'react'
@@ -198,14 +199,14 @@ export default function InventoryPage() {
                     {/* Search Bar */}
                     <div className="flex flex-col sm:flex-row gap-3 w-full lg:w-auto">
                         <div className="relative w-full sm:w-auto flex-1">
-                            <Search className="w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" />
-                            <input
+                            <Search className="z-10 pointer-events-none w-4 h-4 absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground" />
+                            <ClearableSearchInput
                                 type="text"
                                 placeholder={t('search')}
-                                className="w-full sm:w-64 pl-10 pr-4 py-3 border border-border rounded-design-control text-sm focus:ring-2 focus:ring-ring outline-none font-medium transition-shadow shadow-design"
+                                className="w-full pl-10 pr-4 py-3 border border-border rounded-design-control text-sm focus:ring-2 focus:ring-ring outline-none font-medium transition-shadow shadow-design"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                            />
+                             onClear={()=>setSearchQuery('')} wrapperClassName="sm:w-64"/>
                         </div>
                     </div>
                 </div>

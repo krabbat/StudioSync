@@ -1,5 +1,6 @@
 'use client'
 
+import { ClearableSearchInput } from '@/components/ui/search-input'
 import { StatTile, PageHeading, PageAction } from '@/components/ui/workspace'
 import PrivateImage from '@/components/PrivateImage'
 import { useTranslations } from 'next-intl'
@@ -264,14 +265,14 @@ export default function InstructorsPage() {
             {/* Search & Export */}
             <div className="bg-card p-4 rounded-design-panel border border-border shadow-design-raised flex flex-col md:flex-row items-center justify-between gap-4">
                 <div className="relative flex-1 w-full max-w-xl">
-                    <Search className="absolute left-4 top-1/2 -track-y-1/2 w-4 h-4 text-muted-foreground" />
-                    <input
+                    <Search className="z-10 pointer-events-none absolute left-4 top-1/2 -track-y-1/2 w-4 h-4 text-muted-foreground" />
+                    <ClearableSearchInput
                         type="text"
                         placeholder={tr('searchFacultyIdentityInstrumentOrExpertise')}
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         className="w-full pl-12 pr-4 py-3.5 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-group font-bold text-sm text-secondary-foreground outline-none transition-all"
-                    />
+                     onClear={()=>setSearchQuery('')}/>
                 </div>
                 <Button
                     variant="ghost"

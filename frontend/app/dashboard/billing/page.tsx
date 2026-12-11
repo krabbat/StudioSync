@@ -1,5 +1,6 @@
 'use client'
 
+import { ClearableSearchInput } from '@/components/ui/search-input'
 import { FilterGroup, StatTile, WorkspaceInput, WorkspaceTable, PageHeading, PageAction } from '@/components/ui/workspace'
 import { useTranslations, useLocale } from 'next-intl'
 import { useDashboardSubsection } from '@/contexts/DashboardLocationContext'
@@ -500,14 +501,14 @@ export default function BillingPage() {
                     {/* Controls */}
                     <div className="flex flex-col md:flex-row gap-4 items-center justify-between bg-card p-4 rounded-design-panel border border-border shadow-design-raised">
                         <div className="relative w-full md:w-96">
-                            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-                            <WorkspaceInput
+                            <Search className="z-10 pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                            <ClearableSearchInput
                                 type="text"
                                 placeholder={tr('searchClientOrInvoice')}
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full pl-12 pr-4 py-2 bg-muted focus:bg-card font-bold"
-                            />
+                                className="workspace-control w-full pl-12 pr-4 py-2 bg-muted focus:bg-card font-bold"
+                             onClear={()=>setSearchQuery('')}/>
                         </div>
                         <FilterGroup className="flex-wrap justify-center w-full md:w-auto">
                             {statusFilters.map(filter => (

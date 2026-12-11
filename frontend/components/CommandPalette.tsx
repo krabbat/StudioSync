@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react'
 import { useTranslations } from 'next-intl'
+import { ClearSearchButton } from '@/components/ui/search-input'
 import { useFeatureFlags } from '@/hooks/useFeatureFlags'
 import { useRouter } from 'next/navigation'
 import { Command } from 'cmdk'
@@ -237,6 +238,7 @@ export function CommandPalette() {
                     className="flex-1 bg-transparent border-none outline-none py-4 text-foreground placeholder:text-muted-foreground text-sm"
                     autoFocus
                   />
+                  {!!search && <ClearSearchButton onClear={()=>setSearch('')}/>}
                   <kbd className="hidden sm:inline-block px-2 py-1 text-xs font-semibold text-muted-foreground bg-muted rounded">
                     ESC
                   </kbd>

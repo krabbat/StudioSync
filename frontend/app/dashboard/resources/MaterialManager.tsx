@@ -104,13 +104,13 @@ export default function MaterialManager({ close, refreshLibrary, initialMove }: 
         setPanes(previous => ({ ...previous, [side]: { ...previous[side], ...change } }))
     const navigate = (side: Side, folder: string | null) => {
         if (panes[side].folder === folder) return
-        updatePane(side, { folder, history: [...panes[side].history, panes[side].folder], query: '', selected: [] })
+        updatePane(side, { folder, history: [...panes[side].history, panes[side].folder], query: '', selected: [], selecting: false })
         setActive(side)
     }
     const back = (side: Side) => {
         const history = panes[side].history
         if (history.length) updatePane(side, {
-            folder: history.at(-1) ?? null, history: history.slice(0, -1), query: '', selected: [],
+            folder: history.at(-1) ?? null, history: history.slice(0, -1), query: '', selected: [], selecting: false,
         })
     }
 
