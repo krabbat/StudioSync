@@ -4208,6 +4208,7 @@
     }
   },
   "LinkLibrary": {
+    "openOnYoutube": "Auf YouTube öffnen",
     "importMenu": "Video importieren",
     "directImport": "Direktimport (Medienspeicher)",
     "youtubeImport": "YouTube-Playlist importieren",

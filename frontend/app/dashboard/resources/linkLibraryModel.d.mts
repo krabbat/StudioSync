@@ -6,3 +6,5 @@ export function sortCategories(categories:LibraryCategory[],alphabetical:boolean
 export function reorderCategories(categories:LibraryCategory[],sourceId:string,targetId:string,after?:boolean):string[]|null
 export function filterLinks(entries:LibraryLink[],categories:LibraryCategory[],selected:string,query:string,sort:LibrarySort,locale:string):LibraryLink[]
 export function safeExternalUrl(value:string):string|undefined
+
+export function youtubeVideoId(value:string):string|undefined

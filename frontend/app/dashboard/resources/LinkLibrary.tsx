@@ -16,10 +16,11 @@ import {MaterialPopup} from './MaterialPopup'
 import {useCategoryReorder,CategoryGrip} from './useCategoryReorder'
 import LinkVideoThumbnail from './LinkVideoThumbnail'
 import YoutubePlaylistDialog from './YoutubePlaylistDialog'
+import YoutubePlaybackDialog from './YoutubePlaybackDialog'
 import Link from 'next/link'
 import GestureInfo from '@/components/ui/gesture-info'
 import {useUser} from '@/contexts/UserContext'
-import {categoryContains,filterLinks,safeExternalUrl,sortCategories,type LibraryCategory,type LibraryLink,type LibrarySort} from './linkLibraryModel.mjs'
+import {categoryContains,filterLinks,safeExternalUrl,youtubeVideoId,sortCategories,type LibraryCategory,type LibraryLink,type LibrarySort} from './linkLibraryModel.mjs'
 
 const header='teaching-panel-header teaching-panel-header-top flex h-14 shrink-0 items-center gap-2 px-3 py-1'
 const heading='text-design-10 font-black uppercase tracking-widest text-muted-foreground'
@@ -39,6 +40,7 @@ function LinkPreview({entry,userId,large=false}:{entry:LibraryLink;userId:string
 function LinkRow({entry,tiles,locale,selected,toggle,play,userId,openMenu}:{entry:LibraryLink;tiles:boolean;locale:string;selected:boolean;toggle?:()=>void;play:()=>void;userId:string;openMenu:()=>void}){
  const t=useTranslations('LinkLibrary')
  const url=safeExternalUrl(entry.url)
+ const playable=entry.kind==='video'||!!youtubeVideoId(entry.url)
  const date=new Date(entry.createdAt)
  const dateText=Number.isNaN(date.getTime())?'':new Intl.DateTimeFormat(locale,{dateStyle:'short',timeStyle:'short'}).format(date)
  const hold=useRef<{timer:number;pointer:number;x:number;y:number}|null>(null)
@@ -65,20 +67,20 @@ function LinkRow({entry,tiles,locale,selected,toggle,play,userId,openMenu}:{entr
   const tile=<><LinkPreview entry={entry} userId={userId} large/><span className="block w-full min-w-0 truncate px-0.5 pt-1 text-left text-xs font-normal text-secondary-foreground">{entry.kind!=='video'&&entry.platform==='youtube'?'YouTube · ':''}{entry.youtubeTitle??entry.title}</span></>
   const cls='block w-full min-w-0 rounded-design-control text-left focus-visible:outline focus-visible:outline-ring'
   return <div id={'link-entry-'+entry.id} tabIndex={-1} role="listitem" {...interactions} className="relative min-w-0 select-none rounded-design-control p-1 [-webkit-touch-callout:none]">
-   {entry.kind==='video'?<button type="button" className={cls} aria-label={t('playVideo')+' · '+entry.title} onClick={play}>{tile}</button>:url?<a href={url} target="_blank" rel="noopener noreferrer" aria-label={t('openLink')+' · '+entry.title} className={cls}>{tile}</a>:tile}
+   {playable?<button type="button" className={cls} aria-label={t('playVideo')+' · '+entry.title} onClick={play}>{tile}</button>:url?<a href={url} target="_blank" rel="noopener noreferrer" aria-label={t('openLink')+' · '+entry.title} className={cls}>{tile}</a>:tile}
    {toggle&&<input type="checkbox" checked={selected} onChange={toggle} aria-label={entry.title} className="absolute left-3 top-3 h-5 w-5 accent-primary"/>}
   </div>
  }
  return <div id={'link-entry-'+entry.id} tabIndex={-1} role="listitem" {...interactions} className="min-w-0 flex items-start gap-3 rounded-design-control p-2 hover:bg-muted/40 select-none [-webkit-touch-callout:none]">
   {toggle&&<input type="checkbox" checked={selected} onChange={toggle} aria-label={entry.title} className="mt-1 h-4 w-4 shrink-0 accent-primary"/>}
-  {entry.kind==='video'?<button type="button" className="inline-flex shrink-0 self-start rounded-design-control focus-visible:outline focus-visible:outline-ring" aria-label={t('playVideo')+' · '+entry.title} onClick={play}><LinkPreview entry={entry} userId={userId}/></button>:url?<a href={url} target="_blank" rel="noopener noreferrer" aria-label={t('openLink')+' · '+entry.title} className="inline-flex shrink-0 self-start rounded-design-control focus-visible:outline focus-visible:outline-ring"><LinkPreview entry={entry} userId={userId}/></a>:<LinkPreview entry={entry} userId={userId}/>}
+  {playable?<button type="button" className="inline-flex shrink-0 self-start rounded-design-control focus-visible:outline focus-visible:outline-ring" aria-label={t('playVideo')+' · '+entry.title} onClick={play}><LinkPreview entry={entry} userId={userId}/></button>:url?<a href={url} target="_blank" rel="noopener noreferrer" aria-label={t('openLink')+' · '+entry.title} className="inline-flex shrink-0 self-start rounded-design-control focus-visible:outline focus-visible:outline-ring"><LinkPreview entry={entry} userId={userId}/></a>:<LinkPreview entry={entry} userId={userId}/>}
   <div className="min-w-0 flex-1 space-y-1">
-   {entry.kind==='video'?<button type="button" className="block text-left break-words text-sm font-semibold hover:text-primary-text" onClick={play}>{entry.title}</button>:url?<a href={url} target="_blank" rel="noopener noreferrer" className="block break-words text-sm font-semibold text-card-foreground hover:text-primary-text focus-visible:outline focus-visible:outline-ring">{entry.title}</a>:<p className="break-words text-sm font-semibold">{entry.title}</p>}
+   {playable?<button type="button" className="block text-left break-words text-sm font-semibold hover:text-primary-text" onClick={play}>{entry.title}</button>:url?<a href={url} target="_blank" rel="noopener noreferrer" className="block break-words text-sm font-semibold text-card-foreground hover:text-primary-text focus-visible:outline focus-visible:outline-ring">{entry.title}</a>:<p className="break-words text-sm font-semibold">{entry.title}</p>}
    {entry.youtubeTitle&&entry.youtubeTitle!==entry.title&&<p className="break-words text-xs text-muted-foreground">YouTube · {entry.youtubeTitle}</p>}
    {entry.tags.length>0&&<div className="flex flex-wrap gap-1">{entry.tags.map(tag=><span key={tag} className="rounded-full bg-muted px-2 py-0.5 text-xs text-secondary-foreground">{tag}</span>)}</div>}
    <p className="break-words text-xs text-muted-foreground">{[entry.kind==='video'?t('storedVideo'):entry.domain,dateText].filter(Boolean).join(' · ')}</p>
   </div>
-  {entry.kind==='video'?<Button type="button" variant="ghost" size="icon" aria-label={t('playVideo')} onClick={play}><Video size={16}/></Button>:url&&<a href={url} target="_blank" rel="noopener noreferrer" aria-label={t('openLink')+' · '+entry.title} className="shrink-0 rounded-design-control p-1 text-muted-foreground hover:text-primary-text focus-visible:outline focus-visible:outline-ring"><ArrowUpRight size={16}/></a>}
+  {playable?<Button type="button" variant="ghost" size="icon" aria-label={t('playVideo')} onClick={play}><Video size={16}/></Button>:url&&<a href={url} target="_blank" rel="noopener noreferrer" aria-label={t('openLink')+' · '+entry.title} className="shrink-0 rounded-design-control p-1 text-muted-foreground hover:text-primary-text focus-visible:outline focus-visible:outline-ring"><ArrowUpRight size={16}/></a>}
  </div>
 }
 
@@ -89,9 +91,15 @@ export default function LinkLibrary(){
  const [entries,setEntries]=useState<LibraryLink[]>([]),[customCategories,setCustomCategories]=useState<LibraryCategory[]>([]),[configured,setConfigured]=useState(false),[loaded,setLoaded]=useState(false),[error,setError]=useState(''),[reload,setReload]=useState(0)
  const [dialog,setDialog]=useState<'link'|'category'|'import'|'youtube'|null>(null),[playing,setPlaying]=useState<LibraryLink|null>(null)
  const [importMenu,setImportMenu]=useState(false)
+ const [youtubePlaying,setYoutubePlaying]=useState<{entry:LibraryLink;videoId:string}|null>(null)
  const playerElement=useRef<HTMLVideoElement>(null)
  const [initialPlaybackUrl,setInitialPlaybackUrl]=useState('')
  function openVideo(entry:LibraryLink){
+  if(entry.kind!=='video'){
+   const videoId=youtubeVideoId(entry.url)
+   if(videoId)setYoutubePlaying({entry,videoId})
+   return
+  }
   const url=entry.playbackUrl&&Number(entry.playbackExpiresAt)>Date.now()/1000+120?entry.playbackUrl:''
   // Mount the actual video and open its dialog before leaving the click/tap.
   // Awaiting an API request first would lose WebKit's user activation.
@@ -293,6 +301,7 @@ export default function LinkLibrary(){
   {editingCategory&&<CategoryDialog categories={categories} initialCategory={editingCategory.parentId??''} editing={editingCategory} close={()=>setEditingCategory(null)} onSaved={c=>{categoryCreated(c);choose(c.id)}}/>}
   {deletingCategory&&<CategoryDeleteDialog item={deletingCategory} close={()=>setDeletingCategory(null)} onDeleted={()=>{setCustomCategories(old=>old.filter(c=>c.id!==deletingCategory.id));setExpanded(old=>old.filter(id=>id!==deletingCategory.id));if(category===deletingCategory.id)choose(deletingCategory.parentId??'all')}}/>}
   {dialog==='import'&&<VideoImportDialog categories={categories} initialCategory={initialCategory} close={()=>setDialog(null)} onSaved={saved} onCategoryCreated={categoryCreated}/>}
+  {youtubePlaying&&<YoutubePlaybackDialog key={youtubePlaying.entry.id} entry={youtubePlaying.entry} videoId={youtubePlaying.videoId} close={()=>setYoutubePlaying(null)}/>}
   {playing&&<VideoPlaybackDialog key={playing.id} entry={playing} initialUrl={initialPlaybackUrl} videoElementRef={playerElement} close={()=>setPlaying(null)}/>}
 
  </div>
