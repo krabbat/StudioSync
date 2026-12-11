@@ -1,4 +1,4 @@
-"""Read-only SFTP discovery; direct, expiring HTTPS playback tickets."""
+"""SFTP discovery and explicitly authorized removal; expiring HTTPS playback tickets."""
 import base64
 import hashlib
 import hmac
@@ -88,7 +88,7 @@ def scan_videos(client, root, excluded):
                 return files, True
             try:
                 path = relative_path(posixpath.join(folder, relative_path(item.filename)))
-                if "/" in item.filename:
+                if "/" in item.filename or item.filename.startswith("."):
                     continue
             except ValueError:
                 continue
@@ -118,3 +118,17 @@ def validate_gateway(value):
     if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment or not parsed.path.endswith(".php"):
         raise ValueError("HTTPS gateway required")
     return value
+
+def remove_video(client, root, path, expected_size):
+    """Remove only the exact registered regular file, never a directory or link."""
+    path = relative_path(path)
+    if not is_video(path):
+        raise ValueError("Unsupported media")
+    root = client.normalize(root)
+    target = posixpath.join(root, path)
+    if client.normalize(target) != target or not target.startswith(root.rstrip("/") + "/"):
+        raise ValueError("Invalid media path")
+    info = client.lstat(target)
+    if not stat.S_ISREG(info.st_mode or 0) or info.st_size != expected_size:
+        raise ValueError("Media changed since import")
+    client.remove(target)

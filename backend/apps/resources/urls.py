@@ -2,7 +2,7 @@ from django.urls import include, path
 
 from config.routers import OptionalSlashRouter
 
-from .link_library import StorageView, StorageTestView, LibraryView, CategoryView, CategoryDetailView, ScanView, PlaybackView, VideoThumbnailView
+from .link_library import StorageView, StorageTestView, LibraryView, CategoryView, CategoryDetailView, ScanView, PlaybackView, VideoThumbnailView, EntryDetailView
 from .views import PublicResourceViewSet, ResourceFolderViewSet, ResourceViewSet
 
 router = OptionalSlashRouter()
@@ -19,5 +19,6 @@ urlpatterns = [
     path("link-library/scan/", ScanView.as_view()),
     path("link-library/playback/", PlaybackView.as_view()),
     path("link-library/<uuid:pk>/thumbnail/", VideoThumbnailView.as_view()),
+    path("link-library/<uuid:pk>/", EntryDetailView.as_view()),
     path("", include(router.urls)),
 ]

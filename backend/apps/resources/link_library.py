@@ -17,7 +17,7 @@ from rest_framework.views import APIView
 from apps.core.models import Studio
 from .access import material_studios
 from .models import LinkMediaStorage, LinkLibraryCategory, LinkLibraryEntry
-from .link_media import sftp_connection, scan_videos, playback_url, validate_gateway, relative_path, is_video
+from .link_media import sftp_connection, scan_videos, playback_url, validate_gateway, relative_path, is_video, remove_video
 from .link_video_thumbnails import enqueue, get_cached
 from .thumbnails import ThumbnailBusy, ThumbnailUnsupported
 
@@ -258,7 +258,7 @@ def candidate(studio, config, token):
         if data["studio"] != str(studio.pk) or data["revision"] != str(config.revision):
             raise ValueError()
         relative_path(data["path"])
-        if not is_video(data["path"]):
+        if not is_video(data["path"]) or any(part.startswith(".") for part in data["path"].split("/")):
             raise ValueError()
         return data
     except (signing.BadSignature, ValueError, KeyError, TypeError):
@@ -301,6 +301,62 @@ class LibraryView(StaffView):
             transaction.on_commit(lambda pk=row.pk: enqueue(pk))
         return Response(entry_data(row, config if row.kind == "video" else None), status=201,
                         headers={"Cache-Control": "private, no-store"})
+
+
+class EntryDetailView(StaffView):
+    @transaction.atomic
+    def patch(self, request, pk):
+        studio = self.studio(request)
+        Studio.objects.select_for_update().get(pk=studio.pk)
+        row = get_object_or_404(LinkLibraryEntry, studio=studio, pk=pk)
+        # Editing metadata must never replace the source file or entry type.
+        if set(request.data) - {"title", "categoryId", "url", "tags", "note"}:
+            fail("invalid_entry")
+        form = EntryFields(data=request.data, partial=True)
+        form.is_valid(raise_exception=True)
+        data = form.validated_data
+        for key, field in (("title", "title"), ("url", "original_url"), ("note", "note")):
+            if key in data:
+                setattr(row, field, data[key])
+        if "categoryId" in data:
+            row.category_key = category(studio, data["categoryId"])
+        if "tags" in data:
+            row.tags = list(dict.fromkeys(data["tags"]))
+        if row.kind == "link" and not row.original_url:
+            fail("url_required")
+        try:
+            with transaction.atomic():
+                row.save(update_fields=["title", "category_key", "original_url", "tags", "note"])
+        except IntegrityError:
+            fail("duplicate_entry")
+        config = LinkMediaStorage.objects.filter(studio=studio).first()
+        return Response(entry_data(row, config), headers={"Cache-Control": "private, no-store"})
+
+    @transaction.atomic
+    def delete(self, request, pk):
+        studio = self.studio(request)
+        Studio.objects.select_for_update().get(pk=studio.pk)
+        row = get_object_or_404(LinkLibraryEntry, studio=studio, pk=pk)
+        # Default is metadata removal only. Physical removal requires an admin
+        # and a separate explicit confirmation of the exact entry identifier.
+        if set(request.data) - {"deleteFile", "confirmId"}:
+            fail("invalid_entry")
+        delete_file = request.data.get("deleteFile", False)
+        if not isinstance(delete_file, bool):
+            fail("invalid_entry")
+        if delete_file:
+            if request.user.role != "admin":
+                raise PermissionDenied()
+            if row.kind != "video" or request.data.get("confirmId") != str(row.pk):
+                fail("invalid_entry")
+            config = storage(studio)
+            try:
+                with sftp_connection(config) as client:
+                    remove_video(client, config.root, row.media_path, row.size_bytes)
+            except Exception:
+                fail("delete_file_failed")
+        row.delete()
+        return Response(status=204)
 
 
 class ScanView(StaffView):

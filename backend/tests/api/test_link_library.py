@@ -125,3 +125,83 @@ def test_category_edit_move_and_safe_delete(authenticated_client, student_authen
     assert client.delete(url(other)).status_code == 400
     assert client.delete(url(child)).status_code == 204
     assert client.delete(url(other)).status_code == 204
+
+
+@pytest.mark.django_db
+def test_edit_move_and_delete_entry(authenticated_client, studio, student_authenticated_client, monkeypatch):
+    client = authenticated_client
+    row = LinkLibraryEntry.objects.create(studio=studio, kind="video", title="Original",
+                                        media_path="clip.mov", size_bytes=1234, duration=12)
+    url = BASE + str(row.pk) + "/"
+    result = client.patch(url, {"title": "Updated", "tags": ["Guitar", "Guitar"], "note": "Note",
+                                "url": "https://example.org/source", "categoryId": "harmony"}, format="json")
+    assert result.status_code == 200
+    row.refresh_from_db()
+    assert row.title == "Updated" and row.tags == ["Guitar"] and row.category_key == "harmony"
+    assert row.media_path == "clip.mov" and row.duration == 12 and row.kind == "video"
+    assert client.patch(url, {"mediaPath": "different.mov"}, format="json").status_code == 400
+    assert student_authenticated_client.patch(url, {"title": "Forbidden"}, format="json").status_code == 403
+    assert student_authenticated_client.delete(url).status_code == 403
+    assert client.patch(url, {"categoryId": "technique"}, format="json").status_code == 200
+    row.refresh_from_db()
+    assert row.category_key == "technique" and row.title == "Updated"
+    assert client.delete(url, {"deleteFile": True}, format="json").status_code == 400
+    monkeypatch.setattr(link_library, "remove_video", lambda *args: pytest.fail("metadata-only deletion must not touch storage"))
+    assert client.delete(url, {"deleteFile": False}, format="json").status_code == 204
+    assert not LinkLibraryEntry.objects.filter(pk=row.pk).exists()
+
+
+@pytest.mark.django_db
+def test_physical_delete_requires_confirmation_and_preserves_entry_on_failure(authenticated_client, studio, monkeypatch):
+    assert authenticated_client.put(BASE + "storage/", CONFIG, format="json").status_code == 200
+    row = LinkLibraryEntry.objects.create(studio=studio, kind="video", title="Clip",
+                                        media_path="clip.mov", size_bytes=1234)
+    url = BASE + str(row.pk) + "/"
+    removed = []
+    @contextmanager
+    def connect(config):
+        yield object()
+    monkeypatch.setattr(link_library, "sftp_connection", connect)
+    def reject(*args):
+        raise OSError("permission denied")
+    monkeypatch.setattr(link_library, "remove_video", reject)
+    assert authenticated_client.delete(url, {"deleteFile": True, "confirmId": str(row.pk)}, format="json").status_code == 400
+    assert LinkLibraryEntry.objects.filter(pk=row.pk).exists()
+    monkeypatch.setattr(link_library, "remove_video", lambda client, root, path, size: removed.append((root, path, size)))
+    assert authenticated_client.delete(url, {"deleteFile": True, "confirmId": str(row.pk)}, format="json").status_code == 204
+    assert removed == [(CONFIG["root"], "clip.mov", 1234)]
+    assert not LinkLibraryEntry.objects.filter(pk=row.pk).exists()
+
+
+def test_scan_ignores_hidden_files_and_directories():
+    import stat
+    from unittest.mock import MagicMock
+    client = MagicMock()
+    client.normalize.side_effect = lambda path: path.rstrip("/") or "/"
+    client.lstat.return_value = SimpleNamespace(st_mode=stat.S_IFDIR)
+    client.listdir_iter.return_value = [
+        SimpleNamespace(filename=".temporary.mov", st_mode=stat.S_IFREG, st_size=123),
+        SimpleNamespace(filename=".hidden", st_mode=stat.S_IFDIR, st_size=0),
+        SimpleNamespace(filename="normal.mov", st_mode=stat.S_IFREG, st_size=456),
+    ]
+    files, limited = link_media.scan_videos(client, "/videos", set())
+    assert files == [{"path": "normal.mov", "size": 456}]
+    assert not limited
+    client.listdir_iter.assert_called_once_with("/videos/", read_aheads=1)
+
+
+def test_remove_video_rejects_changed_files_and_symlinks():
+    import stat
+    from unittest.mock import MagicMock
+    client = MagicMock()
+    client.normalize.side_effect = lambda path: path
+    client.lstat.return_value = SimpleNamespace(st_mode=stat.S_IFLNK, st_size=1234)
+    with pytest.raises(ValueError):
+        link_media.remove_video(client, "/videos", "clip.mov", 1234)
+    client.lstat.return_value = SimpleNamespace(st_mode=stat.S_IFREG, st_size=456)
+    with pytest.raises(ValueError):
+        link_media.remove_video(client, "/videos", "clip.mov", 1234)
+    client.remove.assert_not_called()
+    client.lstat.return_value = SimpleNamespace(st_mode=stat.S_IFREG, st_size=1234)
+    link_media.remove_video(client, "/videos", "clip.mov", 1234)
+    client.remove.assert_called_once_with("/videos/clip.mov")

@@ -58,3 +58,15 @@ test('thumbnail opens the same video or external link as its title',()=>{
  assert.match(library,/onClick=\{play\}><LinkPreview entry=\{entry\} userId=\{userId\}\/><\/button>/)
  assert.match(library,/<a href=\{url\} target="_blank" rel="noopener noreferrer"[^>]*><LinkPreview entry=\{entry\} userId=\{userId\}\/><\/a>/)
 })
+
+test('tile view emphasizes the image, uses a single truncated title and opens the entry',()=>{
+ const tile=library.slice(library.indexOf(' if(tiles){'),library.indexOf(" return <div id={'link-entry-'+entry.id} tabIndex={-1} role=\"listitem\" {...interactions} className=\"min-w-0 flex items-start"))
+ assert.match(tile,/userId=\{userId\} large/)
+ assert.match(tile,/truncate.*text-xs/)
+ assert.doesNotMatch(tile,/entry\.tags|dateText|storedVideo/)
+ assert.match(tile,/onClick=\{play\}/)
+ assert.match(library,/onContextMenu:.*showMenu/)
+ assert.match(library,/onClickCapture:.*preventDefault/)
+ assert.match(library,/setEditingEntry\(\{entry:entryMenu,moveOnly:false\}\)/)
+ assert.match(library,/setDeletingEntry\(entryMenu\)/)
+})
