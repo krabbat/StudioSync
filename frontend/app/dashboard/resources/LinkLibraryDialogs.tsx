@@ -22,11 +22,11 @@ const formHeading='text-sm font-bold text-card-foreground'
 export const errorCode=(error:unknown)=>{
  const code=(error as {response?:{data?:{code?:unknown}}})?.response?.data?.code
  const value=Array.isArray(code)?code[0]:code
- return typeof value==='string'&&['storage_required','storage_in_use','credentials_required','sftp_failed','invalid_root','invalid_gateway','invalid_category','category_limit','category_not_empty','expired_candidate','duplicate_entry','url_required','invalid_url','delete_file_failed','invalid_entry'].includes(value)?value:'requestFailed'
+ return typeof value==='string'&&['storage_required','storage_in_use','credentials_required','sftp_failed','invalid_root','invalid_gateway','invalid_category','category_limit','category_not_empty','expired_candidate','duplicate_entry','url_required','invalid_url','delete_file_failed','invalid_entry','youtube_invalid_playlist','youtube_key_required','youtube_key_invalid','youtube_playlist_unavailable','youtube_unavailable','youtube_quota','youtube_expired'].includes(value)?value:'requestFailed'
 }
 const payload=(d:Draft)=>({...d,tags:[...new Set(d.tags.split(',').map(s=>s.trim()).filter(Boolean))]})
 
-function EntryFields({draft,change,categories,video=false,creatingCategory,setCreatingCategory,onCategoryCreated,busy,moveOnly=false}:{draft:Draft;change:(d:Draft)=>void;categories:LibraryCategory[];video?:boolean;creatingCategory:boolean;setCreatingCategory:(v:boolean)=>void;onCategoryCreated:(entry:LibraryCategory)=>void;busy:boolean;moveOnly?:boolean}){
+export function EntryFields({draft,change,categories,video=false,creatingCategory,setCreatingCategory,onCategoryCreated,busy,moveOnly=false,showMoveTags=false}:{draft:Draft;change:(d:Draft)=>void;categories:LibraryCategory[];video?:boolean;creatingCategory:boolean;setCreatingCategory:(v:boolean)=>void;onCategoryCreated:(entry:LibraryCategory)=>void;busy:boolean;moveOnly?:boolean;showMoveTags?:boolean}){
  const t=useTranslations('LinkLibrary')
  const [newParent,setNewParent]=useState('')
  const roots=categories.filter(c=>!c.parentId)
@@ -47,7 +47,7 @@ function EntryFields({draft,change,categories,video=false,creatingCategory,setCr
    <label className={field}>{t('subcategory')}<WorkspaceSelect className="block w-full" disabled={busy||!root||!sub.length} value={draft.categoryId===root?'':draft.categoryId} onChange={e=>change({...draft,categoryId:e.target.value||root})}><option value="">{t('noSubcategory')}</option>{sub.map(c=><option key={c.id} value={c.id}>{label(c)}</option>)}</WorkspaceSelect></label>
   </div>
   {creatingCategory?<InlineCategoryEditor categories={categories} initialCategory={newParent} close={()=>setCreatingCategory(false)} onSaved={onCategoryCreated}/>:<div className="flex flex-wrap justify-end gap-2"><Button type="button" variant="outline" size="sm" disabled={busy} onClick={()=>{setNewParent('');setCreatingCategory(true)}}><Plus size={16}/>{t('newRootCategory')}</Button>{draft.categoryId&&<Button type="button" variant="outline" size="sm" disabled={busy} onClick={()=>{setNewParent(draft.categoryId);setCreatingCategory(true)}}><Plus size={16}/>{t('newSubcategory')}</Button>}</div>}
-   {!moveOnly&&<label className={field}>{t('tags')}<WorkspaceInput className="block w-full" value={draft.tags} disabled={busy} onChange={e=>change({...draft,tags:e.target.value})} placeholder={t('tagsHint')}/></label>}
+   {(!moveOnly||showMoveTags)&&<label className={field}>{t('tags')}<WorkspaceInput className="block w-full" value={draft.tags} disabled={busy} onChange={e=>change({...draft,tags:e.target.value})} placeholder={t('tagsHint')}/></label>}
   </section>
  </div>
 }
@@ -70,7 +70,7 @@ export function LinkEntryDialog({categories,initialCategory,close,onSaved,onCate
  const t=useTranslations('LinkLibrary'),video=editing?.kind==='video'
  const [draft,setDraft]=useState<Draft>(()=>editing?{title:editing.title,categoryId:editing.categoryId??'',url:editing.url??'',tags:editing.tags.join(', '),note:editing.note??''}:emptyDraft(initialCategory)),[busy,setBusy]=useState(false),[error,setError]=useState(''),[creatingCategory,setCreatingCategory]=useState(false)
  const categoryCreated=(item:LibraryCategory)=>{onCategoryCreated(item);setDraft(old=>({...old,categoryId:item.id}))}
- async function save(){setBusy(true);setError('');try{const {data}=editing?await api.patch<LibraryLink>(endpoint+editing.id+'/',moveOnly?{categoryId:draft.categoryId}:payload(draft)):await api.post<LibraryLink>(endpoint,payload(draft));onSaved(data);close()}catch(e){setError(errorCode(e))}finally{setBusy(false)}}
+ async function save(){setBusy(true);setError('');try{const {data}=editing?await api.patch<LibraryLink>(endpoint+editing.id+'/',moveOnly?{categoryId:draft.categoryId}:{...payload(draft),...(draft.title===editing.title?{title:undefined}:{})}):await api.post<LibraryLink>(endpoint,payload(draft));onSaved(data);close()}catch(e){setError(errorCode(e))}finally{setBusy(false)}}
  return <Dialog open size="lg" closeOnBackdrop={false} closeOnEsc={!busy&&!creatingCategory} onOpenChange={v=>{if(!v&&!busy&&!creatingCategory)close()}}>
   <DialogHeader title={t(moveOnly?'moveEntry':editing?'editEntry':'newLink')}/>
   <DialogContent className="space-y-3">

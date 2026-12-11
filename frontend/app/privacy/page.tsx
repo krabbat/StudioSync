@@ -129,6 +129,11 @@ export default function PrivacyPage() {
                                     </div>
                                 </section>
 
+                                <section className="space-y-4 pt-6 border-t border-gray-100">
+                                    <h2 className="text-2xl font-bold text-gray-900">YouTube playlist import</h2>
+                                    <p className="text-gray-600 leading-relaxed">The optional link-library import uses YouTube API Services to retrieve public or unlisted playlist and video metadata. Selected video links and your own annotations are stored in the studio library. API titles and thumbnail URLs are cached for up to 24 hours and refreshed when needed. Videos are not downloaded or stored. Thumbnail requests may transmit your IP address to Google. Opening a video takes you to YouTube. You can remove saved bookmarks in the link library; this does not delete anything on YouTube. API metadata expires automatically. Use of this feature is subject to the <a className="underline" href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">YouTube Terms of Service</a> and <a className="underline" href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer">Google Privacy Policy</a>. Manage any Google authorizations at <a className="underline" href="https://security.google.com/settings/security/permissions" target="_blank" rel="noopener noreferrer">Google security settings</a>. This import does not require Google account authorization.</p>
+                                </section>
+
                                 {/* Section 11 - Rights */}
                                 <section className="space-y-6 pt-6 border-t border-gray-100">
                                     <div className="flex items-center gap-3">

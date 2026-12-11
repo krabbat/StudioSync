@@ -325,6 +325,9 @@ class EntryDetailView(StaffView):
         form = EntryFields(data=request.data, partial=True)
         form.is_valid(raise_exception=True)
         data = form.validated_data
+        # An imported YouTube bookmark uses its URL as the stored fallback title.
+        if "url" in data and "title" not in data and row.title == row.original_url:
+            row.title = data["url"] or row.title
         for key, field in (("title", "title"), ("url", "original_url"), ("note", "note")):
             if key in data:
                 setattr(row, field, data[key])

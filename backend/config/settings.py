@@ -278,6 +278,16 @@ CACHES = {
     }
 }
 
+# YouTube bookmarks: keep API metadata in an expiring cache, not the database.
+YOUTUBE_API_KEY = os.getenv("YOUTUBE_API_KEY", "")
+_youtube_redis = os.getenv("REDIS_URL", "")
+CACHES["youtube_metadata"] = (
+    {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": _youtube_redis,
+     "KEY_PREFIX": "studiosync-youtube"}
+    if _youtube_redis else
+    {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "youtube_metadata"}
+)
+
 # Background Tasks (Django Q with Postgres)
 Q_CLUSTER = {
     "name": "StudioSyncQueue",
