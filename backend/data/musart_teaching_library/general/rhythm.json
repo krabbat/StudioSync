@@ -1,0 +1,58 @@
+[
+  {
+    "id": "MUSART-RHYTHM-0001",
+    "group": "rhythm",
+    "title": "Der rhythmische Schatten",
+    "topics": [
+      "rhythm:pulse",
+      "rhythm:rhythmSense",
+      "ear:rhythmicEar",
+      "ear:memory"
+    ],
+    "instruments": [],
+    "minutes": 6,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Gleichmäßiger Puls über vier Schläge möglich; Klatschen, Tippen oder alternative Bewegung möglich.",
+    "learning_goal": "Der Schüler reproduziert ein kurzes rhythmisches Motiv nach einem Leertakt und setzt im gleichmäßigen Puls zum richtigen Zeitpunkt wieder ein.",
+    "steps": [
+      "Lehrer gibt vier gleichmäßige Schläge vor. Schüler tippt den Puls mit Fuß oder Hand.",
+      "Lehrer klatscht ein eintaktiges Motiv aus Viertel, zwei Achteln, Viertel, Viertel; Schüler wiederholt es unmittelbar im nächsten Takt.",
+      "Jetzt einen Leertakt zwischen Vorgabe und Antwort einfügen. Schüler hält den Puls hörbar und stellt sich das Motiv während des Leertakts innerlich vor.",
+      "Zwei weitere eigene Motive verwenden, etwa zwei Viertel, Viertelpause, Viertel. Danach Rollen tauschen.",
+      "Zum Schluss ein Motiv auf einem bequemen Instrumentalton statt durch Klatschen beantworten."
+    ],
+    "simplification": "Zwei Schläge pro Motiv; durchgehend hörbarer Puls; bei Bedarf gemeinsam antworten.",
+    "extension": "Der äußere Puls verstummt während des Leertakts. Später neue Motive mit Synkopen erst bei sicherem Grundpuls.",
+    "success_criteria": "Drei von vier Motiven korrekt; Wiedereinstieg auf der Eins nach dem Leertakt. Lehrer korrigiert nur einen Aspekt gleichzeitig.",
+    "transfer": "Einen schwierigen Rhythmus aus einem aktuellen Stück ohne Tonhöhen nachahmen und anschließend spielen.",
+    "home_practice": "Mit selbst erzeugtem Puls kurze Motive ausdenken, eine Taktlänge warten und wiederholen.",
+    "materials_needed": [
+      "keine Pflichtmaterialien",
+      "optional: Metronom"
+    ],
+    "source_ids": [
+      "GORDON",
+      "DALCROZE"
+    ],
+    "methods": [
+      "Audiation",
+      "rhythmisches Echo",
+      "Bewegung"
+    ],
+    "pedagogical_note": "Die Übung kombiniert etablierte Prinzipien, ist aber keine wörtliche Gordon- oder Dalcroze-Übung.",
+    "accessibility_adaptation": "Puls sitzend durch Fingerbewegung, Blickzeichen oder leises Tippen statt Fußbewegung; Lautstärke anpassen.",
+    "language": "de",
+    "status": "pilot"
+  }
+]

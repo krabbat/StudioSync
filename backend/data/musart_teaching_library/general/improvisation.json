@@ -1,0 +1,59 @@
+[
+  {
+    "id": "MUSART-IMPROVISATION-0001",
+    "group": "improvisation",
+    "title": "Drei Töne, viele Geschichten",
+    "topics": [
+      "improvisation:motifs",
+      "improvisation:rhythmicImpro",
+      "improvisation:melodicImpro"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Drei bequeme Töne oder drei Klangmöglichkeiten; Spielen im Wechsel mit Lehrer möglich.",
+    "learning_goal": "Der Schüler entwickelt aus einem kurzen Motiv mindestens zwei hörbar verwandte Variationen und gestaltet dabei bewusste Pausen.",
+    "steps": [
+      "Drei gut spielbare Töne wählen, beispielsweise C, D, G in klingender C-Dur-Umgebung; bei transponierenden Instrumenten entsprechend anpassen. Lehrer spielt einen ruhigen C-Bordun oder C/G-Klang in passender Lage.",
+      "Schüler spielt eine eigene kurze Frage aus zwei oder drei Tönen innerhalb von zwei Takten. Lehrer antwortet mit einer rhythmisch verwandten Idee.",
+      "Schüler wiederholt seine Frage, ändert dabei nur den Rhythmus und behält die Tonreihenfolge.",
+      "Nächste Runde: Rhythmus behalten, einen Ton ändern oder weglassen. Mindestens eine Pause einplanen.",
+      "Schüler wählt die Version, die wie eine Antwort wirkt, und spielt Frage und Antwort ohne Unterbrechung."
+    ],
+    "simplification": "Ein Ton plus Pausen; Lehrer übernimmt den Puls. Töne bei Bedarf durch Klatschen oder Klanggesten ersetzen.",
+    "extension": "Eine zweite Harmonie, etwa G-Dur, einführen und Zielton bewusst wählen; später Motiv spiegeln oder verkürzen und einen kleinen Formbogen gestalten.",
+    "success_criteria": "Ein Motiv und zwei nachvollziehbare Variationen; Schüler hält vereinbarte Länge ungefähr ein und lässt mindestens eine absichtliche Pause.",
+    "transfer": "Ein Motiv aus einem aktuellen Stück mit dessen eigenem Tonmaterial verändern und anschließend zum Original zurückkehren.",
+    "home_practice": "Drei kurze Variationen eines selbst erfundenen Motivs spielen; eine auswählen und beim nächsten Mal erinnern.",
+    "materials_needed": [
+      "Instrument oder Stimme",
+      "optionale Lehrerbegleitung"
+    ],
+    "source_ids": [
+      "CREATIVE",
+      "UCL",
+      "GORDON"
+    ],
+    "methods": [
+      "kreative Einschränkung",
+      "Motivvariation",
+      "Dialog"
+    ],
+    "pedagogical_note": "Einschränkungen dienen als Einladung, nicht als Bewertung kreativer Originalität.",
+    "accessibility_adaptation": "Bei Lampenfieber zunächst im Duett oder ohne Aufnahme; Wahl zwischen Rhythmus- und Tonhöhenvariation lassen.",
+    "language": "de",
+    "status": "pilot"
+  }
+]

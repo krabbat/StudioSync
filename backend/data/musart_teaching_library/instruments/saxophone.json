@@ -1,0 +1,113 @@
+[
+  {
+    "id": "MUSART-SAXOPHONE-0001",
+    "group": "saxophone",
+    "title": "Klangbogen mit Referenzton",
+    "topics": [
+      "technique:sound",
+      "technique:breath",
+      "technique:embouchure",
+      "ear:melodicEar"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein Ton im mittleren Register klingt stabil; passendes Blatt und Mundstück.",
+    "learning_goal": "Der Schüler hält einen kurzen Ton klanglich gleichmäßig und bemerkt Tonhöhenänderungen bei einem moderaten Lautstärkewechsel.",
+    "steps": [
+      "Ein bequemes geschriebenes G im unteren Register wählen; Referenz bei Altsaxophon klingendes B (B♭), bei Tenorsaxophon klingendes F. Andere Bauformen entsprechend transponieren.",
+      "Lehrer spielt oder erzeugt den passenden klingenden Referenzton. Schüler hört, singt wenn möglich, und spielt vier Schläge bei angenehmer Lautstärke.",
+      "Nach normaler Atempause einen kleinen Klangbogen über vier bis sechs Schläge gestalten; nicht bis zur Atemgrenze spielen.",
+      "Schüler beschreibt, ob Tonhöhe oder Klang bei der Lautstärkeänderung gewandert sind. Erst danach optional chromatisches Stimmgerät in klingender Einstellung zur Kontrolle verwenden.",
+      "Zwei Versuche mit einer kleinen Änderung der Luftführung und möglichst stabilem, entspanntem Ansatz vergleichen."
+    ],
+    "simplification": "Zwei bis drei Schläge bei einer Lautstärke; Lehrer gibt Referenz nur vor und nach dem Ton.",
+    "extension": "Zwei bequeme Töne in verschiedenen Registern; kleine Dynamikbogen nach Gehör, später Stimmgerät zur Kontrolle ausblenden.",
+    "success_criteria": "In zwei von drei Versuchen ein gleichmäßiger Ton und hörbar kontrollierte kleine Dynamikänderung; Schüler kann Richtung einer deutlichen Abweichung benennen.",
+    "transfer": "Gehaltene Töne oder Phrasenenden aus dem Repertoire auf Klang und Tonhöhe prüfen.",
+    "home_practice": "Drei kurze Töne mit normalen Atempausen. Bei Schwindel, Luftnot oder Anspannung sofort unterbrechen.",
+    "materials_needed": [
+      "Saxophon",
+      "Referenzton von Klavier/App",
+      "optional: Stimmgerät"
+    ],
+    "source_ids": [
+      "SAX",
+      "MM"
+    ],
+    "methods": [
+      "Langton",
+      "klangorientiertes Feedback"
+    ],
+    "pedagogical_note": "Keine universelle Ansatzposition oder erzwungene Tonhöhenkorrektur durch Beißen.",
+    "accessibility_adaptation": "Bei geringer Atemausdauer kürzere Töne; kein Wettbewerb um Atemlänge.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0002",
+    "group": "saxophone",
+    "title": "Zunge schaltet, Luft trägt",
+    "topics": [
+      "technique:articulation",
+      "technique:tongue",
+      "technique:breath"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 6,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein stabiler Ton auf einem bequemen Griff; einfache Einzelartikulation bekannt.",
+    "learning_goal": "Der Schüler artikuliert vier gleichmäßige Tonansätze auf einem Griff, ohne jeden Ton durch einen neuen großen Atemimpuls zu erzeugen.",
+    "steps": [
+      "Lehrer spielt vier gebundene Schläge auf einem Ton, danach vier leicht artikulierte Viertel bei möglichst gleicher Klangfarbe.",
+      "Schüler spielt zuerst einen gehaltenen Ton auf geschriebenem G. Nach Atempause zwei leicht getrennte Viertel, dann vier.",
+      "Zwischen den kurzen Ansätzen den Eindruck eines kontinuierlich gerichteten Luftstroms beibehalten; Zunge kurz und leicht einsetzen, nicht mit dem Kiefer pumpen.",
+      "Abwechselnd einen gehaltenen Ton und vier artikulierte Viertel spielen; Lehrer fragt nach Klanggleichheit und Puls.",
+      "Auf zwei benachbarte sichere Töne wechseln, zunächst zwei gebunden, dann zwei artikuliert."
+    ],
+    "simplification": "Zwei Töne bei 45–55 Vierteln pro Minute; ausreichend Pause nach jeder Gruppe.",
+    "extension": "Vier Achtel in einem bequemen Tempo, dann Akzente auf unterschiedlichen Schlägen ohne unnötige Härte; später Jazz- oder klassische Artikulationskontexte vergleichen.",
+    "success_criteria": "Zwei von drei Gruppen starten gleichmäßig, ohne auffälligen Kieferstoß oder Luftknall; Töne behalten einen tragenden Kern.",
+    "transfer": "Kurze artikulierte Passage im aktuellen Stück erst auf einem Ton rhythmisch erproben.",
+    "home_practice": "Drei kurze Gruppen bei langsamem Tempo; wenn Ansatz ermüdet, beenden.",
+    "materials_needed": [
+      "Saxophon",
+      "optional: Metronom"
+    ],
+    "source_ids": [
+      "SAX-AIR",
+      "SAX"
+    ],
+    "methods": [
+      "Kontrastübung",
+      "Klangkontinuität"
+    ],
+    "pedagogical_note": "Keine künstlich angehaltene Atmung, keine forcierte Zunge; bei Blattproblemen zuerst Material prüfen.",
+    "accessibility_adaptation": "Tempo und Tonlänge an Atemkapazität anpassen.",
+    "language": "de",
+    "status": "pilot"
+  }
+]

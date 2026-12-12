@@ -1,0 +1,111 @@
+[
+  {
+    "id": "MUSART-FLUTE-0001",
+    "group": "flute",
+    "title": "Kopfstück-Labor: Wo klingt die Luft?",
+    "topics": [
+      "technique:embouchure",
+      "technique:sound",
+      "technique:breath"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 6,
+    "levels": [
+      "einstieg",
+      "grundlagen"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Passendes Kopfstück; Lehrer demonstriert sichere Haltung; keine Vorkenntnisse nötig.",
+    "learning_goal": "Der Schüler findet bei kurzen, entspannten Versuchen einen reproduzierbaren Ton auf dem Kopfstück und erkennt eine hilfreiche Änderung der Luftausrichtung.",
+    "steps": [
+      "Lehrer demonstriert mit eigenem Kopfstück einen kurzen klaren Ton und eine hörbar luftigere Variante.",
+      "Schüler hält das Kopfstück sicher und bequem an die Unterlippe; Lippen in natürlicher Position, Kiefer entspannt.",
+      "Zwei Sekunden ruhig über die Anblaskante blasen; normal atmen und pausieren. Nur den Luftwinkel minimal verändern, nicht mehrere Parameter zugleich.",
+      "Bei einem gelungenen Ton Ausgangsposition merken, Kopfstück kurz absetzen und erneut ansetzen.",
+      "Drei einzelne Tonstarts versuchen; Schüler beschreibt, welche Einstellung besser klang. Nicht zwingend eine exakte Tonhöhe anstreben."
+    ],
+    "simplification": "Lehrer hält das eigene Kopfstück vor und zeigt den Luftwinkel; Schüler übt kurze Luftimpulse ohne Instrument, dann einen Ton.",
+    "extension": "Je einen klaren tieferen und höheren Kopfstückton probieren, ohne Gesicht zu verspannen; danach Übertragung auf einen bequemen Ton der ganzen Flöte.",
+    "success_criteria": "Drei kurze klare Ansätze aus vier Versuchen oder eine nachvollziehbare Verbesserung der Tonbildung; keine Schwindelzeichen oder Pressbewegungen.",
+    "transfer": "Bei einem unsauberen Ton auf der ganzen Flöte kurz zum Kopfstück als Diagnose zurückkehren.",
+    "home_practice": "Wenige kurze Ansätze, mit normalen Atempausen; bei Schwindel sofort aufhören.",
+    "materials_needed": [
+      "Querflötenkopfstück",
+      "optional: Spiegel"
+    ],
+    "source_ids": [
+      "FLUTE",
+      "MM"
+    ],
+    "methods": [
+      "Ein-Parameter-Exploration",
+      "Selbstbeobachtung"
+    ],
+    "pedagogical_note": "Individuelle Lippenform und Kopfstückbauart berücksichtigen; nicht auf Dauer des Luftstroms trainieren.",
+    "accessibility_adaptation": "Bei kleinen Kindern passende Flötengröße/Kopfstück und Haltung prüfen; kurze Einheiten.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0002",
+    "group": "flute",
+    "title": "Vier Türen für denselben Ton",
+    "topics": [
+      "technique:articulation",
+      "technique:tongue",
+      "technique:sound"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 6,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Sichere Tonbildung auf mindestens einem Ton, einfache Artikulation bekannt.",
+    "learning_goal": "Der Schüler unterscheidet und gestaltet vier Tonanfänge mit absichtlicher Artikulation bei erhaltener Klangqualität.",
+    "steps": [
+      "Lehrer und Schüler wählen einen bequemen Ton, etwa G im ersten Register. Lehrer demonstriert einen weichen und einen klar artikulierten Tonanfang.",
+      "Schüler spielt vier kurze Einzeltöne: zwei weich, zwei klar; zwischen Gruppen normal atmen.",
+      "In einem Takt bei langsamem Puls vier Viertel mit abwechselnd weichem und klarem Beginn spielen; Lautstärke möglichst gleich lassen.",
+      "Lehrer spielt eine der beiden Varianten, Schüler identifiziert sie und antwortet mit dem Gegenstück.",
+      "Auf zwei benachbarte bekannte Töne übertragen; Schüler entwirft eine passende Folge für eine Frage und Antwort."
+    ],
+    "simplification": "Nur zwei Tonanfänge im Wechsel, in freiem Tempo. Leise und klar ohne harte Zunge.",
+    "extension": "Kurze gebundene Zweiergruppen zwischen artikulierten Tönen, später unterschiedliche Akzentstärken bei gleicher Tonhöhe.",
+    "success_criteria": "Lehrer erkennt mindestens drei von vier beabsichtigten Kontrasten; Tonkern bleibt hörbar, ohne übermäßige Zungen- oder Kieferbewegung.",
+    "transfer": "In einer Phrase zwei unterschiedliche sinnvolle Artikulationsvarianten ausprobieren und nach Gehör auswählen.",
+    "home_practice": "Zwei Viertaktgruppen langsam, Pausen; bei Ermüdung aufhören.",
+    "materials_needed": [
+      "Querflöte",
+      "optional: Metronom"
+    ],
+    "source_ids": [
+      "FLUTE",
+      "MM"
+    ],
+    "methods": [
+      "Klangvergleich",
+      "Frage-Antwort"
+    ],
+    "pedagogical_note": "Zungenposition und Ansatz nicht starr normieren.",
+    "accessibility_adaptation": "Bei unsicherem Ansatz erst Kopfstück-Labor, dann Tonanfänge.",
+    "language": "de",
+    "status": "pilot"
+  }
+]

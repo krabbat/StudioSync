@@ -1,0 +1,58 @@
+[
+  {
+    "id": "MUSART-COMPOSITION-0001",
+    "group": "composition",
+    "title": "Vier Takte aus einem Gedanken",
+    "topics": [
+      "composition:ideas",
+      "composition:writeMelody",
+      "composition:form",
+      "composition:notation"
+    ],
+    "instruments": [],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Kurzes Motiv spielbar oder singbar; Notenschrift optional, je nach Lernstand.",
+    "learning_goal": "Der Schüler gestaltet eine eigene viertaktige Miniatur mit erkennbarer Motivverwandtschaft und bewusst gewähltem Schluss und hält sie in geeigneter Form fest.",
+    "steps": [
+      "Schüler erfindet ein eintaktiges Motiv aus drei bis fünf Tönen in einem bequemen Tonraum; Lehrer hält nur den Puls.",
+      "Takt 2 wiederholt das Motiv mit einer kleinen rhythmischen oder melodischen Änderung. Schüler spielt beide Takte zusammen.",
+      "Takt 3 bringt einen Kontrast, beispielsweise eine andere Richtung oder längere Pause. Takt 4 greift ein Element des Anfangs auf und endet bewusst.",
+      "Zwei unterschiedliche Schlusstöne ausprobieren. Schüler wählt nach Höreindruck, nicht nach der Vorgabe des Lehrers.",
+      "Die vier Takte als Notenschrift, grafische Skizze oder eigene Audioaufnahme festhalten. Schüler spielt sie daraus erneut und prüft, ob die gespeicherte Version verständlich ist."
+    ],
+    "simplification": "Zwei Takte statt vier und nur zwei oder drei Töne; Lehrer notiert nach Diktat oder nutzt grafische Symbole.",
+    "extension": "A–A′–B–A′′ auf acht Takte erweitern, harmonisieren oder zweite Stimme ergänzen; dabei Formentscheidungen begründen.",
+    "success_criteria": "Vier nachvollziehbare Takte, mindestens eine erkennbare motivische Wiederaufnahme und eine festgehaltene Version, die der Schüler erneut spielen kann.",
+    "transfer": "In einem bekannten Stück eine Motivwiederholung oder einen Kontrast finden und mit der eigenen Miniatur vergleichen.",
+    "home_practice": "Die eigene Miniatur noch einmal spielen und genau eine Änderung ausprobieren; alte und neue Fassung unterscheiden.",
+    "materials_needed": [
+      "Instrument",
+      "Papier/Tablet oder optional Aufnahmegerät"
+    ],
+    "source_ids": [
+      "CREATIVE",
+      "OMT",
+      "UCL"
+    ],
+    "methods": [
+      "Motiventwicklung",
+      "Formbildung",
+      "Revision"
+    ],
+    "pedagogical_note": "Die Form ist ein Gerüst, keine allgemeine Regel für gute Musik. Schüler entscheidet selbst.",
+    "accessibility_adaptation": "Bei Schreib- oder Leseschwierigkeiten Audio, Farben oder grafische Notation; keine Notationspflicht für die erste Idee.",
+    "language": "de",
+    "status": "pilot"
+  }
+]

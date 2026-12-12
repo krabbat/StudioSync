@@ -1,0 +1,27 @@
+{
+  "library": "MUSart Teaching Library",
+  "version": "0.1.0-pilot",
+  "language": "de",
+  "status": "pilot authorized for initial practical evaluation; not field-tested",
+  "repository": "krabbat/StudioSync",
+  "branch": "musart-development",
+  "checked_commit": "bbf6ea8dacd3714842517a4f93df99fcb137f09c",
+  "created_on": "2026-12-12",
+  "count": 20,
+  "files": [
+    "general/composition.json",
+    "general/ear.json",
+    "general/harmony.json",
+    "general/improvisation.json",
+    "general/interpretation.json",
+    "general/reading.json",
+    "general/rhythm.json",
+    "instruments/accordion.json",
+    "instruments/flute.json",
+    "instruments/guitar.json",
+    "instruments/piano.json",
+    "instruments/recorder.json",
+    "instruments/saxophone.json",
+    "instruments/violin.json"
+  ]
+}

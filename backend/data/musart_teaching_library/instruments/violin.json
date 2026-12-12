@@ -1,0 +1,111 @@
+[
+  {
+    "id": "MUSART-VIOLIN-0001",
+    "group": "violin",
+    "title": "Bogenampel: Spur, Tempo, Kontakt",
+    "topics": [
+      "technique:bowing",
+      "technique:sound",
+      "technique:coordination"
+    ],
+    "instruments": [
+      "violin"
+    ],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Passende Geige und Bogen, stabile Grundhaltung; A- und D-Saite spielbar.",
+    "learning_goal": "Der Schüler erkennt, welcher von drei Bogenparametern seinen Klang verändert, und kann einen gleichmäßigen offenen Saitenton reproduzieren.",
+    "steps": [
+      "Auf der A-Saite mit mittlerem Bogenabschnitt und angenehmem Kontaktpunkt einen Ton über zwei Schläge spielen.",
+      "Lehrer benennt drei veränderbare Parameter: Kontaktstelle zwischen Steg und Griffbrett, Geschwindigkeit, Gewicht/Kontakt. Schüler wählt nur einen für den nächsten Versuch.",
+      "Zwei Bögen mit gleicher Kontaktstelle und geringfügig unterschiedlicher Geschwindigkeit vergleichen, dabei keine absichtlich extreme Kraft einsetzen.",
+      "Zur Ausgangsversion zurückkehren; auf D-Saite übertragen, Armhöhe entsprechend anpassen.",
+      "Lehrer signalisiert „grün“, wenn der gewünschte Klang stabil ist; Schüler erklärt nach zwei Versuchen selbst, welche Änderung geholfen hat."
+    ],
+    "simplification": "Nur mittlerer Bogenabschnitt auf einer offenen Saite, Lehrer zeigt einen passenden Bogenweg; keine starre Armposition.",
+    "extension": "Dynamikwechsel durch koordinierte Anpassung mehrerer Parameter, erst nachdem einzelne Effekte verstanden wurden.",
+    "success_criteria": "Drei von vier Bogenstrichen gleichmäßig und ohne unbeabsichtigten Saitenkontakt; Schüler benennt einen wirksamen Parameter.",
+    "transfer": "Bei einer rauen oder dünnen Stelle im Stück zunächst denselben Bogenweg auf leerer Saite untersuchen.",
+    "home_practice": "Vier kurze Bogenstriche je Saite, mit Lockerungspausen. Keine Kraftübungen am Bogen.",
+    "materials_needed": [
+      "Violine und Bogen",
+      "optional: Spiegel"
+    ],
+    "source_ids": [
+      "VIOLIN",
+      "MM"
+    ],
+    "methods": [
+      "Ein-Parameter-Exploration",
+      "Klangdiagnose"
+    ],
+    "pedagogical_note": "Kontaktgewicht, Geschwindigkeit und Kontaktstelle wirken zusammen; keine absolute Idealposition.",
+    "accessibility_adaptation": "Bei Schmerzen oder unpassender Geigengröße Übung abbrechen und Haltung/Hilfsmittel prüfen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-VIOLIN-0002",
+    "group": "violin",
+    "title": "Ton erst hören, dann finden",
+    "topics": [
+      "technique:intonation",
+      "ear:melodicEar",
+      "ear:intervalEar"
+    ],
+    "instruments": [
+      "violin"
+    ],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Erste Lage auf D-Saite, dritter Finger G erreichbar; offene Saiten gestimmt.",
+    "learning_goal": "Der Schüler hört den Unterschied zwischen G auf der D-Saite und einem Referenz-G und korrigiert eine kleine Tonhöhenabweichung selbst.",
+    "steps": [
+      "Lehrer spielt das Ziel-G in derselben Oktave wie der dritte Finger auf der D-Saite (G4). Schüler hört oder singt es vor dem Greifen.",
+      "Schüler spielt den Zielton langsam. Lehrer gibt erneut den Referenzton, zunächst nacheinander, später gleichzeitig und leise.",
+      "Schüler benennt bei deutlicher Abweichung „zu hoch“ oder „zu tief“ und setzt den Finger neu, ohne fest zu drücken.",
+      "Als zusätzliche Oktavreferenz die offene G-Saite einzeln vergleichen. Lehrer erklärt, dass dies eine Oktave, kein Unisono ist.",
+      "D–E–Fis–G in langsamem Tempo spielen, dann nach kurzer anderer Aufgabe das Ziel-G erneut ohne sichtbare Hilfe treffen."
+    ],
+    "simplification": "Nur Zielton nach einem Referenzton; bei Bedarf Lehrer modelliert kleine Korrekturen. Kein ständiges Stimmgerät.",
+    "extension": "Weitere Finger und Tonarten, zunächst mit Referenz, danach ohne; später Intonationsentscheidungen im melodischen und harmonischen Zusammenhang besprechen.",
+    "success_criteria": "Bei drei von vier Versuchen erkennt Schüler eine hörbare Abweichung oder trifft Zielton direkt; kleine Korrektur ohne spürbare Verkrampfung.",
+    "transfer": "Einen häufig zu hohen oder tiefen Ton aus dem Repertoire mit passenden Referenzen und anschließend in der Phrase prüfen.",
+    "home_practice": "Zielton, Referenz, Korrektur, dann kurze Pause; beim nächsten Üben erst ohne Referenz probieren.",
+    "materials_needed": [
+      "Violine",
+      "Lehrerinstrument oder Referenzton"
+    ],
+    "source_ids": [
+      "VIOLIN-INT",
+      "GORDON"
+    ],
+    "methods": [
+      "auditives Vorstellen",
+      "Referenzvergleich"
+    ],
+    "pedagogical_note": "Keine Behauptung, dass Bordunübungen allgemein überlegen sind; Tonhöhe im musikalischen Kontext beachten.",
+    "accessibility_adaptation": "Wenn Singen unangenehm ist, innerlich hören oder summen; Fingerlage an Handgröße anpassen.",
+    "language": "de",
+    "status": "pilot"
+  }
+]

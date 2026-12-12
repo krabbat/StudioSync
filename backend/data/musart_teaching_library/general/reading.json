@@ -1,0 +1,56 @@
+[
+  {
+    "id": "MUSART-READING-0001",
+    "group": "reading",
+    "title": "Bassschlüssel: Anker statt Abzählen",
+    "topics": [
+      "reading:clefBass",
+      "reading:sight",
+      "reading:ledger"
+    ],
+    "instruments": [],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Notenlinien und Zwischenräume bekannt; für instrumentale Übertragung Bassschlüssel lesendes Instrument oder Lehrerinstrument.",
+    "learning_goal": "Der Schüler erkennt F auf der vierten Bassschlüssellinie und C auf der oberen ersten Hilfslinie als feste Anker und liest benachbarte Töne ohne jedes Mal von unten abzuzählen.",
+    "steps": [
+      "Lehrer zeichnet einen Bassschlüssel und die Töne F (vierte Linie) und mittleres C (erste Hilfslinie darüber). Schüler zeigt beide mehrfach in zufälliger Reihenfolge.",
+      "Vom F-Anker aus E im darunterliegenden Zwischenraum und G im darüberliegenden Zwischenraum ableiten; vom C-Anker aus H im Zwischenraum darunter und D im Zwischenraum darüber.",
+      "Lehrer notiert zwei eigene Folgen aus je drei Vierteln: E–F–G und H–C–D, dann G–F–E und D–C–H. Schüler nennt die Startnote, beschreibt die Richtung und liest die Folge.",
+      "Nach einer kurzen anderen Aufgabe einzelne Anker und zwei neue Folgen ohne Hilfe erkennen.",
+      "Wenn möglich auf dem Instrument spielen, sonst singen, zeigen oder auf einer Tastaturskizze zuordnen."
+    ],
+    "simplification": "Nur F und seine beiden Nachbarn; große Notenschrift, kein Zeitdruck. C später ergänzen.",
+    "extension": "Weitere Anker (z. B. G auf der ersten Linie), Terzsprünge und gemischte Folgen; später kurze neue Bassmelodie im Puls lesen.",
+    "success_criteria": "Mindestens sechs von acht einzeln gezeigten Tönen korrekt und zwei kurze Folgen ohne erneutes Abzählen; Genauigkeit vor Tempo.",
+    "transfer": "Im aktuellen Notentext Anker und Bewegungsrichtung markieren, anschließend Markierungen wieder entfernen.",
+    "home_practice": "Vier kurze Folgen aus eigenen Notenkarten, danach etwas anderes üben und später zwei neue Karten lesen.",
+    "materials_needed": [
+      "Papier mit Notensystem oder Tablet",
+      "optional: Klavier"
+    ],
+    "source_ids": [
+      "READING",
+      "MM",
+      "INTERLEAVE"
+    ],
+    "methods": [
+      "visuelle Muster",
+      "Abruftraining"
+    ],
+    "pedagogical_note": "Befunde bei geübten Pianisten stützen die Idee geometrischer Muster, nicht die Überlegenheit dieses konkreten Ankerverfahrens.",
+    "accessibility_adaptation": "Bei Leseproblemen Notengröße, Kontrast und Abstand vergrößern; bei Melodieinstrumenten ohne Bassschlüssel als optionale allgemeine Notationsübung.",
+    "language": "de",
+    "status": "pilot"
+  }
+]

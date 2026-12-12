@@ -1,0 +1,111 @@
+[
+  {
+    "id": "MUSART-PIANO-0001",
+    "group": "piano",
+    "title": "Rollenwechsel: Die linke Hand singt",
+    "topics": [
+      "technique:handIndependence",
+      "technique:coordination",
+      "technique:expression"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Eine kurze Melodie mit beiden Händen einzeln spielbar; je Hand zwei bis fünf benachbarte Töne.",
+    "learning_goal": "Der Schüler hält eine eigenständige Melodie links hörbar im Vordergrund, während rechts eine leisere Begleitung im Puls bleibt.",
+    "steps": [
+      "Lehrer spielt eine eigene Viertelmelodie C–D–E–D ; dann C (halbe Note), Pause (halbe Note). Schüler singt sie und spielt sie links in bequemer Lage.",
+      "Rechts auf einem höheren C zunächst nur auf Zählzeit 1 leise anschlagen. Lehrer übernimmt die rechte Stimme, Schüler die linke.",
+      "Schüler spielt beide Stimmen bei etwa 50–60 Vierteln pro Minute; bei Stocken Tempo reduzieren oder Begleitung weglassen.",
+      "Rollen vertauschen: rechte Hand Melodie, linke Hand Begleitung. Anschließend wieder links führen.",
+      "Zwei Durchläufe aufnehmen oder vom Lehrer vergleichen lassen. Schüler beschreibt, welche Stimme tatsächlich dominiert."
+    ],
+    "simplification": "Links zwei Töne; rechte Hand nur einen Ton am Beginn jedes Takts; Lehrer hält den Puls.",
+    "extension": "Rechts zwei leise Viertel auf 1 und 3; später eine gleichmäßige Achtelbegleitung. Jeweils nur einen Parameter ändern.",
+    "success_criteria": "In zwei von drei Durchläufen bleibt die Melodie hörbar führend und der Puls stabil, ohne steife Finger oder festgehaltene Schultern.",
+    "transfer": "In einem aktuellen Stück eine Nebenstimme oder Bassmelodie für zwei Takte bewusst in den Vordergrund rücken.",
+    "home_practice": "Je 30 Sekunden Rollen tauschen, dazwischen kurz lockern. Am nächsten Tag ohne Vorübung einen Durchlauf versuchen.",
+    "materials_needed": [
+      "Klavier",
+      "optional: Aufnahmegerät oder Metronom"
+    ],
+    "source_ids": [
+      "PIANO-MOTOR",
+      "PIANO-BIO",
+      "MM"
+    ],
+    "methods": [
+      "Rollenwechsel",
+      "klangorientierte Koordination"
+    ],
+    "pedagogical_note": "Natürliche Mitbewegungen der Finger zulassen; nicht einzelne Finger gewaltsam isolieren.",
+    "accessibility_adaptation": "Bei motorischen Einschränkungen Begleitung vereinfachen oder Lehrer übernimmt sie; keine großen Griffe.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0002",
+    "group": "piano",
+    "title": "Das durchsichtige Pedal",
+    "topics": [
+      "technique:pedal",
+      "technique:sound",
+      "harmony:triads"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Dämpferpedal erreichbar; einfache Dreiklänge oder Basstöne spielbar.",
+    "learning_goal": "Der Schüler verbindet zwei Harmonien mit dem Dämpferpedal, ohne dass die vorige Harmonie deutlich in die neue hinein verschwimmt.",
+    "steps": [
+      "Lehrer spielt C-Dur und G-Dur je vier Schläge, zunächst ohne Pedal und dann mit absichtlich zu lang gehaltenem Pedal. Schüler beschreibt den Unterschied.",
+      "Schüler spielt C-Dur, drückt das Pedal nach dem Anschlag und lässt die Tasten los.",
+      "Beim Anschlag von G-Dur auf der nächsten Eins hebt er das Pedal unmittelbar nach dem neuen Anschlag an und drückt es erneut, während die neuen Tasten noch gehalten werden.",
+      "Wechsel mit F-Dur und C-Dur üben; Pedalweg an das Instrument und den Raum anpassen.",
+      "Schüler hört einen Durchlauf mit absichtlich zu spätem Wechsel und korrigiert im nächsten Durchlauf selbst."
+    ],
+    "simplification": "Je ein Basston C und G statt Dreiklängen; langsam und mit deutlich hörbarer Pause zwischen Versuchen.",
+    "extension": "Einen Harmoniewechsel innerhalb des Taktes spielen; später halbes Pedal auf geeignetem Instrument erproben und nach Gehör vergleichen.",
+    "success_criteria": "Drei von vier Wechseln klingen verbunden, ohne hörbares Nachklingen der alten Harmonie; Fuß bleibt bequem abgestützt.",
+    "transfer": "In einem aktuellen Stück Stellen markieren, an denen sich die Harmonie tatsächlich ändert, statt pauschal pro Takt zu pedalisieren.",
+    "home_practice": "Vier langsame Harmoniewechsel, jeweils einen nach Gehör bewerten; nicht pausenlos wiederholen.",
+    "materials_needed": [
+      "Klavier mit Dämpferpedal",
+      "optional: Pedalverlängerung"
+    ],
+    "source_ids": [
+      "MM",
+      "OMT"
+    ],
+    "methods": [
+      "auditiver Vergleich",
+      "gezielte Variation"
+    ],
+    "pedagogical_note": "Pedalmechanik und Raumakustik unterscheiden sich; Hörkontrolle wichtiger als millisekundengenaue Regel.",
+    "accessibility_adaptation": "Wenn Pedal nicht bequem erreichbar ist, geeignete Pedalhilfe nutzen oder zunächst Lehrer pedalisieren lassen.",
+    "language": "de",
+    "status": "pilot"
+  }
+]

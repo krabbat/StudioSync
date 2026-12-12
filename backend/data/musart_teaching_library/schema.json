@@ -1,0 +1,285 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "MUSart teaching library block (source record)",
+  "type": "object",
+  "required": [
+    "title",
+    "prerequisites",
+    "learning_goal",
+    "simplification",
+    "extension",
+    "success_criteria",
+    "transfer",
+    "home_practice",
+    "pedagogical_note",
+    "accessibility_adaptation",
+    "id",
+    "group",
+    "topics",
+    "instruments",
+    "minutes",
+    "levels",
+    "age_groups",
+    "source_ids",
+    "steps",
+    "materials_needed",
+    "methods",
+    "language",
+    "status"
+  ],
+  "properties": {
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "prerequisites": {
+      "type": "string",
+      "minLength": 1
+    },
+    "learning_goal": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16000
+    },
+    "simplification": {
+      "type": "string",
+      "minLength": 1
+    },
+    "extension": {
+      "type": "string",
+      "minLength": 1
+    },
+    "success_criteria": {
+      "type": "string",
+      "minLength": 1
+    },
+    "transfer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "home_practice": {
+      "type": "string",
+      "minLength": 1
+    },
+    "pedagogical_note": {
+      "type": "string",
+      "minLength": 1
+    },
+    "accessibility_adaptation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^MUSART-[A-Z]+-[0-9]{4,}$"
+    },
+    "group": {
+      "enum": [
+        "piano",
+        "guitar",
+        "accordion",
+        "saxophone",
+        "recorder",
+        "flute",
+        "violin",
+        "reading",
+        "rhythm",
+        "harmony",
+        "ear",
+        "improvisation",
+        "composition",
+        "interpretation"
+      ]
+    },
+    "topics": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": [
+          "repertoire:pieces",
+          "repertoire:review",
+          "repertoire:performance",
+          "reading:clefTreble",
+          "reading:clefBass",
+          "reading:ledger",
+          "reading:accidentals",
+          "reading:sight",
+          "reading:rhythmNotation",
+          "rhythm:pulse",
+          "rhythm:rhythmSense",
+          "rhythm:values",
+          "rhythm:metres",
+          "rhythm:dotted",
+          "rhythm:syncopation",
+          "rhythm:triplets",
+          "rhythm:rhythmIndependence",
+          "harmony:majorMinor",
+          "harmony:intervals",
+          "harmony:scales",
+          "harmony:fifths",
+          "harmony:triads",
+          "harmony:inversions",
+          "harmony:cadences",
+          "harmony:harmonicUse",
+          "technique:posture",
+          "technique:coordination",
+          "technique:articulation",
+          "technique:sound",
+          "technique:fingering",
+          "technique:expression",
+          "technique:fingerIndependence",
+          "technique:handIndependence",
+          "technique:thumbUnder",
+          "technique:pedal",
+          "technique:fretting",
+          "technique:picking",
+          "technique:barre",
+          "technique:stringCrossing",
+          "technique:bellows",
+          "technique:bassButtons",
+          "technique:bellowsChanges",
+          "technique:breath",
+          "technique:tongue",
+          "technique:fingerHoles",
+          "technique:register",
+          "technique:embouchure",
+          "technique:bowing",
+          "technique:intonation",
+          "technique:shifting",
+          "technique:handAlternation",
+          "technique:strokeTechnique",
+          "technique:rhythmIndependenceTech",
+          "ear:rhythmicEar",
+          "ear:melodicEar",
+          "ear:intervalEar",
+          "ear:harmonicEar",
+          "ear:memory",
+          "ear:selective",
+          "improvisation:free",
+          "improvisation:motifs",
+          "improvisation:rhythmicImpro",
+          "improvisation:melodicImpro",
+          "improvisation:harmonicImpro",
+          "composition:ideas",
+          "composition:writeMelody",
+          "composition:form",
+          "composition:notation",
+          "composition:record",
+          "projects:projectPiece",
+          "projects:projectRecording",
+          "projects:projectEnsemble",
+          "projects:projectTheme",
+          "projects:projectInterest",
+          "projects:projectDevelopIdea",
+          "projects:projectInitiative",
+          "projects:projectFindWish",
+          "projects:projectPossibilities",
+          "projects:projectSpecify",
+          "projects:projectDecide",
+          "projects:projectMotivation"
+        ]
+      },
+      "uniqueItems": true,
+      "maxItems": 30
+    },
+    "instruments": {
+      "type": "array",
+      "minItems": 0,
+      "items": {
+        "enum": [
+          "piano",
+          "guitar",
+          "accordion",
+          "saxophone",
+          "recorder",
+          "flute",
+          "violin",
+          "percussion"
+        ]
+      },
+      "uniqueItems": true,
+      "maxItems": 8
+    },
+    "minutes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 240
+    },
+    "levels": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": [
+          "einstieg",
+          "grundlagen",
+          "mittelstufe",
+          "fortgeschritten",
+          "anspruchsvoll"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "age_groups": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "enum": [
+          "vorschul",
+          "schulkind",
+          "jugend",
+          "erwachsen",
+          "senior"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "source_ids": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "string",
+        "minLength": 15
+      }
+    },
+    "materials_needed": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "methods": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "language": {
+      "enum": [
+        "de",
+        "en"
+      ]
+    },
+    "status": {
+      "enum": [
+        "pilot",
+        "reviewed",
+        "approved"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

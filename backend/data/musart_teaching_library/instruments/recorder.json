@@ -1,0 +1,57 @@
+[
+  {
+    "id": "MUSART-RECORDER-0001",
+    "group": "recorder",
+    "title": "Der Quietscher-Detektiv",
+    "topics": [
+      "technique:fingerHoles",
+      "technique:breath",
+      "technique:articulation"
+    ],
+    "instruments": [
+      "recorder"
+    ],
+    "minutes": 6,
+    "levels": [
+      "einstieg",
+      "grundlagen"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Blockflöte mit bekanntem Griffsystem; mindestens ein sicherer Ton, z. B. H oder A auf Sopranblockflöte.",
+    "learning_goal": "Der Schüler unterscheidet bei einem unsauberen Ton mindestens zwei mögliche Ursachen und kann eine davon gezielt prüfen und korrigieren.",
+    "steps": [
+      "Lehrer spielt einen klaren Ton H (Sopranblockflöte) und demonstriert kurz einen unsauberen Ton mit minimal undichtem Loch. Schüler beschreibt den Unterschied.",
+      "Schüler greift den bekannten Ton und prüft die Abdeckung mit entspannten Fingerkuppen einschließlich Daumen; bei Bedarf Lehrer zeigt eine geeignete Haltung.",
+      "Denselben Griff mit ruhiger, dem Ton angemessener Luft spielen. Lehrer lässt den Schüler zuerst nur die Lochabdeckung, dann separat nur die Luftführung prüfen.",
+      "Bei stabiler Tonbildung H–A–H in Vierteln spielen; Finger nur so weit abheben, wie bequem nötig.",
+      "Tritt ein Quietscher auf, nicht sofort alles verändern: erst Lochabdeckung, dann Luftführung, dann Artikulation prüfen. Klar klingende Version bewusst wiederholen."
+    ],
+    "simplification": "Nur ein Ton mit zwei kurzen Versuchen; Lehrer fragt „Loch oder Luft?“ und demonstriert auf eigenem Instrument.",
+    "extension": "G–A–H oder andere bekannte Töne; an schwieriger Griffverbindung jeweils nur einen Faktor verändern.",
+    "success_criteria": "Drei von vier Tonstarts klingen klar; Schüler beschreibt eine überprüfbare Ursache statt einfach stärker zu blasen.",
+    "transfer": "Einen tatsächlich quietschenden Ton im aktuellen Stück mit derselben Prüf-Reihenfolge bearbeiten.",
+    "home_practice": "Je zwei kurze klare Tonstarts und einen langsamen Wechsel; kein absichtlich lautes Quietschen zu Hause nötig.",
+    "materials_needed": [
+      "Blockflöte",
+      "passende Grifftabelle optional"
+    ],
+    "source_ids": [
+      "REC",
+      "REC-NSW"
+    ],
+    "methods": [
+      "Fehlerdiagnose",
+      "isolierter Parametervergleich"
+    ],
+    "pedagogical_note": "Grifftabelle und Tonlage an Blockflötentyp und barocke/deutsche Griffweise anpassen.",
+    "accessibility_adaptation": "Für kleine Hände geeignetes Instrument; keine erzwungene Lochabdeckung bei Reichweitenproblemen.",
+    "language": "de",
+    "status": "pilot"
+  }
+]

@@ -1,0 +1,112 @@
+[
+  {
+    "id": "MUSART-ACCORDION-0001",
+    "group": "accordion",
+    "title": "Der Balg malt eine Klangkurve",
+    "topics": [
+      "technique:bellows",
+      "technique:bellowsChanges",
+      "technique:expression"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Passend eingestelltes Akkordeon; ein stabiler Diskantton; Balg lässt sich kontrolliert öffnen und schließen.",
+    "learning_goal": "Der Schüler gestaltet auf einem gehaltenen Ton ein gleichmäßiges An- und Abschwellen und setzt einen Balgwechsel musikalisch sinnvoll.",
+    "steps": [
+      "Einen bequemen Diskantton wählen, z. B. C. Balg mit etwas Bewegungsreserve in beide Richtungen vorbereiten.",
+      "Lehrer zeichnet eine flache Kurve; Schüler spielt über vier Schläge von piano zu mezzoforte und zurück, ohne den Ton mit dem Finger neu anzustoßen.",
+      "Dieselbe Kurve beim Schließen des Balgs spielen; natürliche Unterschiede in der Bewegung beobachten.",
+      "Zwei kurze Viertel und einen gehaltenen Ton spielen, danach eine Pause. Balgwechsel in die Pause legen.",
+      "Schüler zeichnet eine eigene Kurve und Lehrer errät nach dem Vorspiel deren Verlauf."
+    ],
+    "simplification": "Zwei Schläge pro Lautstärkephase, kleiner Dynamikbereich. Wechsel nur in einer deutlichen Pause.",
+    "extension": "Zwei Phrasen mit unterschiedlicher Dynamik; vorbereiteter Richtungswechsel am Phrasenende. Später bewusster artikulatorischer Wechsel innerhalb einer Phrase.",
+    "success_criteria": "Drei Tonkurven ohne ruckartige Lautstärkesprünge oder erzwungene Endstellung; Wechsel klingt beabsichtigt.",
+    "transfer": "In einem aktuellen Stück zwei Balgwechsel nach Phrasenstruktur und verfügbarer Balgreserve auswählen.",
+    "home_practice": "Zwei Kurven je Richtung, kurze Pausen. Nicht mit maximal geöffnetem oder geschlossenem Balg gegen Widerstand arbeiten.",
+    "materials_needed": [
+      "Akkordeon",
+      "Papier oder Tablet für Kurve"
+    ],
+    "source_ids": [
+      "ACCORDION"
+    ],
+    "methods": [
+      "Klangvisualisierung",
+      "auditives Feedback"
+    ],
+    "pedagogical_note": "Balgreserve und mechanische Belastung sind wichtiger als eine bestimmte Öffnungsweite.",
+    "accessibility_adaptation": "Bei zu schwerem Instrument oder Schulterermüdung Sitzposition und Gurte prüfen; kleinere Bewegungen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0002",
+    "group": "accordion",
+    "title": "Bass-Kompass: Nachbarn und Heimweg",
+    "topics": [
+      "technique:bassButtons",
+      "harmony:fifths",
+      "harmony:cadences"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 8,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Standardbass (Stradella) mit Grundbässen C, F, G; markiertes C am konkreten Instrument finden können.",
+    "learning_goal": "Der Schüler findet C, F und G auf dem Standardbass ohne Hinsehen und kann eine einfache Begleitung mit Rückkehr zur Tonika spielen.",
+    "steps": [
+      "Lehrer prüft die Anordnung und markierte C-Taste am Instrument; Schüler tastet C und die beiden benachbarten Grundbasspositionen ab.",
+      "Mit linkem Grundbass C–G–C–F–C langsam spielen. Vor jedem Ton den Namen sagen; Fehler über Rückkehr zum markierten C korrigieren.",
+      "Lehrer ruft C, F oder G in freier Reihenfolge. Schüler sucht den Ton, spielt ihn und prüft nach Gehör mit einer Referenz.",
+      "Je Takt Grundbass auf 1 und passender Durakkordknopf auf 3: C; F; G; C. Lehrer spielt darüber eine eigene einfache Melodie.",
+      "Schüler bestimmt eine neue Reihenfolge, die wieder auf C endet, und erklärt, wo er den nächsten Knopf erwartet."
+    ],
+    "simplification": "Nur C und G, erst stumm ertasten und dann spielen. Akkordknöpfe noch weglassen.",
+    "extension": "In G-Dur mit G, C, D fortführen; später Bass-Akkord-Akkord im Dreiertakt oder passende Mollumgebung.",
+    "success_criteria": "Fünf von sechs angesagten Grundbässen korrekt; zwei Begleitdurchläufe im langsamen Puls ohne Blick auf die Bassseite.",
+    "transfer": "Begleitakkorde eines aktuellen Stücks als Wege vom vertrauten Grundbass aus erfassen.",
+    "home_practice": "Zwei Minuten Bass-Wege spielen, Rückkehr zu C nach jedem Irrweg; keine schnellen Suchbewegungen.",
+    "materials_needed": [
+      "Standardbass-Akkordeon",
+      "optionales eigenes C–F–G-Schema"
+    ],
+    "source_ids": [
+      "BASS",
+      "ACCORDION",
+      "OMT"
+    ],
+    "methods": [
+      "taktile Orientierung",
+      "harmonischer Transfer"
+    ],
+    "pedagogical_note": "Nicht auf Melodiebass oder diatonisches Akkordeon übertragen; Layout am Instrument prüfen.",
+    "accessibility_adaptation": "Bei eingeschränkter Handbeweglichkeit Grundbass-only und kleinerer Tonraum.",
+    "language": "de",
+    "status": "pilot"
+  }
+]

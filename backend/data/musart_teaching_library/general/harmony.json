@@ -1,0 +1,55 @@
+[
+  {
+    "id": "MUSART-HARMONY-0001",
+    "group": "harmony",
+    "title": "Musikalische Satzzeichen: offen oder angekommen?",
+    "topics": [
+      "harmony:cadences",
+      "harmony:harmonicUse",
+      "ear:harmonicEar"
+    ],
+    "instruments": [],
+    "minutes": 9,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Tonika und Dominante können als Klang erlebt werden; Fachbegriffe nicht zwingend bekannt.",
+    "learning_goal": "Der Schüler unterscheidet in einfachen Dur-Phrasen einen offenen Dominantschluss von einer Rückkehr zur Tonika und gestaltet selbst zwei kontrastierende Schlüsse.",
+    "steps": [
+      "Lehrer etabliert C-Dur mit C–F–G–C (je ein Takt). Schüler singt oder spielt das C als Zielton.",
+      "Lehrer spielt zwei eigene Folgen: C–F–G und C–F–G–C. Schüler entscheidet, welche stärker nach Fortsetzung und welche nach Abschluss klingt.",
+      "Über der ersten Folge eine eigene kurze Melodie auf D oder H als Teil des G-Dur-Klangs enden lassen; über der zweiten auf C. Den Kontrast hören.",
+      "Schüler wählt oder spielt selbst eine Begleitung und erfindet dazu zwei Endungen, eine offen und eine geschlossen. Melodieinstrumente spielen die Oberstimme zur Lehrerbegleitung.",
+      "Erst danach die Begriffe Halbschluss (Ende auf V) und authentische Schlusswendung (V–I) einführen; nicht jede offene Phrase automatisch als Halbschluss bezeichnen."
+    ],
+    "simplification": "Lehrer begleitet nur C und G; Schüler entscheidet „Frage oder Punkt“, ohne Akkorde benennen zu müssen.",
+    "extension": "In G-Dur übertragen; später einen Trugschluss V–vi hinzufügen und mit V–I vergleichen. Auch unterschiedliche Melodieendnoten bei V–I untersuchen.",
+    "success_criteria": "Drei von vier neuen Dur-Beispielen als offenen oder geschlosseneren Schluss erkennen und zwei eigene unterscheidbare Varianten erzeugen.",
+    "transfer": "Phrasenenden im Repertoire nach Harmonie und Melodieverlauf untersuchen; Pop- oder modale Musik nicht in dieses Modell zwingen.",
+    "home_practice": "Zwei kleine Phrasen auf demselben Tonmaterial erfinden, eine auf V, eine auf I. Wenn allein ein Melodieinstrument verfügbar ist, Lehrerbegleitung im Unterricht ergänzen.",
+    "materials_needed": [
+      "Klavier, Gitarre oder Akkordeon für Begleitung",
+      "optional: eigenes Akkordschema"
+    ],
+    "source_ids": [
+      "OMT",
+      "GORDON"
+    ],
+    "methods": [
+      "hörorientierte Harmonielehre",
+      "Frage-Antwort"
+    ],
+    "pedagogical_note": "Gilt als vereinfachtes Modell tonaler Dur-Harmonik; Abschlusswirkung ist kontextabhängig.",
+    "accessibility_adaptation": "Bei fehlenden Akkordkenntnissen Lehrer spielt Harmonien; Schüler zeigt oder beschreibt Höreindruck.",
+    "language": "de",
+    "status": "pilot"
+  }
+]

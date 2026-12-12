@@ -1,0 +1,58 @@
+[
+  {
+    "id": "MUSART-INTERPRETATION-0001",
+    "group": "interpretation",
+    "title": "Zwei Lesarten, eine Entscheidung",
+    "topics": [
+      "repertoire:performance",
+      "technique:expression",
+      "ear:selective"
+    ],
+    "instruments": [],
+    "minutes": 10,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten",
+      "anspruchsvoll"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Eine kurze Passage technisch ausreichend sicher; Aufnahme nur mit Zustimmung, sonst direkter Hörvergleich.",
+    "learning_goal": "Der Schüler entwickelt zwei musikalisch plausible Interpretationen derselben Phrase, hört deren Wirkung und begründet eine eigene Gestaltungsentscheidung.",
+    "steps": [
+      "Eine zwei- bis viertaktige Passage aus dem aktuellen Stück auswählen. Schüler benennt eine mögliche Aussage, etwa fragend, tänzerisch oder ruhig.",
+      "Version A mit einem bewusst gewählten Phrasenhöhepunkt oder einer bestimmten Artikulation spielen; bei notierten verbindlichen Angaben innerhalb des sinnvollen Interpretationsspielraums bleiben.",
+      "Version B mit einer anderen plausiblen Gestaltung spielen. Noten und Grundtempo zunächst unverändert lassen, damit der Vergleich aussagekräftig ist.",
+      "Wenn der Schüler zustimmt, beide kurzen Fassungen lokal aufnehmen und nacheinander anhören; andernfalls Lehrer beide direkt vergleichen lassen. Schüler benennt einen konkret hörbaren Unterschied.",
+      "Schüler wählt eine Fassung, spielt sie erneut und überprüft nach einer kurzen anderen Aufgabe, ob seine Absicht noch hörbar ist."
+    ],
+    "simplification": "Nur ein Merkmal verändern, etwa einen leichten dynamischen Bogen; Lehrer demonstriert zuerst zwei Optionen.",
+    "extension": "Zwei Stilkontexte oder unterschiedliche Phrasierungsentscheidungen begründen, dabei Partiturangaben und harmonische Struktur einbeziehen; später selbst einen Übeplan daraus ableiten.",
+    "success_criteria": "Der Schüler benennt einen tatsächlich hörbaren Unterschied, begründet seine Wahl musikalisch und reproduziert die beabsichtigte Gestaltung in zwei Versuchen.",
+    "transfer": "Dieselbe Gestaltungsfrage an einer zweiten Phrase des aktuellen Stücks untersuchen und Unterschiede im musikalischen Kontext erkennen.",
+    "home_practice": "Eine kurze Phrase in zwei Fassungen spielen; vor dem nächsten Unterricht die bevorzugte Variante wiederfinden und begründen.",
+    "materials_needed": [
+      "Instrument",
+      "aktuelles Unterrichtsstück",
+      "optional: lokales Aufnahmegerät"
+    ],
+    "source_ids": [
+      "INTERPRET",
+      "SELFREG",
+      "MM"
+    ],
+    "methods": [
+      "interpretatorisches Experiment",
+      "Selbstbeurteilung"
+    ],
+    "pedagogical_note": "Aufnahmen sind optional, keine automatische Speicherung oder externe Weitergabe. Forschungsbezug liefert keine Wirksamkeitsgarantie.",
+    "accessibility_adaptation": "Wenn Aufnahme oder Vergleich Stress verursacht, Lehrer hört live und formuliert wertfreie Beobachtungen; kurze Passage auswählen.",
+    "language": "de",
+    "status": "pilot"
+  }
+]

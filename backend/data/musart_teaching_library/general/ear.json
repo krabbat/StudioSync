@@ -1,0 +1,57 @@
+[
+  {
+    "id": "MUSART-EAR-0001",
+    "group": "ear",
+    "title": "Die Lieblingsmelodie in drei Suchschritten",
+    "topics": [
+      "ear:melodicEar",
+      "ear:memory",
+      "projects:projectInterest"
+    ],
+    "instruments": [],
+    "minutes": 10,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Schüler wählt eine bekannte Melodie; mindestens zwei Töne am Instrument spielbar oder stimmlich reproduzierbar.",
+    "learning_goal": "Der Schüler erschließt ein kurzes selbst gewähltes Motiv nach Gehör und kann seine eigene Suchstrategie erklären.",
+    "steps": [
+      "Schüler wählt drei bis fünf Töne einer vertrauten Melodie oder erfindet selbst ein Motiv; eine rechtmäßig zugängliche Aufnahme darf nur als Hörquelle dienen.",
+      "Motiv zweimal hören oder vom Gedächtnis summen. Schüler beschreibt die Richtung: höher, tiefer, gleich. Rhythmus zunächst ausklammern, wenn nötig.",
+      "Lehrer gibt nur den passenden Startton vor. Schüler sucht den nächsten Ton durch Vergleich mit der inneren Vorstellung; Lehrer spielt nicht sofort die Lösung vor.",
+      "Gefundene Tonfolge mit dem Original oder der selbst gesungenen Fassung vergleichen und den Rhythmus ergänzen.",
+      "Nach kurzer Pause Motiv ohne erneute Vorlage spielen. Schüler nennt den wirksamsten Suchschritt."
+    ],
+    "simplification": "Nur zwei Töne; Lehrer begrenzt die Auswahl auf zwei oder drei mögliche Folgetöne. Rhythmus zunächst gleichmäßig.",
+    "extension": "Ohne vorgegebenen Startton suchen, dann in eine andere bequeme Tonlage übertragen; fortgeschrittene Schüler bestimmen Bass oder harmonischen Kontext.",
+    "success_criteria": "Ein Motiv von mindestens drei Tönen wird mit maximal einem gezielten Hinweis korrekt gefunden; Schüler kann erklären, wie er einen unpassenden Ton erkannt hat.",
+    "transfer": "Eine Wendung aus einem selbst gewählten Stück nach Gehör erschließen, bevor passende Noten betrachtet werden.",
+    "home_practice": "Ein neues kurzes Motiv suchen; vor dem nächsten Versuch erst innerlich hören. Keine fremden Aufnahmen oder Transkriptionen hochladen.",
+    "materials_needed": [
+      "Instrument",
+      "optional: eigene Aufnahme oder rechtmäßig zugängliche Musikquelle"
+    ],
+    "source_ids": [
+      "UCL",
+      "GORDON"
+    ],
+    "methods": [
+      "informelles Lernen",
+      "selbstbestimmte Musikauswahl",
+      "inneres Hören"
+    ],
+    "pedagogical_note": "Originalaufgaben sind nicht aus einem Song oder Lehrwerk kopiert; das vom Schüler gewählte Werk bleibt außerhalb des Datenbestands.",
+    "accessibility_adaptation": "Bei Hörschwierigkeiten zunächst deutlich kontrastierende Tonhöhen und passende Lautstärke; alternative visuelle Rückmeldung ergänzen.",
+    "language": "de",
+    "status": "pilot"
+  }
+]

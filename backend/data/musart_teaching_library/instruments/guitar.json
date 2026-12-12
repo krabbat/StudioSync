@@ -1,0 +1,112 @@
+[
+  {
+    "id": "MUSART-GUITAR-0001",
+    "group": "guitar",
+    "title": "Akkordwechsel in Klangreihenfolge",
+    "topics": [
+      "technique:fretting",
+      "technique:picking",
+      "technique:coordination"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Am und E-Dur als offene Akkorde spielbar; einfacher p-i-m-a-Anschlag bekannt.",
+    "learning_goal": "Der Schüler verbindet zwei gebrochene Akkorde im Puls und bereitet die benötigten Greiffinger entsprechend der klingenden Reihenfolge vor.",
+    "steps": [
+      "Am und E-Dur abwechselnd als vier Viertel auf Basssaite, G-, H- und hoher E-Saite spielen. Bei Am ist die Basssaite A, bei E-Dur die tiefe E-Saite.",
+      "Die jeweils zuerst gegriffene Saite in der Anschlagfolge identifizieren: G-Saite bei beiden Akkorden; offene Basssaite gibt zusätzliche Zeit.",
+      "Bei einem Wechsel zuerst den benötigten Griff auf der G-Saite vorbereiten, dann weitere Finger rechtzeitig vor ihrem jeweiligen Anschlag setzen. Töne der vorherigen Harmonie bei Bedarf dämpfen.",
+      "Mit 45–60 Vierteln pro Minute wiederholen, ohne den Puls zu beschleunigen.",
+      "Anschlagreihenfolge verändern: Bass, H-, G-, hohe E-Saite. Schüler entscheidet neu, welcher Finger wann bereit sein muss."
+    ],
+    "simplification": "Nur Bass und G-Saite; Wechsel zunächst nach vier Schlägen. Offene Saiten einzeln kontrollieren.",
+    "extension": "Andere Akkordpaare, etwa C–G, oder Achtel statt Viertel. Bei gleichzeitig klingenden Akkorden natürlich rechtzeitig alle benötigten Finger setzen.",
+    "success_criteria": "Vier harmonisch saubere Wechsel ohne Pulsunterbrechung; kein unnötiges Greifen mit Kraft und keine unbeabsichtigt klingenden alten Töne.",
+    "transfer": "Ein arpeggiertes Begleitmuster aus dem aktuellen Stück in benötigte Greifzeitpunkte zerlegen.",
+    "home_practice": "Zwei Wechsel langsam, dann ein anderes Muster, dann erneut den ersten Wechsel ohne Vorbereitung probieren.",
+    "materials_needed": [
+      "Gitarre",
+      "optional: Metronom"
+    ],
+    "source_ids": [
+      "GUITAR",
+      "GUITAR-PRESS",
+      "INTERLEAVE"
+    ],
+    "methods": [
+      "sequenzielle Greifvorbereitung",
+      "variierendes Üben"
+    ],
+    "pedagogical_note": "Kein pauschales Verbot simultanen Greifens; Anschlagmuster bestimmt die Anforderungen.",
+    "accessibility_adaptation": "Bei kleinen Händen leichtere Akkordpaare auswählen; keine Überstreckung.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0002",
+    "group": "guitar",
+    "title": "Der leiseste sichere Griff",
+    "topics": [
+      "technique:fretting",
+      "technique:posture",
+      "technique:sound"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 5,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein einzelner gegriffener Ton klingt; Gitarre ist passend eingestellt.",
+    "learning_goal": "Der Schüler findet für einen einzelnen Ton eine geringe, zuverlässig klingende Greifkraft und löst den Druck zwischen den Tönen.",
+    "steps": [
+      "Auf der H-Saite im ersten Bund C greifen, nahe am Bundstäbchen ohne darauf zu liegen; Lehrer kontrolliert bequeme Handhaltung.",
+      "Ton anschlagen, Druck schrittweise verringern, bis er gerade nicht mehr sauber klingt. Dann nur so viel Druck hinzufügen, dass er wieder klar klingt.",
+      "Finger leicht auf der Saite liegen lassen, ohne sie herunterzudrücken. Erneut greifen und anschlagen.",
+      "Auf der G-Saite im zweiten Bund A wiederholen. Klang und Anstrengung mit dem ersten Versuch vergleichen.",
+      "Eine kurze Tonfolge C–A–C–A mit kleinen Entlastungen zwischen den Tönen spielen."
+    ],
+    "simplification": "Nur ein Ton mit langen Pausen. Bei Bedarf Lehrer demonstriert, Schüler bewertet den Klang.",
+    "extension": "Zwei- oder Dreitonakkord untersuchen; bei Barré nur kurze Teilgriffe und mit gut eingestelltem Instrument.",
+    "success_criteria": "Vier klare Einzeltöne gelingen mit subjektiv geringer Anstrengung; Daumen, Handgelenk und Schulter bleiben beweglich.",
+    "transfer": "Bei einem ermüdenden Griff im Stück prüfen, ob Lage, Saitenlage oder unnötiger Druck das Problem verursachen.",
+    "home_practice": "Drei kurze Wiederholungen pro Tag; sofort unterbrechen, wenn Schmerzen oder Taubheitsgefühl auftreten.",
+    "materials_needed": [
+      "Gitarre"
+    ],
+    "source_ids": [
+      "GUITAR-PRESS",
+      "MM"
+    ],
+    "methods": [
+      "sensorischer Vergleich",
+      "Bewegungsökonomie"
+    ],
+    "pedagogical_note": "Kein Krafttraining und kein Ziel maximal niedriger Kraft um jeden Preis.",
+    "accessibility_adaptation": "Bei Schmerzen pausieren; Instrumentengröße, Saitenspannung und Setup prüfen.",
+    "language": "de",
+    "status": "pilot"
+  }
+]
