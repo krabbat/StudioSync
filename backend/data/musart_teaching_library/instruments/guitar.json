@@ -426,5 +426,164 @@
     "accessibility_adaptation": "Bei anderer Anschlagstechnik geeigneten Kontakt mit Greifhand oder Plektrumhand gemeinsam wählen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0009",
+    "group": "guitar",
+    "title": "Der erste eigene Riff-Baukasten",
+    "topics": [
+      "improvisation:motifs",
+      "technique:fretting",
+      "projects:projectDevelopIdea"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 9,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Zwei bis drei Töne auf einer Saite sicher spielbar.",
+    "learning_goal": "Ein kurzes selbst erfundenes Riff mit rhythmischer Wiederholung entwickeln.",
+    "steps": [
+      "Wähle auf der tiefen E-Saite E, G und A oder einen anderen sicheren Tonvorrat.",
+      "Schüler spielt einen Zweitaktrhythmus auf einem Ton und Lehrer hält einen ruhigen Puls.",
+      "Verändere zwei Töne des Rhythmus zu den anderen verfügbaren Tonhöhen und wiederhole das Motiv.",
+      "Schüler entscheidet über Schluss, Klangfarbe und Wiederholungszahl; Lehrer ergänzt eine sparsame Begleitung."
+    ],
+    "simplification": "Zwei Töne, ein Takt und Viertelpausen.",
+    "extension": "Riff auf zweiter Saite beantworten oder passende Akkorde ergänzen.",
+    "success_criteria": "Ein selbst gewähltes Riff zweimal erkennbar im Puls gespielt.",
+    "transfer": "Eigene Einleitung für ein bekanntes Lied aus dem Riff entwickeln.",
+    "home_practice": "Eine kleine rhythmische Variante des Riffs erfinden.",
+    "materials_needed": [
+      "Gitarre"
+    ],
+    "source_ids": [
+      "MF",
+      "CREATIVE"
+    ],
+    "methods": [
+      "Motivbau",
+      "Schülerwahl"
+    ],
+    "pedagogical_note": "Motivische Wiederholung statt möglichst vieler Töne; keine bekannte geschützte Riffvorlage übernehmen.",
+    "accessibility_adaptation": "Bequeme Bundlage, bei Bedarf Leersaiten oder vereinfachte Greifnoten.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0010",
+    "group": "guitar",
+    "title": "Strumming als Rhythmussprache",
+    "topics": [
+      "technique:picking",
+      "rhythm:rhythmSense",
+      "rhythm:syncopation"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 8,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein bequem greifbarer Akkord oder gedämpfte Saitenanschläge.",
+    "learning_goal": "Einen eigenen Schlagrhythmus mit gleichmäßiger Grundbewegung und bewusst ausgelassenen Anschlägen spielen.",
+    "steps": [
+      "Sprich einen kurzen Rhythmus über vier Viertelschläge: etwa Viertel, zwei Achtel, Viertelpause, Viertel. Schüler wählt, auf welchem Schlag die zwei Achtel liegen.",
+      "Klopfe das Muster im 4/4-Takt und markiere, auf welchen Achtelpositionen tatsächlich Klang entstehen soll.",
+      "Übertrage es auf gedämpfte Saiten mit abwechselnden Ab- und Aufbewegungen; ausgelassene Bewegungen bleiben stumm.",
+      "Spiele das Muster auf einem bequemen Akkord und variiere eine einzige Anschlagposition."
+    ],
+    "simplification": "Nur Viertelbewegung mit einem stummen Schlag.",
+    "extension": "Akkordwechsel auf Taktbeginn oder Synkope über Achtelzwischenzeit.",
+    "success_criteria": "Zwei Takte mit stabiler Bewegungsrichtung und absichtlich stummen Anschlägen.",
+    "transfer": "Begleitrhythmus für ein Wunschlied vereinfachen oder verändern.",
+    "home_practice": "Ein eigenes Achtelraster notieren und zweimal spielen.",
+    "materials_needed": [
+      "Gitarre"
+    ],
+    "source_ids": [
+      "DALCROZE",
+      "MM"
+    ],
+    "methods": [
+      "Körperrhythmus",
+      "Groove-Transfer"
+    ],
+    "pedagogical_note": "Stumme Bewegung ist Orientierungshilfe, keine Pflicht für alle Schlagtechniken.",
+    "accessibility_adaptation": "Bei Handbeschwerden geringere Bewegung, lockere Dämpfung und kurze Durchläufe.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0011",
+    "group": "guitar",
+    "title": "Zwei Voicings, ein Akkordsymbol",
+    "topics": [
+      "harmony:triads",
+      "harmony:inversions",
+      "technique:fretting"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 9,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein C-Dur-Griff und Notennamen auf einigen Saiten bekannt.",
+    "learning_goal": "Zwei unterschiedliche spielbare C-Dur-Voicings anhand ihrer Akkordtöne vergleichen und passend auswählen.",
+    "steps": [
+      "Spiele C-Dur offen in Standardstimmung x32010 und benenne mit Lehrer die enthaltenen Töne.",
+      "Spiele nur die drei hohen Saiten mit 010 von G- nach E-Saite; vergleiche G–C–E mit dem vollständigen Griff.",
+      "Lehrer begleitet mit einem C-Bass; höre den Unterschied zwischen voller und leichter Besetzung.",
+      "Wähle das Voicing für eine ruhige oder kräftigere Begleitstelle und erkläre die Wahl."
+    ],
+    "simplification": "Nur zwei Teilgriffe vergleichen, Lehrer benennt Akkordtöne.",
+    "extension": "F-Dur oder G-Dur in mehreren passenden Lagen und mit gemeinsamer Stimmführung suchen.",
+    "success_criteria": "Schüler erkennt beide als C-Dur und entscheidet anhand des gewünschten Klangs.",
+    "transfer": "In einem Lied einen schwer greifbaren Akkord sinnvoll reduzieren.",
+    "home_practice": "Einen eigenen Dreisaitengriff finden und seine Töne prüfen.",
+    "materials_needed": [
+      "Gitarre, eigene Griffskizze"
+    ],
+    "source_ids": [
+      "OMT",
+      "GUITAR"
+    ],
+    "methods": [
+      "Klangexperiment",
+      "Griffwahl"
+    ],
+    "pedagogical_note": "Ein Voicing kann Akkordtöne verdoppeln oder auslassen; hier sind alle drei Akkordtöne enthalten.",
+    "accessibility_adaptation": "Bei kleiner Hand Teilgriff nutzen; keine große Spreizung verlangen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

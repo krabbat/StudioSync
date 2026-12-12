@@ -363,5 +363,159 @@
     "accessibility_adaptation": "Tonvorrat reduzieren und Begleitung vom Lehrer spielen lassen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-IMPROVISATION-0008",
+    "group": "improvisation",
+    "title": "Musikalische Würfelentscheidung",
+    "topics": [
+      "improvisation:free",
+      "improvisation:motifs",
+      "projects:projectDecide"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein bis drei sichere Töne oder ein Rhythmus auf einem Ton.",
+    "learning_goal": "Auf einen zufälligen Gestaltungsimpuls mit einem eigenen musikalischen Motiv reagieren und ihn bewusst verändern.",
+    "steps": [
+      "Schüler erstellt sechs Karten, etwa leise, kurz, Pause, wiederholen, höher, länger; nur sicher spielbare Optionen verwenden.",
+      "Ziehe eine Karte, erfinde eine kurze musikalische Antwort und spiele sie zweimal.",
+      "Ziehe eine zweite Karte und verändere das Motiv entsprechend, sofern beide Impulse zusammenpassen.",
+      "Schüler wählt seine Lieblingsfassung, darf eine unpassende Karte ersetzen und spielt einen gemeinsamen Schluss mit Lehrer."
+    ],
+    "simplification": "Drei Karten, nur ein Ton.",
+    "extension": "Zwei gleichzeitig gezogene Impulse oder harmonischer Begleitrahmen.",
+    "success_criteria": "Drei eigene Motive mit hörbar umgesetztem Impuls und eigener Entscheidung.",
+    "transfer": "Eine neue Fassung eines selbst komponierten Motivs entwickeln.",
+    "home_practice": "Eine Karte selbst wählen und zwei Varianten spielen.",
+    "materials_needed": [
+      "Instrument, sechs selbst beschriftete Karten"
+    ],
+    "source_ids": [
+      "CREATIVE",
+      "SDT-AU"
+    ],
+    "methods": [
+      "Zufallsimpuls",
+      "freie Wahl"
+    ],
+    "pedagogical_note": "Zufall eröffnet Ideen, nicht Bewertung; Schüler darf Impulse verwerfen.",
+    "accessibility_adaptation": "Große Karten oder mündliche Ziehung; keine motorisch unpassenden Aufgaben.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-IMPROVISATION-0009",
+    "group": "improvisation",
+    "title": "Soundtrack zu einem Standbild",
+    "topics": [
+      "improvisation:free",
+      "technique:expression",
+      "projects:projectTheme"
+    ],
+    "instruments": [],
+    "minutes": 10,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einige sicher spielbare Töne oder Klanggesten.",
+    "learning_goal": "Eine kurze musikalische Szene mit erkennbarem Verlauf zu einer selbst gewählten Vorstellung improvisieren.",
+    "steps": [
+      "Schüler wählt eine eigene Vorstellung, etwa Regen am Fenster oder eine ruhige Landschaft, und nennt zwei klangliche Merkmale.",
+      "Erfinde ein Anfangsmotiv aus zwei bis vier Tönen oder einem Rhythmus und eine kontrastierende zweite Geste.",
+      "Improvisiere etwa vier bis acht Takte mit Anfang, Veränderung und Schluss; Lehrer begleitet nur auf Wunsch.",
+      "Schüler beschreibt, welche Klangentscheidung die Vorstellung vermittelt und welche er bei einer zweiten Fassung ändert."
+    ],
+    "simplification": "Zwei Klanggesten und ein Schlusszeichen.",
+    "extension": "Drei Szenen mit wiederkehrendem Leitmotiv oder bewusster harmonischer Veränderung.",
+    "success_criteria": "Anfang und Schluss erkennbar, mindestens eine Veränderung bewusst gestaltet.",
+    "transfer": "Eine eigene programmatische Miniatur als künftiges Projekt planen.",
+    "home_practice": "Eine weitere kurze Szene erfinden und im Unterricht vorspielen.",
+    "materials_needed": [
+      "Instrument, eigenes Bild oder selbst gewählte Vorstellung"
+    ],
+    "source_ids": [
+      "CREATIVE",
+      "MF"
+    ],
+    "methods": [
+      "Programmmusik",
+      "Klanggestaltung"
+    ],
+    "pedagogical_note": "Vorstellung ist individuell, keine richtige Klangzuordnung oder Deutung verlangen.",
+    "accessibility_adaptation": "Statt Bild eine Geschichte oder taktile Idee wählen; Tonumfang reduzieren.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-IMPROVISATION-0010",
+    "group": "improvisation",
+    "title": "Solo und Begleitung tauschen die Rollen",
+    "topics": [
+      "improvisation:rhythmicImpro",
+      "ear:selective",
+      "projects:projectEnsemble"
+    ],
+    "instruments": [],
+    "minutes": 9,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Kurzes rhythmisches Ostinato spielbar.",
+    "learning_goal": "In einem kleinen Duett zwischen führendem Motiv und unterstützender Begleitung wechseln.",
+    "steps": [
+      "Lehrer und Schüler vereinbaren ein zweitaktiges Ostinato, etwa Viertel auf 1 und 3 im 4/4-Takt.",
+      "Schüler begleitet vier Takte, Lehrer improvisiert darüber eine kurze melodische Idee.",
+      "Auf ein vereinbartes Signal wechselt Schüler in die Solorolle, Lehrer übernimmt das Ostinato; Schüler spielt nur wenige Töne.",
+      "Beide verabreden einen Abschluss und besprechen, welche Begleitung dem Solo besonders Raum ließ."
+    ],
+    "simplification": "Je zwei Takte, Begleitung auf einem einzigen Ton.",
+    "extension": "Wechselnder Groove, Akkordfolge oder leise Gegenstimme mit bewusstem Hören.",
+    "success_criteria": "Zwei Rollenwechsel im Puls und Begleitung überdeckt Solostimme nicht.",
+    "transfer": "Bei Paarunterricht oder Duett eine wechselnde musikalische Leitung erproben.",
+    "home_practice": "Zwei kurze Ostinati und eine eigene Soloantwort vorbereiten.",
+    "materials_needed": [
+      "Zwei Instrumente oder Instrument und Bodypercussion"
+    ],
+    "source_ids": [
+      "MF",
+      "CREATIVE"
+    ],
+    "methods": [
+      "Rollenwechsel",
+      "Formbewusstsein"
+    ],
+    "pedagogical_note": "Begleitung ist eigenständige musikalische Aufgabe, nicht niedrigere Leistungsstufe.",
+    "accessibility_adaptation": "Bei Doppelaufgaben Lehrer hält Form und Puls, Schüler übernimmt nur eine Rolle.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

@@ -355,5 +355,156 @@
     "accessibility_adaptation": "Bei Melodieinstrumenten außerhalb des Tonraums mit Stimme oder Klavierreferenz arbeiten.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-READING-0008",
+    "group": "reading",
+    "title": "Notenlotto ohne Zeitdruck",
+    "topics": [
+      "reading:clefTreble",
+      "reading:clefBass",
+      "projects:projectMotivation"
+    ],
+    "instruments": [],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Drei bis sechs bekannte Noten in einem Schlüssel.",
+    "learning_goal": "Bekannte Noten in gemischter Reihenfolge selbstständig erkennen, ohne vom Systemanfang abzuzählen.",
+    "steps": [
+      "Schüler wählt vier bereits gelernte Noten; Lehrer schreibt sie in zufälliger Reihenfolge auf Karten.",
+      "Ziehe eine Karte, benenne Ton und Oktave oder spiele ihn; bei Unsicherheit darf ein bekannter Anker gezeigt werden.",
+      "Schüler legt sichere Karten zur Seite und übt unsichere einzeln mit einer kurzen passenden Tonbewegung.",
+      "Mische alle Karten erneut und lasse Schüler eine kleine Folge aus drei Karten spielen."
+    ],
+    "simplification": "Drei Karten mit Notenname auf der Rückseite.",
+    "extension": "Schlüssel wechseln oder Hilfslinien nur bei bereits eingeführtem Tonraum ergänzen.",
+    "success_criteria": "Vier von fünf bekannten Noten in neuer Reihenfolge korrekt erkannt; eigene Hilfe benannt.",
+    "transfer": "Unbekannte Zeile zuerst anhand sicherer Anker erschließen.",
+    "home_practice": "Vier Karten an zwei verschiedenen Tagen kurz mischen und spielen.",
+    "materials_needed": [
+      "Eigene Notenkarten, Papier oder Tablet"
+    ],
+    "source_ids": [
+      "MM",
+      "SDT-AU"
+    ],
+    "methods": [
+      "Abrufspiel",
+      "Schülerwahl"
+    ],
+    "pedagogical_note": "Kein Wettbewerb, keine Zeitwertung; eigene Fortschritte statt Vergleiche mit anderen.",
+    "accessibility_adaptation": "Große Notation, Antwort durch Spielen oder Zeigen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-READING-0009",
+    "group": "reading",
+    "title": "Lehrer spielt den Lesefehler",
+    "topics": [
+      "reading:sight",
+      "reading:accidentals",
+      "ear:selective"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einfache Noten und Rhythmuswerte im Beispiel bekannt.",
+    "learning_goal": "Eine Abweichung zwischen Notentext und Klang lokalisieren und musikalisch korrekt erklären.",
+    "steps": [
+      "Lehrer notiert vier eigene einfache Takte; Schüler prüft Tonart, Takt und Anfangston.",
+      "Lehrer spielt mit einem absichtlichen falschen Ton oder ausgelassenen Rhythmuswert; Schüler markiert die vermutete Stelle.",
+      "Vergleicht Notation und Klang, Schüler erklärt die Korrektur und spielt nur den betroffenen Takt.",
+      "Schüler spielt das gesamte Beispiel richtig und erfindet anschließend für den Lehrer einen kontrollierten Lesefehler."
+    ],
+    "simplification": "Nur zwei Takte und ein klar erkennbarer Tonfehler.",
+    "extension": "Ein Vorzeichen oder eine Bindung als Fehlerquelle wählen, jeweils nur eine Abweichung.",
+    "success_criteria": "Fehlerstelle in zwei von drei Beispielen richtig lokalisiert und korrigiert.",
+    "transfer": "Beim Lesen eines neuen Stücks Notentext und tatsächlichen Klang gezielt abgleichen.",
+    "home_practice": "Eine eigene kurze Zeile schreiben und auf eine vereinbarte Abweichung prüfen.",
+    "materials_needed": [
+      "Eigenes viertaktiges Notenbeispiel"
+    ],
+    "source_ids": [
+      "MM",
+      "FEEDBACK"
+    ],
+    "methods": [
+      "Rollentausch",
+      "Fehlererkennung"
+    ],
+    "pedagogical_note": "Fehler sind hier vereinbarte Detektivaufgaben, kein Bloßstellen.",
+    "accessibility_adaptation": "Beispiele in großem Druck und mit geringer Informationsdichte anbieten.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-READING-0010",
+    "group": "reading",
+    "title": "Notenkarte wird zum eigenen Lied",
+    "topics": [
+      "reading:sight",
+      "composition:notation",
+      "projects:projectDevelopIdea"
+    ],
+    "instruments": [],
+    "minutes": 9,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Vier bekannte Töne und Viertelnoten.",
+    "learning_goal": "Eigene notierte Tonfolgen später wieder lesen und mit einer bewussten musikalischen Absicht spielen.",
+    "steps": [
+      "Schüler wählt vier vertraute Töne und schreibt daraus zwei Takte in 2/4 mit Vierteln.",
+      "Spiele die Folge, ändere danach den Schlusston oder die Tonrichtung und notiere die Änderung.",
+      "Lehrer spielt die neue Notation ohne weitere Erklärung; Schüler überprüft Übereinstimmung mit seiner Idee.",
+      "Lege das Beispiel kurz beiseite, lies es danach erneut statt aus dem Gedächtnis zu spielen."
+    ],
+    "simplification": "Nur ein Takt, Lehrer schreibt nach Diktat.",
+    "extension": "Achtel, Pausen oder ein bekanntes Vorzeichen ergänzen und eine zweite Stimme erfinden.",
+    "success_criteria": "Zwei Takte eindeutig notiert und nach Unterbrechung korrekt gelesen.",
+    "transfer": "Eigene kleine Einleitung oder Antwortphrase in einem Stück notieren.",
+    "home_practice": "Eine neue Zweitaktkarte erstellen und am nächsten Tag lesen.",
+    "materials_needed": [
+      "Notenpapier oder Tablet, Instrument"
+    ],
+    "source_ids": [
+      "MF",
+      "MM"
+    ],
+    "methods": [
+      "Aktives Notieren",
+      "Schülerwahl"
+    ],
+    "pedagogical_note": "Schreiben und Lesen greifen ineinander; keine fremden Melodien transkribieren müssen.",
+    "accessibility_adaptation": "Grafische Vorstufe oder Lehrer als Schreibassistenz; später Standardnotation ergänzen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

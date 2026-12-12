@@ -258,5 +258,106 @@
     "accessibility_adaptation": "Melodieinstrumente spielen die Melodie, Lehrer oder geeignete Begleitung übernimmt Akkorde.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-COMPOSITION-0006",
+    "group": "composition",
+    "title": "Mein Stück für einen bestimmten Menschen",
+    "topics": [
+      "composition:ideas",
+      "composition:writeMelody",
+      "projects:projectSpecify"
+    ],
+    "instruments": [],
+    "minutes": 12,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Zwei bis fünf sichere Töne oder Klanggesten.",
+    "learning_goal": "Eine eigene kurze Miniatur mit selbst gewähltem Adressaten oder Anlass gestalten und einen nächsten Arbeitsschritt festlegen.",
+    "steps": [
+      "Schüler wählt einen Anlass oder eine gedachte Person, ohne private Angaben machen zu müssen; beschreibt die gewünschte Wirkung.",
+      "Erfinde ein kurzes Motiv und einen passenden Abschluss; Lehrer bietet bei Bedarf zwei rhythmische Möglichkeiten an.",
+      "Verbinde vier Takte zu einer spielbaren Miniatur und halte sie durch Notation, eigene Zeichen oder freiwillige lokale Aufnahme fest.",
+      "Schüler entscheidet, ob das Stück fertig ist oder nächste Woche erweitert werden soll; besprecht eine konkrete kleine Aufgabe."
+    ],
+    "simplification": "Zwei Klangereignisse und ein Schluss, Lehrer notiert.",
+    "extension": "Zweite Stimme, Begleitung oder kontrastierender Mittelteil entwickeln.",
+    "success_criteria": "Eine reproduzierbare eigene Miniatur mit erklärter Gestaltungsentscheidung vorhanden.",
+    "transfer": "Als freiwilliges persönliches Projekt im Unterricht weiterentwickeln.",
+    "home_practice": "Einen selbst gewählten nächsten Schritt vorbereiten, ohne Pflicht zur Aufführung.",
+    "materials_needed": [
+      "Instrument, Notenpapier oder freiwillige Aufnahme"
+    ],
+    "source_ids": [
+      "CREATIVE",
+      "SDT-AU"
+    ],
+    "methods": [
+      "Persönliches Projekt",
+      "Motivgestaltung"
+    ],
+    "pedagogical_note": "Persönlicher Bezug kann Bedeutung schaffen; niemand muss private Geschichten oder Aufnahme teilen.",
+    "accessibility_adaptation": "Fiktiven Anlass oder abstraktes Klangbild wählen, Diktat statt eigener Notation.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-COMPOSITION-0007",
+    "group": "composition",
+    "title": "Vom Ohrwurm zum eigenen Motiv",
+    "topics": [
+      "composition:ideas",
+      "composition:form",
+      "projects:projectDevelopIdea"
+    ],
+    "instruments": [],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein kurzes eigenes Motiv spielbar.",
+    "learning_goal": "Aus einem allgemein beschriebenen Stileindruck ein neues, eigenständiges Motiv entwickeln und variieren.",
+    "steps": [
+      "Schüler nennt eine musikalische Eigenschaft eines Lieblingsgenres, etwa federnden Puls, kurze Pausen oder ruhigen Klang, ohne konkrete Melodie zu kopieren.",
+      "Erfinde aus drei sicheren Tönen eine eigene zweitaktige Tonfolge mit dieser Eigenschaft.",
+      "Entwickle eine zweite Phrase, die nur Rhythmus oder Richtung des eigenen Motivs übernimmt und anders endet.",
+      "Spiele beide Phrasen, notiere sie und entscheide, welche Eigenschaft im weiteren Stück erhalten bleiben soll."
+    ],
+    "simplification": "Nur ein Rhythmus auf einem Ton, anschließend eine zweite Tonhöhe ergänzen.",
+    "extension": "Eigenen Acht-Takt-Abschnitt mit A–A'–B–A'-Form entwickeln.",
+    "success_criteria": "Zwei eigenständige zusammenhängende Phrasen und ein benanntes Stilmerkmal vorhanden.",
+    "transfer": "Eine neue Kompositionsidee aus einem selbst gewählten Genre entwickeln.",
+    "home_practice": "Zwei Varianten der eigenen Phrase mit gleichem Stilmerkmal spielen.",
+    "materials_needed": [
+      "Instrument, Papier oder Aufnahmegerät"
+    ],
+    "source_ids": [
+      "MF",
+      "CREATIVE"
+    ],
+    "methods": [
+      "Stilinspiration",
+      "originäre Motivbildung"
+    ],
+    "pedagogical_note": "Inspiration durch allgemeine musikalische Mittel, nicht Übernahme erkennbarer geschützter Melodien oder Texte.",
+    "accessibility_adaptation": "Bei begrenztem Tonraum Rhythmus oder Klangfarbe als Hauptmerkmal wählen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

@@ -424,5 +424,165 @@
     "accessibility_adaptation": "Bei Fingerproblemen langsame kurze Gruppen oder Verzierung vereinfachen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0009",
+    "group": "saxophone",
+    "title": "Eigene Hook im Dreitonraum",
+    "topics": [
+      "improvisation:motifs",
+      "technique:articulation",
+      "projects:projectDevelopIdea"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 8,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Drei geschriebene Töne in bequemem Register sicher spielbar.",
+    "learning_goal": "Eine kurze eigene Hook entwickeln, wiederholen und artikulatorisch variieren.",
+    "steps": [
+      "Wähle geschriebenes g'–a'–h' oder drei sichere Töne; Schüler sucht eine kurze Folge mit Pausen.",
+      "Lehrer begleitet in passender klingender Tonart oder hält nur den Puls; Schüler wiederholt die Folge.",
+      "Spiele einmal gebunden und einmal mit getrennten Tönen; Schüler entscheidet, welche Fassung zum gewünschten Charakter passt.",
+      "Spiele die Hook zweimal mit einem selbst erfundenen Schluss; normale Atempausen einplanen."
+    ],
+    "simplification": "Zwei Töne und nur ein Takt.",
+    "extension": "Viertaktige Hook mit rhythmischer Antwort oder weiterer Tonstufe.",
+    "success_criteria": "Motiv bleibt bei zwei Artikulationsfassungen erkennbar und endet bewusst.",
+    "transfer": "Eigene Hook als Zwischenspiel zu einem Wunschstück erfinden.",
+    "home_practice": "Eine kurze Variante erfinden, nicht ohne Atempausen wiederholen.",
+    "materials_needed": [
+      "Saxophon, Lehrerbegleitung optional"
+    ],
+    "source_ids": [
+      "MF",
+      "SAX"
+    ],
+    "methods": [
+      "Motivvariation",
+      "Schülerwahl"
+    ],
+    "pedagogical_note": "Begleitung muss zur klingenden Tonart des Saxophons passen.",
+    "accessibility_adaptation": "Kürzere Phrasen, bei Schwindel pausieren; keine Lautstärkewettbewerbe.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0010",
+    "group": "saxophone",
+    "title": "Frage-Antwort mit Klangfarben",
+    "topics": [
+      "technique:sound",
+      "technique:expression",
+      "ear:selective",
+      "improvisation:free"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein stabiler mittlerer Ton zwei bis drei Schläge haltbar.",
+    "learning_goal": "Einen gehörten Klangcharakter auf dem eigenen Instrument nachbilden und bewusst verändern.",
+    "steps": [
+      "Lehrer spielt einen kurzen ruhigen Ton mit weichem Beginn; Schüler imitiert mit bequemem Ansatz.",
+      "Lehrer spielt einen lebhafteren kurzen Ton; Schüler beschreibt den hörbaren Unterschied und probiert eine passende Artikulation.",
+      "Schüler erfindet selbst eine Klangfrage und Lehrer antwortet mit ähnlicher oder kontrastierender Klangfarbe.",
+      "Ordnet zwei solcher Fragen und Antworten zu einer kurzen musikalischen Szene."
+    ],
+    "simplification": "Nur Tondauer verändern, mittlere Lautstärke beibehalten.",
+    "extension": "Mit zwei Tonhöhen, kleinen Dynamikbögen oder unterschiedlichen Registern arbeiten.",
+    "success_criteria": "Zwei Klangcharaktere hörbar unterschieden und einer selbstständig initiiert.",
+    "transfer": "Einen wiederholten Ton im aktuellen Stück musikalisch unterschiedlich gestalten.",
+    "home_practice": "Zwei kurze Töne mit bewusst unterschiedlichem Beginn vergleichen.",
+    "materials_needed": [
+      "Saxophon und Lehrerinstrument oder Stimme"
+    ],
+    "source_ids": [
+      "CREATIVE",
+      "SAX"
+    ],
+    "methods": [
+      "Klangimitation",
+      "Dialog"
+    ],
+    "pedagogical_note": "Klangfarbe durch sichere musikalische Parameter erforschen; keine extremen Ansatzverformungen.",
+    "accessibility_adaptation": "Bei Beschwerden oder Schwindel sofort pausieren; Lehrer kann singen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0011",
+    "group": "saxophone",
+    "title": "Solo über einem eigenen Zwei-Akkord-Loop",
+    "topics": [
+      "improvisation:harmonicImpro",
+      "harmony:harmonicUse",
+      "projects:projectInitiative"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 10,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Drei bis fünf Töne und zwei benachbarte Akkorde bekannt.",
+    "learning_goal": "Über zwei Harmonien einen kurzen Soloablauf mit selbst gewählten Zielnoten entwickeln.",
+    "steps": [
+      "Lehrer legt klingende Tonart und zwei je eintaktige Harmonien fest; beispielsweise C-Dur und F-Dur. Schüler bestimmt passende geschriebene Zielnoten für sein Saxophon.",
+      "Spiele zunächst nur einen Akkordton pro Takt und lasse Platz zum Atmen.",
+      "Ergänze zwischen den Zieltönen kleine rhythmische Figuren aus bekannten Tönen und höre ihre Spannung zur Begleitung.",
+      "Schüler entscheidet über vier oder acht Takte Formlänge und gibt dem Lehrer ein Schlusszeichen."
+    ],
+    "simplification": "Nur ein Bordun oder ein Zielton pro Takt.",
+    "extension": "Andere Akkordfolge, Pausen als Formmittel und bewusst aufgelöste Durchgangstöne.",
+    "success_criteria": "Drei von vier Harmoniewechseln bewusst erreicht, Formschluss klar.",
+    "transfer": "Soloabschnitt eines selbst gewählten Songs in machbarer Tonart vorbereiten.",
+    "home_practice": "Zwei Varianten eines Zieltonmotivs mit Lehrer oder eigenem Loop spielen.",
+    "materials_needed": [
+      "Saxophon, Lehrer mit Akkordinstrument oder selbst erstellter Loop"
+    ],
+    "source_ids": [
+      "MF",
+      "OMT"
+    ],
+    "methods": [
+      "Harmonischer Dialog",
+      "Entscheidung"
+    ],
+    "pedagogical_note": "Loop ist Hilfsmittel, keine externe Aufnahme nötig; Transposition vorab klären.",
+    "accessibility_adaptation": "Tonart und Formlänge an Atemreserve und Griffkenntnis anpassen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

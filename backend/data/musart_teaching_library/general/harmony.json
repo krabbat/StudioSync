@@ -354,5 +354,157 @@
     "accessibility_adaptation": "Bei kleinem Griffumfang einzelne Stimmen spielen, Lehrer übernimmt Rest.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-HARMONY-0008",
+    "group": "harmony",
+    "title": "Akkordfarben für dieselbe Melodie",
+    "topics": [
+      "harmony:triads",
+      "harmony:harmonicUse",
+      "composition:ideas"
+    ],
+    "instruments": [],
+    "minutes": 10,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Dreiklänge C-Dur, a-Moll und F-Dur bekannt.",
+    "learning_goal": "Mehrere harmonische Möglichkeiten zu einem gleichen Melodieton vergleichen und bewusst auswählen.",
+    "steps": [
+      "Lehrer spielt eine eigene kurze Melodie, die auf c' endet; Schüler hält oder singt diesen Schlusston.",
+      "Lehrer begleitet c' nacheinander mit C-Dur, a-Moll und F-Dur und hält Dynamik vergleichbar.",
+      "Schüler benennt die Funktion von C als Grundton, Terz oder Quinte und beschreibt die Wirkung im Zusammenhang.",
+      "Wähle eine passende Harmonie für einen ruhigen Schluss und eine für eine weiterführende Phrase; spiele beide Fassungen."
+    ],
+    "simplification": "Nur C-Dur und a-Moll vergleichen.",
+    "extension": "Eigene Melodie mit zwei unterschiedlichen Akkordfolgen harmonisieren.",
+    "success_criteria": "Schüler identifiziert drei Akkordbeziehungen und begründet mindestens eine musikalische Wahl.",
+    "transfer": "Harmonische Alternative für ein eigenes Motiv erfinden.",
+    "home_practice": "Einen gemeinsamen Akkordton in drei Akkorden suchen und hören.",
+    "materials_needed": [
+      "Akkordinstrument und Stimme oder Melodieinstrument"
+    ],
+    "source_ids": [
+      "OMT",
+      "MF"
+    ],
+    "methods": [
+      "Experiment",
+      "Harmonieauswahl"
+    ],
+    "pedagogical_note": "Wirkung hängt vom harmonischen Verlauf ab; keine universelle Zuordnung von Akkord zu Gefühl.",
+    "accessibility_adaptation": "Lehrer übernimmt Akkorde, Schüler antwortet mit einem einzelnen Ton.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-HARMONY-0009",
+    "group": "harmony",
+    "title": "Intervallwerkstatt mit Wunschmotiven",
+    "topics": [
+      "harmony:intervals",
+      "ear:intervalEar",
+      "projects:projectInterest"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Zwei bis drei unterschiedliche Intervallgrößen bekannt.",
+    "learning_goal": "Ein Intervall aus einem selbst gewählten kurzen Motiv bestimmen und auf einem neuen Ton reproduzieren.",
+    "steps": [
+      "Schüler wählt zwei aufeinanderfolgende Töne aus einem vertrauten Motiv, singt oder spielt sie.",
+      "Lehrer hilft bei der Bestimmung von Richtung, diatonischer Größe und Halbtonzahl; beide prüfen den Abstand am Instrument.",
+      "Baue dasselbe Intervall von einem anderen erreichbaren Startton aus auf und vergleiche den Klang.",
+      "Erfinde eine neue Dreitonfolge, in der das Intervall auf- und abwärts vorkommt."
+    ],
+    "simplification": "Nur zwei leicht unterscheidbare Intervalle, etwa Sekunde und Quinte.",
+    "extension": "Groß und klein unterscheiden, Intervallumkehrung oder harmonische Einbettung.",
+    "success_criteria": "Zwei ausgewählte Intervalle korrekt benannt und jeweils auf anderem Startton reproduziert.",
+    "transfer": "Intervall einer schwierigen Stelle beim Notenlesen hörend vorbereiten.",
+    "home_practice": "Ein eigenes Intervallmotiv auf zwei Anfangstönen erfinden.",
+    "materials_needed": [
+      "Instrument, Papier optional"
+    ],
+    "source_ids": [
+      "GORDON",
+      "OMT"
+    ],
+    "methods": [
+      "Schülerbezug",
+      "Transposition"
+    ],
+    "pedagogical_note": "Liedbezug dient Orientierung; Intervallkenntnis zusätzlich ohne vertrautes Lied prüfen.",
+    "accessibility_adaptation": "Bei Gesangsunsicherheit Instrument benutzen, geeigneten Tonraum wählen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-HARMONY-0010",
+    "group": "harmony",
+    "title": "Kadenz-Baukasten mit Überraschung",
+    "topics": [
+      "harmony:cadences",
+      "harmony:harmonicUse",
+      "improvisation:harmonicImpro"
+    ],
+    "instruments": [],
+    "minutes": 10,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Tonika, Dominante und a-Moll als diatonischer Dreiklang in C-Dur bekannt.",
+    "learning_goal": "Einen erwarteten Tonikaschluss und einen Trugschluss hören und als eigene Kadenz gestalten.",
+    "steps": [
+      "Spiele C–F–G–C, je einen Akkord pro Takt; Schüler hört die Rückkehr zur Tonika.",
+      "Spiele C–F–G–Am in gleichem Puls und lasse Schüler die veränderte Schlusswirkung beschreiben.",
+      "Untersuche die Bassbewegung G–C gegenüber G–A und spiele eine passende Melodiestimme, etwa h'–c' in beiden Fällen.",
+      "Schüler ordnet die Akkordkarten zu einer eigenen viertaktigen Folge und entscheidet, ob sie enden oder weiterführen soll."
+    ],
+    "simplification": "Nur G–C und G–Am hören und vergleichen.",
+    "extension": "Andere Tonart, G7 oder verlängerte Kadenz mit anschließendem Tonikaschluss.",
+    "success_criteria": "Zwei Schlussvarianten richtig zugeordnet und eine plausible eigene Folge erstellt.",
+    "transfer": "Ende eines selbst komponierten Abschnitts gezielt gestalten.",
+    "home_practice": "Eine Kadenz mit zwei verschiedenen letzten Akkorden spielen.",
+    "materials_needed": [
+      "Akkordinstrument, eigene Akkordkarten"
+    ],
+    "source_ids": [
+      "OMT",
+      "CREATIVE"
+    ],
+    "methods": [
+      "Harmonische Erwartung",
+      "Trugschluss"
+    ],
+    "pedagogical_note": "Trugschluss ist ein kontextabhängiges harmonisches Modell; Wirkung aus dem Verlauf ableiten.",
+    "accessibility_adaptation": "Bei Melodieinstrumenten nur Bass oder Melodiestimme spielen, Lehrer harmonisiert.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

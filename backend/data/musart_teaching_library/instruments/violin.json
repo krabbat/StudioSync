@@ -422,5 +422,163 @@
     "accessibility_adaptation": "Bei Handbeschwerden oder noch fehlender Vibratotechnik nur geraden Ton und dynamische Gestaltung üben.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-VIOLIN-0009",
+    "group": "violin",
+    "title": "Pizzicato-Komponist auf vier Saiten",
+    "topics": [
+      "composition:ideas",
+      "improvisation:rhythmicImpro",
+      "rhythm:pulse"
+    ],
+    "instruments": [
+      "violin"
+    ],
+    "minutes": 8,
+    "levels": [
+      "einstieg",
+      "grundlagen"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Leersaiten pizzicato in bequemer Haltung spielbar.",
+    "learning_goal": "Aus offenen Saiten ein kurzes eigenes Rhythmusmotiv komponieren und wiederholen.",
+    "steps": [
+      "Schüler erkundet die vier Leersaiten einzeln pizzicato und wählt zwei davon.",
+      "Lehrer hält einen ruhigen 4/4-Puls; Schüler erfindet einen Takt mit Vierteln und mindestens einer Pause.",
+      "Wiederhole den Takt und ändere beim dritten Mal nur die letzte Saite; vereinbare einen vierten Schlusstakt.",
+      "Spiele die Miniatur vor, Lehrer imitiert sie; notiere Saitennamen und Rhythmus oder speichere eine freiwillige Aufnahme."
+    ],
+    "simplification": "Eine Saite und zwei Schläge mit Pause.",
+    "extension": "Mit Bogen in sicherer Strichführung übernehmen oder einen gegriffenen Ton ergänzen.",
+    "success_criteria": "Ein eigenes Viertaktmotiv mit erkennbarer Wiederholung und Schluss.",
+    "transfer": "Eigene Begleitstimme zu einem einfachen Duett erfinden.",
+    "home_practice": "Eine neue Kombination aus zwei Leersaiten ausprobieren.",
+    "materials_needed": [
+      "Violine"
+    ],
+    "source_ids": [
+      "CREATIVE",
+      "SUZUKI"
+    ],
+    "methods": [
+      "Klangentdeckung",
+      "Motivwahl"
+    ],
+    "pedagogical_note": "Pizzicato entlastet hier die gleichzeitige Bogenkoordination; Spielhaltung bleibt wichtig.",
+    "accessibility_adaptation": "Bei Ermüdung kurze Phasen, passende Instrumentengröße und sichere Unterstützung.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-VIOLIN-0010",
+    "group": "violin",
+    "title": "Bogencharaktere als kleine Theaterprobe",
+    "topics": [
+      "technique:bowing",
+      "technique:expression",
+      "improvisation:free"
+    ],
+    "instruments": [
+      "violin"
+    ],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Kurze und etwas längere Striche in bequemer Bogenlage bekannt.",
+    "learning_goal": "Zwei charakteristische Klanggesten durch passende Bogenlänge und Artikulation bewusst unterscheiden.",
+    "steps": [
+      "Schüler wählt zwei Bewegungsbilder wie ruhiges Gehen und lebhafte Schritte.",
+      "Spiele auf D eine Folge aus vier Vierteln, einmal mit längeren ruhigen Strichen, einmal kürzer bei gleichem Puls.",
+      "Lehrer hört zu und beschreibt konkrete Klangunterschiede; Schüler passt einen Parameter an.",
+      "Übertrage den bevorzugten Charakter auf zwei Takte einer bekannten Melodie."
+    ],
+    "simplification": "Nur ein langer und ein kurzer Strich mit Pause.",
+    "extension": "Dynamik oder Saitenwechsel ergänzen und einen Kontrastteil gestalten.",
+    "success_criteria": "Zwei Gesten im gleichen Puls hörbar unterscheidbar und bewusst gewählt.",
+    "transfer": "Artikulation eines Tanzstücks oder einer kantablen Phrase begründen.",
+    "home_practice": "Vier bequeme Striche in zwei unterschiedlichen Klangcharakteren spielen.",
+    "materials_needed": [
+      "Violine und Bogen"
+    ],
+    "source_ids": [
+      "VIOLIN",
+      "CREATIVE"
+    ],
+    "methods": [
+      "Klanggesten",
+      "Schülerentscheidung"
+    ],
+    "pedagogical_note": "Klangbild soll Bewegung leiten; Bogen nicht durch übermäßigen Druck erzwingen.",
+    "accessibility_adaptation": "Bei Schulterermüdung kurze Striche in bequemer Mitte und häufige Pausen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-VIOLIN-0011",
+    "group": "violin",
+    "title": "Stimmungsduett über einer Leersaite",
+    "topics": [
+      "technique:intonation",
+      "ear:harmonicEar",
+      "projects:projectEnsemble"
+    ],
+    "instruments": [
+      "violin"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Erste Lage auf D-Saite, E und Fis bekannt.",
+    "learning_goal": "Eine kurze Melodie zu einem gehaltenen Bezugston spielen und die Tonbeziehungen bewusst hören.",
+    "steps": [
+      "Lehrer hält oder wiederholt einen ruhigen D-Bordun; Schüler spielt D–E–Fis–G in langsamem Puls.",
+      "Lass den Schüler zwei Töne auswählen, die er länger hören und bei Bedarf sanft korrigieren möchte.",
+      "Schüler erfindet eine kurze Antwort, die auf D endet; Lehrer spielt Bordun mit passender Lautstärke.",
+      "Rollen tauschen: Schüler spielt offene D-Saite, Lehrer erfindet eine Antwort, beide hören auf gemeinsamen Schluss."
+    ],
+    "simplification": "Nur D und E mit abwechselndem statt gleichzeitigem Klang.",
+    "extension": "Andere Borduntöne oder Wechsel der Tonart, passende Fingerlage klären.",
+    "success_criteria": "Schüler nimmt Bezugston wahr, findet bequem eine passende Tonhöhe und schließt gemeinsam.",
+    "transfer": "Intonation eines längeren Repertoiretons im Duett überprüfen.",
+    "home_practice": "Zwei kurze Tonfolgen mit Lehrerreferenz oder leisem Bordun vergleichen.",
+    "materials_needed": [
+      "Zwei Geigen oder geeignetes Referenzinstrument"
+    ],
+    "source_ids": [
+      "VIOLIN-INT",
+      "MM"
+    ],
+    "methods": [
+      "Bordun",
+      "gemeinsames Hören"
+    ],
+    "pedagogical_note": "Reine oder gleichstufige Intervalle hängen vom musikalischen Kontext ab; kein starres Cent-Ziel.",
+    "accessibility_adaptation": "Bei Hörschwierigkeit kurze abwechselnde Referenztöne; keine großen Fingerstreckungen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

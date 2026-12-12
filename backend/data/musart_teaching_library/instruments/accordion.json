@@ -426,5 +426,163 @@
     "accessibility_adaptation": "Bei schwerem Instrument kleiner Dynamikbereich und kurze Durchläufe.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0009",
+    "group": "accordion",
+    "title": "Tanzwerkstatt: Walzer oder Marsch?",
+    "topics": [
+      "rhythm:metres",
+      "technique:bassButtons",
+      "improvisation:rhythmicImpro"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 9,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "C-Bass und C-Dur-Akkordknopf bekannt.",
+    "learning_goal": "Aus einem Grundbass und Akkord zwei metrisch unterscheidbare Tanzbegleitungen gestalten.",
+    "steps": [
+      "Spiele im 3/4-Takt Bass–Akkord–Akkord; Lehrer singt eine frei erfundene kurze Melodie dazu.",
+      "Spiele im 2/4-Takt Bass–Akkord und vergleiche Gruppierung und Bewegungscharakter bei bequemem Tempo.",
+      "Schüler erfindet rechts eine kurze Tonfolge, die jeweils zum gewählten Metrum passt; Lehrer übernimmt bei Bedarf Bass.",
+      "Schüler wählt einen Tanzcharakter und spielt eine vier Takte lange Miniatur mit gemeinsamem Schluss."
+    ],
+    "simplification": "Nur Bassrhythmus und Lehrer spielt Melodie.",
+    "extension": "C–G-Wechsel, alternative Betonung oder Wechsel zwischen beiden Tanzmetren.",
+    "success_criteria": "Zuhörer erkennt beide Metren und Schüler hält das gewählte Metrum vier Takte.",
+    "transfer": "Tanzbegleitung eines Wunschstücks auf passende Metrik untersuchen.",
+    "home_practice": "Je zwei Takte 2/4 und 3/4 mit bewusstem Taktbeginn.",
+    "materials_needed": [
+      "Standardbass-Akkordeon"
+    ],
+    "source_ids": [
+      "DALCROZE",
+      "BASS"
+    ],
+    "methods": [
+      "Stilvergleich",
+      "Schülerentscheidung"
+    ],
+    "pedagogical_note": "Metrische Muster sind Ausgangspunkte, nicht vollständige Stildefinitionen.",
+    "accessibility_adaptation": "Bei Reichweitenproblemen nur einen Bassknopf, Lehrer ergänzt Akkorde.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0010",
+    "group": "accordion",
+    "title": "Balg als Geräusch- und Geschichtenmacher",
+    "topics": [
+      "technique:bellows",
+      "technique:expression",
+      "improvisation:free"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein sicherer Diskantton und kontrolliertes Öffnen und Schließen des Balgs.",
+    "learning_goal": "Mit wenigen Tönen zwei unterschiedliche Klanggesten bewusst erzeugen und wiederholen.",
+    "steps": [
+      "Schüler wählt zwei Bilder, etwa ein vorsichtiges Anklopfen und ein langsames Anschwellen.",
+      "Erfinde für jedes Bild eine kurze Klanggeste mit Tondauer, Lautstärke und bequemer Balgführung.",
+      "Lehrer hört mit geschlossenen Augen und ordnet die Gesten zu; Schüler verändert bei Bedarf nur einen Parameter.",
+      "Ordne vier Gesten zu einer eigenen kurzen Geschichte mit klarer Schlussgeste."
+    ],
+    "simplification": "Nur zwei Töne mit unterschiedlicher Dauer, Lehrer zeigt Reihenfolge.",
+    "extension": "Eine zweite Diskantstimme oder einen Bassimpuls als wiederkehrendes Motiv ergänzen.",
+    "success_criteria": "Zwei Gesten sind hörbar verschieden und Schüler wiederholt die gewählte Reihenfolge.",
+    "transfer": "Einleitung oder Zwischenspiel für eine eigene Klangminiatur entwickeln.",
+    "home_practice": "Eine neue Klanggeste erfinden und beim nächsten Unterricht vormachen.",
+    "materials_needed": [
+      "Akkordeon"
+    ],
+    "source_ids": [
+      "CREATIVE",
+      "ACCORDION"
+    ],
+    "methods": [
+      "Klanggeschichte",
+      "freie Exploration"
+    ],
+    "pedagogical_note": "Balg nicht ruckartig bis zum Anschlag bewegen; Klanggestaltung mit Reserve.",
+    "accessibility_adaptation": "Bei schwerem Instrument kleine Balgbewegungen, kurze Spielphasen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0011",
+    "group": "accordion",
+    "title": "Bass und Diskant im Rollendialog",
+    "topics": [
+      "technique:handIndependence",
+      "improvisation:motifs",
+      "ear:selective"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Drei Diskanttöne und C- oder G-Grundbass bekannt.",
+    "learning_goal": "Ein Motiv in Diskant und Bass abwechselnd beantworten und die jeweils führende Stimme bewusst gestalten.",
+    "steps": [
+      "Spiele rechts C–D–E als kurze Frage und lasse links zunächst Pause.",
+      "Antworte links mit C–G–C in demselben Rhythmus; rechts bleibt still.",
+      "Schüler verändert den Rhythmus der Bassantwort und spielt die Diskantfrage erneut.",
+      "Verbinde Frage und Antwort durch einen gemeinsamen Puls; ergänze bei Sicherheit einen leisen gehaltenen Diskantton während der Bassantwort."
+    ],
+    "simplification": "Nur ein Diskantton und ein Bassimpuls im Wechsel.",
+    "extension": "Zweitaktige Bassfrage mit Akkordantwort und unabhängiger kurzer Gegenstimme.",
+    "success_criteria": "Vier Wechsel ohne ungewollte Überlagerung, Rhythmusbeziehung hörbar.",
+    "transfer": "Bassmotiv oder Zwischenspiel eines Stücks als eigenständige Stimme behandeln.",
+    "home_practice": "Zwei verschiedene Antworten auf dieselbe Frage erfinden.",
+    "materials_needed": [
+      "Akkordeon"
+    ],
+    "source_ids": [
+      "MF",
+      "ACCORDION"
+    ],
+    "methods": [
+      "Wechselspiel",
+      "Schichtentrennung"
+    ],
+    "pedagogical_note": "Standardbass klingt in instrumentabhängiger Oktavlage; der motivische Rhythmus ist entscheidend.",
+    "accessibility_adaptation": "Bei Koordinationsproblemen Lehrer übernimmt zunächst eine Stimme auf anderem Instrument.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

@@ -358,5 +358,159 @@
     "accessibility_adaptation": "Bei Hörbeeinträchtigung größere Abstände, visuelle Unterstützung und individuell passende Lautstärke.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-EAR-0008",
+    "group": "ear",
+    "title": "Klang-Memory mit eigenen Motiven",
+    "topics": [
+      "ear:memory",
+      "ear:melodicEar",
+      "projects:projectMotivation"
+    ],
+    "instruments": [],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Zwei kurze Tonfolgen nachahmbar.",
+    "learning_goal": "Zwei ähnliche kurze Motive nach einer Unterbrechung unterscheiden und wiedererkennen.",
+    "steps": [
+      "Schüler erfindet eine Folge aus drei sicheren Tönen, Lehrer eine zweite mit verändertem Ende.",
+      "Beide spielen die Motive zweimal; Schüler gibt ihnen selbst gewählte Namen.",
+      "Lehrer spielt nach einer kurzen anderen Aufgabe eines der Motive, Schüler benennt und reproduziert es.",
+      "Schüler erfindet ein drittes Motiv, wenn zwei sicher unterscheidbar sind; tauscht die Rollen."
+    ],
+    "simplification": "Zwei Motive mit deutlich verschiedener Kontur und ohne Verzögerung.",
+    "extension": "Vier Motive, längere Abrufpause oder anderer Startton bei gleicher Kontur.",
+    "success_criteria": "Vier von fünf gehörten Motiven richtig erkannt, mindestens eines nach Pause reproduziert.",
+    "transfer": "Wiederkehrende Motive eines aktuellen Stücks nach Gehör identifizieren.",
+    "home_practice": "Zwei eigene Motive notieren oder aufnehmen und später wiedererkennen.",
+    "materials_needed": [
+      "Instrument oder Stimme, Karten optional"
+    ],
+    "source_ids": [
+      "GORDON",
+      "SDT-DE"
+    ],
+    "methods": [
+      "Abrufspiel",
+      "Schülerentscheidung"
+    ],
+    "pedagogical_note": "Gedächtnisaufgabe ohne öffentliche Wertung; schwierige Motive nach Bedarf wiederholen.",
+    "accessibility_adaptation": "Bei Hörschwierigkeiten klaren Tonraum, wenig Hintergrundgeräusch und passende Lautstärke.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-EAR-0009",
+    "group": "ear",
+    "title": "Unsichtbarer Dirigent des Duetts",
+    "topics": [
+      "ear:selective",
+      "ear:rhythmicEar",
+      "projects:projectEnsemble"
+    ],
+    "instruments": [],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein einfacher wiederholter Rhythmus spielbar.",
+    "learning_goal": "Eine musikalische Änderung in der Begleitung wahrnehmen und passend darauf reagieren.",
+    "steps": [
+      "Schüler spielt zwei Viertel und zwei Schläge Pause, Lehrer begleitet mit ruhigem Viertelpuls.",
+      "Vereinbart ein hörbares Signal: Lehrer spielt zwei kurze Achtel auf Schlag 4 als Zeichen für den nächsten gemeinsamen Einsatz.",
+      "Lehrer verändert in einem Durchlauf nur die Dynamik, in einem anderen spielt er das vereinbarte Signal; Schüler reagiert nur auf das Signal.",
+      "Tauscht Rollen, Schüler gestaltet selbst ein eindeutiges Signal und Lehrer folgt."
+    ],
+    "simplification": "Signal vorher ansagen und sichtbar unterstützen.",
+    "extension": "Mehrere klar unterscheidbare Signale für Wiederholung, Wechsel und Schluss.",
+    "success_criteria": "Drei von vier vereinbarten Signalen erkannt und musikalisch passend umgesetzt.",
+    "transfer": "Einsätze und Übergänge eines Duetts über hörbare Hinweise koordinieren.",
+    "home_practice": "Ein eigenes Einsatzsignal mit Stimme oder Instrument erfinden.",
+    "materials_needed": [
+      "Zwei Instrumente oder Stimme und Tisch"
+    ],
+    "source_ids": [
+      "MM",
+      "GORDON"
+    ],
+    "methods": [
+      "Aufmerksamkeit",
+      "gemeinsames Timing"
+    ],
+    "pedagogical_note": "Selektives Hören ist Konzentration auf musikalisch relevante Hinweise, kein Hörtest.",
+    "accessibility_adaptation": "Bei eingeschränktem Hören sichtbare Gesten ergänzen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-EAR-0010",
+    "group": "ear",
+    "title": "Melodie nach Gehör mit eigener Abkürzung",
+    "topics": [
+      "ear:melodicEar",
+      "ear:memory",
+      "projects:projectInitiative"
+    ],
+    "instruments": [],
+    "minutes": 10,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Drei bis fünf Töne nachspielen können.",
+    "learning_goal": "Ein kurzes selbst gewähltes Motiv nach Gehör erarbeiten und eine passende Suchstrategie selbst benennen.",
+    "steps": [
+      "Schüler wählt eine kurze vertraute Melodie oder erfindet sie gesungen; Lehrer beschränkt die Aufgabe auf drei bis fünf Töne.",
+      "Schüler entscheidet, ob er zuerst Anfangston, Kontur oder Rhythmus suchen möchte; Lehrer hilft nur bei Bedarf.",
+      "Spiele oder singe das Motiv erneut und überprüfe die schwierigste Verbindung mit einem Referenzton.",
+      "Schüler spielt das Ergebnis aus dem Gedächtnis und beschreibt, welche Suchstrategie beim nächsten Motiv hilfreich wäre."
+    ],
+    "simplification": "Lehrer gibt Anfangston und singt nur zwei Töne.",
+    "extension": "Andere Tonart, längere Phrase oder kleine Begleitstimme selbstständig finden.",
+    "success_criteria": "Motiv weitgehend korrekt wiedergegeben und ein konkreter Lösungsweg beschrieben.",
+    "transfer": "Beim nächsten Wunschstück einen kurzen Abschnitt ohne Notenvorgabe erschließen.",
+    "home_practice": "Ein kurzes eigenes oder rechtmäßig gehörtes Motiv freiwillig nachspielen.",
+    "materials_needed": [
+      "Instrument, rechtmäßig zugängliche kurze Hörvorlage optional"
+    ],
+    "source_ids": [
+      "MF",
+      "FEEDBACK"
+    ],
+    "methods": [
+      "Informelles Lernen",
+      "Strategiewahl"
+    ],
+    "pedagogical_note": "Keine fremden Aufnahmen herunterladen oder in die Bibliothek speichern; Hörquelle bleibt individuell.",
+    "accessibility_adaptation": "Tonraum vereinfachen, bei Hörschwierigkeiten zusätzliche sichtbare Hilfen zulassen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

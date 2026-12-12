@@ -359,5 +359,158 @@
     "accessibility_adaptation": "Bei einseitiger Einschränkung Stimme und Hand oder Lehrerbegleitung kombinieren.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-RHYTHM-0008",
+    "group": "rhythm",
+    "title": "Namensrhythmen als Groove",
+    "topics": [
+      "rhythm:rhythmSense",
+      "rhythm:values",
+      "improvisation:rhythmicImpro"
+    ],
+    "instruments": [],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einen ruhigen Puls nachahmbar.",
+    "learning_goal": "Eine kurze Sprachfigur in ein wiederholbares rhythmisches Motiv im Takt übertragen.",
+    "steps": [
+      "Schüler wählt ein Wort oder einen Namen und spricht ihn in natürlicher Betonung.",
+      "Lehrer hält vier Viertel, Schüler sucht eine passende Platzierung der Silben als Viertel oder Achtel und lässt restliche Zeit frei.",
+      "Klatsche die Silbenfolge ohne Sprache und übertrage sie auf einen sicheren Instrumentalton.",
+      "Schüler verbindet zwei eigene Wörter zu einem Zweitaktgroove mit bewusstem Schluss."
+    ],
+    "simplification": "Nur zwei Silben auf einem Schlag und eine Pause.",
+    "extension": "Unterschiedliche Wörter mit gleicher Silbenzahl rhythmisch variieren oder Synkopen ergänzen.",
+    "success_criteria": "Zwei wiederholte Takte mit gleichbleibendem Puls und erkennbarer Sprachfigur.",
+    "transfer": "Rhythmus eines Stücks mit selbst gewählten Silben sprechbar machen.",
+    "home_practice": "Ein neues Wort als kurzen Rhythmus ausprobieren.",
+    "materials_needed": [
+      "Stimme, Tisch oder Instrument"
+    ],
+    "source_ids": [
+      "DALCROZE",
+      "CREATIVE"
+    ],
+    "methods": [
+      "Sprachrhythmus",
+      "Bewegung"
+    ],
+    "pedagogical_note": "Sprachbetonung ist Ausgangsidee; Notenwerte und Metrum bewusst festlegen.",
+    "accessibility_adaptation": "Bei Sprachschwierigkeiten neutrale Silben, Gesten oder Klopfen nutzen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-RHYTHM-0009",
+    "group": "rhythm",
+    "title": "Rhythmusdomino mit Taktgrenzen",
+    "topics": [
+      "rhythm:values",
+      "reading:rhythmNotation",
+      "rhythm:metres"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Viertel, Achtel und Viertelpausen bekannt.",
+    "learning_goal": "Kurze Rhythmusbausteine zu korrekt gefüllten Takten verbinden und klingend prüfen.",
+    "steps": [
+      "Erstelle Karten für Viertel, zwei Achtel und Viertelpause; jede Karte entspricht einem Viertelschlag.",
+      "Schüler wählt vier Karten für einen 4/4-Takt, zählt und spielt die Folge auf einem Ton.",
+      "Baue einen zweiten Takt, der mit einer Pause beginnt oder eine Karte wiederholt.",
+      "Tauscht Karten aus und kontrolliert vor dem Spiel, ob Taktfüllung und Puls stimmen; Schüler erklärt die Wahl."
+    ],
+    "simplification": "Zwei Karten in 2/4 und nur Viertel oder Pause.",
+    "extension": "Karten mit halben Noten ergänzen, deren Dauer zwei Plätze belegt; punktierte Werte später.",
+    "success_criteria": "Zwei selbst gebaute Takte korrekt gefüllt und mit Pausen im Puls gespielt.",
+    "transfer": "Rhythmische Bausteine eines aktuellen Stücks als Kartenfolge legen.",
+    "home_practice": "Zwei Takte legen oder notieren, dann klatschen.",
+    "materials_needed": [
+      "Eigene Rhythmuskarten, Instrument optional"
+    ],
+    "source_ids": [
+      "OMT",
+      "MM"
+    ],
+    "methods": [
+      "Spielerisches Kombinieren",
+      "Taktfüllung"
+    ],
+    "pedagogical_note": "Kartenlänge kann Dauer sichtbar machen; Notation zusätzlich erklären.",
+    "accessibility_adaptation": "Große Symbole, taktile Karten oder mündliche Auswahl.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-RHYTHM-0010",
+    "group": "rhythm",
+    "title": "Dirigent für einen Taktwechsel",
+    "topics": [
+      "rhythm:metres",
+      "rhythm:pulse",
+      "projects:projectEnsemble"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "2/4 und 3/4 im langsamen Puls bekannt.",
+    "learning_goal": "Zwischen zwei vereinbarten Metren wechseln und den nächsten Taktbeginn musikalisch anzeigen.",
+    "steps": [
+      "Lehrer spielt auf einem Ton Viertel in zwei Takten 2/4 und zwei Takten 3/4 bei gleicher Vierteldauer.",
+      "Schüler zeigt mit Gesten die Taktbeginne und sagt den Wechsel einen Takt vorher an.",
+      "Schüler wählt selbst eine Folge aus vier Taktschildern; Lehrer folgt seinen Zeichen.",
+      "Tauscht Rollen und spielt danach eine gemeinsame kurze Folge mit verabredetem Schluss."
+    ],
+    "simplification": "Nur zwei Takte pro Metrum in fester Reihenfolge.",
+    "extension": "5/4 als 2+3 gruppieren oder Wechsel in eine kleine Komposition integrieren.",
+    "success_criteria": "Drei Wechsel mit korrektem Taktbeginn ohne unbeabsichtigte Änderung des Viertelpulses.",
+    "transfer": "Taktwechsel eines Stücks vor dem Spiel dirigieren.",
+    "home_practice": "Vier Taktarten als eigene Folge festlegen und im Puls klopfen.",
+    "materials_needed": [
+      "Stimme oder Instrument, eigene Taktschilder"
+    ],
+    "source_ids": [
+      "DALCROZE",
+      "MM"
+    ],
+    "methods": [
+      "Rollentausch",
+      "metrische Planung"
+    ],
+    "pedagogical_note": "Taktwechsel ist vorher verabredet; nicht auf überraschende Fehler lauern.",
+    "accessibility_adaptation": "Sichtzeichen, Tippen oder gesprochene Taktanfänge statt großer Gesten.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

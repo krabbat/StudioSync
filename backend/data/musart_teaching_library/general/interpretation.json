@@ -260,5 +260,108 @@
     "accessibility_adaptation": "Bei Aufnahmestress Lehrer beobachtet live; Rückmeldung sachlich und auf eine kleine Handlung begrenzen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-INTERPRETATION-0006",
+    "group": "interpretation",
+    "title": "Zwei Übewege, eine eigene Entscheidung",
+    "topics": [
+      "repertoire:review",
+      "projects:projectInitiative",
+      "projects:projectDecide"
+    ],
+    "instruments": [],
+    "minutes": 9,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Kurze musikalische Stelle mit einer benennbaren Schwierigkeit.",
+    "learning_goal": "Zwei geeignete Übewege vergleichen und eine begründete nächste Handlung für das eigene Üben festlegen.",
+    "steps": [
+      "Schüler spielt zwei bis vier Takte und nennt ein überprüfbares Ziel, etwa gleichmäßige Achtel oder sauberer Übergang.",
+      "Lehrer und Schüler wählen zwei passende Methoden, beispielsweise rhythmische Vorübung und reduziertes Tempo; jede kurz ausprobieren.",
+      "Spiele die Stelle im selben gewählten Prüf-Tempo erneut und beschreibe den Unterschied zum Ausgangsversuch.",
+      "Schüler entscheidet, welche Methode er zuerst zu Hause verwenden möchte, und legt eine kurze Erfolgskontrolle für den nächsten Tag fest."
+    ],
+    "simplification": "Lehrer bietet zwei klar beschriebene Optionen; nur eine Stelle.",
+    "extension": "Methoden an zwei verschiedenen Stellen vergleichen und nach einem Tag ohne Vorübung prüfen.",
+    "success_criteria": "Schüler nennt ein Ziel, eine begründete Strategie und ein beobachtbares Prüfkriterium.",
+    "transfer": "Bei einer späteren Schwierigkeit selbst einen Übeplan vorschlagen.",
+    "home_practice": "Eine kleine Stelle üben und am nächsten Tag den ersten Durchlauf vergleichen.",
+    "materials_needed": [
+      "Aktuelles Stück, Papier optional"
+    ],
+    "source_ids": [
+      "SRL-HS",
+      "FEEDBACK"
+    ],
+    "methods": [
+      "Strategievergleich",
+      "Selbstregulation"
+    ],
+    "pedagogical_note": "Sofortiger Erfolg ist nicht dasselbe wie dauerhaftes Lernen; verzögerten Abruf nutzen.",
+    "accessibility_adaptation": "Kurze Intervalle, individuelle Pausen und bei Bedarf Hilfe des Lehrers.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-INTERPRETATION-0007",
+    "group": "interpretation",
+    "title": "Wunschstück-Kompass statt Überforderung",
+    "topics": [
+      "repertoire:pieces",
+      "projects:projectFindWish",
+      "projects:projectPossibilities",
+      "projects:projectMotivation"
+    ],
+    "instruments": [],
+    "minutes": 12,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein selbst gewähltes musikalisches Interesse, kein Mindestniveau.",
+    "learning_goal": "Aus einem Wunschstück einen machbaren ersten musikalischen Projektschritt ableiten und selbst auswählen.",
+    "steps": [
+      "Schüler nennt ein Stück, Genre oder Klangbild und beschreibt, was ihn daran interessiert; Lehrer hört zu und wertet die Wahl nicht ab.",
+      "Gemeinsam prüfen, ob Rhythmus, Tonraum, Begleitung oder Tempo aktuell gut erreichbar sind; keine vollständige Originalfassung verlangen.",
+      "Lehrer bietet zwei realistische Wege an, etwa eine kurze vereinfachte Melodie oder eine Begleitfigur; Schüler wählt einen und spielt einen ersten kleinen Abschnitt.",
+      "Haltet ein selbst gewähltes Ziel für die nächste Stunde fest und vereinbart, wann die Entscheidung erneut geprüft wird."
+    ],
+    "simplification": "Ein Rhythmus oder charakteristischer Klang genügt als erster Schritt.",
+    "extension": "Eigenes Arrangement, Duett, Aufnahme oder freiwilliges Vorspiel als längerfristiges Projekt planen.",
+    "success_criteria": "Ein machbarer musikalischer Teilschritt gespielt und nächstes Ziel vom Schüler mitgewählt.",
+    "transfer": "Künftige Projekte im Unterrichtsboard mit einer konkreten nächsten Handlung verknüpfen.",
+    "home_practice": "Den gewählten Abschnitt kurz ausprobieren und bei Bedarf Ziel neu bestimmen.",
+    "materials_needed": [
+      "Instrument, rechtmäßig verfügbare Hörvorlage optional"
+    ],
+    "source_ids": [
+      "MF",
+      "SDT-AU"
+    ],
+    "methods": [
+      "Autonomieunterstützung",
+      "realistische Teilziele"
+    ],
+    "pedagogical_note": "Wahlfreiheit mit fachlicher Orientierung verbinden; keine Garantie gegen Motivationsverlust oder Unterrichtsabbruch.",
+    "accessibility_adaptation": "Bei geringer Frustrationstoleranz kleineren Schritt anbieten, bei erwachsenen Lernenden individuelle Ziele respektieren.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

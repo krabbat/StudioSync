@@ -422,5 +422,163 @@
     "accessibility_adaptation": "Bei kleinen Händen Stimmen anders verteilen oder auf zwei Stimmen reduzieren.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0009",
+    "group": "piano",
+    "title": "Schwarze Tasten, eigene Klangwelt",
+    "topics": [
+      "improvisation:melodicImpro",
+      "technique:coordination",
+      "projects:projectDevelopIdea"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 8,
+    "levels": [
+      "einstieg",
+      "grundlagen"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Drei benachbarte schwarze Tasten bequem erreichbar.",
+    "learning_goal": "Aus einer selbst gewählten Folge schwarzer Tasten eine kleine wiedererkennbare Melodie gestalten.",
+    "steps": [
+      "Schüler erkundet die Zweier- und Dreiergruppen schwarzer Tasten und sucht drei Lieblingsklänge.",
+      "Lehrer begleitet leise mit Ges und Des in tiefer Lage; Schüler antwortet auf ein zweitaktiges Motiv mit eigenen Tönen.",
+      "Schüler wählt eine kurze gelungene Antwort, wiederholt sie und verändert nur den Schluss.",
+      "Verabredet einen gemeinsamen Anfang und Schluss und spielt die Miniatur als Duett."
+    ],
+    "simplification": "Nur zwei schwarze Tasten; Lehrer begleitet und zeigt Einsätze.",
+    "extension": "Eine zweite Lage, unterschiedliche Dynamik oder eine eigene Begleitfigur hinzufügen.",
+    "success_criteria": "Schüler wiederholt ein eigenes Motiv und entscheidet hörbar über dessen Schluss.",
+    "transfer": "Eine eigene Überleitung zu einem bekannten Stück erfinden.",
+    "home_practice": "An zwei Tagen je eine neue Antwort auf das Lieblingsmotiv suchen.",
+    "materials_needed": [
+      "Klavier"
+    ],
+    "source_ids": [
+      "MF",
+      "CREATIVE"
+    ],
+    "methods": [
+      "Entdeckendes Spiel",
+      "Dialog"
+    ],
+    "pedagogical_note": "Kein zufälliges Spielen erzwingen; Klangentscheidung und Wiedererkennbarkeit fördern.",
+    "accessibility_adaptation": "Für kleine Hände Einzeltöne statt gleichzeitiger Griffe; Lehrer spielt Begleitung.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0010",
+    "group": "piano",
+    "title": "Begleitung zum selbst gewählten Refrain",
+    "topics": [
+      "harmony:harmonicUse",
+      "technique:handIndependence",
+      "projects:projectFindWish"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einzelne Basstöne und einfache Dreiklänge bekannt.",
+    "learning_goal": "Zu einem gewählten kurzen Liedabschnitt eine spielbare eigene Begleitung entwickeln.",
+    "steps": [
+      "Schüler nennt ein Lied und hört oder singt einen kurzen Abschnitt; Lehrer klärt Tonart und machbaren Umfang.",
+      "Suche gemeinsam zwei passende Akkorde und spiele zunächst nur ihre Basstöne im vereinbarten Puls.",
+      "Schüler entscheidet zwischen gehaltenen Akkorden und einer einfachen gebrochenen Figur und spielt zum Gesang des Lehrers.",
+      "Spiele die gewählte Begleitung zwei Takte lang mit klarer Wiederholung; besprecht den nächsten selbst gewählten Ausbau."
+    ],
+    "simplification": "Ein Grundton je Takt, Lehrer übernimmt Melodie und Harmonie.",
+    "extension": "Akkordumkehrungen, weitere Harmonien oder eigenes Zwischenspiel.",
+    "success_criteria": "Schüler kann eine passende Begleitform auswählen und einen kurzen Abschnitt im Puls begleiten.",
+    "transfer": "Eine neue Liedidee mit demselben Verfahren auf Spielbarkeit prüfen.",
+    "home_practice": "Zwei selbst gewählte Takte in der vereinbarten Begleitform üben.",
+    "materials_needed": [
+      "Klavier, rechtmäßig zugängliche Hörvorlage optional"
+    ],
+    "source_ids": [
+      "MF",
+      "OMT"
+    ],
+    "methods": [
+      "Schülerwahl",
+      "vereinfachtes Arrangement"
+    ],
+    "pedagogical_note": "Vorlage nur rechtmäßig nutzen; keine fremden Noten oder Aufnahmen in die Bibliothek kopieren.",
+    "accessibility_adaptation": "Tonart und Griffumfang anpassen, bei Bedarf nur Bassstimme spielen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0011",
+    "group": "piano",
+    "title": "Spielplan für den Lieblingssprung",
+    "topics": [
+      "technique:fingering",
+      "technique:coordination",
+      "projects:projectInitiative"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Eine konkrete unsichere Griffverbindung im Stück vorhanden.",
+    "learning_goal": "Selbstständig eine passende Übestrategie für eine schwierige Verbindung wählen und ihren Erfolg beurteilen.",
+    "steps": [
+      "Schüler zeigt eine Stelle, die er verbessern möchte, und spielt sie einmal ohne Bewertung der Person.",
+      "Gemeinsam unterscheiden: Zielton unklar, Fingersatz unsicher oder Bewegung zu spät? Schüler benennt eine Vermutung.",
+      "Schüler wählt entweder langsame Zielbewegung, stumme Griffvorbereitung oder ein kleineres Tonfenster; probiert die Methode dreimal mit Pause.",
+      "Spiele die Stelle mit Vor- und Nachton erneut, prüfe die Vermutung und notiere den nächsten Versuch."
+    ],
+    "simplification": "Lehrer bietet zwei Strategien zur Auswahl an.",
+    "extension": "Zwei unterschiedliche Methoden an vergleichbaren Stellen ausprobieren und am Folgetag vergleichen.",
+    "success_criteria": "Schüler benennt Ursache als Hypothese, wählt eine Methode und prüft das Ergebnis.",
+    "transfer": "Für die nächste schwierige Stelle selbst eine Methode vorschlagen.",
+    "home_practice": "Ein Problem, eine Methode, ein kurzer Hörvergleich; bei Bedarf Hilfe erfragen.",
+    "materials_needed": [
+      "Klavier, aktuelles Stück"
+    ],
+    "source_ids": [
+      "SRL-HS",
+      "FEEDBACK"
+    ],
+    "methods": [
+      "Schülerdiagnose",
+      "Strategievergleich"
+    ],
+    "pedagogical_note": "Selbstdiagnose ist kein Zwang zur Selbstständigkeit; Lehrer ergänzt notwendige technische Korrekturen.",
+    "accessibility_adaptation": "Bei motorischer Belastung kleine Bewegungen und individuell passende Fingersätze.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

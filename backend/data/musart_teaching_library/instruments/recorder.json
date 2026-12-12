@@ -370,5 +370,164 @@
     "accessibility_adaptation": "Sitzendes Musizieren und sichtbare Gesten; ohne Begleitperson selbst klatschen und singen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-RECORDER-0008",
+    "group": "recorder",
+    "title": "Ton-Schatzsuche mit drei Signalen",
+    "topics": [
+      "technique:fingerHoles",
+      "ear:melodicEar",
+      "reading:sight"
+    ],
+    "instruments": [
+      "recorder"
+    ],
+    "minutes": 6,
+    "levels": [
+      "einstieg",
+      "grundlagen"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Zwei oder drei sichere Töne, etwa G–A–H auf Sopranblockflöte.",
+    "learning_goal": "Gehörten oder gezeigten Ton einem bekannten Griff zuordnen und sicher anspielen.",
+    "steps": [
+      "Lege drei Karten mit bekannten Tonnamen oder passenden Noten aus; spiele jeden Ton gemeinsam einmal.",
+      "Lehrer spielt einen Ton ohne sichtbaren Griff; Schüler wählt Karte und spielt ihn nach.",
+      "Schüler zieht selbst eine Karte und spielt den Ton für den Lehrer, der die richtige Karte zeigen soll.",
+      "Ordne drei Karten zu einer kleinen eigenen Melodie und spiele sie mit Pausen."
+    ],
+    "simplification": "Zwei Karten, Tonname und Klang gemeinsam zeigen.",
+    "extension": "Weitere Töne, Tonfolge statt Einzelton oder Rhythmussymbole ergänzen.",
+    "success_criteria": "Vier von fünf vertrauten Signalen richtig zugeordnet und bequem gespielt.",
+    "transfer": "Bekannte Töne eines neuen Liedes vor dem Lesen spielerisch wiederholen.",
+    "home_practice": "Drei Karten neu anordnen und eigene Folge spielen.",
+    "materials_needed": [
+      "Blockflöte, drei selbst beschriftete Karten"
+    ],
+    "source_ids": [
+      "REC",
+      "SUZUKI"
+    ],
+    "methods": [
+      "Spielerische Wiederholung",
+      "Zuordnung"
+    ],
+    "pedagogical_note": "Kein Zeitlimit oder Punktabzug; Raten durch erneutes Hören überprüfen.",
+    "accessibility_adaptation": "Große kontrastreiche Karten; Antworten auch durch Zeigen möglich.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-RECORDER-0009",
+    "group": "recorder",
+    "title": "Tierstimmen ohne Quietschen",
+    "topics": [
+      "technique:articulation",
+      "technique:breath",
+      "improvisation:rhythmicImpro"
+    ],
+    "instruments": [
+      "recorder"
+    ],
+    "minutes": 6,
+    "levels": [
+      "einstieg",
+      "grundlagen"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein bis zwei sichere mittlere Töne.",
+    "learning_goal": "Eine kurze rhythmische Klanggeste mit kontrolliertem Luftbeginn wiedergeben und selbst erfinden.",
+    "steps": [
+      "Schüler wählt ein Tier und beschreibt dessen Bewegung, etwa kurze Hüpfer oder ruhiges Schleichen.",
+      "Erfinde daraus auf einem bequemen Ton drei kurze Impulse oder einen längeren Ton mit Pause; nicht tatsächliche schrille Tierlaute nachahmen.",
+      "Lehrer imitiert und wechselt danach zu einer anderen Geste; Schüler erkennt und wiederholt den Rhythmus.",
+      "Schüler verbindet zwei Gesten zu einer kleinen Folge mit einem vereinbarten Schluss."
+    ],
+    "simplification": "Nur kurze und lange Töne mit sichtbarer Geste.",
+    "extension": "Zweiter Ton und unterschiedliche metrische Gruppierung.",
+    "success_criteria": "Zwei rhythmisch unterschiedliche Gesten klar angesprochen und wiederholt.",
+    "transfer": "Kurze und lange Töne eines Liedes als Bewegungsbilder erleben.",
+    "home_practice": "Ein eigenes Bewegungsmotiv auf einem Ton erfinden.",
+    "materials_needed": [
+      "Blockflöte"
+    ],
+    "source_ids": [
+      "REC",
+      "CREATIVE"
+    ],
+    "methods": [
+      "Klangfantasie",
+      "Imitation"
+    ],
+    "pedagogical_note": "Spielerische Bilder unterstützen Ausdruck; Tonbildung bleibt bequem und kontrolliert.",
+    "accessibility_adaptation": "Sehr kurze Spielphasen und normale Atempausen, bei Schwindel unterbrechen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-RECORDER-0010",
+    "group": "recorder",
+    "title": "Melodie-Puzzle mit eigener Reihenfolge",
+    "topics": [
+      "repertoire:pieces",
+      "reading:sight",
+      "composition:form"
+    ],
+    "instruments": [
+      "recorder"
+    ],
+    "minutes": 8,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Drei bekannte Töne und einfache Viertel oder Achtel.",
+    "learning_goal": "Kurze lesbare Motive zu einer eigenen musikalischen Reihenfolge verbinden.",
+    "steps": [
+      "Lehrer notiert drei eigene kurze Motive aus bekannten Tönen, jeweils einen 2/4-Takt; Schüler spielt sie einzeln.",
+      "Schüler legt die Karten in selbst gewählter Reihenfolge und entscheidet, welche wiederholt wird.",
+      "Spiele die vier entstandenen Takte im langsamen Puls mit Lehrerbegleitung und hörbarem Abschluss.",
+      "Verändere die Reihenfolge oder den letzten Ton; vergleiche, welche Fassung runder klingt."
+    ],
+    "simplification": "Zwei Karten, Lehrer spielt jeweils vor.",
+    "extension": "Eigene vierte Karte komponieren oder Frage-Antwort-Form gestalten.",
+    "success_criteria": "Vier Takte in der gewählten Reihenfolge nachvollziehbar gespielt und Entscheidung erklärt.",
+    "transfer": "Ein Repertoirestück in seine Motive gliedern und Wiederholungen finden.",
+    "home_practice": "Zwei eigene Kartenkombinationen ausprobieren.",
+    "materials_needed": [
+      "Blockflöte, drei eigene Zweiton- oder Dreiton-Karten"
+    ],
+    "source_ids": [
+      "MM",
+      "MF"
+    ],
+    "methods": [
+      "Formpuzzle",
+      "Schülerwahl"
+    ],
+    "pedagogical_note": "Notenbeispiele selbst erstellen; keine fremden Notenausschnitte übernehmen.",
+    "accessibility_adaptation": "Bei Leseschwierigkeiten Motive zusätzlich farblich oder grafisch kennzeichnen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

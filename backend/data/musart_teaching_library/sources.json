@@ -416,5 +416,60 @@
     "access": "page",
     "checked_on": "2026-12-12",
     "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "SDT-AU",
+    "title": "Who stays? Who goes? Motivation and tendency to drop out in music schools",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11337299/",
+    "type": "research_study",
+    "relevance": "Zusammenhänge von Autonomie, Kompetenzerleben, sozialer Verbundenheit und Motivation im Instrumentalunterricht.",
+    "limitations": "Befragung von 140 österreichischen Musikschülern; keine kausale Prüfung einzelner Methoden.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "MF",
+    "title": "Musical Futures International – Informal Learning",
+    "url": "https://musicalfuturesinternational.org/informal-learning/",
+    "type": "professional_method",
+    "relevance": "Selbst gewählte Musik, Experimentieren und selbstgesteuertes Musizieren als Unterrichtsansatz.",
+    "limitations": "Anbieterbeschreibung; ursprünglich gruppen- und schulbezogener Ansatz, hier eigenständig auf Einzelunterricht übertragen.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "SRL-HS",
+    "title": "Mieder & Bugos (2017) – Enhancing self-regulated practice behavior in high school instrumentalists",
+    "url": "https://journals.sagepub.com/doi/10.1177/0255761417689921",
+    "type": "research_study",
+    "relevance": "Zielsetzung und bewusste Auswahl von Übestrategien; Hinweise auf verbessertes Selbstwirksamkeitserleben.",
+    "limitations": "Nur Abstract eingesehen; kleine Stichprobe von 30 Schülern, keine allgemeine Wirksamkeitsgarantie.",
+    "access": "abstract",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "FEEDBACK",
+    "title": "Go home and practice: how shaping feedback to students can foster independent musicianship",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12602492/",
+    "type": "research_article",
+    "relevance": "Konkrete lernbezogene Rückmeldung und Unterstützung eigenständiger Übeentscheidungen.",
+    "limitations": "Konzeptionelle und musikpädagogische Einordnung; keine direkte Prüfung dieser Bausteine.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "SDT-DE",
+    "title": "Hasselhorn & Temming (2026) – SDT in action: enhancing motivational resources and auditory perception in German general music education",
+    "url": "https://link.springer.com/article/10.1007/s11031-026-10206-9",
+    "type": "research_study",
+    "relevance": "Bedürfnisunterstützende Gestaltung und Hinweise auf Fortschritte bei auditiver Wahrnehmung und musikalischem Gedächtnis.",
+    "limitations": "Quasi-experimentelle Studie mit 236 Sechstklässlern im allgemeinen Musikunterricht; Motivationseffekte ließen nach. Einzelunterricht ist anderer Kontext.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
   }
 ]

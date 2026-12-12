@@ -422,5 +422,162 @@
     "accessibility_adaptation": "Bei eingeschränkter Beweglichkeit Sitzhilfe, geeignetes Kopfstück oder individuelle fachliche Beratung.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0009",
+    "group": "flute",
+    "title": "Klangfarben-Menü für eine Phrase",
+    "topics": [
+      "technique:sound",
+      "technique:expression",
+      "projects:projectDecide"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Vier Töne in bequemem Register sicher spielbar.",
+    "learning_goal": "Eine kurze Phrase mit selbst gewählter Klangabsicht gestalten und passende Mittel benennen.",
+    "steps": [
+      "Schüler wählt zwischen ruhig, tänzerisch oder fragend und beschreibt, wie die Phrase dafür klingen könnte.",
+      "Spiele die Phrase einmal unverändert; verändere danach nur Artikulation oder Dynamik in Richtung des gewählten Charakters.",
+      "Lehrer spielt zwei mögliche Varianten vor; Schüler übernimmt nur eine selbst gewählte Idee.",
+      "Spiele die eigene Fassung erneut und begründe, was zu Hause weiter ausprobiert werden soll."
+    ],
+    "simplification": "Zwei Töne und nur ein Klangparameter.",
+    "extension": "Gleiche Phrase in anderer Lage, mit zusätzlicher Phrasierung oder Kontrastantwort.",
+    "success_criteria": "Ein klarer Unterschied hörbar und durch den Schüler selbst beschrieben.",
+    "transfer": "Charakter eines aktuellen Stückabschnitts vor dem technischen Üben festlegen.",
+    "home_practice": "Zwei kurze Varianten mit jeweils einer veränderten Eigenschaft spielen.",
+    "materials_needed": [
+      "Querflöte, kurze sichere Phrase"
+    ],
+    "source_ids": [
+      "FLUTE",
+      "SDT-AU"
+    ],
+    "methods": [
+      "Schülerwahl",
+      "Klangvergleich"
+    ],
+    "pedagogical_note": "Wahlmöglichkeiten müssen echt und technisch erreichbar sein; Ansatz nicht überfordern.",
+    "accessibility_adaptation": "Kurze Phrasen, geringe Dynamikspanne und regelmäßige Atempausen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0010",
+    "group": "flute",
+    "title": "Atemzeichen selbst komponiert",
+    "topics": [
+      "technique:breath",
+      "composition:writeMelody",
+      "technique:expression"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 10,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Drei bis fünf Töne und einfache Notenwerte bekannt.",
+    "learning_goal": "Eine eigene kurze Flötenmelodie mit musikalisch und körperlich passenden Atemstellen schreiben.",
+    "steps": [
+      "Schüler erfindet eine zweitaktige Frage in 2/4 mit einem kurzen rhythmischen Motiv.",
+      "Erfinde eine zweitaktige Antwort mit Pause oder deutlichem Phrasenende; trage mögliche Atemstellen ein.",
+      "Spiele beide Phrasen und unterbrich vor Luftnot; passe Notenlängen oder Atemstelle an.",
+      "Lehrer spielt die notierte Melodie nach, Schüler überprüft, ob die gewählte Phrasierung erkennbar ist."
+    ],
+    "simplification": "Je ein Takt mit Pause und zwei Tönen.",
+    "extension": "Acht Takte mit Motivwiederkehr und unterschiedlichen Atemstellen.",
+    "success_criteria": "Vier Takte lesbar notiert und ohne erzwungenes Luftanhalten spielbar.",
+    "transfer": "Atemzeichen im eigenen Arrangement eines Stücks bewusst überprüfen.",
+    "home_practice": "Eine neue kurze Antwortphrase schreiben und spielen.",
+    "materials_needed": [
+      "Querflöte, Notenpapier oder Tablet"
+    ],
+    "source_ids": [
+      "CREATIVE",
+      "FLUTE"
+    ],
+    "methods": [
+      "Komposition",
+      "praktische Atemplanung"
+    ],
+    "pedagogical_note": "Atemplanung dient musikalischem Fluss und Komfort, nicht maximaler Atemdauer.",
+    "accessibility_adaptation": "Lehrer kann nach Diktat notieren; kurze Phrasen mit häufigen Atempausen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0011",
+    "group": "flute",
+    "title": "Das Echo bestimmt die Artikulation",
+    "topics": [
+      "technique:tongue",
+      "technique:articulation",
+      "ear:memory"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Zwei sichere Töne mit einfachem Zungenanstoß.",
+    "learning_goal": "Ein kurzes Artikulationsmuster hören, speichern und auf andere Töne übertragen.",
+    "steps": [
+      "Lehrer spielt auf g' vier Viertel mit zwei gebundenen und zwei getrennten Ansätzen, etwa g'–a' gebunden, g' und a' getrennt.",
+      "Schüler wiederholt das Muster bei gleicher Tonfolge; hört besonders auf den Unterschied zwischen Bindung und Neuansatz.",
+      "Übertrage nur die Artikulation auf eine andere bekannte Zweitonfolge und behalte den Puls.",
+      "Schüler erfindet ein neues Muster und Lehrer spielt es nach; beide vergleichen den Klang."
+    ],
+    "simplification": "Nur ein Paar gebundener Töne und ein Paar getrennter Töne.",
+    "extension": "Achtelgruppen mit wechselnden Bindungen und kurzen Pausen.",
+    "success_criteria": "Drei von vier gehörten Artikulationsmustern passend reproduziert.",
+    "transfer": "Artikulationsmuster des aktuellen Stücks unabhängig von dessen Tonhöhen üben.",
+    "home_practice": "Ein kurzes Muster auf zwei Tonpaaren spielen.",
+    "materials_needed": [
+      "Querflöte und Lehrerinstrument"
+    ],
+    "source_ids": [
+      "GORDON",
+      "FLUTE"
+    ],
+    "methods": [
+      "Imitation",
+      "Rollentausch"
+    ],
+    "pedagogical_note": "Zungenimpuls und Luftführung gemeinsam hören; Silben sind Hilfen, keine starren Vorschriften.",
+    "accessibility_adaptation": "Bei Ermüdung kurze Zweitongruppen und normale Atempausen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]
