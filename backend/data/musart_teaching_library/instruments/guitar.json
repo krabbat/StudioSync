@@ -267,5 +267,164 @@
     "accessibility_adaptation": "Finger oder Hybridtechnik passend zur Spielweise wählen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0006",
+    "group": "guitar",
+    "title": "Arpeggio mit wandelndem Leuchtturm",
+    "topics": [
+      "technique:picking",
+      "technique:coordination",
+      "technique:expression"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Fingeranschläge p, i, m, a einzeln vertraut.",
+    "learning_goal": "Ein regelmäßiges Arpeggio spielen und wahlweise unterschiedliche Töne dynamisch hervorheben.",
+    "steps": [
+      "Wähle leere A-, G-, H- und hohe E-Saite; spiele p–i–m–a in gleichmäßigen Achteln bei langsamem Puls.",
+      "Spiele die vier Anschläge erneut, diesmal mit sanft hervorgehobenem höchsten Ton.",
+      "Verlege die Hervorhebung auf den zweiten Ton, ohne dessen Nachbartöne zu verkürzen oder zu beschleunigen.",
+      "Greife einen bequemen a-Moll-Akkord und verwende die gewählte Klanggewichtung für zwei Takte."
+    ],
+    "simplification": "Nur drei Saiten und p–i–m; Akzent zunächst deutlich.",
+    "extension": "Unterschiedliche Arpeggioreihenfolgen mit einer kleinen Melodie auf wechselnden Saiten.",
+    "success_criteria": "Zwei unterscheidbare Akzentvarianten im gleichen Tempo bei komfortabler Bewegung.",
+    "transfer": "Begleit-Arpeggio eines Liedes nach der Melodiestimme gestalten.",
+    "home_practice": "Vier Gruppen gleichmäßig, vier mit einem gewählten Akzent.",
+    "materials_needed": [
+      "Gitarre"
+    ],
+    "source_ids": [
+      "GUITAR-ARP",
+      "MM"
+    ],
+    "methods": [
+      "Akzentvariation",
+      "Bewegungsökonomie"
+    ],
+    "pedagogical_note": "Mitbewegungen der Anschlagsfinger nicht unterdrücken; nur bei guter Kontrolle komplexere Reihenfolgen.",
+    "accessibility_adaptation": "Mit Plektrum vereinfachte Saitenfolge und entsprechend angepasste Akzente verwenden.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0007",
+    "group": "guitar",
+    "title": "Legato aus zwei Bewegungen",
+    "topics": [
+      "technique:fretting",
+      "technique:articulation",
+      "technique:coordination"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Zwei benachbarte Bünde mit bequemer Handposition erreichbar.",
+    "learning_goal": "Auf- und Abzugsbindungen mit gut hörbarem zweiten Ton kontrolliert ausführen.",
+    "steps": [
+      "Greife auf der G-Saite A im zweiten Bund und H im vierten Bund mit passenden Fingern; spiele beide einzeln an.",
+      "Schlage A an und setze den höheren Finger mit kleiner zielgerichteter Bewegung auf, sodass H ohne erneuten Anschlag klingt.",
+      "Greife beide Töne, schlage H an und löse den höheren Finger mit einer kleinen kontrollierten Abzugsbewegung, während A gegriffen bleibt.",
+      "Spiele A–H–A mit nur einem Anschlag; vergleiche Tonqualität und Lautstärke bei verschiedenen kleinen Bewegungen."
+    ],
+    "simplification": "Leersaite und ein gegriffener Ton; nur eine Bindungsrichtung üben.",
+    "extension": "Mehrere gebundene Töne in einer kurzen melodischen Figur, später andere Saiten.",
+    "success_criteria": "Drei Auf- und drei Abzugsbindungen mit klarer Ansprache und ohne unangenehmen Kraftaufwand.",
+    "transfer": "Eine notierte Legatobindung aus einem Gitarrenstück isolieren und wieder einsetzen.",
+    "home_practice": "Je drei kurze Bindungen pro Richtung mit Pausen.",
+    "materials_needed": [
+      "Gitarre"
+    ],
+    "source_ids": [
+      "GUITAR-SLUR",
+      "MM"
+    ],
+    "methods": [
+      "Kontrastübung",
+      "gezielte Bewegungsdosierung"
+    ],
+    "pedagogical_note": "Bindung ist hier eine Spieltechnik der Greifhand, keine bloße Phrasierungsmarkierung.",
+    "accessibility_adaptation": "Bei Schmerzen oder Überlastung sofort unterbrechen, bequemere Bundlage und kleinere Abstände wählen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0008",
+    "group": "guitar",
+    "title": "Stimmen sauber beenden",
+    "topics": [
+      "technique:picking",
+      "technique:fretting",
+      "technique:sound"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einzelne Bass- und Melodietöne spielbar.",
+    "learning_goal": "Den Ausklang einer Stimme kontrollieren, ohne die andere Stimme unbeabsichtigt abzudämpfen.",
+    "steps": [
+      "Spiele die tiefe E-Saite, dann die leere H-Saite und höre, wie lange beide nachklingen.",
+      "Beende nur den Basston mit sanftem Kontakt des Daumens, während H weiterklingt.",
+      "Spiele A und die hohe E-Saite; beende diesmal nur den hohen Ton mit einem geeigneten Anschlagsfinger.",
+      "Erfinde einen Zweitakter mit einem klaren Bassschluss und länger klingender Melodie; kontrolliere den Klang nach jeder Pause."
+    ],
+    "simplification": "Nur einen Ton anschlagen und auf ein vereinbartes Zeichen beenden.",
+    "extension": "Basswechsel mit kontrolliertem Ende der vorigen Saite innerhalb eines Arpeggios.",
+    "success_criteria": "In vier von fünf Versuchen endet die beabsichtigte Stimme, die andere bleibt hörbar.",
+    "transfer": "Ungewollt nachklingende Basstöne in einem aktuellen Stück markieren.",
+    "home_practice": "Je drei Versuche mit getrenntem Ende der beiden Stimmen.",
+    "materials_needed": [
+      "Gitarre"
+    ],
+    "source_ids": [
+      "MM",
+      "GUITAR-ARP"
+    ],
+    "methods": [
+      "Klangkontrolle",
+      "gezieltes Abdämpfen"
+    ],
+    "pedagogical_note": "Abdämpfen ist Teil der Phrasierung und bei mehrstimmigem Spiel bewusst zu planen.",
+    "accessibility_adaptation": "Bei anderer Anschlagstechnik geeigneten Kontakt mit Greifhand oder Plektrumhand gemeinsam wählen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

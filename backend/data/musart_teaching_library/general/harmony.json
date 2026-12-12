@@ -203,5 +203,156 @@
     "accessibility_adaptation": "Tonkarten oder Tastaturgrafik für sichtbare Abstände.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-HARMONY-0005",
+    "group": "harmony",
+    "title": "Quintenzirkel als Wegweiser",
+    "topics": [
+      "harmony:fifths",
+      "harmony:scales",
+      "harmony:cadences"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Durtonleiter und Quinte bekannt.",
+    "learning_goal": "Von einer Durtonart zur benachbarten Tonart wechseln und das neu hinzukommende Vorzeichen bestimmen.",
+    "steps": [
+      "Spiele oder notiere C-Dur und G-Dur und vergleiche die sieben verschiedenen Tonstufen.",
+      "Bestimme, welche Note sich ändert, und warum G-Dur ein Fis benötigt.",
+      "Vergleiche C-Dur und F-Dur in der anderen Richtung; notiere B statt H.",
+      "Ergänze D-Dur und B-Dur als jeweils nächsten Schritt und spiele eine einfache Tonika-Dominante-Verbindung in einer der Tonarten."
+    ],
+    "simplification": "Nur C-, G- und F-Dur mit sichtbarem Tonmaterial.",
+    "extension": "Weitere Tonarten, parallele Molltonarten und enharmonische Verwechslungen untersuchen.",
+    "success_criteria": "Schüler leitet zwei neue benachbarte Tonarten samt Vorzeichen korrekt ab.",
+    "transfer": "Vorzeichnung des aktuellen Stücks in Bezug zu benachbarten Tonarten setzen.",
+    "home_practice": "Eine Tonart pro Übetag mit ihrer Nachbartonart vergleichen.",
+    "materials_needed": [
+      "Papier oder Tablet, Instrument"
+    ],
+    "source_ids": [
+      "OMT",
+      "MM"
+    ],
+    "methods": [
+      "Musterbildung",
+      "praktische Orientierung"
+    ],
+    "pedagogical_note": "Quintenzirkel ist ein Ordnungsmodell; Tonart eines Stücks zusätzlich am harmonischen Verlauf prüfen.",
+    "accessibility_adaptation": "Tonkarten oder farbige Vorzeichen vorübergehend als Hilfe verwenden.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-HARMONY-0006",
+    "group": "harmony",
+    "title": "Dur und Moll durch einen einzigen Ton",
+    "topics": [
+      "harmony:majorMinor",
+      "harmony:triads",
+      "ear:harmonicEar"
+    ],
+    "instruments": [],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Grundton und Quinte hörend oder spielend bekannt.",
+    "learning_goal": "Dur- und Molldreiklang anhand der Terz unterscheiden und auf andere Grundtöne übertragen.",
+    "steps": [
+      "Lehrer spielt C–E–G und C–Es–G im selben Tempo und Dynamikbereich; Schüler beschreibt die hörbare Veränderung.",
+      "Schüler singt oder spielt nacheinander E und Es über gehaltenem C und G des Lehrers.",
+      "Wiederhole mit G–H–D und G–B–D; Schüler benennt die jeweils veränderte Tonstufe.",
+      "Lehrer spielt vier neue Beispiele und Schüler konstruiert selbst die jeweils andere Dreiklangsform."
+    ],
+    "simplification": "Nur ein bekanntes Tonpaar mit sichtbaren Tonnamen.",
+    "extension": "Dur und Moll in Umkehrungen oder innerhalb eines Liedes erkennen.",
+    "success_criteria": "Vier von fünf Akkorden richtig unterschieden und zwei korrekt umgebaut.",
+    "transfer": "Einen Dur- oder Mollakkord einer aktuellen Begleitung verändern und die Wirkung besprechen.",
+    "home_practice": "Je einen Dreiklang auf zwei Grundtönen in Dur und Moll bilden.",
+    "materials_needed": [
+      "Akkordinstrument oder Lehrerbegleitung"
+    ],
+    "source_ids": [
+      "OMT",
+      "GORDON"
+    ],
+    "methods": [
+      "Minimaler Kontrast",
+      "Transfer"
+    ],
+    "pedagogical_note": "Dur nicht pauschal als fröhlich und Moll nicht als traurig definieren; Klangcharakter hängt vom Kontext ab.",
+    "accessibility_adaptation": "Bei Melodieinstrumenten gebrochene Akkorde oder einzelne Terzen über Lehrerbegleitung spielen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-HARMONY-0007",
+    "group": "harmony",
+    "title": "Dominantseptakkord sucht sein Ziel",
+    "topics": [
+      "harmony:cadences",
+      "harmony:harmonicUse",
+      "ear:harmonicEar"
+    ],
+    "instruments": [],
+    "minutes": 10,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Dominante, Tonika und Septakkord grundsätzlich bekannt.",
+    "learning_goal": "Die Auflösung der Terz und Septime eines Dominantseptakkords hörend und spielend nachvollziehen.",
+    "steps": [
+      "Spiele G7 mit G–H–D–F und anschließend C-Dur; höre den Unterschied zwischen offenem und geschlossenem Klang.",
+      "Spiele nur H und F über G-Bass und löse H nach C sowie F nach E auf.",
+      "Schüler singt oder spielt eine dieser Stimmen, während Lehrer die andere und den Bass übernimmt.",
+      "Übertrage das Modell auf D7–G-Dur und benenne die beiden Auflösungstöne."
+    ],
+    "simplification": "Nur H–C mit Lehrerbegleitung und danach F–E.",
+    "extension": "Alternative Stimmführung oder Auflösung nach Moll, später Trugschluss vergleichen.",
+    "success_criteria": "Zwei Auflösungsbewegungen in C-Dur und G-Dur korrekt erklärt und gespielt.",
+    "transfer": "Dominantische Stelle eines Liedes mit einer kleinen eigenen Melodie versehen.",
+    "home_practice": "Zwei Dominantseptakkorde in jeweils unterschiedliche Toniken auflösen.",
+    "materials_needed": [
+      "Akkordinstrument, Papier optional"
+    ],
+    "source_ids": [
+      "OMT",
+      "MM"
+    ],
+    "methods": [
+      "Spannungsauflösung",
+      "Stimmführung"
+    ],
+    "pedagogical_note": "Stimmführung ist stilabhängig; zunächst ein verbreitetes tonales Modell, keine ausnahmslose Vorschrift.",
+    "accessibility_adaptation": "Bei kleinem Griffumfang einzelne Stimmen spielen, Lehrer übernimmt Rest.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

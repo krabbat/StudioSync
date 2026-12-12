@@ -156,5 +156,107 @@
     "accessibility_adaptation": "Lehrer notiert bei Bedarf nach musikalischem Diktat.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-COMPOSITION-0004",
+    "group": "composition",
+    "title": "Variationen mit einer unveränderlichen Spur",
+    "topics": [
+      "composition:ideas",
+      "composition:form",
+      "composition:writeMelody"
+    ],
+    "instruments": [],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein kurzes Motiv sicher wiederholbar.",
+    "learning_goal": "Aus einem eigenen Motiv drei zusammenhängende Variationen mit jeweils klar erhaltener Gemeinsamkeit gestalten.",
+    "steps": [
+      "Erfinde ein zweitaktiges Motiv mit einfachem Rhythmus und notiere oder speichere es.",
+      "Variation 1: behalte Tonfolge und ändere Rhythmus an einer bewusst gewählten Stelle.",
+      "Variation 2: behalte Rhythmus und verändere die melodische Kontur; Variation 3: versetze das Motiv in eine andere erreichbare Lage oder Tonart.",
+      "Spiele Original und Varianten in einer gewählten Reihenfolge, lasse Lehrer die Gemeinsamkeit erkennen und überarbeite eine unklare Variante."
+    ],
+    "simplification": "Nur Original und eine Variante mit anderem Schluss.",
+    "extension": "Variationen über gleicher Harmonie oder motivische Verarbeitung mit Umkehrung.",
+    "success_criteria": "Drei Varianten sind unterscheidbar und das Ausgangsmotiv bleibt nachvollziehbar.",
+    "transfer": "In einem Repertoirestück motivische Wiederholungen und Veränderungen suchen.",
+    "home_practice": "Eine neue Variante erstellen und am nächsten Unterrichtstag wiederfinden.",
+    "materials_needed": [
+      "Instrument und Notenpapier oder Aufnahmegerät"
+    ],
+    "source_ids": [
+      "CREATIVE",
+      "MM"
+    ],
+    "methods": [
+      "Motivische Entwicklung",
+      "Revision"
+    ],
+    "pedagogical_note": "Beschränkung auf einen Parameter erleichtert die bewusste Gestaltung; spätere Kombinationen ausdrücklich erlauben.",
+    "accessibility_adaptation": "Grafische Notation, Audio oder Lehrer als Schreibassistenz verwenden.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-COMPOSITION-0005",
+    "group": "composition",
+    "title": "Begleitung für die eigene Melodie",
+    "topics": [
+      "composition:writeMelody",
+      "composition:record",
+      "harmony:harmonicUse"
+    ],
+    "instruments": [],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Eigene vier- bis achttaktige Melodie; I, IV und V grundsätzlich bekannt.",
+    "learning_goal": "Eine einfache passende Begleitung für eine eigene Melodie entwickeln und eine alternative Harmonisierung vergleichen.",
+    "steps": [
+      "Spiele eine eigene viertaktige Melodie in C-Dur und markiere lange oder betonte Melodietöne.",
+      "Lehrer probiert an diesen Stellen C-, F- und G-Dur; Schüler hört, welche Akkorde zum beabsichtigten Verlauf passen.",
+      "Wähle pro Takt einen Akkord und spiele die Melodie mit dieser Begleitung, anschließend eine zweite plausible Variante.",
+      "Entscheide dich für eine Fassung, notiere Akkordsymbole oder speichere eine Aufnahme und erkläre einen gewählten Wechsel."
+    ],
+    "simplification": "Nur Tonika und Dominante über zwei Takten; Lehrer spielt Akkorde.",
+    "extension": "Andere harmonische Rhythmen, Mollparallele oder bewusst gestaltete Dissonanzen.",
+    "success_criteria": "Schüler kann eine vollständige einfache Akkordfolge begründen und mit Melodie aufführen.",
+    "transfer": "Bei der nächsten eigenen Komposition Harmonie schon in der Entwurfsphase ausprobieren.",
+    "home_practice": "Eine alternative Begleitung für zwei Takte vorschlagen und aufnehmen.",
+    "materials_needed": [
+      "Instrument, Lehrerbegleitung, Papier oder Aufnahmegerät"
+    ],
+    "source_ids": [
+      "OMT",
+      "CREATIVE"
+    ],
+    "methods": [
+      "Harmonisierung",
+      "Auswahl durch Hören"
+    ],
+    "pedagogical_note": "Mehrere Akkorde können zu einem Melodieton passen; nicht nach nur einer richtigen Antwort suchen.",
+    "accessibility_adaptation": "Melodieinstrumente spielen die Melodie, Lehrer oder geeignete Begleitung übernimmt Akkorde.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

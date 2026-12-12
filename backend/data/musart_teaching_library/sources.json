@@ -317,5 +317,104 @@
     "access": "indexed_text",
     "checked_on": "2026-12-12",
     "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "MENTAL",
+    "title": "Steenstrup et al. (2021) – Imagine, Sing, Play: Combined Mental, Vocal and Physical Practice Improves Musical Performance",
+    "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2021.757052/full",
+    "type": "research_study",
+    "relevance": "Mentales, vokales und instrumentales Üben im Vergleich; Ansatz für kurze kombinierte Übephasen.",
+    "limitations": "50 klassisch ausgebildete Trompetenstudierende; kurzfristige Lernphase. Übertragung auf andere Instrumente und Altersgruppen ist pädagogische Ableitung.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "SRL-REVIEW",
+    "title": "Psychological interventions for the self-regulated enhancement of music performance: A systematic review",
+    "url": "https://journals.sagepub.com/doi/full/10.1177/10298649241290448",
+    "type": "research_review",
+    "relevance": "Zielsetzung, mentale Vorstellung, Aufmerksamkeit und Selbstbeurteilung als Komponenten selbstregulierten Lernens.",
+    "limitations": "Heterogene Studien und Interventionen; kein Nachweis einer universell überlegenen Strategie.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "SUZUKI",
+    "title": "European Suzuki Association – The Suzuki Method",
+    "url": "https://www.europeansuzuki.org/esa/the-suzuki-method/",
+    "type": "professional_method",
+    "relevance": "Frühes Hören, Wiederholung, gemeinsames Musizieren und individuelle Lernschritte.",
+    "limitations": "Darstellung einer pädagogischen Tradition durch ihren Verband, kein unabhängiger Wirksamkeitsvergleich.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "GUITAR-ARP",
+    "title": "Christopher Berg – Arpeggios, The Classical Guitar Companion",
+    "url": "https://academic.oup.com/book/35262/chapter-abstract/299831855",
+    "type": "professional_reference",
+    "relevance": "Koordinierte Bewegungen der Anschlagsfinger bei unterschiedlich komplexen Arpeggiomustern.",
+    "limitations": "Nur Abstract zugänglich; keine Übernahme der enthaltenen Übungen.",
+    "access": "abstract",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "GUITAR-SLUR",
+    "title": "Bradford Werner – Slurs on Classical Guitar (Hammer-Ons, Pull-Offs)",
+    "url": "https://www.thisisclassicalguitar.com/lesson-slurs-for-classical-guitar/",
+    "type": "professional_practice",
+    "relevance": "Technische Grundlagen von Auf- und Abzugsbindungen auf der klassischen Gitarre.",
+    "limitations": "Instrumentalpädagogische Praxisquelle; eigenes Tonbeispiel, keine Übernahme von Noten oder Videos.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "SAX-REED",
+    "title": "Yamaha – How to choose a reed and mouthpiece",
+    "url": "https://www.yamaha.com/en/musical_instrument_guide/saxophone/selection/selection002.html",
+    "type": "manufacturer_reference",
+    "relevance": "Zusammenhang zwischen Blatt, Mundstück, Ansatz und Ansprache.",
+    "limitations": "Herstellerinformation; keine pauschale Empfehlung für eine bestimmte Blattstärke.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "SAX-TRANSPOSE",
+    "title": "Yamaha – The saxophone is a transposing instrument",
+    "url": "https://www.yamaha.com/en/musical_instrument_guide/saxophone/play/play003.html",
+    "type": "manufacturer_reference",
+    "relevance": "Instrumentabhängige Beziehung zwischen notierter und klingender Tonhöhe.",
+    "limitations": "Herstellerreferenz; Oktavlagen im Baustein eigenständig nach Saxophontyp differenziert.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "FLUTE-GUIDE",
+    "title": "Yamaha – Playing the Flute",
+    "url": "https://www.yamaha.com/en/musical_instrument_guide/flute/play/",
+    "type": "manufacturer_reference",
+    "relevance": "Luftführung, Tonerzeugung und instrumentenspezifische Grundlagen.",
+    "limitations": "Herstellerreferenz; individuelle Haltung und Ansatzgestaltung bleiben Sache des Unterrichts.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "REC-FINGER",
+    "title": "Yamaha – Recorder fingering",
+    "url": "https://www.yamaha.com/en/musical_instrument_guide/recorder/play/play002.html",
+    "type": "manufacturer_reference",
+    "relevance": "Griffreferenz und Ansprache verschiedener Blockflötenregister.",
+    "limitations": "Instrumenttyp und Griffsystem prüfen; kein Ersatz für die zum Instrument passende Grifftabelle.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
   }
 ]

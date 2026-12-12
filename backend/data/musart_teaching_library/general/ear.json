@@ -206,5 +206,157 @@
     "accessibility_adaptation": "Tonraum und neue Starttöne motorisch erreichbar halten.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-EAR-0005",
+    "group": "ear",
+    "title": "Tonstufen mit Heimathafen",
+    "topics": [
+      "ear:melodicEar",
+      "ear:intervalEar",
+      "harmony:scales"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein einfacher Grundton und kleine Tonbewegungen imitierbar.",
+    "learning_goal": "Die erste, zweite, dritte und fünfte Tonstufe einer bekannten Durtonart in Bezug zum Grundton erkennen und reproduzieren.",
+    "steps": [
+      "Lehrer etabliert C-Dur durch eine kurze Kadenz und spielt den Grundton C als Referenz.",
+      "Schüler singt C–D–E–G–C oder spielt es und hört den Schluss als Rückkehr zum Grundton.",
+      "Lehrer spielt einen der vier Töne in wechselnder Reihenfolge im gleichen Tonartkontext; Schüler ordnet ihn als Stufe ein und führt ihn zurück zum Grundton.",
+      "Wechsle zu G-Dur und wiederhole zwei Aufgaben mit neuem tonalem Zentrum."
+    ],
+    "simplification": "Nur Grundton und fünfte Stufe im deutlich etablierten Kontext.",
+    "extension": "Weitere Stufen, Moll oder Wechsel des tonalen Zentrums.",
+    "success_criteria": "Vier von fünf Tönen in vertrauter Tonart korrekt als Stufe eingeordnet.",
+    "transfer": "Melodie des aktuellen Stücks auf ihren Grundton und Zielton hin hören.",
+    "home_practice": "Über einer bekannten Tonika drei Tonstufen innerlich vorstellen und überprüfen.",
+    "materials_needed": [
+      "Referenzinstrument und Stimme oder eigenes Instrument"
+    ],
+    "source_ids": [
+      "GORDON",
+      "OMT"
+    ],
+    "methods": [
+      "Tonales Hören",
+      "Abruftraining"
+    ],
+    "pedagogical_note": "Tonstufenhören ergänzt Intervallerkennung; kein absolutes Gehör voraussetzen.",
+    "accessibility_adaptation": "Antwort mit Instrument, Fingerzeichen oder Tonnamen statt Singen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-EAR-0006",
+    "group": "ear",
+    "title": "Rhythmisches Diktat mit Wiederhörfenster",
+    "topics": [
+      "ear:rhythmicEar",
+      "ear:memory",
+      "reading:rhythmNotation"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Viertel, Achtel und Viertelpausen bekannt.",
+    "learning_goal": "Einen kurzen gehörten Rhythmus nach wiederholtem Hören korrekt notieren und aus der eigenen Notation reproduzieren.",
+    "steps": [
+      "Lehrer klopft einen selbst gewählten 4/4-Takt, etwa Viertel, zwei Achtel, Pause, Viertel; Schüler hört zunächst ohne Schreiben.",
+      "Beim zweiten Durchlauf hält Schüler den Puls und spricht oder klatscht anschließend das gehörte Muster.",
+      "Schüler notiert den Rhythmus und markiert unklare Stellen mit einem Fragezeichen.",
+      "Lehrer spielt ein letztes Mal; Schüler prüft und korrigiert, dann liest er seine eigene Notation laut oder klingend."
+    ],
+    "simplification": "Zwei Schläge statt vier; rhythmische Symbole vorgeben.",
+    "extension": "Zwei Takte mit punktierten Werten oder Synkope und längerer Abrufpause.",
+    "success_criteria": "Zwei von drei neuen kurzen Rhythmen vollständig notiert und richtig reproduziert.",
+    "transfer": "Rhythmus einer selbst erfundenen Begleitung ohne Vorlage notieren.",
+    "home_practice": "Eigenen Rhythmus aufnehmen und später aus dem Hören rekonstruieren.",
+    "materials_needed": [
+      "Notenpapier oder Tablet, Stimme oder Klopfinstrument"
+    ],
+    "source_ids": [
+      "GORDON",
+      "MM"
+    ],
+    "methods": [
+      "Gestufter Abruf",
+      "Notation"
+    ],
+    "pedagogical_note": "Hören, Gedächtnis und Schreibfertigkeit getrennt beobachten; Wiederhören gezielt nutzen.",
+    "accessibility_adaptation": "Bei Schreibschwierigkeiten Rhythmuskarten legen oder Lehrer nach Diktat notieren lassen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-EAR-0007",
+    "group": "ear",
+    "title": "Kleine Intonationsabweichungen hören",
+    "topics": [
+      "ear:intervalEar",
+      "ear:selective",
+      "technique:intonation"
+    ],
+    "instruments": [],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Gleiche Tonhöhe und deutliche Tonhöhenunterschiede hörbar unterscheidbar.",
+    "learning_goal": "Einen leicht zu hohen oder tiefen Ton gegenüber einer Referenz erkennen und bei geeignetem Instrument korrigieren.",
+    "steps": [
+      "Lehrer spielt einen bequemen Referenzton, danach einen deutlich höheren oder tieferen Ton; Schüler benennt die Richtung.",
+      "Verkleinere die Abweichung schrittweise, ohne die Aufgabe zu einem Hörtest unter Zeitdruck zu machen.",
+      "Bei Violine oder Blasinstrument spielt Schüler selbst einen Ton zur Referenz und sucht eine kleine bequeme Korrektur; bei Klavier vergleicht er zwei vorgespielte Töne.",
+      "Wiederhole mit einer anderen Tonhöhe und ohne sichtbare Stimmgerätanzeige; kontrolliere bei Bedarf erst anschließend."
+    ],
+    "simplification": "Nur größere Abstände und abwechselnde Töne statt gleichzeitig klingender Töne.",
+    "extension": "Leicht verstimmte Unisoni oder passende Intervalle im Duett vergleichen.",
+    "success_criteria": "Vier von fünf für den Schüler hörbaren Abweichungen korrekt eingeordnet; bequeme Korrektur gefunden.",
+    "transfer": "Langen Ton einer Repertoirephrase gegen einen passenden Begleitton prüfen.",
+    "home_practice": "Zwei kurze Referenzvergleiche mit angenehmer Lautstärke.",
+    "materials_needed": [
+      "Stabiler Referenzton, Instrument mit steuerbarer Tonhöhe oder Ton-App"
+    ],
+    "source_ids": [
+      "VIOLIN-INT",
+      "GORDON"
+    ],
+    "methods": [
+      "Vergleichshören",
+      "Selbstkorrektur"
+    ],
+    "pedagogical_note": "Intonation hängt auch vom harmonischen Kontext ab; elektronische Gleichstufigkeit ist nicht immer das einzige musikalische Ziel.",
+    "accessibility_adaptation": "Bei Hörbeeinträchtigung größere Abstände, visuelle Unterstützung und individuell passende Lautstärke.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

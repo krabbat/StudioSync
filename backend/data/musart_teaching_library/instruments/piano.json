@@ -263,5 +263,164 @@
     "accessibility_adaptation": "Bei Ermüdung Lehrer eine Stimme übernehmen lassen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0006",
+    "group": "piano",
+    "title": "Klanglupe für den singenden Ton",
+    "topics": [
+      "technique:sound",
+      "technique:expression",
+      "ear:selective"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Eine einstimmige Phrase mit mindestens vier Tönen sicher spielbar.",
+    "learning_goal": "Eine Melodie mit nachvollziehbarer dynamischer Richtung gestalten, ohne jeden Ton gleich stark anzuschlagen.",
+    "steps": [
+      "Spiele c'–d'–f'–e'–d'–c' in Vierteln mit ruhigem Schluss und höre auf die Lautstärke der einzelnen Töne.",
+      "Singe die Melodie mit einem natürlichen Spannungsbogen und spiele sie anschließend nach diesem Klangbild.",
+      "Spiele dieselbe Folge einmal mit Schwerpunkt auf f', einmal mit Schwerpunkt auf d'; vergleiche den musikalischen Charakter.",
+      "Wähle die passendere Fassung und spiele sie nach einer kurzen Unterbrechung erneut."
+    ],
+    "simplification": "Drei Töne mit nur einem dynamisch hervorgehobenen Ton.",
+    "extension": "Melodie in einem mehrstimmigen Satz dynamisch abstufen.",
+    "success_criteria": "In drei Durchläufen ist die gewählte Richtung hörbar, ohne einzelne Töne hart anzuschlagen.",
+    "transfer": "In einer aktuellen Melodie zwei Übergänge zum Schwerpunkt gezielt gestalten.",
+    "home_practice": "Eine Phrase singen, spielen, anhören und eine Änderung vornehmen.",
+    "materials_needed": [
+      "Klavier"
+    ],
+    "source_ids": [
+      "MM",
+      "PIANO-BIO"
+    ],
+    "methods": [
+      "Klangvorstellung",
+      "Hörvergleich"
+    ],
+    "pedagogical_note": "Am Klavier entsteht die Lautstärke vor allem beim Anschlag; nach dem Anschlag kann ein einzelner Ton nicht lauter werden.",
+    "accessibility_adaptation": "Bei eingeschränkter Motorik kleinere Dynamikabstufungen wählen; Singen durch Summen oder inneres Hören ersetzen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0007",
+    "group": "piano",
+    "title": "Sprung mit Landekarte",
+    "topics": [
+      "technique:coordination",
+      "technique:fingering",
+      "technique:posture"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einzelne Töne in zwei benachbarten Oktaven auffindbar.",
+    "learning_goal": "Einen wiederkehrenden Basssprung sicher treffen, ohne unkontrolliertes Greifen oder Festhalten der Ausgangsposition.",
+    "steps": [
+      "Wähle links c–C–c oder zwei bequem erreichbare Töne mit größerem Abstand; spiele sie einzeln und merke dir ihre Position zu schwarzen Tasten.",
+      "Löse die Hand vom Ausgangston, richte den Blick zum Ziel und bewege den Unterarm dorthin, bevor du anschlägst.",
+      "Spiele zwei langsame Sprünge mit freier Zeit zwischen den Tönen; höre anschließend auf die Gleichmäßigkeit.",
+      "Verbinde den Sprung mit einem Viertelpuls und prüfe nach einem anderen kurzen Motiv, ob der Zielton weiterhin gefunden wird."
+    ],
+    "simplification": "Kleine Quinte statt Oktave und sichtbare Zielmarkierung.",
+    "extension": "Wechselnde Basslagen oder Bass-Akkord-Sprung mit sicherem Griff.",
+    "success_criteria": "Vier von fünf Sprüngen treffen den gewünschten Ton ohne Nachgreifen oder unangenehme Spannung.",
+    "transfer": "Weiten Basswechsel im aktuellen Stück als eigene Bewegungseinheit vorbereiten.",
+    "home_practice": "Drei Sprünge mit Pausen; nach einer Minute erneut einmal spielen.",
+    "materials_needed": [
+      "Klavier"
+    ],
+    "source_ids": [
+      "PIANO-BIO",
+      "MM-PRACTICE"
+    ],
+    "methods": [
+      "Räumliche Orientierung",
+      "mentale Vorbereitung"
+    ],
+    "pedagogical_note": "Distanz durch Armtransport überbrücken, nicht durch dauerhafte Spreizung der Finger.",
+    "accessibility_adaptation": "Bei eingeschränkter Reichweite kleinere Sprünge, andere Lage oder reduzierte Bassfassung.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0008",
+    "group": "piano",
+    "title": "Vierstimmiges Akkordmikroskop",
+    "topics": [
+      "technique:handIndependence",
+      "technique:sound",
+      "harmony:inversions",
+      "ear:selective"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 9,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Bequemer vierstimmiger Satz über beide Hände verteilt.",
+    "learning_goal": "Eine ausgewählte Innenstimme in einem mehrstimmigen Akkordsatz gezielt hörbar machen.",
+    "steps": [
+      "Spiele links c und g, rechts e' und g'; wähle e' als Zielstimme und singe deren Ton zunächst separat.",
+      "Spiele die Zielstimme allein, ergänze nacheinander die übrigen Stimmen bei geringer Lautstärke.",
+      "Wechsle zu F-Dur mit links c und f, rechts f' und a'; höre die Bewegung e'–f' als eigene Linie.",
+      "Spiele beide Akkorde im Puls und lasse den Lehrer benennen, welche Stimme in deiner Fassung führt."
+    ],
+    "simplification": "Drei Stimmen mit jeweils bequemem Griff oder nur zwei Einzelstimmen.",
+    "extension": "Vier Akkorde mit melodischer Innenstimme und wechselnden Umkehrungen.",
+    "success_criteria": "In zwei von drei Durchläufen erkennt der Zuhörer die gewünschte Stimme bei gemeinsamem Akkordansatz.",
+    "transfer": "Choralartige Passage oder Begleitsatz auf eine Innenstimme hin untersuchen.",
+    "home_practice": "Zwei Akkorde aufnehmen, Zielstimme beim Anhören verfolgen.",
+    "materials_needed": [
+      "Klavier"
+    ],
+    "source_ids": [
+      "MM",
+      "PIANO-MOTOR"
+    ],
+    "methods": [
+      "Stimmgewichtung",
+      "selektives Hören"
+    ],
+    "pedagogical_note": "Keine gewaltsame Fingerisolation; die Gewichtung entsteht durch koordinierte Anschlagsbewegung und Hören.",
+    "accessibility_adaptation": "Bei kleinen Händen Stimmen anders verteilen oder auf zwei Stimmen reduzieren.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

@@ -264,5 +264,163 @@
     "accessibility_adaptation": "Bei Atemeinschränkungen sehr kurze Töne wählen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0006",
+    "group": "flute",
+    "title": "Dynamikleiter ohne Tonhöhenflucht",
+    "topics": [
+      "technique:sound",
+      "technique:embouchure",
+      "technique:intonation"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein stabiler mittlerer Ton über drei bis vier Schläge.",
+    "learning_goal": "Zwei bis drei Dynamikstufen bei möglichst stabiler Tonhöhe gestalten.",
+    "steps": [
+      "Spiele g' im bequemen Mezzoforte, höre den Referenzton und merke dir das Klanggefühl.",
+      "Spiele denselben Ton etwas leiser; korrigiere Strahlrichtung und Ansatz sanft nach Gehör statt die Lippen zusammenzupressen.",
+      "Vergleiche eine dritte, etwas kräftigere Dynamik mit normaler Atemreserve und beobachte die Tonhöhe.",
+      "Spiele einen kleinen Crescendo-Decrescendo-Bogen und überprüfe, wo Klang und Intonation am stabilsten bleiben."
+    ],
+    "simplification": "Nur zwei nahe Dynamikstufen und kurze Töne.",
+    "extension": "Klangbogen auf verschiedenen Tonhöhen und in einer Phrase.",
+    "success_criteria": "Zwei deutlich unterscheidbare Dynamikstufen ohne großen ungewollten Tonhöhensprung.",
+    "transfer": "Langen Ton einer aktuellen Phrase dynamisch gestalten.",
+    "home_practice": "Zwei kurze Tonpaare, jeweils Referenz hören und normal atmen.",
+    "materials_needed": [
+      "Querflöte, optional Stimmgerät"
+    ],
+    "source_ids": [
+      "FLUTE-GUIDE",
+      "FLUTE"
+    ],
+    "methods": [
+      "Hörvergleich",
+      "Parameteranpassung"
+    ],
+    "pedagogical_note": "Tonhöhe und Luftstrahl hängen zusammen; Stimmgerät ist zusätzliche Rückmeldung, kein Ersatz fürs Hören.",
+    "accessibility_adaptation": "Bei Schwindel, Luftnot oder Lippenbeschwerden sofort pausieren.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0007",
+    "group": "flute",
+    "title": "Doppelzunge in Zeitlupe",
+    "topics": [
+      "technique:tongue",
+      "technique:articulation",
+      "technique:coordination"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 7,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einfache Einzelzunge sicher, Doppelzunge bereits erklärt.",
+    "learning_goal": "Die beiden Artikulationsimpulse einer Doppelzunge klanglich angleichen und gleichmäßig abwechseln.",
+    "steps": [
+      "Sprich langsam du-gu oder eine vom Lehrer gewählte bequeme Silbenfolge ohne Instrument.",
+      "Spiele auf einem sicheren Ton zunächst vier einzelne du-Impulse, dann vier sanfte gu-Impulse mit normalem Luftstrom.",
+      "Spiele du-gu als Achtelwechsel und höre, ob beide Impulse ähnlich deutlich sind; reduziere Tempo bei Ungleichheit.",
+      "Füge eine einfache Zweitonfolge hinzu und prüfe, ob Finger- und Zungenwechsel zusammenfallen."
+    ],
+    "simplification": "Nur einzelne weiche hintere Zungenimpulse ohne Geschwindigkeitsziel.",
+    "extension": "Kurze Sechzehntelgruppe und später Wechsel verschiedener Tonhöhen.",
+    "success_criteria": "Zwei gleichmäßige Vierergruppen ohne deutlichen Akzent auf einem der Impulse.",
+    "transfer": "Schnelle artikulierte Passage zunächst auf einem Ton, dann mit Originalgriffen spielen.",
+    "home_practice": "Drei kurze Gruppen bei langsamem Tempo mit Atempausen.",
+    "materials_needed": [
+      "Querflöte"
+    ],
+    "source_ids": [
+      "FLUTE-GUIDE",
+      "MM"
+    ],
+    "methods": [
+      "Sprechtransfer",
+      "Artikulationsbalance"
+    ],
+    "pedagogical_note": "Silben sind klangliche Hilfen, anatomische Ausführung individuell; Schnelligkeit ist erst später ein Ziel.",
+    "accessibility_adaptation": "Bei Zungen- oder Kieferbeschwerden Einzelzunge verwenden und pausieren.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0008",
+    "group": "flute",
+    "title": "Haltungstest mit Klangvergleich",
+    "topics": [
+      "technique:posture",
+      "technique:sound",
+      "technique:breath"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 6,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Instrument sicher haltbar; ein mittlerer Ton spielbar.",
+    "learning_goal": "Eine bequeme Spielposition finden, in der Tonansprache und Atembewegung nicht unnötig eingeschränkt werden.",
+    "steps": [
+      "Stelle den Notenständer so ein, dass die Noten ohne dauerhaftes Vorbeugen sichtbar sind; überprüfe bequemen Stand oder Sitz.",
+      "Spiele einen kurzen Ton und beschreibe Belastung in Schultern, Hals und Händen ohne Bewertung der Körperform.",
+      "Verändere nur die Höhe des Notenständers oder den Standort leicht und spiele denselben Ton erneut.",
+      "Wähle die angenehmere Position und prüfe sie mit einer kurzen Melodie; unterbrich bei Beschwerden."
+    ],
+    "simplification": "Lehrer richtet den Ständer ein, Schüler spielt nur zwei kurze Töne.",
+    "extension": "Vergleich im Sitzen und Stehen mit individuell passender Instrumentenposition.",
+    "success_criteria": "Schüler kann eine hilfreiche Veränderung benennen und die Phrase bequem spielen.",
+    "transfer": "Vor längerer Übephase eine passende Position selbst einrichten.",
+    "home_practice": "Vor dem Üben einen kurzen Haltungs- und Klangcheck durchführen.",
+    "materials_needed": [
+      "Querflöte, geeigneter Notenständer"
+    ],
+    "source_ids": [
+      "FLUTE-GUIDE",
+      "MM"
+    ],
+    "methods": [
+      "Ergonomische Selbstbeobachtung",
+      "Klangfokus"
+    ],
+    "pedagogical_note": "Keine allgemeingültige Winkelvorgabe; Komfort, Stabilität und Instrumentengröße berücksichtigen.",
+    "accessibility_adaptation": "Bei eingeschränkter Beweglichkeit Sitzhilfe, geeignetes Kopfstück oder individuelle fachliche Beratung.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

@@ -204,5 +204,156 @@
     "accessibility_adaptation": "Farbliche Markierung zunächst erlauben, schrittweise abbauen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-READING-0005",
+    "group": "reading",
+    "title": "Hilfslinien als Erweiterung des Systems",
+    "topics": [
+      "reading:ledger",
+      "reading:clefTreble",
+      "reading:clefBass"
+    ],
+    "instruments": [],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Mindestens ein Notenschlüssel im normalen System sicher bekannt.",
+    "learning_goal": "Noten auf Hilfslinien von einem bekannten Anker aus korrekt benennen und spielen.",
+    "steps": [
+      "Wähle Violinschlüssel: c' auf der ersten unteren Hilfslinie als Anker; bei Bassschlüssel c' auf der ersten oberen Hilfslinie.",
+      "Notiere drei benachbarte Töne, etwa h–c'–d' in passendem Schlüssel, und lies die Bewegungen relativ zum Anker.",
+      "Erweitere um eine zusätzliche Hilfslinie in bequemem Tonraum und prüfe zunächst den Notennamen, dann die Lage am Instrument.",
+      "Zeige drei neue gemischte Beispiele mit und ohne Hilfslinie, die der Schüler ohne Rückgriff auf eine auswendig gelernte Folge liest."
+    ],
+    "simplification": "Nur ein Schlüssel, ein Anker und zwei Nachbartöne.",
+    "extension": "Hilfslinien in unterschiedlichen Oktaven oder Schlüsselwechsel zwischen Violin- und Bassschlüssel.",
+    "success_criteria": "Vier von fünf neuen Noten mit korrektem Namen und richtiger Oktave erkannt.",
+    "transfer": "Hilfslinien in einer aktuellen Notenzeile von den nächstliegenden Ankern lesen.",
+    "home_practice": "Drei kurze neue Notengruppen selbst notieren und später lesen.",
+    "materials_needed": [
+      "Notenpapier oder Tablet"
+    ],
+    "source_ids": [
+      "MM",
+      "READING"
+    ],
+    "methods": [
+      "Ankerlesen",
+      "relatives Lesen"
+    ],
+    "pedagogical_note": "Oktavlage gehört zur vollständigen Notenidentifikation; nicht nur Buchstaben benennen.",
+    "accessibility_adaptation": "Vergrößerte Notation mit gut sichtbaren Hilfslinien; außerhalb des spielbaren Registers Namen sprechen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-READING-0006",
+    "group": "reading",
+    "title": "Rhythmus lesen vor dem Ton",
+    "topics": [
+      "reading:rhythmNotation",
+      "reading:sight",
+      "rhythm:values"
+    ],
+    "instruments": [],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Viertel, Achtel und Pausen grundsätzlich bekannt.",
+    "learning_goal": "Unbekannte kurze Rhythmusnotation korrekt lesen, bevor Tonhöhen hinzukommen.",
+    "steps": [
+      "Notiere im 4/4-Takt Viertel, zwei Achtel, Viertelpause, Viertel; Schüler markiert die Zählzeiten.",
+      "Sprich oder klatsche den Rhythmus mit Lehrerbegleitung und halte die Pause im Puls aus.",
+      "Verwende denselben Rhythmus mit vier selbst gewählten spielbaren Tonhöhen und spiele ihn.",
+      "Zeige einen neuen Takt mit leicht geänderter Rhythmusfolge; Schüler klärt selbst zuerst den Rhythmus und dann die Töne."
+    ],
+    "simplification": "Nur Viertel und Viertelpausen in 2/4.",
+    "extension": "Punktierte Werte oder Haltebögen; anschließend neues Blattspielbeispiel.",
+    "success_criteria": "Drei verschiedene Takte richtig gefüllt und mit passender Pausendauer gespielt.",
+    "transfer": "Schwierigen Rhythmus aus dem aktuellen Stück unabhängig von Tonhöhen lesen.",
+    "home_practice": "Jeden Tag einen selbst erfundenen neuen Rhythmus klatschen und spielen.",
+    "materials_needed": [
+      "Notenpapier, Instrument oder Stimme"
+    ],
+    "source_ids": [
+      "MM",
+      "OMT"
+    ],
+    "methods": [
+      "Getrennte Diagnose",
+      "Transfer"
+    ],
+    "pedagogical_note": "Getrennte Arbeit dient Diagnose; anschließend beide Ebenen wieder verbinden.",
+    "accessibility_adaptation": "Körperbewegung, Sprechen, Tippen oder einzelne Instrumentaltöne nach Möglichkeit wählen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-READING-0007",
+    "group": "reading",
+    "title": "Schlüsselwechsel am gemeinsamen C",
+    "topics": [
+      "reading:clefTreble",
+      "reading:clefBass",
+      "reading:sight"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Violinschlüssel oder Bassschlüssel bereits vertraut.",
+    "learning_goal": "Dieselbe klingende Note in zwei Schlüsseln erkennen und Notennamen nicht mit Liniennummern verwechseln.",
+    "steps": [
+      "Notiere c' in Violin- und Bassschlüssel; spiele beide Notationen auf demselben Klavierton oder singe die Referenz.",
+      "Notiere d' und h in beiden Schlüsseln und vergleiche ihren jeweiligen Abstand zu c'.",
+      "Wechsle zwischen sechs kurzen Beispielen, bei denen der Schüler zuerst Schlüssel und Anker prüft und dann den Ton benennt.",
+      "Spiele zwei kleine Dreitonfolgen, die einmal im Violin- und einmal im Bassschlüssel notiert sind."
+    ],
+    "simplification": "Nur c' und ein Nachbarton in beiden Schlüsseln.",
+    "extension": "Kurze Melodie über das zweisystemige Klaviernotensystem verteilen.",
+    "success_criteria": "Fünf von sechs Beispielen mit korrekter Tonhöhe statt bloßer Linienzuordnung erkannt.",
+    "transfer": "Bei Klavier oder Akkordeon die Verbindung beider Systeme in einem Stück untersuchen.",
+    "home_practice": "Zwei identische Dreitonfolgen in beiden Schlüsseln notieren und lesen.",
+    "materials_needed": [
+      "Notenpapier, Klavier optional"
+    ],
+    "source_ids": [
+      "READING",
+      "MM"
+    ],
+    "methods": [
+      "Ankervergleich",
+      "Schlüsselverständnis"
+    ],
+    "pedagogical_note": "Schlüssel bestimmen die Position von Tonhöhen; sie sind keine Transpositionszeichen.",
+    "accessibility_adaptation": "Bei Melodieinstrumenten außerhalb des Tonraums mit Stimme oder Klavierreferenz arbeiten.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

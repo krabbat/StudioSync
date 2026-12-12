@@ -267,5 +267,164 @@
     "accessibility_adaptation": "Bei Koordinationsproblemen Lehrer Stimmen separat vormachen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0006",
+    "group": "accordion",
+    "title": "Klangwechsel mit Registervergleich",
+    "topics": [
+      "technique:sound",
+      "technique:expression",
+      "repertoire:performance"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Mindestens zwei unterscheidbare Diskantregister am Instrument vorhanden.",
+    "learning_goal": "Ein Register nach gewünschter Klangfarbe und musikalischem Zusammenhang auswählen.",
+    "steps": [
+      "Spiele eine bekannte kurze Diskantphrase in einem mittleren oder einfachen Register mit bequemer Balgführung.",
+      "Wechsle zu einem verfügbaren kontrastierenden Register und spiele bei vergleichbarem Puls und musikalischer Lautstärke.",
+      "Beschreibe gemeinsam Helligkeit, Fülle und Ansprache; vermeide die Annahme, laut sei automatisch besser.",
+      "Wähle eine Registerfarbe für eine gedachte ruhige oder tänzerische Szene und spiele die Phrase erneut."
+    ],
+    "simplification": "Lehrer bedient die Register und Schüler beschreibt zwei Klänge.",
+    "extension": "Zwei Register im musikalischen Formverlauf mit sinnvoller Wechselstelle einsetzen.",
+    "success_criteria": "Schüler benennt einen hörbaren Unterschied und begründet seine Wahl anhand der Phrase.",
+    "transfer": "Register für einen Abschnitt des aktuellen Stücks ausprobieren und notieren.",
+    "home_practice": "Dieselbe kurze Phrase in zwei Registern vergleichen.",
+    "materials_needed": [
+      "Akkordeon mit verfügbaren Registern"
+    ],
+    "source_ids": [
+      "ACCORDION",
+      "MM"
+    ],
+    "methods": [
+      "Klangexperiment",
+      "stilbezogene Wahl"
+    ],
+    "pedagogical_note": "Registerausstattung ist instrumentabhängig; Bezeichnungen und Wirkung können variieren.",
+    "accessibility_adaptation": "Ohne Registerwahl Klangkontrast ausschließlich mit Artikulation und Dynamik untersuchen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0007",
+    "group": "accordion",
+    "title": "Bassknopf-Routen ohne Blick",
+    "topics": [
+      "technique:bassButtons",
+      "technique:fingering",
+      "harmony:fifths"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "C-Bass und benachbarte Grundbässe sicher auffindbar.",
+    "learning_goal": "Eine kurze Bassroute über mehrere Grundbässe planen und zuverlässig zurück zum Ausgangspunkt gelangen.",
+    "steps": [
+      "Finde die fühlbare C-Markierung und spiele C–G–D langsam auf der Grundbassreihe.",
+      "Beschreibe die Bewegungsrichtung und gehe über G wieder zu C zurück; wähle passende Finger ohne übermäßige Spreizung.",
+      "Spiele C–F–B–F–C und vergleiche die entgegengesetzte Bewegungsrichtung am vorhandenen Instrument.",
+      "Lehrer nennt C, G oder F in wechselnder Folge; Schüler findet den Knopf und nennt seine Orientierungshilfe."
+    ],
+    "simplification": "Nur C und einen Nachbarbass, Sichtkontrolle bei Bedarf.",
+    "extension": "Kurze Grundbassfolge mit zugehörigen Akkordknöpfen oder Gegenbass als alternative Route.",
+    "success_criteria": "Vier von fünf angesagten Grundbässen richtig gefunden und C wieder sicher erreicht.",
+    "transfer": "Basssprung einer Begleitung auf der Grundbassreihe vorbereiten.",
+    "home_practice": "Zwei bekannte Routen langsam aus dem Tastgefühl spielen.",
+    "materials_needed": [
+      "Standardbass-Akkordeon"
+    ],
+    "source_ids": [
+      "BASS",
+      "ACCORDION"
+    ],
+    "methods": [
+      "Taktile Orientierung",
+      "Routenplanung"
+    ],
+    "pedagogical_note": "Die räumliche Ordnung des Standardbasses unterstützt das Quintenzirkelverständnis.",
+    "accessibility_adaptation": "Bei eingeschränkter Handreichweite kurze Routen oder ein geeignetes kleineres Instrument.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0008",
+    "group": "accordion",
+    "title": "Balgakzent und Tastenakzent auseinanderhalten",
+    "topics": [
+      "technique:bellows",
+      "technique:articulation",
+      "rhythm:pulse"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein gehaltener Ton und vier kurze Töne sicher spielbar.",
+    "learning_goal": "Zwischen dynamischer Balgbetonung und neuer Tonartikulation unterscheiden und beide bewusst einsetzen.",
+    "steps": [
+      "Halte einen bequemen Diskantton über vier Schläge; forme auf Schlag 3 einen kleinen dynamischen Akzent ohne Tonunterbrechung.",
+      "Spiele denselben Ton viermal mit möglichst gleichmäßiger Balgführung, betone die dritte Zählzeit durch etwas längeren Ton gegenüber den übrigen.",
+      "Vergleiche, wie Dynamik und Tondauer den Höreindruck verändern.",
+      "Spiele eine kurze Zweitaktfigur mit einem geplanten Balgakzent und getrennten Tönen; Lehrer benennt den Unterschied."
+    ],
+    "simplification": "Nur gehaltener Ton mit sanftem Lautstärkebogen oder kurze gleichmäßige Töne.",
+    "extension": "Eine Bassbegleitung hinzufügen und prüfen, ob der gemeinsame Balgakzent auch dort hörbar wird.",
+    "success_criteria": "Zwei Varianten sind hörbar unterscheidbar, Puls und Luftreserve bleiben stabil.",
+    "transfer": "Akzente eines Tanzstücks mit Balg- und Tastenwirkung vergleichen.",
+    "home_practice": "Zwei kurze Varianten mit anschließender Ruhepause.",
+    "materials_needed": [
+      "Akkordeon"
+    ],
+    "source_ids": [
+      "BALG",
+      "ACCORDION"
+    ],
+    "methods": [
+      "Ein-Parameter-Vergleich",
+      "Klangdiagnose"
+    ],
+    "pedagogical_note": "Balgakzent wirkt auf alle gerade klingenden Stimmen; Tasten steuern deren Einsatz und Dauer.",
+    "accessibility_adaptation": "Bei schwerem Instrument kleiner Dynamikbereich und kurze Durchläufe.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

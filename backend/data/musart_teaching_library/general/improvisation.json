@@ -210,5 +210,158 @@
     "accessibility_adaptation": "Lehrer kann auf Stimme oder Bodypercussion ausweichen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-IMPROVISATION-0005",
+    "group": "improvisation",
+    "title": "Pentatonik über einem Bordun",
+    "topics": [
+      "improvisation:melodicImpro",
+      "improvisation:motifs",
+      "harmony:scales"
+    ],
+    "instruments": [],
+    "minutes": 9,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Drei bis fünf spielbare Töne.",
+    "learning_goal": "Mit einem pentatonischen Tonvorrat eine wiedererkennbare musikalische Aussage entwickeln.",
+    "steps": [
+      "Lehrer spielt einen ruhigen C-Bordun oder C–G in bequemem Tempo; Schüler probiert C, D, E, G und A in erreichbarer Lage.",
+      "Schüler erfindet eine kurze Zweitaktphrase und wiederholt sie einmal erkennbar.",
+      "Verändere nur das Ende der Phrase, danach nur ihren Rhythmus, und höre die unterschiedlichen Wirkungen.",
+      "Spiele vier Phrasen als kleines Solo mit bewusstem Schluss auf einem selbst gewählten Ton."
+    ],
+    "simplification": "Nur drei Töne und Lehrer als musikalischer Antwortpartner.",
+    "extension": "Bordun wechseln, etwa nach A, und Unterschiede der tonalen Wirkung hören.",
+    "success_criteria": "Ein Motiv wird hörbar wiederholt und mindestens einmal bewusst variiert.",
+    "transfer": "In einem passenden Lied zwischen zwei gespielten Phrasen eine eigene Antwort einfügen.",
+    "home_practice": "Drei kurze Motivvarianten über einem gedachten oder klingenden Grundton erfinden.",
+    "materials_needed": [
+      "Instrument, Lehrerbegleitung oder Bordun"
+    ],
+    "source_ids": [
+      "CREATIVE",
+      "OMT"
+    ],
+    "methods": [
+      "Begrenzter Tonvorrat",
+      "Motivvariation"
+    ],
+    "pedagogical_note": "Pentatonik begrenzt die Auswahl, garantiert aber nicht in jedem harmonischen Kontext Spannungsfreiheit.",
+    "accessibility_adaptation": "Tonvorrat an Instrument und motorische Möglichkeiten anpassen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-IMPROVISATION-0006",
+    "group": "improvisation",
+    "title": "Der Groove bleibt, die Idee wechselt",
+    "topics": [
+      "improvisation:rhythmicImpro",
+      "rhythm:syncopation",
+      "rhythm:pulse"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Zwei Takte im gleichmäßigen Puls möglich.",
+    "learning_goal": "Rhythmische Ideen variieren und dabei einen gemeinsamen Groove sowie den Formablauf beibehalten.",
+    "steps": [
+      "Lehrer spielt einen einfachen 4/4-Groove; Schüler spielt eine Zweitaktantwort auf einem Ton mit Einsätzen auf 1 und 3.",
+      "Schüler wiederholt die Antwort und verschiebt einen Einsatz auf eine Achtelzwischenzeit, ohne den Formbeginn zu verlieren.",
+      "Tauscht Rollen, sodass Schüler den Grundrhythmus hält und Lehrer variiert.",
+      "Spielt eine gemeinsame Folge aus vier Zweitaktideen mit einem vereinbarten Schluss."
+    ],
+    "simplification": "Nur Viertel und Pause, Lehrer zählt Formbeginn mit.",
+    "extension": "Mehrere synkopierte Motive oder ein Groove im 6/8-Takt.",
+    "success_criteria": "Drei von vier Ideen beginnen an vereinbarter Stelle und der Groove bleibt hörbar stabil.",
+    "transfer": "Zwischenspiel eines Liedes mit passendem Groove gestalten.",
+    "home_practice": "Zwei eigene Zweitaktrhythmen über gleichmäßigem Puls aufnehmen oder klatschen.",
+    "materials_needed": [
+      "Instrument oder Bodypercussion, Lehrerbegleitung"
+    ],
+    "source_ids": [
+      "CREATIVE",
+      "DALCROZE"
+    ],
+    "methods": [
+      "Ostinato",
+      "Variation unter Zeitstruktur"
+    ],
+    "pedagogical_note": "Musikalisches Timing entsteht auch durch Zuhören; notierte Genauigkeit und Stilgefühl ergänzen einander.",
+    "accessibility_adaptation": "Puls durch Lehrer oder Aufnahme bereitstellen; Antwort mit Stimme möglich.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-IMPROVISATION-0007",
+    "group": "improvisation",
+    "title": "Moduswechsel über derselben Bassnote",
+    "topics": [
+      "improvisation:harmonicImpro",
+      "improvisation:melodicImpro",
+      "harmony:majorMinor"
+    ],
+    "instruments": [],
+    "minutes": 10,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Natürliches Moll und Dur bekannt; einfache Motive improvisierbar.",
+    "learning_goal": "Die veränderte Terz und weitere charakteristische Töne eines Tonvorrats bewusst in einer Improvisation einsetzen.",
+    "steps": [
+      "Lehrer spielt einen gleichmäßigen C-Bordun; Schüler erfindet eine Phrase aus C, D, E, G und A.",
+      "Wiederhole die Phrase mit Es statt E und bei Bedarf As statt A; höre, welche Klangbeziehung sich ändert.",
+      "Lehrer begleitet einmal mit C-Dur und einmal mit c-Moll, Schüler passt das Motiv bewusst an die Harmonie an.",
+      "Erfinde zwei neue Phrasen und beschreibe, welche Töne die modale Klangwirkung prägen."
+    ],
+    "simplification": "Nur E–Es über C und G vergleichen.",
+    "extension": "Weitere Modi wie dorisch und mixolydisch mit klaren charakteristischen Stufen vergleichen.",
+    "success_criteria": "Schüler spielt zwei hörbar unterschiedliche modale Varianten und benennt die veränderte Terz.",
+    "transfer": "Eine kurze Begleitfigur eines selbst gewählten Stücks als Grundlage für eine zweite Klangfassung verwenden.",
+    "home_practice": "Ein Motiv in Dur und Moll spielen, ohne Rhythmus zu verändern.",
+    "materials_needed": [
+      "Instrument und Lehrer mit Akkordbegleitung"
+    ],
+    "source_ids": [
+      "OMT",
+      "CREATIVE"
+    ],
+    "methods": [
+      "Klangexperiment",
+      "harmonischer Vergleich"
+    ],
+    "pedagogical_note": "Über Akkorden können zusätzliche Töne Spannung erzeugen; keine starre Zuordnung von Modi zu Emotionen.",
+    "accessibility_adaptation": "Tonvorrat reduzieren und Begleitung vom Lehrer spielen lassen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

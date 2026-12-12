@@ -207,5 +207,157 @@
     "accessibility_adaptation": "Akzente sprechen oder am Tisch tippen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-RHYTHM-0005",
+    "group": "rhythm",
+    "title": "Punktierung mit durchlaufender Unterteilung",
+    "topics": [
+      "rhythm:dotted",
+      "rhythm:values",
+      "reading:rhythmNotation"
+    ],
+    "instruments": [],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Achtel und Sechzehntel im langsamen Puls unterscheidbar.",
+    "learning_goal": "Punktierte Achtel plus Sechzehntel im korrekten Verhältnis spielen.",
+    "steps": [
+      "Zähle einen Viertelschlag als vier gleichmäßige Sechzehntel und tippe jede Unterteilung.",
+      "Spiele auf einem Ton den ersten Impuls über drei Unterteilungen und den zweiten auf der vierten Unterteilung.",
+      "Vergleiche mit zwei gleichmäßigen Achteln und einer Triole; benenne den jeweils unterschiedlichen zeitlichen Verlauf.",
+      "Notiere einen 2/4-Takt mit zweimal punktierter Achtel und Sechzehntel, spiele ihn zunächst langsam und dann im musikalischen Zusammenhang."
+    ],
+    "simplification": "Punktierte Viertel plus Achtel mit vier Achtelunterteilungen üben.",
+    "extension": "Umgekehrte Figur Sechzehntel–punktierte Achtel oder Wechsel mit gleichmäßigen Achteln.",
+    "success_criteria": "Drei von vier Figuren mit richtigem Einsatz des kurzen Tons, ohne zusätzliche Pause.",
+    "transfer": "Punktierte Stelle des Repertoires auf einem Ton vorbereiten.",
+    "home_practice": "Drei langsame Wiederholungen mit gesprochenen Unterteilungen und eine ohne.",
+    "materials_needed": [
+      "Metronom optional, Papier und Instrument"
+    ],
+    "source_ids": [
+      "OMT",
+      "DALCROZE"
+    ],
+    "methods": [
+      "Unterteilung",
+      "Hörvergleich"
+    ],
+    "pedagogical_note": "Punkt verlängert den Notenwert um dessen Hälfte; Stilkonventionen später gesondert besprechen.",
+    "accessibility_adaptation": "Bei Doppelaufgaben Lehrer spricht Unterteilung, Schüler spielt nur die Einsätze.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-RHYTHM-0006",
+    "group": "rhythm",
+    "title": "Triolen treffen den selben Puls",
+    "topics": [
+      "rhythm:triplets",
+      "rhythm:rhythmIndependence",
+      "rhythm:pulse"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Viertelpuls und gleichmäßige Achtel sicher.",
+    "learning_goal": "Zwischen Achteln und Achteltriolen wechseln, ohne den Viertelpuls zu verändern.",
+    "steps": [
+      "Lehrer klopft vier Viertel; Schüler spricht je zwei Silben pro Schlag und hält deren Abstand gleichmäßig.",
+      "Wechsle zu drei gleichmäßigen Silben pro Schlag; spiele zunächst einen vollen Takt Triolen.",
+      "Wechsle taktweise zwischen zwei und drei Unterteilungen, ohne den Grundpuls zu beschleunigen.",
+      "Spiele die Gruppen auf einem Ton und übertrage sie auf eine kurze selbst erfundene Melodie."
+    ],
+    "simplification": "Nur einen Schlag mit zwei, dann mit drei Silben und viel Vorbereitungszeit.",
+    "extension": "Zwei gegen drei zwischen Lehrer und Schüler, danach Wechsel der Rollen.",
+    "success_criteria": "Vier Gruppenwechsel treffen zuverlässig den nächsten Viertelschlag.",
+    "transfer": "Triolenstelle aus dem Stück mit gleichbleibendem Begleitpuls untersuchen.",
+    "home_practice": "Je zwei Takte Achtel und Triolen im Wechsel bei langsamem Tempo.",
+    "materials_needed": [
+      "Stimme, Tisch oder Instrument"
+    ],
+    "source_ids": [
+      "OMT",
+      "DALCROZE"
+    ],
+    "methods": [
+      "Gruppenwechsel",
+      "Unterteilungsvergleich"
+    ],
+    "pedagogical_note": "Zwei und drei Unterteilungen sind verschiedene gleichmäßige Teilungen desselben Schlags.",
+    "accessibility_adaptation": "Lehrer hält Puls, Schüler spricht statt gleichzeitig zu klopfen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-RHYTHM-0007",
+    "group": "rhythm",
+    "title": "Unabhängige Hände mit Rhythmusinseln",
+    "topics": [
+      "rhythm:rhythmIndependence",
+      "technique:rhythmIndependenceTech",
+      "rhythm:pulse"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein gleichmäßiger Puls und ein einfacher Achtelrhythmus einzeln möglich.",
+    "learning_goal": "Ein Ostinato beim gleichzeitigen Wechsel einer zweiten Rhythmusschicht beibehalten.",
+    "steps": [
+      "Klopfe links vier Viertel, während rechts nur auf 2 und 4 ein kurzer Impuls liegt.",
+      "Lehrer übernimmt rechts und verändert eine Zählzeit; Schüler hält links unverändert den Puls.",
+      "Schüler übernimmt beide Hände und spielt rechts zunächst nur auf 2, dann auf 2 und 4.",
+      "Füge rechts zwei Achtel auf Schlag 3 hinzu; wenn links ins Stocken gerät, reduziere nur die rechte Schicht."
+    ],
+    "simplification": "Schüler hält eine Schicht, Lehrer die andere.",
+    "extension": "Zweitägige Übung mit Synkopen oder andere Ostinati; Rollen tauschen.",
+    "success_criteria": "Zwei Takte mit stabiler linker Schicht trotz veränderter rechter Schicht.",
+    "transfer": "Rhythmische Begleitung im aktuellen Stück separat und dann kombiniert spielen.",
+    "home_practice": "Zwei einfache Rhythmuskombinationen mit kurzen Pausen.",
+    "materials_needed": [
+      "Tisch, Stimme oder Instrument"
+    ],
+    "source_ids": [
+      "DALCROZE",
+      "MM"
+    ],
+    "methods": [
+      "Schichtenaufbau",
+      "gezielter Wiedereinstieg"
+    ],
+    "pedagogical_note": "Komplexität schrittweise erhöhen; Hände müssen nicht starr voneinander isoliert werden.",
+    "accessibility_adaptation": "Bei einseitiger Einschränkung Stimme und Hand oder Lehrerbegleitung kombinieren.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

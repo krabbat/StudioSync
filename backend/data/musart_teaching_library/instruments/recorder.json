@@ -211,5 +211,164 @@
     "accessibility_adaptation": "Bei Schwindel stoppen; kein langes Überblasexperiment.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-RECORDER-0005",
+    "group": "recorder",
+    "title": "Tiefe Töne mit weichem Luftbeginn",
+    "topics": [
+      "technique:breath",
+      "technique:sound",
+      "technique:fingerHoles"
+    ],
+    "instruments": [
+      "recorder"
+    ],
+    "minutes": 6,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Tiefe Töne des Instruments grifftechnisch bekannt.",
+    "learning_goal": "Tiefe Töne klar ansprechen lassen, ohne sie durch einen zu starken Luftimpuls ins obere Register zu treiben.",
+    "steps": [
+      "Wähle einen sicheren mittleren Ton und spiele danach den nächsttieferen bereits gelernten Ton.",
+      "Halte den tiefen Griff ohne Luft kurz bereit und prüfe Lochabdeckung und bequeme Handlage.",
+      "Spiele den tiefen Ton mit sanft beginnender Luft und kleinem Zungenimpuls; vergleiche drei Versuche bei leicht veränderter Luftführung.",
+      "Verbinde den gelungenen Ton mit dem höheren Ausgangston und höre auf unbeabsichtigtes Überschlagen."
+    ],
+    "simplification": "Nur einen sicheren Ton tiefer als Ausgangston mit Lehrerhilfe.",
+    "extension": "Kurze absteigende Phrase bis zum tiefsten bequem erreichbaren Ton.",
+    "success_criteria": "Drei klare Ansätze des tiefen Tons ohne erzwungenen Luftdruck.",
+    "transfer": "Tiefen Schlusston eines Liedes mit passender Luftführung vorbereiten.",
+    "home_practice": "Drei kurze tiefe Töne, zwischen den Versuchen normal atmen.",
+    "materials_needed": [
+      "Blockflöte mit passender Grifftabelle"
+    ],
+    "source_ids": [
+      "REC-FINGER",
+      "REC"
+    ],
+    "methods": [
+      "Ursachenvergleich",
+      "Klangdiagnose"
+    ],
+    "pedagogical_note": "Leckende Löcher und Luftführung getrennt prüfen; keine feste Blasstärke für alle Instrumente.",
+    "accessibility_adaptation": "Bei kleinen Händen tiefsten Ton auslassen oder geeignete Instrumentengröße wählen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-RECORDER-0006",
+    "group": "recorder",
+    "title": "Vorzeichen auf zwei Griffwegen",
+    "topics": [
+      "technique:fingering",
+      "reading:accidentals",
+      "ear:melodicEar"
+    ],
+    "instruments": [
+      "recorder"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "F und G oder entsprechendes Tonpaar des vorhandenen Instrumententyps sicher spielbar.",
+    "learning_goal": "Einen chromatischen Nachbarton korrekt greifen und seine Funktion im Notentext erkennen.",
+    "steps": [
+      "Lehrer wählt auf der Sopranblockflöte F–Fis–G und zeigt die zum Instrument passenden Griffe.",
+      "Schüler spielt F und Fis einzeln, vergleicht Lochabdeckung und hört den Halbtonunterschied.",
+      "Spiele F–Fis–G–Fis in langsamen Vierteln und lies die notierten Versetzungszeichen dazu.",
+      "Notiere eine neue kurze Figur mit Fis und Auflösungszeichen; Lehrer und Schüler prüfen Tonhöhe und Griff getrennt."
+    ],
+    "simplification": "Nur F–Fis und sichtbare Grifftabelle.",
+    "extension": "Chromatische Verbindung mit anderem Tonpaar oder G-Dur-Phrase.",
+    "success_criteria": "Vier von fünf gewählten chromatischen Übergängen stimmen in Notation und Klang.",
+    "transfer": "Vorzeichenstelle eines Repertoirestücks als eigene Griffverbindung vorbereiten.",
+    "home_practice": "Zwei neue kurze Notenfolgen mit dem gelernten chromatischen Ton spielen.",
+    "materials_needed": [
+      "Blockflöte, zum Griffsystem passende Tabelle"
+    ],
+    "source_ids": [
+      "REC-FINGER",
+      "OMT"
+    ],
+    "methods": [
+      "Griffkontrast",
+      "Hörzuordnung"
+    ],
+    "pedagogical_note": "Deutsche und barocke Griffweise unterscheiden; keine universelle Grifftabelle voraussetzen.",
+    "accessibility_adaptation": "Bei Reichweitenproblemen geeignetes anderes Tonpaar oder Instrument wählen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-RECORDER-0007",
+    "group": "recorder",
+    "title": "Duett mit einer einzigen Note",
+    "topics": [
+      "ear:selective",
+      "rhythm:pulse",
+      "technique:articulation",
+      "projects:projectEnsemble"
+    ],
+    "instruments": [
+      "recorder"
+    ],
+    "minutes": 6,
+    "levels": [
+      "einstieg",
+      "grundlagen"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein sicherer Ton zwei Schläge haltbar.",
+    "learning_goal": "Einen vereinbarten Einsatz und Tonabschluss in einem kleinen Duett zuverlässig hören und spielen.",
+    "steps": [
+      "Schüler wählt einen sicheren Ton, Lehrer erfindet eine Viertaktmelodie, die dazu passt.",
+      "Schüler spielt nur auf der ersten Zählzeit jedes Takts einen kurzen Ton und hört dem Lehrer dazwischen zu.",
+      "Lehrer spielt die Melodie erneut mit einer klaren Schlussgeste; Schüler hält diesmal den letzten Ton über zwei Schläge.",
+      "Tauscht die Aufgaben: Schüler gibt das Start- und Schlusszeichen, Lehrer folgt."
+    ],
+    "simplification": "Lehrer zeigt alle Einsätze sichtbar und reduziert die Melodie.",
+    "extension": "Zweiter Ton oder Einsätze auf Zählzeit 2 und 4, mit bewusstem Hören der anderen Stimme.",
+    "success_criteria": "Drei von vier Einsätzen im gemeinsamen Puls und geplanter Schluss gelingen.",
+    "transfer": "In einem einfachen Duett Begleitton vor der vollständigen Stimme ausprobieren.",
+    "home_practice": "Mit einer vertrauten Begleitung oder der Stimme einen Ton an vereinbarten Stellen einsetzen.",
+    "materials_needed": [
+      "Zwei Instrumente oder Stimme und Blockflöte"
+    ],
+    "source_ids": [
+      "MM",
+      "SUZUKI"
+    ],
+    "methods": [
+      "Gemeinsames Musizieren",
+      "Hörfokus"
+    ],
+    "pedagogical_note": "Frühes Zusammenspiel ist auch mit minimalem Tonvorrat musikalisch sinnvoll.",
+    "accessibility_adaptation": "Sitzendes Musizieren und sichtbare Gesten; ohne Begleitperson selbst klatschen und singen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

@@ -157,5 +157,108 @@
     "accessibility_adaptation": "Bei Auftrittsangst Unterbrechungen ankündigen und selbst bestimmen lassen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-INTERPRETATION-0004",
+    "group": "interpretation",
+    "title": "Mentaler Durchlauf vor dem ersten Ton",
+    "topics": [
+      "repertoire:performance",
+      "ear:memory",
+      "technique:expression"
+    ],
+    "instruments": [],
+    "minutes": 9,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Eine kurze Phrase bereits einmal musikalisch erarbeitet.",
+    "learning_goal": "Eine konkrete klangliche Absicht vor dem Spielen innerlich vorbereiten und anschließend überprüfen.",
+    "steps": [
+      "Wähle zwei bis vier Takte und spiele einmal als Ausgangsvergleich.",
+      "Lege das Instrument kurz ab oder lasse die Hände ruhen; lies Noten und stelle dir Klangverlauf, Tempo und eine wichtige Bewegung in Ruhe vor.",
+      "Singe oder summe die Phrase, soweit angenehm, und spiele sie danach mit dem gewählten Klangziel.",
+      "Vergleiche den tatsächlichen Klang mit deiner Vorstellung; wiederhole nur die Stelle, an der der Unterschied deutlich wurde."
+    ],
+    "simplification": "Nur zwei bis drei Töne innerlich hören; Lehrer gibt Ausgangston.",
+    "extension": "Längeren Abschnitt gedanklich mit mehreren Startpunkten und interpretatorischen Entscheidungen durchgehen.",
+    "success_criteria": "Schüler beschreibt eine konkrete Klangabsicht und erkennt nach dem Spielen, ob sie gelungen ist.",
+    "transfer": "Vor einer Aufführung den Anfang einer vertrauten Phrase innerlich vorbereiten.",
+    "home_practice": "Eine Minute innerlich hören, einmal spielen und das Ergebnis kurz beschreiben.",
+    "materials_needed": [
+      "Bekanntes Stück und Noten"
+    ],
+    "source_ids": [
+      "MENTAL",
+      "SRL-REVIEW"
+    ],
+    "methods": [
+      "Mentales Üben",
+      "Hörvorstellung"
+    ],
+    "pedagogical_note": "Mentales Üben ergänzt körperliches Spielen; Forschung überwiegend mit ausgebildeten Musikern, keine garantierte Überlegenheit.",
+    "accessibility_adaptation": "Bei geringer Vorstellungssicherheit Lehrer vorspielen lassen oder Noten als visuelle Hilfe nutzen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-INTERPRETATION-0005",
+    "group": "interpretation",
+    "title": "Die eigene Aufnahme als Übepartner",
+    "topics": [
+      "repertoire:review",
+      "repertoire:performance",
+      "projects:projectInitiative",
+      "ear:selective"
+    ],
+    "instruments": [],
+    "minutes": 10,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein kurzer Abschnitt weitgehend spielbar und Zustimmung zur Aufnahme vorhanden.",
+    "learning_goal": "Eine eigene Aufnahme anhand eines selbst gewählten Kriteriums beurteilen und eine überprüfbare Änderung umsetzen.",
+    "steps": [
+      "Schüler bestimmt vorab ein einziges Kriterium, etwa gleichmäßiger Puls oder hörbare Melodiestimme.",
+      "Spiele und speichere eine kurze Aufnahme nur nach Zustimmung; ohne Aufnahme hört Lehrer gezielt zu.",
+      "Schüler hört einmal auf das Kriterium, benennt eine gelungene Stelle und eine konkrete Verbesserungsstelle mit Taktangabe.",
+      "Probiere eine passende Übestrategie und spiele erneut; vergleiche beide Fassungen anhand desselben Kriteriums."
+    ],
+    "simplification": "Lehrer bietet zwei mögliche Kriterien an und beschreibt hörbare Beobachtungen.",
+    "extension": "Schüler führt über mehrere Unterrichtswochen ein freiwilliges kurzes Übeprotokoll mit selbst gewählten Zielen.",
+    "success_criteria": "Eine konkrete Veränderung lässt sich im zweiten Durchlauf hörbar beurteilen; Schüler formuliert einen nächsten Schritt.",
+    "transfer": "Am Ende einer Unterrichtseinheit ein selbst gewähltes Ziel für zuhause ableiten.",
+    "home_practice": "Eine kurze freiwillige Aufnahme nur mit eigenem Gerät vergleichen oder Lehrerfeedback im nächsten Unterricht einholen.",
+    "materials_needed": [
+      "Instrument, optional lokales Aufnahmegerät"
+    ],
+    "source_ids": [
+      "SRL-REVIEW",
+      "MM-PRACTICE"
+    ],
+    "methods": [
+      "Selbstregulation",
+      "konkretes Feedback"
+    ],
+    "pedagogical_note": "Aufnahmefeedback dient Lernsteuerung, nicht Personbewertung; keine Aufnahmen ohne Einverständnis speichern oder teilen.",
+    "accessibility_adaptation": "Bei Aufnahmestress Lehrer beobachtet live; Rückmeldung sachlich und auf eine kleine Handlung begrenzen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

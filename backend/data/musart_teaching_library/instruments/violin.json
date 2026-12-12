@@ -265,5 +265,162 @@
     "accessibility_adaptation": "Bei motorischer Belastung einzelne Schicht mit Lehrerbegleitung.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-VIOLIN-0006",
+    "group": "violin",
+    "title": "Fingerabstände als Klangmuster",
+    "topics": [
+      "technique:intonation",
+      "technique:fingering",
+      "harmony:intervals"
+    ],
+    "instruments": [
+      "violin"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Erste Lage auf D-Saite, erste drei Finger bekannt.",
+    "learning_goal": "Ganz- und Halbtonabstände in der ersten Lage hörend und mit bequemer Fingerposition unterscheiden.",
+    "steps": [
+      "Spiele D–E–Fis–G auf der D-Saite und vergleiche Fis–G als Halbton mit E–Fis als Ganzton.",
+      "Höre D–E–F–G vom Lehrer und spiele die veränderte zweite Fingerposition nach; erster und dritter Finger bleiben Orientierungspunkte.",
+      "Wechsle zwischen beiden Folgen und sage vorher, ob der enge Abstand unten oder oben liegt.",
+      "Lehrer spielt eine Variante ohne Sichtkontakt; Schüler reproduziert sie und kontrolliert die Tonhöhe anhand der Referenz."
+    ],
+    "simplification": "Nur E–Fis und E–F unterscheiden, keine feste Fingerabstandsvorgabe.",
+    "extension": "Entsprechende Muster auf A-Saite oder in einer anderen bekannten Lage.",
+    "success_criteria": "Vier von fünf gehörten Folgen mit passender Tonstufe und nachvollziehbarem Abstand.",
+    "transfer": "Dur- und Mollstellen eines Stücks auf veränderte Fingerposition untersuchen.",
+    "home_practice": "Zwei kurze Tonfolgen spielen und nach Gehör vergleichen.",
+    "materials_needed": [
+      "Violine, Referenzton oder Lehrerinstrument"
+    ],
+    "source_ids": [
+      "VIOLIN-INT",
+      "SUZUKI"
+    ],
+    "methods": [
+      "Höranker",
+      "Griffmustervergleich"
+    ],
+    "pedagogical_note": "Fingerabstände variieren mit Instrument, Lage und Handgröße; nicht in starre Spreizung zwingen.",
+    "accessibility_adaptation": "Bei kleinen Händen Griff vorbereiten und nötige Finger sanft lösen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-VIOLIN-0007",
+    "group": "violin",
+    "title": "Bogenbudget für lange und kurze Noten",
+    "topics": [
+      "technique:bowing",
+      "technique:coordination",
+      "rhythm:values"
+    ],
+    "instruments": [
+      "violin"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Viertel und halbe Noten auf einer Saite spielbar.",
+    "learning_goal": "Bogenweg auf unterschiedliche Notenwerte und geplante Strichrichtung verteilen.",
+    "steps": [
+      "Spiele auf D im langsamen 4/4-Takt eine halbe Note im Abstrich und zwei Viertel im Auf- und Abstrich.",
+      "Beobachte, an welcher Bogenstelle du am Taktende landest; lege beim nächsten Durchlauf vorab einen bequemen Startbereich fest.",
+      "Probiere zwei plausible Bogeneinteilungen mit unterschiedlichen Strichlängen bei vergleichbarer Lautstärke.",
+      "Wähle die Einteilung, mit der auch der folgende Takt bequem begonnen werden kann, und spiele beide Takte zusammen."
+    ],
+    "simplification": "Nur eine halbe Note und zwei gebundene Viertel im Rückstrich.",
+    "extension": "Punktierte Noten und ungleich lange Bindungsgruppen mit dynamischer Gestaltung.",
+    "success_criteria": "Zwei Takte gelingen ohne abruptes Bogenende oder ungewollte Dynamiksprünge.",
+    "transfer": "Bogenaufteilung an langen Noten des aktuellen Stücks mit Bleistift markieren.",
+    "home_practice": "Eine Zweitaktfigur mit zwei verschiedenen Bogeneinteilungen ausprobieren.",
+    "materials_needed": [
+      "Violine, Bogen und Noten"
+    ],
+    "source_ids": [
+      "VIOLIN",
+      "MM"
+    ],
+    "methods": [
+      "Bewegungsplanung",
+      "Hörkontrolle"
+    ],
+    "pedagogical_note": "Klang hängt auch von Kontaktstelle und Bogengewicht ab, nicht nur von Weglänge.",
+    "accessibility_adaptation": "Bei Ermüdung kleineren Bogenbereich und kürzere Durchläufe wählen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-VIOLIN-0008",
+    "group": "violin",
+    "title": "Vibrato als Klangentscheidung",
+    "topics": [
+      "technique:expression",
+      "technique:intonation",
+      "technique:fingering"
+    ],
+    "instruments": [
+      "violin"
+    ],
+    "minutes": 8,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Vibrato bereits in Einzelunterricht eingeführt; stabiler Ton ohne Vibrato.",
+    "learning_goal": "Vibrato an geeigneten langen Tönen bewusst einsetzen, variieren und wieder weglassen.",
+    "steps": [
+      "Spiele einen bequemen langen gegriffenen Ton ohne Vibrato und vergleiche die Tonhöhe mit einer Referenz.",
+      "Füge in der zweiten Tonhälfte ein bereits erlerntes leichtes Vibrato hinzu; höre auf den Gesamtklang und stoppe bei Spannung.",
+      "Spiele den Ton erneut, diesmal mit Vibrato am Beginn und geradem Abschluss; vergleiche beide Wirkungen.",
+      "Übertrage eine Variante auf einen langen Ton in einer Phrase und entscheide, ob sie stilistisch passt."
+    ],
+    "simplification": "Nur einen kurzen Wechsel zwischen geradem Ton und schon vertrautem Vibrato.",
+    "extension": "Zwei musikalische Kontexte mit unterschiedlicher Vibratobreite oder -geschwindigkeit vergleichen.",
+    "success_criteria": "Schüler kann Vibrato hörbar beginnen und beenden, ohne dauernde unangenehme Spannung.",
+    "transfer": "Einen gehaltenen Repertoireton bewusst ohne oder mit Vibrato gestalten.",
+    "home_practice": "Drei kurze Klangvergleiche; kein langes mechanisches Vibratotraining.",
+    "materials_needed": [
+      "Violine"
+    ],
+    "source_ids": [
+      "VIOLIN",
+      "MM"
+    ],
+    "methods": [
+      "Klangvergleich",
+      "bewusste Gestaltung"
+    ],
+    "pedagogical_note": "Keine Einführung durch erzwungenes Wackeln; Ziel ist differenzierte Gestaltung nach sicherer Grundtechnik.",
+    "accessibility_adaptation": "Bei Handbeschwerden oder noch fehlender Vibratotechnik nur geraden Ton und dynamische Gestaltung üben.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

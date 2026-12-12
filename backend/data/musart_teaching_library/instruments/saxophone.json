@@ -266,5 +266,163 @@
     "accessibility_adaptation": "Bei Atemproblemen kürzere Phrasen, Beschwerden abklären.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0006",
+    "group": "saxophone",
+    "title": "Leise Ansprache im unteren Register",
+    "topics": [
+      "technique:sound",
+      "technique:embouchure",
+      "technique:breath"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Geschriebene Töne g', f', e', d' einzeln bei mittlerer Lautstärke spielbar.",
+    "learning_goal": "Tiefe Töne bei angemessenem Luftstrom mit kontrolliertem leisem Beginn anspielen.",
+    "steps": [
+      "Spiele g' bei komfortabler mittlerer Lautstärke und lasse den Ton kurz leiser werden; atme normal weiter.",
+      "Spiele f'–e'–d' gebunden abwärts; achte darauf, ob der tiefere Ton bei unverändertem Ansatz anspricht.",
+      "Setze e' und d' getrennt mit sanftem Zungenimpuls und vorbereitetem Luftstrom an; gehe nur so weit ins Piano, wie es ohne Anstrengung gelingt.",
+      "Vergleiche die gelungenen Ansätze und notiere, ob Ansprache, Griff oder Instrument als Ursache geprüft werden sollte."
+    ],
+    "simplification": "Nur g' und f' im mittleren Dynamikbereich.",
+    "extension": "Tieferes c' bei sicherer Ansprache oder kurze leise Phrasen.",
+    "success_criteria": "Drei kontrollierte leise Ansprachen ohne Kieferpressen oder wiederholtes Quietschen.",
+    "transfer": "Leise Auftaktnote eines Stücks vor der ganzen Phrase erproben.",
+    "home_practice": "Zwei bis drei kurze Ansätze, normale Atempausen.",
+    "materials_needed": [
+      "Saxophon"
+    ],
+    "source_ids": [
+      "SAX-REED",
+      "SAX"
+    ],
+    "methods": [
+      "Diagnose durch Kontrast",
+      "Luftkontinuität"
+    ],
+    "pedagogical_note": "Blatt, Mundstück und Dichtigkeit beeinflussen Ansprache; keine stärkere Blattstärke als pauschale Lösung.",
+    "accessibility_adaptation": "Bei Schwindel stoppen; bei anhaltender mechanischer Störung Fachperson hinzuziehen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0007",
+    "group": "saxophone",
+    "title": "Klingend oder geschrieben?",
+    "topics": [
+      "harmony:intervals",
+      "ear:melodicEar",
+      "reading:sight"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Eigener Saxophontyp bekannt; Durtonleiter im einfachen Tonraum spielbar.",
+    "learning_goal": "Notierte und klingende Tonhöhe des eigenen Saxophons unterscheiden und einen einfachen gemeinsamen Startton finden.",
+    "steps": [
+      "Spiele geschriebenes c'' und vergleiche es mit der klingenden Referenz: beim Altsaxophon es', beim Tenorsaxophon b.",
+      "Finde für klingendes c' beim Altsaxophon geschriebenes a' oder beim Tenorsaxophon d''; prüfe durch gemeinsames Spiel.",
+      "Lehrer spielt drei Töne einer bequemen klingenden Melodie; notiere oder benenne die entsprechenden geschriebenen Töne.",
+      "Spiele die drei Töne im Unisono mit dem Lehrer und korrigiere eventuelle Oktavverwechslungen."
+    ],
+    "simplification": "Nur einen gemeinsamen Ton finden; Intervall zunächst mit Klang vergleichen.",
+    "extension": "Kurze klingende Melodie für zwei Saxophontypen notieren und gemeinsam spielen.",
+    "success_criteria": "Drei zu einer Referenz passende Töne richtig zugeordnet, schriftliche und klingende Namen erklärt.",
+    "transfer": "Beim Zusammenspiel mit Klavier eine kleine Begleittonfolge in die eigene Notation übertragen.",
+    "home_practice": "Drei geschriebene Töne und ihre klingenden Töne kontrollieren.",
+    "materials_needed": [
+      "Es- oder B-Saxophon, Klavier oder Referenzton-App"
+    ],
+    "source_ids": [
+      "SAX-TRANSPOSE",
+      "OMT"
+    ],
+    "methods": [
+      "Transpositionsverständnis",
+      "akustische Kontrolle"
+    ],
+    "pedagogical_note": "Für Sopransaxophon oder Baritonsaxophon muss die jeweilige Oktavlage angepasst werden.",
+    "accessibility_adaptation": "Bei geringer Theorieerfahrung zuerst Klänge zuordnen und Namen später ergänzen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0008",
+    "group": "saxophone",
+    "title": "Triller als ruhiger Wechsel",
+    "topics": [
+      "technique:fingering",
+      "technique:coordination",
+      "rhythm:values"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 7,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Zwei benachbarte Töne in bequemem Register mit bekannten Griffen.",
+    "learning_goal": "Eine kurze Verzierung mit gleichmäßigen Wechseln und kontrolliertem Ende spielen.",
+    "steps": [
+      "Wähle geschriebenes g'–a' oder ein anderes sicheres Tonpaar; spiele Viertel im langsamen Puls.",
+      "Spiele vier Achtel im Wechsel, dann vier gleichmäßige Sechzehntel auf einen Schlag, sofern das Tempo bequem bleibt.",
+      "Beginne mit einem gehaltenen Hauptton, spiele eine kurze Wechselgruppe und lande wieder bewusst auf dem Hauptton.",
+      "Übertrage die Figur auf eine passende verzierte Stelle; prüfe Stil, Hauptton und Zeitpunkt des Schlusses."
+    ],
+    "simplification": "Zwei Achtelwechsel mit anschließender Pause.",
+    "extension": "Geeignete alternative Trillergriffe nach Instrument und Tonpaar prüfen.",
+    "success_criteria": "Drei kurze Trillergruppen enden zuverlässig auf dem vorgesehenen Ton im Puls.",
+    "transfer": "Verzierung aus Repertoire zunächst als gezählte Figur, danach stilgerecht spielen.",
+    "home_practice": "Je drei kurze Wechselgruppen, nicht minutenlang schnell trillern.",
+    "materials_needed": [
+      "Saxophon und passende Grifftabelle"
+    ],
+    "source_ids": [
+      "YAMAHA-SAX",
+      "MM"
+    ],
+    "methods": [
+      "Rhythmischer Aufbau",
+      "Fingerkoordination"
+    ],
+    "pedagogical_note": "Triller beginnen je nach Stil unterschiedlich; keine allgemeine Regel zum Anfangston.",
+    "accessibility_adaptation": "Bei Fingerproblemen langsame kurze Gruppen oder Verzierung vereinfachen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]
