@@ -734,5 +734,162 @@
     "accessibility_adaptation": "Bei Finger- oder Atembelastung langsamer und kürzer üben; mechanische Probleme prüfen lassen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0015",
+    "group": "flute",
+    "title": "Hohes Register mit sicherem Anlauf",
+    "topics": [
+      "technique:register",
+      "technique:embouchure",
+      "technique:fingering"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 8,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Mittlere und hohe Töne g'' und g''' bereits eingeführt und einzeln bequem spielbar.",
+    "learning_goal": "Eine kurze Verbindung ins obere Register ohne erzwungenen Luftdruck koordinieren.",
+    "steps": [
+      "Lehrer prüft die regulären Griffe für g'' und g''' und spielt die beiden Tonhöhen als Referenz.",
+      "Schüler spielt beide Töne mit Pause und innerlich vorbereitetem Zielklang; achte auf normale Atemreserve.",
+      "Verbinde g''–g''' langsam mit geeigneter Luftstrahländerung und Griffbewegung; bei unklarer Ansprache getrennte Ansätze vergleichen.",
+      "Setze einen sicheren Nachbarton vor den Wechsel und prüfe, ob der Registerübergang im musikalischen Kontext gelingt."
+    ],
+    "simplification": "Nur reguläre Oktavgriffe in einem niedrigeren sicheren Register.",
+    "extension": "Andere bereits eingeführte hohe Zielnoten in kurzer Phrase mit passenden Griffen.",
+    "success_criteria": "Zwei bequeme Registerübergänge mit klarem Zielton oder nachvollziehbarer nächster Teilschritt.",
+    "transfer": "Hohen Ton eines Stücks zuerst einzeln, dann mit Vor- und Nachton erarbeiten.",
+    "home_practice": "Zwei kurze Versuche pro bequemer Tonlage mit Atempausen.",
+    "materials_needed": [
+      "Querflöte und Grifftabelle"
+    ],
+    "source_ids": [
+      "FLUTE-GUIDE",
+      "FOCUS-24"
+    ],
+    "methods": [
+      "Zieltonvorstellung",
+      "Registerdiagnose"
+    ],
+    "pedagogical_note": "Hohe Flötengriffe sind nicht einfach die tiefen Griffe plus mehr Luft; Tabelle und Unterricht beachten.",
+    "accessibility_adaptation": "Bei Schwindel, Luftnot oder Lippenschmerz sofort pausieren.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0016",
+    "group": "flute",
+    "title": "Luftgeräusch als Diagnosehinweis",
+    "topics": [
+      "technique:sound",
+      "technique:embouchure",
+      "technique:breath"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein mittlerer Ton ist zumindest zeitweise klar ansprechbar.",
+    "learning_goal": "Luftgeräusch und Tonkern vergleichen und eine bequeme klangverbessernde Anpassung finden.",
+    "steps": [
+      "Spiele einen kurzen g'-Ton bei angenehmer Dynamik; Lehrer beschreibt Tonkern und Luftgeräusch sachlich.",
+      "Verändere mit Lehrerhilfe die Strahlrichtung minimal, während die übrigen Bedingungen möglichst ähnlich bleiben.",
+      "Vergleiche zwei kurze Ansätze; wenn eine Fassung klarer und bequemer klingt, merke dir die Klangvorstellung.",
+      "Spiele g'–a'–g' als kleine Melodie und höre, ob die Verbesserung auch im Übergang erhalten bleibt."
+    ],
+    "simplification": "Nur Kopfstück mit kurzen Versuchen oder ein sicherer Ton.",
+    "extension": "Andere Dynamik und Register auf ähnliche Weise untersuchen.",
+    "success_criteria": "Schüler erkennt den Unterschied und reproduziert mindestens zweimal eine angenehmere Ansprache.",
+    "transfer": "Bei einer luftigen Phrase eine konkrete Einflussgröße prüfen statt pauschal stärker zu blasen.",
+    "home_practice": "Zwei kurze Klangvergleiche vor dem Stück; keine Dauertöne bis zur Erschöpfung.",
+    "materials_needed": [
+      "Querflöte"
+    ],
+    "source_ids": [
+      "FLUTE-GUIDE",
+      "FOCUS-24"
+    ],
+    "methods": [
+      "Klangfokus",
+      "kleine Variation"
+    ],
+    "pedagogical_note": "Ein gewisser Luftanteil kann musikalisch angemessen sein; Ziel ist kontrollierbarer Klang, nicht völlige Geräuschfreiheit.",
+    "accessibility_adaptation": "Bei Atem- oder Ansatzbeschwerden sofort pausieren und individuelle Hilfe suchen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0017",
+    "group": "flute",
+    "title": "Flötenstimmung vor dem Duett",
+    "topics": [
+      "technique:intonation",
+      "ear:selective",
+      "projects:projectEnsemble"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "A' und andere mittlere Töne sicher spielbar.",
+    "learning_goal": "Die allgemeine Stimmung der Flöte vor gemeinsamem Musizieren in bequemer Spielweise prüfen und von einzelnen Tonabweichungen unterscheiden.",
+    "steps": [
+      "Wärme das Instrument kurz durch angenehmes Spiel an und vereinbare den klingenden Referenzton a'.",
+      "Spiele a' mit normalem Ansatz; höre zuerst den Vergleich, prüfe anschließend die Anzeige.",
+      "Bei mehreren allgemein zu hohen Tönen kann der Lehrer das Kopfstück minimal herausziehen, bei zu tiefen vorsichtig hineinschieben; niemals an Klappen greifen oder Kopfschraube als Stimmhilfe benutzen.",
+      "Prüfe a' und zwei weitere sichere Töne und spiele mit dem Lehrer eine kurze Phrase, ohne ständig auf die Anzeige zu schauen."
+    ],
+    "simplification": "Nur Referenzhören, Lehrer stimmt das Instrument.",
+    "extension": "Unterschiede zwischen allgemeiner Stimmung und individuellen Tonkorrekturen in einem Duett untersuchen.",
+    "success_criteria": "Ein verständlicher Stimmvergleich und stabiler gemeinsamer Einsatz gelingen.",
+    "transfer": "Vor Paarunterricht oder Zusammenspiel die gemeinsame Stimmung abstimmen.",
+    "home_practice": "Eine kurze Hörprobe vor dem Üben; Anzeige erst zur Kontrolle.",
+    "materials_needed": [
+      "Querflöte, Referenzton, optional Stimmgerät"
+    ],
+    "source_ids": [
+      "FLUTE-ASSEMBLY",
+      "FEEDBACK-26"
+    ],
+    "methods": [
+      "Hörvergleich",
+      "Ensemblevorbereitung"
+    ],
+    "pedagogical_note": "Kopfstückbewegung verändert allgemeine Rohrlänge; Temperatur und Ansatz beeinflussen Einzeltonhöhe.",
+    "accessibility_adaptation": "Bei festsitzendem Kopfstück keine Gewalt anwenden; fachliche Hilfe.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

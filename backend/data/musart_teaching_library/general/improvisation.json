@@ -668,5 +668,56 @@
     "accessibility_adaptation": "Tonumfang reduzieren und Lehrer übernimmt hohe oder tiefe Fortsetzung.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-IMPROVISATION-0014",
+    "group": "improvisation",
+    "title": "Eine Phrase über den Akkordwechsel führen",
+    "topics": [
+      "improvisation:harmonicImpro",
+      "improvisation:motifs",
+      "harmony:harmonicUse"
+    ],
+    "instruments": [],
+    "minutes": 9,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein eigenes Zweitaktmotiv und C-/F-Dur-Akkordtöne bekannt.",
+    "learning_goal": "Ein melodisches Motiv über einen Harmoniewechsel hinwegführen und die Spannung bewusst an einer Zielnote auflösen.",
+    "steps": [
+      "Lehrer spielt C-Dur einen Takt und F-Dur einen Takt, anschließend C-Dur; Schüler wählt e'–g'–e' als kurzes Ausgangsmotiv.",
+      "Spiele das Motiv über C-Dur und halte den letzten Ton e' kurz in den F-Dur-Takt hinein; höre dessen neue Spannungsbeziehung.",
+      "Löse e' im F-Dur-Takt nach f' oder einem passend geführten anderen Akkordton auf und gestalte den Rest als eigene Antwort.",
+      "Erfinde eine zweite Variante mit anderem Auflösungszeitpunkt und entscheide, welche den gewünschten Phrasenfluss erzeugt."
+    ],
+    "simplification": "Nur einen gemeinsamen Akkordton und einen sicheren Zielton spielen.",
+    "extension": "Andere Nichtakkordtöne und bewusst verzögerte Auflösungen im Jazz- oder Popkontext.",
+    "success_criteria": "Zwei Varianten mit erkennbarer Motivbeziehung und bewusst gewählter Auflösung gespielt.",
+    "transfer": "Eine improvisierte Phrase über Taktgrenze statt nur taktweise planen.",
+    "home_practice": "Zwei kurze Motive über einem Zweiharmonienmodell erfinden.",
+    "materials_needed": [
+      "Instrument, Lehrerbegleitung"
+    ],
+    "source_ids": [
+      "CREATIVE",
+      "EMBELLISH"
+    ],
+    "methods": [
+      "Motivbindung",
+      "harmonische Spannung"
+    ],
+    "pedagogical_note": "Spannung ist kein pauschaler Fehler; Stil, Harmonie und Phrasierung entscheiden.",
+    "accessibility_adaptation": "Tonraum und Begleittonart an Instrument anpassen, bei Blasinstrumenten kurze Phrasen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

@@ -733,5 +733,163 @@
     "accessibility_adaptation": "Bei Doppelgriffbelastung Lehrer spielt Bordun, Schüler nur Melodie.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-VIOLIN-0015",
+    "group": "violin",
+    "title": "Stimmen mit hörbaren Quinten",
+    "topics": [
+      "technique:intonation",
+      "ear:intervalEar",
+      "technique:sound"
+    ],
+    "instruments": [
+      "violin"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Leersaiten sicher streichbar; Feinstimmer vom Lehrer erklärt.",
+    "learning_goal": "Eine leicht abweichende Leersaite erkennen und unter Anleitung sicher an die vereinbarte Stimmung annähern.",
+    "steps": [
+      "Lehrer stimmt A als Referenz; Schüler spielt D und A nacheinander und hört die Quinte.",
+      "Vergleiche D mit einem zuverlässigen Referenzton und benenne die Abweichungsrichtung, bevor ein Stimmgerät genutzt wird.",
+      "Bei kleinen Abweichungen zeigt Lehrer die passende Feinstimmerbewegung und lässt Schüler nur in kleinen Schritten nachstimmen; Wirbel zunächst Lehrer überlassen.",
+      "Kontrolliere D–A als kurzen Doppelklang oder nacheinander; wiederhole den Hörvergleich bei einer zweiten Saite."
+    ],
+    "simplification": "Nur vergleichen, Lehrer übernimmt jede mechanische Änderung.",
+    "extension": "G–D–A–E als zusammenhängende Quintenfolge und Bezug zur Ensemblestimmung untersuchen.",
+    "success_criteria": "Zwei Abweichungsrichtungen korrekt erkannt und eine Saite sicher mit Lehrerhilfe korrigiert.",
+    "transfer": "Vor einem Duett Leersaiten gemeinsam kontrollieren.",
+    "home_practice": "Nur bei bekannten Feinstimmern kleine Korrekturen; sonst Lehrer fragen.",
+    "materials_needed": [
+      "Violine, Referenzton, Feinstimmer falls vorhanden"
+    ],
+    "source_ids": [
+      "VIOLIN-INT",
+      "FEEDBACK-26"
+    ],
+    "methods": [
+      "Referenzhören",
+      "angeleitete Selbstkontrolle"
+    ],
+    "pedagogical_note": "Reine Quinten und gleichstufige Referenzwerte sind nicht identisch; vereinbarte Ensemblepraxis beachten.",
+    "accessibility_adaptation": "Bei fehlenden Feinstimmern oder schwergängigen Wirbeln nicht selbst erzwingen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-VIOLIN-0016",
+    "group": "violin",
+    "title": "Sicherer vierter Finger ohne Dauerspreizung",
+    "topics": [
+      "technique:fingering",
+      "technique:intonation",
+      "technique:posture"
+    ],
+    "instruments": [
+      "violin"
+    ],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Erste Lage und dritte Fingerposition auf D-Saite sicher.",
+    "learning_goal": "Den vierten Finger für A auf D-Saite bequem vorbereiten und mit offener A-Saite vergleichen.",
+    "steps": [
+      "Spiele zunächst die offene A-Saite und höre ihre Tonhöhe; spiele dann E–Fis–G auf D-Saite mit vertrautem Fingersatz.",
+      "Lehrer hilft, den vierten Finger für A bequem aufzusetzen; andere Finger dürfen sich lösen und Handposition darf sich geringfügig anpassen.",
+      "Vergleiche A auf D-Saite mit leerer A-Saite, korrigiere kleine Abweichungen durch komfortable Bewegung statt Strecken gegen Widerstand.",
+      "Spiele G–A–G auf D-Saite und danach eine Fassung mit leerer A-Saite; wähle nach Klang und Spielbarkeit."
+    ],
+    "simplification": "Nur offene A-Saite verwenden, vierten Finger später einführen.",
+    "extension": "Vierter Finger auf anderen Saiten oder längere Phrase mit bewusster Saitenwahl.",
+    "success_criteria": "Drei bequeme vierte-Finger-Töne in guter Annäherung an offene Referenz.",
+    "transfer": "Alternative zum Saitenwechsel in einer Repertoirephrase prüfen.",
+    "home_practice": "Wenige kurze Tonvergleiche, Hand zwischen Versuchen lösen.",
+    "materials_needed": [
+      "Violine, offene Nachbarsaite als Referenz"
+    ],
+    "source_ids": [
+      "VIOLIN-INT",
+      "VIOLIN"
+    ],
+    "methods": [
+      "Höranker",
+      "Bewegungsdosierung"
+    ],
+    "pedagogical_note": "Fingerlänge und Instrumentengröße bestimmen erreichbare Positionen; nicht alle Finger unten halten müssen.",
+    "accessibility_adaptation": "Bei Schmerzen oder zu großer Reichweite offene Saite und fachliche Größenprüfung.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-VIOLIN-0017",
+    "group": "violin",
+    "title": "Bogenwechsel ohne hörbare Naht",
+    "topics": [
+      "technique:bowing",
+      "technique:sound",
+      "technique:expression"
+    ],
+    "instruments": [
+      "violin"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Lange Einzelstriche auf offener Saite sicher.",
+    "learning_goal": "Einen Richtungswechsel in einer getragenen Linie klanglich gleichmäßig gestalten.",
+    "steps": [
+      "Spiele auf D zwei halbe Noten in Ab- und Aufstrich und höre die Verbindung am Richtungswechsel.",
+      "Lehrer zeigt eine bequeme koordinierte Richtungsänderung; Schüler probiert zunächst im mittleren Bogenbereich mit kleinem Bewegungsweg.",
+      "Vergleiche zwei Wechsel bei ähnlicher Lautstärke und richte Aufmerksamkeit auf die durchgehende Klanglinie statt auf starre Gelenkpositionen.",
+      "Spiele eine kurze gebundene Phrase mit einem geplanten Bogenwechsel und prüfe, ob der musikalische Fluss erhalten bleibt."
+    ],
+    "simplification": "Kurze Striche mit kleiner Pause, Naht schrittweise verkleinern.",
+    "extension": "Richtungswechsel nahe Frosch oder Spitze erst bei sicherer Kontrolle und Lehrerhilfe.",
+    "success_criteria": "Drei Wechsel ohne auffälligen Akzent oder ungewollte lange Klanglücke.",
+    "transfer": "Langen Phrasenbogen eines Stücks an sinnvoller Strichstelle gestalten.",
+    "home_practice": "Zwei kurze Folgen mit bequemer Bogenregion und Pause.",
+    "materials_needed": [
+      "Violine und Bogen"
+    ],
+    "source_ids": [
+      "VIOLIN",
+      "FOCUS-24"
+    ],
+    "methods": [
+      "Klangfokus",
+      "Kontaktvergleich"
+    ],
+    "pedagogical_note": "Klangkontinuität hängt von Geschwindigkeit, Kontakt und Gewicht ab; keine starre Gelenkregel.",
+    "accessibility_adaptation": "Bei Schulter- oder Handbeschwerden kleinere Bewegungswege, Pausen und fachliche Unterstützung.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

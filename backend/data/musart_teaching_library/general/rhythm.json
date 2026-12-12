@@ -663,5 +663,158 @@
     "accessibility_adaptation": "Bei einseitiger Einschränkung Lehrer oder Aufnahme als zweite Schicht.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-RHYTHM-0014",
+    "group": "rhythm",
+    "title": "Pausen als klingende Zeit",
+    "topics": [
+      "rhythm:values",
+      "rhythm:pulse",
+      "reading:rhythmNotation"
+    ],
+    "instruments": [],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Viertel- und Achtelpausen bekannt.",
+    "learning_goal": "Unterschiedliche Pausenlängen im Puls aushalten und nach ihnen zuverlässig einsetzen.",
+    "steps": [
+      "Lehrer hält einen ruhigen Viertelpuls; notiere einen 4/4-Takt aus Viertel, Viertelpause, zwei Achteln und Viertel.",
+      "Schüler spricht oder klopft den Rhythmus und zählt die stumme Zählzeit innerlich weiter.",
+      "Notiere einen zweiten Takt mit Achtelpause auf 1, Achtelnote auf 1-und und drei Vierteln; spiele beide Takte im Zusammenhang.",
+      "Lehrer setzt den hörbaren Puls kurz aus, Schüler hält die Pausen selbst und prüft den nächsten Einsatz beim gemeinsamen Wiedereinstieg."
+    ],
+    "simplification": "Nur Viertelpause und sichtbare Pulszeichen.",
+    "extension": "Halbe und ganze Taktpausen oder Offbeat-Einsatz nach längerer Stille.",
+    "success_criteria": "Drei korrekte Einsätze nach unterschiedlich langen Pausen ohne zusätzlichen Schlag.",
+    "transfer": "Pausen im Repertoire als aktive Zeitabschnitte markieren.",
+    "home_practice": "Zwei eigene Takte mit unterschiedlichen Pausen klatschen.",
+    "materials_needed": [
+      "Stimme, Tisch oder Instrument"
+    ],
+    "source_ids": [
+      "DALCROZE",
+      "MM"
+    ],
+    "methods": [
+      "Innere Unterteilung",
+      "Pausenbewusstsein"
+    ],
+    "pedagogical_note": "Stille ist Bestandteil des Metrums, nicht eine Unterbrechung der Zeit.",
+    "accessibility_adaptation": "Sichtbarer Puls oder inneres Sprechen bei Schwierigkeiten mit Bewegung.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-RHYTHM-0015",
+    "group": "rhythm",
+    "title": "Metronom nur auf zwei und vier",
+    "topics": [
+      "rhythm:pulse",
+      "rhythm:rhythmSense",
+      "rhythm:metres"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "4/4-Puls sicher; Verständnis der Schläge 2 und 4.",
+    "learning_goal": "Einen gleichmäßigen Viererpuls halten, obwohl die externe Referenz nur jeden zweiten Schlag markiert.",
+    "steps": [
+      "Beginne bei etwa 80 Vierteln pro Minute mit vier hörbaren Pulsschlägen je Takt.",
+      "Lehrer klopft nur noch auf 2 und 4; Schüler zählt weiter 1–2–3–4 und spielt einen Ton pro Viertel.",
+      "Stelle bei 80 Vierteln pro Minute das Metronom auf 40 Klicks pro Minute und ordne die Klicks nach Einzählen bewusst 2 und 4 zu; falls zu langsam, Lehrer übernehmen lassen.",
+      "Spiele eine kurze Melodie und kontrolliere danach wieder alle Viertelschläge, ohne das Tempo absichtlich zu ändern."
+    ],
+    "simplification": "Lehrer klopft 1 und 3 oder spricht alle vier Zählzeiten.",
+    "extension": "Achtel- oder Swingphrase mit Klick auf 2 und 4, kurze Phase ganz ohne Klick.",
+    "success_criteria": "Vier Takte bei stabiler Zuordnung der Klicks und zuverlässigem Taktbeginn.",
+    "transfer": "Eine rhythmisch sichere Jazz- oder Popphrase mit reduzierter Referenz üben.",
+    "home_practice": "Zwei Takte mit allen Schlägen, vier mit halber Klickrate, dann wieder vergleichen.",
+    "materials_needed": [
+      "Metronom oder Lehrer, Instrument"
+    ],
+    "source_ids": [
+      "JAZZ-OMT",
+      "FEEDBACK-26"
+    ],
+    "methods": [
+      "Reduzierte Zeitreferenz",
+      "Selbstkontrolle"
+    ],
+    "pedagogical_note": "Metronom unterstützt Zeitgefühl; reduzierte Rückmeldung ist eine Option, kein generell überlegenes Verfahren.",
+    "accessibility_adaptation": "Bei Unsicherheit sichtbares Einzählen und langsamere Aufgaben, nicht extremes Tempo.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-RHYTHM-0016",
+    "group": "rhythm",
+    "title": "Tempoübergang mit festem Zielpuls",
+    "topics": [
+      "rhythm:pulse",
+      "rhythm:metres",
+      "technique:expression"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Zwei verschiedene komfortable Vierteltempi sicher spielbar.",
+    "learning_goal": "Einen vorbereiteten Tempowechsel an einer musikalischen Grenze nachvollziehbar vollziehen.",
+    "steps": [
+      "Spiele zwei 4/4-Takte mit einem einfachen Motiv bei etwa 60 Vierteln pro Minute; höre den Ausgangspuls.",
+      "Lehrer zeigt separat ein Zieltempo von etwa 80 Vierteln pro Minute; Schüler klopft es und merkt sich die neue Bewegung.",
+      "Spiele zwei Takte im ersten Tempo, halte eine vereinbarte kurze Pause zur Vorbereitung und beginne zwei Takte im Zieltempo.",
+      "Reduziere die Vorbereitungspause schrittweise; Lehrer prüft, ob die zweite Phrase stabil im neuen Tempo beginnt."
+    ],
+    "simplification": "Zwei getrennte kurze Abschnitte mit jeweils vollständigem Einzählen.",
+    "extension": "Bewusstes Ritardando mit nachfolgendem A tempo oder komponierter Tempowechsel.",
+    "success_criteria": "Zwei klare Wechsel zu einem stabilen Zielpuls ohne ungewolltes Weiterbeschleunigen.",
+    "transfer": "Tempoänderung in einem Stück an formaler Grenze vorbereiten.",
+    "home_practice": "Zwei kurze Motive in zwei vorher gehörten Tempi spielen.",
+    "materials_needed": [
+      "Metronom, Lehrer-Puls, Instrument"
+    ],
+    "source_ids": [
+      "MM",
+      "DALCROZE"
+    ],
+    "methods": [
+      "Tempoorientierung",
+      "Formplanung"
+    ],
+    "pedagogical_note": "Tempowechsel, Rubato und versehentliches Schwanken sind verschiedene Phänomene.",
+    "accessibility_adaptation": "Tempi individuell bequem wählen, Zeitreferenz durch Lehrer statt Metronom.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

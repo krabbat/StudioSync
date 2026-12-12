@@ -659,5 +659,158 @@
     "accessibility_adaptation": "Schrift vergrößern und Tonvorrat an Instrument anpassen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-READING-0014",
+    "group": "reading",
+    "title": "Tonartwechsel im Notenbild erkennen",
+    "topics": [
+      "reading:accidentals",
+      "reading:sight",
+      "harmony:scales"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "G- und C-Dur-Vorzeichnung bekannt.",
+    "learning_goal": "Eine geänderte Tonartvorzeichnung erkennen und die folgenden Töne mit richtigem Tonmaterial lesen.",
+    "steps": [
+      "Lehrer notiert zwei 2/4-Takte in G-Dur mit fis' und danach zwei in C-Dur mit f'; setzt den Vorzeichnungswechsel eindeutig am Taktstrich.",
+      "Schüler markiert den Wechselpunkt und nennt die jeweils gültige Tonklasse; prüft Auflösungszeichen bei Bedarf anhand der verwendeten Notationskonvention.",
+      "Spiele zunächst die einzelnen Takte, dann den Zusammenhang ohne Pause am Wechsel.",
+      "Zeige ein zweites Beispiel von F-Dur nach C-Dur und lasse den Schüler selbst die betroffene Note finden."
+    ],
+    "simplification": "Nur zwei Takte mit jeweils einem relevanten Ton.",
+    "extension": "Wechsel in eine Molltonart, lokale Versetzungszeichen zusätzlich unterscheiden.",
+    "success_criteria": "Zwei neue Wechsel richtig erkannt und die betroffenen Töne korrekt gespielt.",
+    "transfer": "Vorzeichnungswechsel im aktuellen Stück vor dem Durchspiel vorbereiten.",
+    "home_practice": "Eine kurze eigene Notenfolge mit eindeutiger neuer Vorzeichnung schreiben.",
+    "materials_needed": [
+      "Eigene Notenzeile mit neuer Vorzeichnung"
+    ],
+    "source_ids": [
+      "OMT",
+      "MM"
+    ],
+    "methods": [
+      "Kontextwechsel",
+      "Vorausschau"
+    ],
+    "pedagogical_note": "Vorzeichnung allein beweist keine tatsächliche Modulation; hier wird das Lesen geübt.",
+    "accessibility_adaptation": "Größe und Kontrast der Vorzeichen erhöhen, Tonraum klein halten.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-READING-0015",
+    "group": "reading",
+    "title": "Haltebogen oder Bindebogen?",
+    "topics": [
+      "reading:rhythmNotation",
+      "reading:sight",
+      "technique:articulation"
+    ],
+    "instruments": [],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Viertel und halbe Noten sowie zwei benachbarte Töne bekannt.",
+    "learning_goal": "Haltebogen zwischen gleichen Tonhöhen und Bindebogen über verschiedene Töne unterscheiden und korrekt ausführen.",
+    "steps": [
+      "Notiere zwei gleiche Viertel c' mit Haltebogen und daneben zwei Viertel c'–d' unter Bindebogen.",
+      "Schüler spricht Gesamtdauer und Zahl der Tonansätze; spiele beide Fassungen instrumentgerecht.",
+      "Notiere eine über den Taktstrich gehaltene Note und eine gebundene Dreitonphrase; Schüler erklärt, wo neu angeschlagen oder angesetzt wird.",
+      "Zeige eine neue kurze Zeile mit beiden Zeichen und lasse Schüler die musikalische Ausführung selbst bestimmen."
+    ],
+    "simplification": "Nur zwei gleiche Töne gebunden gegenüber zwei neu angesetzten Tönen.",
+    "extension": "Bindebogen über mehrere Takte oder Haltebogen mit Synkope; instrumentenspezifische Strich- oder Atemplanung ergänzen.",
+    "success_criteria": "Vier von fünf Zeichen korrekt erklärt und klingend unterschieden.",
+    "transfer": "Bögen in einem aktuellen Stück nach ihrer Bedeutung markieren.",
+    "home_practice": "Zwei eigene Beispiele mit unterschiedlichem Bogentyp notieren und spielen.",
+    "materials_needed": [
+      "Zwei eigene Notenbeispiele, Instrument"
+    ],
+    "source_ids": [
+      "OMT",
+      "MM"
+    ],
+    "methods": [
+      "Zeichenvergleich",
+      "Hörkontrast"
+    ],
+    "pedagogical_note": "Bindebögen können je nach Instrument auch Phrasierung oder Spieltechnik anzeigen; nicht jeder Bogen bedeutet dasselbe.",
+    "accessibility_adaptation": "Bei komplexer Spieltechnik Lehrer demonstriert, Schüler klatscht Dauer oder zeigt Zeichen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-READING-0016",
+    "group": "reading",
+    "title": "Vom Taktbild zum sinnvollen Leseblock",
+    "topics": [
+      "reading:sight",
+      "reading:rhythmNotation",
+      "ear:memory"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einfache Tonfolgen und Notenwerte sicher lesbar.",
+    "learning_goal": "Eine unbekannte Zeile in musikalisch sinnvolle Gruppen gliedern und ohne Fixierung auf Einzelnote lesen.",
+    "steps": [
+      "Zeige vier neue leichte Takte mit wiederkehrendem Zweitonmotiv, etwa c'–d' und e'–f' als Viertelgruppen.",
+      "Schüler markiert Wiederholung, Richtung und rhythmische Gemeinsamkeit vor dem Spiel; Anfangstöne separat prüfen.",
+      "Spiele die Zeile in einem bequemen Puls, blicke bei sicheren Gruppen zur nächsten Gruppe und bleibe bei komplexeren Stellen länger.",
+      "Zeige eine neue Folge mit anderer Motivgrenze und prüfe, ob Schüler selbst eine passende Gruppierung erkennt."
+    ],
+    "simplification": "Nur zwei Gruppen zu je zwei Tönen ohne Zeitdruck.",
+    "extension": "Gruppierung über Taktstrich oder in mehrstimmigem Satz.",
+    "success_criteria": "Zwei neue Zeilen sinnvoll gruppiert und im gewählten Puls abgeschlossen.",
+    "transfer": "Blattspiel eines unbekannten einfachen Stücks vorbereiten.",
+    "home_practice": "Eine neue kurze Zeile pro Übetag in Gruppen lesen.",
+    "materials_needed": [
+      "Neue kurze Notenzeile"
+    ],
+    "source_ids": [
+      "EYE-SPAN",
+      "MM"
+    ],
+    "methods": [
+      "Chunking",
+      "Vorausschau"
+    ],
+    "pedagogical_note": "Gruppen orientieren sich an Rhythmus, Kontur und musikalischer Struktur, nicht starr an Takten.",
+    "accessibility_adaptation": "Bei Leseschwierigkeiten größere Abstände und kürzere Gruppen, keine Blickgeschwindigkeit erzwingen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

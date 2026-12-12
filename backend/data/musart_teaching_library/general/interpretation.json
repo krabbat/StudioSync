@@ -463,5 +463,56 @@
     "accessibility_adaptation": "Zeiten frei anpassen, bei Überlastung eine Aufgabe oder Pause wählen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-INTERPRETATION-0010",
+    "group": "interpretation",
+    "title": "Vom sicheren Ende rückwärts zum Anfang",
+    "topics": [
+      "repertoire:review",
+      "repertoire:performance",
+      "projects:projectInitiative"
+    ],
+    "instruments": [],
+    "minutes": 9,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Eine kurze Passage, deren Ende regelmäßig unsicher wird.",
+    "learning_goal": "Den Schluss einer Passage als sicheren Zielpunkt erarbeiten und die vorausgehenden Abschnitte schrittweise hinzufügen.",
+    "steps": [
+      "Wähle vier Takte mit häufigem Stocken zum Ende hin und spiele nur den letzten Takt in musikalisch sinnvollem Tempo.",
+      "Füge den vorletzten Takt davor an und spiele beide in normaler zeitlicher Richtung; höre besonders auf den Übergang.",
+      "Ergänze zuerst Takt 2 vor den bereits erarbeiteten Takten 3–4, dann Takt 1; spiele stets in normaler zeitlicher Richtung.",
+      "Spiele nach einer kurzen anderen Aufgabe die gesamte Passage; prüfe am Folgetag den ersten Durchlauf und passe den Übeplan an."
+    ],
+    "simplification": "Zwei kurze Motive, nur einen Übergang hinzufügen.",
+    "extension": "Längere Passage an Phrasengrenzen aufbauen und Startpunkte zufällig abrufen.",
+    "success_criteria": "Vier Takte ohne Stocken bis zum Ziel oder klar lokalisierte verbleibende Übergangsschwierigkeit.",
+    "transfer": "Eine länger stagnierende Passage aus dem Repertoire mit Rückwärtsaufbau testen.",
+    "home_practice": "Je einen kurzen Endabschnitt erweitern und später den Zusammenhang ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Aktuelles Stück, Noten"
+    ],
+    "source_ids": [
+      "SLOW-PRACTICE",
+      "MM-PRACTICE"
+    ],
+    "methods": [
+      "Rückwärtsaufbau",
+      "Abrufprüfung"
+    ],
+    "pedagogical_note": "Befragungsforschung beschreibt Rückwärtsaufbau als eine von mehreren Übestrategien; keine generelle Überlegenheit belegt.",
+    "accessibility_adaptation": "Kürzere Gruppen, individuell angemessenes Tempo und regelmäßige Pausen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

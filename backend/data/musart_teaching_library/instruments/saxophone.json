@@ -739,5 +739,164 @@
     "accessibility_adaptation": "Bei Schwindel, Kiefer- oder Atembeschwerden sofort abbrechen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0015",
+    "group": "saxophone",
+    "title": "Ansatz oder Blatt? Systematische Klangprobe",
+    "topics": [
+      "technique:embouchure",
+      "technique:sound",
+      "technique:breath"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Mittleres Register spielbar; häufige instabile Tonansprache ohne akute Beschwerden.",
+    "learning_goal": "Eine mögliche Ursache instabiler Tonansprache eingrenzen und einen sicheren nächsten Schritt wählen.",
+    "steps": [
+      "Spiele geschriebenes g' und a' jeweils kurz bei bequemer Dynamik; Lehrer beschreibt die konkrete Klangabweichung.",
+      "Prüfe mit Lehrer, ob Blatt und Mundstück korrekt ausgerichtet sind und das Blatt unbeschädigt ist; ändere nur einen Faktor.",
+      "Spiele dasselbe Tonpaar erneut; vergleiche bei Bedarf ein vertrautes intaktes Blatt gleicher geeigneter Stärke.",
+      "Falls die Abweichung bleibt, prüfe sanften Ansatz und Luftführung getrennt; bei Verdacht auf Undichtigkeit Fachperson hinzuziehen."
+    ],
+    "simplification": "Lehrer kontrolliert Aufbau; Schüler spielt nur einen sicheren Ton.",
+    "extension": "Klangproblem auf einem bestimmten Registerübergang mit derselben Methode eingrenzen.",
+    "success_criteria": "Schüler benennt eine geprüfte Veränderung und deren hörbare Wirkung, ohne Kraft zu erhöhen.",
+    "transfer": "Vor schwieriger Passage Aufbau und Tonansprache kurz überprüfen.",
+    "home_practice": "Nur zwei kurze Klangproben; bei anhaltender Störung Lehrer informieren.",
+    "materials_needed": [
+      "Saxophon, vertrautes intaktes Blatt"
+    ],
+    "source_ids": [
+      "SAX-REED",
+      "FOCUS-24"
+    ],
+    "methods": [
+      "Ein-Parameter-Diagnose",
+      "Hörvergleich"
+    ],
+    "pedagogical_note": "Kein blindes Wechseln zu härteren Blättern oder Selbstreparatur der Mechanik.",
+    "accessibility_adaptation": "Bei Schwindel, Kiefer- oder Atembeschwerden sofort stoppen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0016",
+    "group": "saxophone",
+    "title": "B-Griffe nach musikalischem Weg wählen",
+    "topics": [
+      "technique:fingering",
+      "technique:coordination",
+      "reading:accidentals"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Geschriebenes b' und h' bekannt, alternative B-Griffe vom Lehrer gezeigt.",
+    "learning_goal": "Einen geeigneten B-Griff abhängig von benachbarten Tönen bewusst wählen.",
+    "steps": [
+      "Lehrer zeigt am vorhandenen Saxophon den Bis-B-Griff und den Seiten-B-Griff gemäß Grifftabelle und prüft die korrekte Ausführung.",
+      "Spiele a'–b'–c'' mit beiden Varianten langsam; höre auf saubere Übergänge.",
+      "Vergleiche h'–b'–a' mit beiden Griffwegen und beobachte, welche Finger gleichzeitig wechseln müssen.",
+      "Wähle für eine kurze neue Phrase einen Griffweg, erkläre die Entscheidung und prüfe sie nach einer Pause."
+    ],
+    "simplification": "Ein B-Griff und nur zwei bekannte Nachbartöne.",
+    "extension": "Weitere Tonfolgen mit chromatischen Übergängen und Wechsel des geeigneten B-Griffs.",
+    "success_criteria": "Zwei kurze Tonfolgen ohne ungewollte Zwischentöne und begründete Griffwahl.",
+    "transfer": "B-Vorzeichen in einer schnellen Passage auf alternative Griffe prüfen.",
+    "home_practice": "Drei langsame Übergänge mit gewähltem Griffweg.",
+    "materials_needed": [
+      "Saxophon, passende Grifftabelle"
+    ],
+    "source_ids": [
+      "YAMAHA-SAX",
+      "MM"
+    ],
+    "methods": [
+      "Alternativgriffvergleich",
+      "Bewegungsplanung"
+    ],
+    "pedagogical_note": "Nicht jeder Alternativgriff eignet sich für jede Folge; Intonation und Mechanik individuell prüfen.",
+    "accessibility_adaptation": "Bei Fingerbeschwerden nur einen gut erreichbaren Griffweg verwenden.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0017",
+    "group": "saxophone",
+    "title": "Akzent auf gehaltener Luftlinie",
+    "topics": [
+      "technique:articulation",
+      "technique:breath",
+      "technique:expression"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Vier kurze Töne mit stabiler Luftführung spielbar.",
+    "learning_goal": "Einen notierten Akzent hörbar gestalten, ohne den übrigen musikalischen Puls oder Ansatz zu destabilisieren.",
+    "steps": [
+      "Spiele g'–a'–h'–a' als vier Viertel mit bequemer gleichmäßiger Artikulation.",
+      "Wiederhole mit leichtem Akzent auf Zählzeit 2; höre auf den gewählten Ton statt auf vermehrten Kieferdruck.",
+      "Verlege den Akzent auf Zählzeit 4 und lasse die übrigen Töne gleichmäßig folgen.",
+      "Spiele eine gebundene Fassung mit dynamisch hervorgehobenem Ton und vergleiche sie mit der getrennt artikulierten Fassung."
+    ],
+    "simplification": "Zwei Töne, nur kleine Lautstärkevariation.",
+    "extension": "Offbeat-Akzente in einer passenden Jazz- oder Popphrase gestalten.",
+    "success_criteria": "Zuhörer erkennt in zwei Fassungen den geplanten Akzent bei stabilem Puls.",
+    "transfer": "Akzente eines Stücks nach musikalischem Kontext gestalten.",
+    "home_practice": "Zwei kurze Akzentvarianten mit normaler Atemerholung.",
+    "materials_needed": [
+      "Saxophon"
+    ],
+    "source_ids": [
+      "SAX-AIR",
+      "FOCUS-24"
+    ],
+    "methods": [
+      "Klangfokus",
+      "Artikulationsvergleich"
+    ],
+    "pedagogical_note": "Akzent muss nicht durch stärkeren Zungenstoß erzeugt werden; Stil und Dynamik beachten.",
+    "accessibility_adaptation": "Bei Ansatz- oder Atembelastung kleinere Akzente und kürzere Phrasen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

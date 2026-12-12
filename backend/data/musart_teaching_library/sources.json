@@ -559,5 +559,93 @@
     "access": "preview",
     "checked_on": "2026-12-12",
     "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "FOCUS-24",
+    "title": "Hohagen & Immerz (2024) – Focus of attention in musical learning and music performance: a systematic review",
+    "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2024.1290596/full",
+    "type": "research_review",
+    "relevance": "Unterschiedliche Aufmerksamkeitsfoki auf Klang, Bewegung und Instrument vergleichen; konkrete musikalische Ziele definieren.",
+    "limitations": "15 Studien mit insgesamt 401 Teilnehmenden; kein konsistenter Vorteil eines bestimmten Fokus. Übungen sind eigene Ableitungen.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "FEEDBACK-26",
+    "title": "Technology-mediated feedback in instrumental music practice, performance, and learning: a systematic review",
+    "url": "https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2026.1956107/full",
+    "type": "research_review",
+    "relevance": "Unterscheidung zwischen unmittelbarer Leistung mit Rückmeldung und eigenständigem Behalten; gezielter Hörvergleich ohne permanente Anzeige.",
+    "limitations": "Heterogene Studien, wenige verzögerte oder transferbezogene Tests; keine Rangfolge von Feedbackverfahren ableitbar.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "SLOW-PRACTICE",
+    "title": "Allingham & Wöllner (2023) – Putting practice under the microscope: The perceived uses and limitations of slow instrumental music practice",
+    "url": "https://journals.sagepub.com/doi/full/10.1177/03057356221129650",
+    "type": "research_study",
+    "relevance": "Berichtete Strategien für Tempoorganisation, Rückwärtsaufbau und Kombination unterschiedlicher Übeverfahren.",
+    "limitations": "Befragungsstudie zu wahrgenommenen Vor- und Nachteilen; keine experimentelle Prüfung des konkreten Rückwärtsaufbaus.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "GUITAR-TUNE",
+    "title": "Yamaha – How to Play the Classical Guitar: First tune the guitar",
+    "url": "https://www.yamaha.com/en/musical_instrument_guide/classical_guitar/play/play002.html",
+    "type": "manufacturer_reference",
+    "relevance": "Standardstimmung, Stimmgerät, Gitarrennotation und klingende Oktave.",
+    "limitations": "Herstellerleitfaden; praktische Nachstimmung unter Anleitung, keine pädagogische Wirksamkeitsstudie.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "REC-TUNE",
+    "title": "Yamaha – Choosing a Recorder: Resin recorders and wooden recorders",
+    "url": "https://www.yamaha.com/en/musical_instrument_guide/recorder/selection/",
+    "type": "manufacturer_reference",
+    "relevance": "Instrumentabhängige Stimmung und Anpassung der Rohrlänge am Kopfstück.",
+    "limitations": "Herstellerinformation; Referenzstimmung und Bauart individuell klären.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "FLUTE-ASSEMBLY",
+    "title": "Yamaha – Basics for Flute Playing (ASTFL User Guide)",
+    "url": "https://manual.yamaha.com/bo/flute_assist_attachment/astfl/en/ASTFL_ug_en_003_002.html",
+    "type": "manufacturer_reference",
+    "relevance": "Sichere Handhabung von Kopfstück und Klappen bei Montage und Anpassung.",
+    "limitations": "Herstellerhinweis zur Montage, keine vollständige Intonationsmethode.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "EMBELLISH",
+    "title": "Open Music Theory – Embellishing Tones",
+    "url": "https://viva.pressbooks.pub/openmusictheory/chapter/embellishing-tones/",
+    "type": "open_textbook",
+    "relevance": "Durchgangs- und Wechselnoten im harmonischen Kontext.",
+    "limitations": "Theoretischer Hintergrund; eigene musikalische Beispiele, keine Übernahme fremder Noten.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "PHRASE-OMT",
+    "title": "Open Music Theory – Introduction to Harmony, Cadences, and Phrase Endings",
+    "url": "https://viva.pressbooks.pub/openmusictheory/chapter/intro-to-harmony/",
+    "type": "open_textbook",
+    "relevance": "Harmonische Funktionen und Schlusswirkung im Phrasenkontext.",
+    "limitations": "Stilbezogener Theorierahmen; keine allgemeingültige Bewertung aller Musik.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
   }
 ]

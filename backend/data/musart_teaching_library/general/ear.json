@@ -663,5 +663,158 @@
     "accessibility_adaptation": "Gebrochene statt gleichzeitige Klänge als Einstieg; Lehrer übernimmt Akkord.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-EAR-0014",
+    "group": "ear",
+    "title": "Intervalle unabhängig vom Startton hören",
+    "topics": [
+      "ear:intervalEar",
+      "ear:melodicEar",
+      "harmony:intervals"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Sekunde, Terz, Quarte und Quinte grundsätzlich bekannt.",
+    "learning_goal": "Ein Intervall anhand von Klang und Tonbeziehung erkennen, ohne sich ausschließlich auf ein Erinnerungslied zu stützen.",
+    "steps": [
+      "Lehrer spielt nacheinander zwei Töne, etwa c'–f' und c'–g', Schüler beschreibt Richtung und Abstand.",
+      "Spiele die gleichen Intervalltypen von anderen Starttönen; Schüler singt oder spielt den zweiten Ton nach und prüft bei Bedarf die Notennamen.",
+      "Lehrer etabliert C-Dur und spielt zwei Intervalle über der Tonika, etwa c'–e' und c'–es'; vergleiche die Terzqualität und den tonalen Kontext.",
+      "Lasse Schüler ein gewünschtes Intervall erfinden, Lehrer erkennt und spielt eine passende Folge daraus."
+    ],
+    "simplification": "Nur zwei stark unterschiedliche Abstände in gleicher Richtung.",
+    "extension": "Absteigende und gleichzeitig klingende Intervalle sowie Umkehrungen ergänzen.",
+    "success_criteria": "Vier von sechs neuen Intervallen richtig eingeordnet und zwei auf anderem Startton reproduziert.",
+    "transfer": "Schwierigen melodischen Sprung eines Stücks vor dem Greifen innerlich hören.",
+    "home_practice": "Ein Intervall auf zwei erreichbaren Starttönen singen oder spielen.",
+    "materials_needed": [
+      "Lehrerinstrument und Stimme oder Instrument"
+    ],
+    "source_ids": [
+      "GORDON",
+      "OMT"
+    ],
+    "methods": [
+      "Kontexthören",
+      "Intervalltransfer"
+    ],
+    "pedagogical_note": "Intervallhören und Tonstufenhören ergänzen sich; nicht auf starre Liedmerksätze beschränken.",
+    "accessibility_adaptation": "Bei Gesangsunsicherheit Instrument nutzen und Abstände schrittweise verkleinern.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-EAR-0015",
+    "group": "ear",
+    "title": "Tonfolge mit innerer Lücke",
+    "topics": [
+      "ear:memory",
+      "ear:melodicEar",
+      "ear:rhythmicEar"
+    ],
+    "instruments": [],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Vier-Ton-Folge nachspielbar.",
+    "learning_goal": "Eine ausgelassene Note innerlich weiterhören und im richtigen Puls wieder einsetzen.",
+    "steps": [
+      "Lehrer spielt c'–d'–e'–g' in Vierteln, Schüler imitiert die Folge.",
+      "Wiederhole mit stummer zweiter Zählzeit, Schüler denkt d' weiter und setzt auf e' ein.",
+      "Verlege die gedachte Note auf die dritte Zählzeit und prüfe, ob der letzte Ton im Puls erreicht wird.",
+      "Lehrer erfindet eine neue kurze Folge; Schüler bestimmt eine stumme Stelle und spielt danach die vollständige Folge aus dem Gedächtnis."
+    ],
+    "simplification": "Nur drei Töne und sichtbares Zeichen für die stumme Note.",
+    "extension": "Zwei gedachte Töne oder kurze stumme Motive in einer längeren Phrase.",
+    "success_criteria": "Drei korrekte Wiedereinsätze und vollständige Reproduktion der kurzen Folge.",
+    "transfer": "Pausen und gedankliche Vorbereitung in einer Melodie miteinander verbinden.",
+    "home_practice": "Zwei kurze Folgen mit je einem innerlich gehörten Ton erfinden.",
+    "materials_needed": [
+      "Stimme oder Instrument"
+    ],
+    "source_ids": [
+      "GORDON",
+      "MM"
+    ],
+    "methods": [
+      "Audiation",
+      "innerer Puls"
+    ],
+    "pedagogical_note": "Inneres Hören kann auch ohne deutliche subjektive Klangvorstellung geübt werden; Ergebnis nicht an verbaler Beschreibung messen.",
+    "accessibility_adaptation": "Tonraum verringern, sichtbare Pulszeichen oder Notenkarten zulassen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-EAR-0016",
+    "group": "ear",
+    "title": "Harmonie hören trotz gleicher Melodienote",
+    "topics": [
+      "ear:harmonicEar",
+      "ear:selective",
+      "harmony:inversions"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "C-Dur, F-Dur, a-Moll als Dreiklänge bekannt.",
+    "learning_goal": "Unterschiedliche Harmonien unter demselben Melodieton anhand von Bass und Mittelstimme erkennen.",
+    "steps": [
+      "Lehrer spielt in geeigneter Lage c–e–g–c', danach A–c–e–c' und F–A–c–c'; hält den oberen Ton c' stets in derselben Lage.",
+      "Schüler richtet seine Aufmerksamkeit zuerst auf den gemeinsamen oberen Ton, danach den jeweils tiefsten Ton und spielt diesen nach.",
+      "Lehrer variiert die Reihenfolge der drei Akkorde; Schüler ordnet Bass und bekannte Akkordqualität zu.",
+      "Spiele die gemeinsame Melodienote selbst, während Lehrer die drei Harmonien wechselt; beschreibe den Klangunterschied."
+    ],
+    "simplification": "Nur C-Dur und a-Moll mit deutlich unterscheidbarem Bass.",
+    "extension": "Umkehrungen mit unverändertem Oberton, dann kurze harmonische Folge.",
+    "success_criteria": "Vier von fünf Beispielen mit richtigem Basston oder Akkordzuordnung erkannt, gemeinsamer Ton bleibt bewusst.",
+    "transfer": "Harmoniewechsel unter einer wiederholten Melodienote in einem Lied untersuchen.",
+    "home_practice": "Mit Lehrer oder eigenem Akkordinstrument einen Ton über zwei Harmonien vergleichen.",
+    "materials_needed": [
+      "Lehrer mit Akkordinstrument, eigenes Instrument"
+    ],
+    "source_ids": [
+      "GORDON",
+      "PHRASE-OMT"
+    ],
+    "methods": [
+      "Schichtenhören",
+      "Kontextvergleich"
+    ],
+    "pedagogical_note": "Gleiche Melodietöne können harmonisch unterschiedliche Funktionen haben; Aufgabe gezielt von Basshören trennen.",
+    "accessibility_adaptation": "Begleitung langsam und klar, bei Hörschwierigkeit Bass separat vorspielen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

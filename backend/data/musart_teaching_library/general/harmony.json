@@ -655,5 +655,156 @@
     "accessibility_adaptation": "Passende Transposition und bequemer Tonraum; Lehrer übernimmt Bordun.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-HARMONY-0014",
+    "group": "harmony",
+    "title": "Molltonleiter mit variablem Leitton",
+    "topics": [
+      "harmony:scales",
+      "harmony:majorMinor",
+      "harmony:cadences"
+    ],
+    "instruments": [],
+    "minutes": 9,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Natürliches a-Moll und Durtonleiter bekannt.",
+    "learning_goal": "Natürliche, harmonische und aufwärts melodische Mollform unterscheiden und musikalisch einordnen.",
+    "steps": [
+      "Spiele a–h–c'–d'–e'–f'–g'–a' und höre die Rückkehr zum Grundton.",
+      "Vergleiche harmonisches a-Moll mit gis' statt g'; höre E-Dur–a-Moll und die Leittonauflösung gis'–a'.",
+      "Spiele die aufwärts melodische Mollform mit fis' und gis' und vergleiche den Verlauf f'–gis' der harmonischen Form mit fis'–gis'.",
+      "Erfinde zwei kurze Schlussmelodien mit g' beziehungsweise gis' und lass Lehrer eine passende Harmonie spielen."
+    ],
+    "simplification": "Nur g'–a' und gis'–a' vergleichen.",
+    "extension": "Abwärts melodische Mollform in klassischer Konvention und melodisches Moll im Jazz vergleichen.",
+    "success_criteria": "Drei Formen richtig unterschieden und Leittonfunktion an einer Kadenz erklärt.",
+    "transfer": "Mollstelle eines Stücks mit veränderten sechsten oder siebten Stufen verstehen.",
+    "home_practice": "Eine kurze Mollkadenz mit und ohne erhöhten Leitton spielen.",
+    "materials_needed": [
+      "Instrument oder Tonkarten"
+    ],
+    "source_ids": [
+      "OMT",
+      "MM"
+    ],
+    "methods": [
+      "Funktionshören",
+      "Skalenvergleich"
+    ],
+    "pedagogical_note": "Moll verwendet flexible Stufen je nach Stil und Kontext; die drei Skalen sind Modelle, keine starren Tonartregeln.",
+    "accessibility_adaptation": "Tonvorrat auf zwei charakteristische Töne reduzieren, Lehrer harmonisiert.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-HARMONY-0015",
+    "group": "harmony",
+    "title": "Durchgangston oder Wechselton?",
+    "topics": [
+      "harmony:harmonicUse",
+      "ear:harmonicEar",
+      "composition:writeMelody"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "C-Dur-Dreiklang und Schritte bekannt.",
+    "learning_goal": "Durchgangs- und Wechselton in einfachen melodischen Beispielen unterscheiden und selbst einsetzen.",
+    "steps": [
+      "Lehrer hält C-Dur; Schüler spielt c'–d'–e' in bequemer Lage und hört d' als schrittweise Verbindung zwischen Akkordtönen.",
+      "Spiele e'–f'–e'; vergleiche Rückkehr zum Ausgangston mit der vorigen gerichteten Bewegung.",
+      "Spiele beide Motive in unterschiedlichen Rhythmen und erkläre, welche Töne zum Dreiklang gehören und welche ihn melodisch ausschmücken.",
+      "Erfinde über C-Dur eine Zweitaktmelodie mit je einem bewusst gewählten Durchgangs- und Wechselton."
+    ],
+    "simplification": "Nur ein Motiv mit Lehrerbegleitung.",
+    "extension": "Vorhalt und andere Nichtakkordtöne in stilistisch passenden Beispielen untersuchen.",
+    "success_criteria": "Zwei Motive richtig eingeordnet und ein eigenes korrektes Beispiel pro Typ gespielt.",
+    "transfer": "Melodische Spannung in einem aktuellen Stück in Bezug zur Harmonie verstehen.",
+    "home_practice": "Zwei eigene Dreitonmotive über einer gehaltenen Harmonie erfinden.",
+    "materials_needed": [
+      "Akkordinstrument als Begleitung, Melodieinstrument"
+    ],
+    "source_ids": [
+      "OMT",
+      "EMBELLISH"
+    ],
+    "methods": [
+      "Klangspannung",
+      "Stufenanalyse"
+    ],
+    "pedagogical_note": "Begriffliche Zuordnung hängt vom harmonischen und metrischen Kontext ab.",
+    "accessibility_adaptation": "Bei Melodieinstrumenten Lehrer spielt Akkord; Tonraum transponieren.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-HARMONY-0016",
+    "group": "harmony",
+    "title": "Gemeinsamer Akkord zwischen zwei Tonarten",
+    "topics": [
+      "harmony:cadences",
+      "harmony:harmonicUse",
+      "harmony:fifths"
+    ],
+    "instruments": [],
+    "minutes": 10,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Stufendreiklänge in C-Dur und G-Dur sowie Kadenzen bekannt.",
+    "learning_goal": "Einen gemeinsamen Akkord als möglichen Übergang zwischen zwei nahen Tonarten verstehen.",
+    "steps": [
+      "Spiele C–F–G7–C, danach C–Am–D7–G; höre, wie die zweite Folge nach G führt.",
+      "Benenne Am als vi in C-Dur und ii in G-Dur; prüfe die Akkordtöne A–C–E in beiden Tonarten.",
+      "Bestätige G-Dur mit einer weiteren Kadenz, etwa G–C–D7–G, und vergleiche mit einer nur kurz eingeschobenen D7–G-Verbindung.",
+      "Schüler entwirft eine kurze eigene Folge mit gemeinsamem Akkord und begründet, wann das neue Zentrum überzeugend klingt."
+    ],
+    "simplification": "Nur C- und G-Dur-Kadenzen getrennt vergleichen.",
+    "extension": "Weitere gemeinsame Akkorde oder Wechsel nach F-Dur untersuchen.",
+    "success_criteria": "Gemeinsamer Akkord korrekt doppelt gedeutet und neue Tonika durch Kontext hörbar bestätigt.",
+    "transfer": "Tonartwechsel im Repertoire anhand harmonischer Vorbereitung untersuchen.",
+    "home_practice": "Zwei Kadenzen und einen gemeinsamen Akkord zwischen ihnen spielen.",
+    "materials_needed": [
+      "Akkordinstrument, Papier"
+    ],
+    "source_ids": [
+      "OMT",
+      "PHRASE-OMT"
+    ],
+    "methods": [
+      "Modulationsanalyse",
+      "Funktionstransfer"
+    ],
+    "pedagogical_note": "Ein einzelner Akkordwechsel ist noch keine gesicherte Modulation; Zusammenhang und Bestätigung sind wichtig.",
+    "accessibility_adaptation": "Melodieinstrumente spielen Grundtöne, Lehrer übernimmt Harmonien.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

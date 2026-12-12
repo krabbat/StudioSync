@@ -739,5 +739,163 @@
     "accessibility_adaptation": "Bei eingeschränkter Beweglichkeit Fingersatz und Tonumfang individuell ändern.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0015",
+    "group": "accordion",
+    "title": "Wechselbass in der Mollbegleitung",
+    "topics": [
+      "technique:bassButtons",
+      "harmony:majorMinor",
+      "rhythm:pulse"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "a-Moll-Akkordknopf und A-Grundbass bekannt.",
+    "learning_goal": "Eine Mollbegleitung mit wechselndem Grund- und Quintbass kontrolliert spielen.",
+    "steps": [
+      "Finde A-Grundbass, a-Moll-Akkord und E-Grundbass am vorhandenen Instrument.",
+      "Spiele im 4/4-Takt A–Am–E–Am als vier Viertel; überprüfe die Knopfrouten ohne rechte Hand.",
+      "Spiele rechts a–c'–e'–c' in Vierteln; Lehrer übernimmt bei Bedarf zunächst die Bassfigur auf anderem Instrument.",
+      "Verbinde beide Hände langsam und höre, ob die Mollharmonie und der Basswechsel klar bleiben."
+    ],
+    "simplification": "A–Am in 2/4 ohne E-Bass.",
+    "extension": "Wechsel a-Moll–d-Moll mit entsprechendem Wechselbass und rechter Melodie.",
+    "success_criteria": "Vier Takte mit richtigen Bassknöpfen und stabilem Puls.",
+    "transfer": "Mollbegleitung eines Liedes mit Grundton und Quinte variieren.",
+    "home_practice": "Zwei Takte a-Moll und Pause, anschließend wiederholen.",
+    "materials_needed": [
+      "Standardbass-Akkordeon"
+    ],
+    "source_ids": [
+      "BASS",
+      "OMT"
+    ],
+    "methods": [
+      "Basswechsel",
+      "Schichtenaufbau"
+    ],
+    "pedagogical_note": "Quintbass verändert die Basslinie, nicht automatisch das Tongeschlecht des Akkords.",
+    "accessibility_adaptation": "Kürzere Route wählen und bei begrenzter Reichweite nur Grundbass verwenden.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0016",
+    "group": "accordion",
+    "title": "Balgreserve vor dem leisen Schluss",
+    "topics": [
+      "technique:bellowsChanges",
+      "technique:bellows",
+      "technique:expression"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Phrasen mit gleichmäßigem Balg bereits bekannt.",
+    "learning_goal": "Eine leise Schlussphrase mit ausreichender Balgreserve vorbereiten, ohne hörbares Nachdrücken.",
+    "steps": [
+      "Wähle eine sichere Phrase mit drei bis vier Takten und längerem Schlusston; spiele sie bei mittlerer Dynamik.",
+      "Beobachte am Ende, wie viel komfortabler Balgweg verbleibt; markiere eine frühere geeignete Wechselstelle.",
+      "Spiele mit dem neuen Balgplan und gestalte den letzten Ton als kleines Decrescendo, ohne den Balg bis zum Anschlag zu bewegen.",
+      "Vergleiche zwei Ausgangsöffnungen und entscheide, welche bei gleicher Klangabsicht den Schluss zuverlässiger macht."
+    ],
+    "simplification": "Zwei kurze Töne mit anschließendem gehaltenen Schlusston.",
+    "extension": "Längere Phrase mit Crescendo im Mittelteil und geplantem leisen Ende.",
+    "success_criteria": "Zwei Durchläufe mit bequemer Reserve und hörbar gestaltetem Schluss.",
+    "transfer": "Balgplan bei einer leisen Kadenz des Repertoires überprüfen.",
+    "home_practice": "Eine Phrase mit zwei geeigneten Ausgangsöffnungen vergleichen.",
+    "materials_needed": [
+      "Akkordeon, kurze Phrase"
+    ],
+    "source_ids": [
+      "BALG",
+      "FOCUS-24"
+    ],
+    "methods": [
+      "Vorausplanung",
+      "Klangziel"
+    ],
+    "pedagogical_note": "Klangvorstellung und mechanische Reserve gemeinsam beurteilen, keine pauschale Balgöffnung vorgeben.",
+    "accessibility_adaptation": "Bei schwerem Instrument kurze Phrase und abgestützte, bequeme Haltung.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0017",
+    "group": "accordion",
+    "title": "Diskant in zwei Fingersatzfamilien",
+    "topics": [
+      "technique:fingering",
+      "harmony:scales",
+      "technique:coordination"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Eine Durtonleiter auf dem eigenen Diskantsystem sicher.",
+    "learning_goal": "Ein kurzes Tonleitermotiv in zwei Tonarten mit geeigneter Fingersatzentscheidung spielen.",
+    "steps": [
+      "Wähle C–D–E–G–E–D–C in erreichbarer Lage und lege mit dem Lehrer einen bequemen Fingersatz für das eigene System fest.",
+      "Übertrage das Motiv nach G-Dur: G–A–H–D–H–A–G. Prüfe, welche Griffe ähnlich bleiben und wo sich die Bewegung verändert.",
+      "Spiele beide Tonfolgen abwechselnd mit gleichem Rhythmus und klarem Zielton; kein fremdes Griffsystem übernehmen.",
+      "Wähle eine dritte erreichbare Tonart oder eine kurze Repertoirefigur und plane den Fingersatz vor dem Spiel."
+    ],
+    "simplification": "Nur die ersten drei Töne pro Tonart.",
+    "extension": "Motive mit Halbtonschritt und anderer Knopfreihe beziehungsweise schwarzen Tasten.",
+    "success_criteria": "Zwei Tonarten mit richtigem Intervallmuster und nachvollziehbarem Fingersatz sicher gespielt.",
+    "transfer": "Tonartwechsel in einem Stück auf passende Griffmuster untersuchen.",
+    "home_practice": "Zwei kurze Motive in wechselnden Tonarten spielen.",
+    "materials_needed": [
+      "Tasten- oder Knopfakkordeon, instrumentbezogener Fingersatz"
+    ],
+    "source_ids": [
+      "ACCORDION",
+      "MM"
+    ],
+    "methods": [
+      "Mustertransfer",
+      "Tonartwechsel"
+    ],
+    "pedagogical_note": "Knopfsysteme erlauben andere Transpositionsmuster als die Klaviatur; die Übung ist systembezogen anzupassen.",
+    "accessibility_adaptation": "Tonumfang und Tempo reduzieren, bei Bedarf nur eine Tonart bearbeiten.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

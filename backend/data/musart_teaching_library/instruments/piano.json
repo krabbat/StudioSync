@@ -733,5 +733,163 @@
     "accessibility_adaptation": "Bei Schmerz, Ermüdung oder anhaltender Spannung abbrechen; Bewegung individuell prüfen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0015",
+    "group": "piano",
+    "title": "Spiegeltonleiter mit gemeinsamen Wendepunkten",
+    "topics": [
+      "technique:handIndependence",
+      "technique:thumbUnder",
+      "harmony:scales"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "C-Dur mit beiden Händen einzeln und passendem Fingersatz bekannt.",
+    "learning_goal": "Eine gegenläufige C-Dur-Tonleiter mit vorbereiteten Daumenwechseln koordinieren.",
+    "steps": [
+      "Beginne mit beiden Daumen auf zwei räumlich getrennten C-Tasten. Spiele rechts C–D–E und links C–H–A mit 1–2–3.",
+      "Setze rechts F und links G mit dem Daumen fort; prüfe vor dem nächsten Ton die bequeme Handverschiebung.",
+      "Ergänze rechts G–A–H–C und links F–E–D–C mit 2–3–4–5; halte zunächst am Daumenwechsel kurz inne.",
+      "Spiele die ganze gegenläufige Oktave und kehre mit umgekehrtem Fingersatz zurück; vergleiche Gleichmäßigkeit und Klang."
+    ],
+    "simplification": "Nur drei Töne pro Hand, dann einzelne Daumenwechsel.",
+    "extension": "Gleichläufige C-Dur-Tonleitern mit nicht gleichzeitig liegenden Daumenwechseln vergleichen.",
+    "success_criteria": "Zwei gegenläufige Oktaven in gewähltem langsamem Puls mit richtigem Fingersatz und ohne schmerzhafte Spannung.",
+    "transfer": "Eine gegenläufige Tonleiterfigur im Repertoire über gemeinsame Orientierungspunkte vorbereiten.",
+    "home_practice": "Zwei kurze Hin- und Rückwege mit Pause, nicht auf Maximaltempo steigern.",
+    "materials_needed": [
+      "Klavier"
+    ],
+    "source_ids": [
+      "MM",
+      "PIANO-BIO"
+    ],
+    "methods": [
+      "Spiegelbewegung",
+      "Orientierung"
+    ],
+    "pedagogical_note": "Gegenläufigkeit macht bestimmte Bewegungen symmetrisch, ersetzt aber nicht das Üben asymmetrischer Fingersätze.",
+    "accessibility_adaptation": "Bei eingeschränkter Handbeweglichkeit Tonumfang verringern oder eine Hand vom Lehrer übernehmen lassen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0016",
+    "group": "piano",
+    "title": "Lead Sheet: Melodie trifft Akkordsymbol",
+    "topics": [
+      "reading:sight",
+      "harmony:harmonicUse",
+      "technique:handIndependence"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 10,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "C-, F- und G-Dur als Dreiklänge bekannt; einfache Melodie lesbar.",
+    "learning_goal": "Eine notierte Melodie mit einer passenden Begleitung aus Akkordsymbolen verbinden.",
+    "steps": [
+      "Notiere vier 4/4-Takte mit je vier Vierteln: c'–d'–e'–g', f'–a'–g'–f', g'–a'–h'–d'', c''–g'–e'–c'. Schreibe C, F, G, C darüber.",
+      "Schüler liest nur Melodie, spielt danach links ausschließlich die Grundtöne auf der Eins.",
+      "Ergänze links eine bequem erreichbare Quinte oder einen gebrochenen Dreiklang, ohne die Melodie zu überdecken.",
+      "Schüler wählt eine zweite einfache Begleitform und prüft, welche zum Charakter und zum eigenen Können passt."
+    ],
+    "simplification": "Lehrer spielt Akkorde; Schüler liest Melodie und nennt Akkordsymbole.",
+    "extension": "Umkehrungen, Septakkorde oder wechselnder harmonischer Rhythmus.",
+    "success_criteria": "Vier Takte mit korrektem Akkordwechsel und erkennbarer Melodie gespielt.",
+    "transfer": "Ein eigenes oder rechtmäßig zugängliches Lead Sheet in eine spielbare Begleitung übersetzen.",
+    "home_practice": "Zwei Takte mit zwei unterschiedlichen Begleitformen erproben.",
+    "materials_needed": [
+      "Klavier und selbst erstelltes Lead Sheet"
+    ],
+    "source_ids": [
+      "JAZZ-OMT",
+      "MM"
+    ],
+    "methods": [
+      "Symboltransfer",
+      "Schichtenaufbau"
+    ],
+    "pedagogical_note": "Akkordsymbole legen nicht automatisch Fingersatz, Oktave oder rhythmische Begleitform fest.",
+    "accessibility_adaptation": "Nur einzelne Basstöne oder Lehrerbegleitung verwenden, falls Griffe zu groß sind.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0017",
+    "group": "piano",
+    "title": "Wiederholte Töne ohne Festhalten",
+    "topics": [
+      "technique:fingerIndependence",
+      "technique:articulation",
+      "technique:coordination"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einzelner Ton in mittlerer Lage bequem spielbar.",
+    "learning_goal": "Eine kurze Tonwiederholung gleichmäßig und mit ausreichender Tastenrückkehr spielen.",
+    "steps": [
+      "Spiele auf e' vier langsame Achtel mit bequemem Finger, lasse die Taste zwischen den Anschlägen ausreichend zurückkehren.",
+      "Vergleiche bei gleichem Puls die Folge 3–2–1–2 mit vier Anschlägen desselben Fingers; wähle nur bequeme Varianten.",
+      "Höre auf Lautstärke und gleichmäßige Ansprache statt die Finger starr zu halten; verändere bei Bedarf die Handposition leicht.",
+      "Füge einen Nachbarton an und überprüfe, welche Fingerfolge den Übergang musikalisch erleichtert."
+    ],
+    "simplification": "Nur zwei Wiederholungen mit Pause und ohne Fingerwechsel.",
+    "extension": "Kurze wiederholte Sechzehntelgruppen oder Fingerwechsel in einer Repertoirefigur.",
+    "success_criteria": "Zwei Vierergruppen gleichmäßig und ohne festgehaltene Hand gespielt.",
+    "transfer": "Tonwiederholungen in einem Stück auf Klang und passenden Fingersatz prüfen.",
+    "home_practice": "Drei kurze Gruppen mit Pausen; bei Ermüdung abbrechen.",
+    "materials_needed": [
+      "Klavier"
+    ],
+    "source_ids": [
+      "FOCUS-24",
+      "PIANO-BIO"
+    ],
+    "methods": [
+      "Klangfokus",
+      "Bewegungsvergleich"
+    ],
+    "pedagogical_note": "Instrumentenmechanik beeinflusst Wiederholbarkeit; keine allgemeine Überlegenheit eines Fingersatzes behaupten.",
+    "accessibility_adaptation": "Bei Beschwerden oder begrenzter Beweglichkeit kleinere Gruppen und langsames Tempo.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

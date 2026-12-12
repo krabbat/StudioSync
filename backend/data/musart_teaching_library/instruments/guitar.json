@@ -740,5 +740,161 @@
     "accessibility_adaptation": "Teilgriff oder Lehrer übernimmt Bass; bequemer Rhythmus ohne Kraftaufwand.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0015",
+    "group": "guitar",
+    "title": "Stimmen lernen: Ohr vor Anzeige",
+    "topics": [
+      "technique:intonation",
+      "ear:intervalEar",
+      "technique:sound"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 8,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Leersaiten anschlagbar, Stimmmechaniken erklärt.",
+    "learning_goal": "Eine leicht verstimmte Leersaite mit Referenzton und Stimmgerät kontrolliert nachstimmen.",
+    "steps": [
+      "Lehrer zeigt die Standardstimmung E–A–D–G–H–E von tief nach hoch und ordnet jeder Saite ihre Mechanik zu.",
+      "Höre die A-Saite gegen die klingende Referenz A in derselben Oktave oder ein Stimmgerät; entscheide zuerst höher oder tiefer.",
+      "Unter Lehreraufsicht nur die zugehörige Mechanik in kleinen Schritten drehen, nach jedem Schritt anschlagen und prüfen; bei unklarer Saite stoppen.",
+      "Wiederhole an einer zweiten leicht verstimmten Saite, prüfe erst nach eigener Hörentscheidung die Anzeige."
+    ],
+    "simplification": "Lehrer stimmt, Schüler benennt zunächst nur höher oder tiefer.",
+    "extension": "Alle sechs Saiten in Standardstimmung prüfen und einen gegriffenen Akkord nachhören.",
+    "success_criteria": "Zwei leicht verstimmte Saiten sicher erkannt und korrekt nachgestimmt.",
+    "transfer": "Vor dem Üben die Stimmung selbst prüfen.",
+    "home_practice": "Beim nächsten Unterricht zunächst eigene Hörentscheidung, danach Anzeige vergleichen.",
+    "materials_needed": [
+      "Gitarre, chromatisches Stimmgerät"
+    ],
+    "source_ids": [
+      "GUITAR-TUNE",
+      "FEEDBACK-26"
+    ],
+    "methods": [
+      "Hörvergleich",
+      "abnehmende Rückmeldung"
+    ],
+    "pedagogical_note": "Nicht in eine unbekannte Oktave hochstimmen; keine großen Drehbewegungen oder erzwungene Spannung.",
+    "accessibility_adaptation": "Bei geringer Handkraft Lehrer dreht Mechanik, Schüler steuert Hörentscheidung.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0016",
+    "group": "guitar",
+    "title": "Ein Ton in zwei Lagen",
+    "topics": [
+      "technique:fretting",
+      "technique:stringCrossing",
+      "reading:sight"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einzelne Töne auf G- und H-Saite greifbar.",
+    "learning_goal": "Dieselbe Tonhöhe auf zwei Saiten finden und einen passenden Melodiefingersatz wählen.",
+    "steps": [
+      "Spiele H auf leerer H-Saite und im vierten Bund der G-Saite; vergleiche Tonhöhe und Klangfarbe.",
+      "Suche C und D auf beiden Saiten: H-Saite erster und dritter Bund, G-Saite fünfter und siebter Bund.",
+      "Spiele H–C–D–C jeweils auf nur einer Saite, mit Handtransport statt unnötiger Spreizung.",
+      "Vergleiche die beiden Fassungen und wähle die passendere Lage für eine kurze Folge mit anschließendem E."
+    ],
+    "simplification": "Nur H und C, Lehrer zeigt die Positionen.",
+    "extension": "Melodie mit mehreren Saitenwegen, Legatobindung oder unterschiedlicher Klangfarbe.",
+    "success_criteria": "Zwei gleich klingende Tonfolgen korrekt gefunden und Fingersatzentscheidung erklärt.",
+    "transfer": "Alternative Lage für eine unhandliche Stelle eines Stücks erproben.",
+    "home_practice": "Eine bekannte Dreitonfolge in zwei bequemen Lagen spielen.",
+    "materials_needed": [
+      "Gitarre, Notenpapier"
+    ],
+    "source_ids": [
+      "GUITAR-TUNE",
+      "MM"
+    ],
+    "methods": [
+      "Griffbrettorientierung",
+      "Klangvergleich"
+    ],
+    "pedagogical_note": "Gitarre wird üblicherweise eine Oktave höher notiert als sie klingt; hier zählen gleiche tatsächliche Tonhöhen.",
+    "accessibility_adaptation": "Bei kleiner Hand nicht über mehrere Bünde strecken; Position wechseln oder Tonfolge verkürzen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0017",
+    "group": "guitar",
+    "title": "Akkordmelodie mit wenigen Begleittönen",
+    "topics": [
+      "technique:picking",
+      "harmony:inversions",
+      "technique:expression"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 10,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "C- und Am-Teilgriffe sowie einzelne Melodietöne sicher.",
+    "learning_goal": "Eine kleine Oberstimmenmelodie mit passenden, leicht spielbaren Akkordtönen verbinden.",
+    "steps": [
+      "Spiele E–F–E auf der hohen E-Saite (leer, erster Bund, leer) und anschließend C auf der H-Saite im ersten Bund; wähle bequeme Fingersätze.",
+      "Begleite den ersten und dritten Ton mit A-Saite dritter Bund und G-Saite leer für C-Dur; F als einzelner Durchgangs- oder Nachbarton.",
+      "Spiele beim Schluss C zusammen mit tiefem C und leerer G-Saite; lasse die oberste Stimme hörbar führen.",
+      "Erfinde eine zweite kurze Melodie, bei der ein einzelner Bass- oder Teilakkordton an zwei gewählten Stellen ergänzt wird."
+    ],
+    "simplification": "Nur Melodie und ein Bass gleichzeitig an einer Stelle.",
+    "extension": "Weitere passende Dreiklangstöne und rhythmisch selbstständiger Bass.",
+    "success_criteria": "Melodie bleibt klar hörbar und Ergänzungstöne passen zum beabsichtigten Akkord.",
+    "transfer": "Ein Wunschstück als einfaches Soloarrangement reduzieren.",
+    "home_practice": "Zwei Takte mit nur wenigen ergänzenden Basstönen arrangieren.",
+    "materials_needed": [
+      "Gitarre"
+    ],
+    "source_ids": [
+      "GUITAR",
+      "OMT"
+    ],
+    "methods": [
+      "Chord Melody",
+      "Stimmgewichtung"
+    ],
+    "pedagogical_note": "Nicht jeder Melodieton braucht einen vollen Akkord; ausgewählte Teilklänge reichen aus.",
+    "accessibility_adaptation": "Bei Reichweitenproblemen Melodie und Bass nacheinander oder als Duett spielen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

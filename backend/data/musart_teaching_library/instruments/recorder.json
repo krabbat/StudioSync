@@ -688,5 +688,164 @@
     "accessibility_adaptation": "Bei Atemproblemen kürzere Gruppen und häufige Pausen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-RECORDER-0014",
+    "group": "recorder",
+    "title": "Sopran und Alt: gleicher Griff, anderer Tonname",
+    "topics": [
+      "technique:fingering",
+      "reading:clefTreble",
+      "harmony:intervals"
+    ],
+    "instruments": [
+      "recorder"
+    ],
+    "minutes": 9,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Sopran-Grundgriffe bekannt; Altblockflöte vorhanden und bequem erreichbar.",
+    "learning_goal": "Die Tonbeziehung gleichartiger Griffe auf C- und F-Blockflöten erkennen und eine einfache Altfolge korrekt lesen.",
+    "steps": [
+      "Spiele alle für den tiefsten Ton vorgesehenen Löcher geschlossen: Sopran klingt c'', Alt f'; Lehrer prüft Instrumenttyp und Oktavlage.",
+      "Vergleiche die Griffe mit drei geschlossenen linken Fingerlöchern plus Daumen: Sopran g'', Alt c''; benenne die unterschiedlichen Notennamen.",
+      "Lehrer notiert eine kurze Altfolge c''–d''–e''–d'' und zeigt die tatsächlich passenden Altgriffe; Schüler liest und spielt langsam.",
+      "Wechsle bewusst zur Sopranflöte und spiele eine entsprechende Griffkontur als g''–a''–h''–a''; benenne die klingenden Töne."
+    ],
+    "simplification": "Nur tiefsten Ton und einen weiteren sicheren Ton vergleichen.",
+    "extension": "Kurzes Duett für beide Instrumente in derselben klingenden Tonart einrichten.",
+    "success_criteria": "Zwei Griff-Ton-Zuordnungen pro Instrument korrekt und eine Altfolge ohne Sopran-Namensübertragung gespielt.",
+    "transfer": "Beim Instrumentwechsel einen eigenen kleinen Referenzplan für Griffe und Notation verwenden.",
+    "home_practice": "Je zwei bekannte Griffe bewusst mit richtigem Tonnamen verbinden.",
+    "materials_needed": [
+      "Sopranblockflöte in C und Altblockflöte in F, passende Tabellen"
+    ],
+    "source_ids": [
+      "REC-FINGER",
+      "MM"
+    ],
+    "methods": [
+      "Systemvergleich",
+      "Noten-Griff-Transfer"
+    ],
+    "pedagogical_note": "Sopranblockflöte wird oft eine Oktave tiefer als ihr Klang notiert; Notationskonvention im konkreten Material klären.",
+    "accessibility_adaptation": "Alt nur bei bequemer Reichweite; ansonsten Lehrer spielt Alt.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-RECORDER-0015",
+    "group": "recorder",
+    "title": "Stimmen ohne dauernden Blick aufs Stimmgerät",
+    "topics": [
+      "technique:intonation",
+      "ear:selective",
+      "technique:breath"
+    ],
+    "instruments": [
+      "recorder"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Mittlere Töne sicher spielbar; mehrteilige Flöte falls mechanische Anpassung nötig.",
+    "learning_goal": "Einen Referenzton vergleichen und zwischen Ansatzkorrektur und allgemeiner Instrumentenstimmung unterscheiden.",
+    "steps": [
+      "Spiele die Flöte kurz warm und wähle mit Lehrer einen stabilen Referenzton bei mittlerer Dynamik.",
+      "Höre Referenz und eigenen Ton abwechselnd oder gemeinsam; benenne zu hoch, zu tief oder ausreichend passend, bevor die Anzeige geprüft wird.",
+      "Falls mehrere sichere Töne allgemein zu hoch liegen, lasse den Lehrer bei geeignetem Instrument das Kopfstück geringfügig ausziehen; niemals über sichere Steckgrenze oder bei festsitzendem Gelenk erzwingen.",
+      "Prüfe Referenz und zwei weitere Töne nach der Anpassung und wiederhole einen Vergleich ohne sichtbares Stimmgerät."
+    ],
+    "simplification": "Nur zwei Töne hörend vergleichen, Lehrer übernimmt alle mechanischen Anpassungen.",
+    "extension": "Intonationsverhalten unterschiedlicher Dynamik bei geeigneten Griffen untersuchen.",
+    "success_criteria": "Zwei Hörentscheidungen stimmen mit Referenz überein; mechanische Änderung wird nicht mit forcierter Luft kompensiert.",
+    "transfer": "Vor einem Duett eine gemeinsame Stimmprobe durchführen.",
+    "home_practice": "Kurze Referenzprobe vor dem Üben, keine permanente Anzeige nötig.",
+    "materials_needed": [
+      "Blockflöte, Referenzinstrument oder Stimmgerät"
+    ],
+    "source_ids": [
+      "REC-TUNE",
+      "FEEDBACK-26"
+    ],
+    "methods": [
+      "Referenzhören",
+      "abnehmende Rückmeldung"
+    ],
+    "pedagogical_note": "Instrumenttemperatur, Luftführung und einzelne Griffe beeinflussen Stimmung; allgemeine Längenkorrektur löst nicht jede Abweichung.",
+    "accessibility_adaptation": "Bei Schwindel pausieren, bei festsitzendem Gelenk Fachperson fragen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-RECORDER-0016",
+    "group": "recorder",
+    "title": "Luft für eine schnelle Achtelkette einteilen",
+    "topics": [
+      "technique:breath",
+      "technique:tongue",
+      "rhythm:pulse"
+    ],
+    "instruments": [
+      "recorder"
+    ],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Vier benachbarte Töne in Achteln bequem spielbar.",
+    "learning_goal": "Zwei kurze Achtelgruppen mit leichter Artikulation und passend gesetzter Atemstelle spielen.",
+    "steps": [
+      "Spiele G–A–H–A als vier Achtel in 2/4 und lasse danach einen ganzen Takt Pause.",
+      "Spiele im zweiten Takt H–A–G–A als weitere vier Achtel; lege eine kurze Atempause an geeigneter Stelle durch Verkürzen des ersten Gruppenendes fest.",
+      "Vergleiche einmal gebundene Zweiergruppen und einmal sanft getrennte Achtel bei gleicher Gesamtdauer der musikalischen Phrase.",
+      "Wähle die leichter ansprechende Fassung und spiele sie mit Lehrer-Puls; bei knapper Luft Gruppen verkürzen."
+    ],
+    "simplification": "Nur vier Achtel und danach vollständige Pause.",
+    "extension": "Längere Phrasen mit bewusster Gruppierung und individuell passendem Atemplan.",
+    "success_criteria": "Zwei Gruppen mit klarer Ansprache und stabiler Metrik ohne erzwungenes Luftanhalten.",
+    "transfer": "Schnelle Passage nach musikalischen Gruppen statt Einzeltönen vorbereiten.",
+    "home_practice": "Zwei kurze Achtelgruppen, normale Atempausen.",
+    "materials_needed": [
+      "Blockflöte, eigene Zweitaktfigur"
+    ],
+    "source_ids": [
+      "REC",
+      "MM"
+    ],
+    "methods": [
+      "Phrasierung",
+      "Bewegungsökonomie"
+    ],
+    "pedagogical_note": "Zu langsames Üben kann bei Blasinstrumenten die Atemanforderung verändern; passende Teillänge wählen.",
+    "accessibility_adaptation": "Bei Schwindel oder Luftnot unterbrechen; kürzere Figuren statt längerem Durchhalten.",
+    "language": "de",
+    "status": "pilot"
   }
 ]
