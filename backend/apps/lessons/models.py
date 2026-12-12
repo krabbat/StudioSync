@@ -621,6 +621,11 @@ class TeachingConceptBlock(models.Model):
     instructions = models.TextField(blank=True)
     minutes = models.PositiveSmallIntegerField(default=5)
     topics = models.JSONField(default=list)
+    instruments = models.JSONField(default=list, blank=True)
+    learning_goal = models.TextField(blank=True, default="")
+    external_links = models.JSONField(default=list, blank=True)
+    materials = models.ManyToManyField("resources.Resource", blank=True, related_name="+")
+    library_links = models.ManyToManyField("resources.LinkLibraryEntry", blank=True, related_name="+")
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

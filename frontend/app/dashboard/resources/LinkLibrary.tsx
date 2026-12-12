@@ -19,6 +19,7 @@ import LinkVideoThumbnail from './LinkVideoThumbnail'
 import YoutubePlaylistDialog from './YoutubePlaylistDialog'
 import YoutubePlaybackDialog from './YoutubePlaybackDialog'
 import Link from 'next/link'
+import {useSearchParams} from 'next/navigation'
 import GestureInfo from '@/components/ui/gesture-info'
 import {useUser} from '@/contexts/UserContext'
 import {categoryContains,filterLinks,safeExternalUrl,youtubeVideoId,isIpadDevice,sortCategories,type LibraryCategory,type LibraryLink,type LibrarySort} from './linkLibraryModel.mjs'
@@ -89,6 +90,7 @@ function LinkRow({entry,tiles,locale,selected,toggle,play,userId,openMenu,extern
 }
 
 export default function LinkLibrary(){
+ const linkedEntry=useSearchParams().get('entry')
  const t=useTranslations('LinkLibrary'),board=useTranslations('TeachingConcept'),locale=useLocale()
  useDashboardSubsection(t('links'))
  const {currentUser,setCurrentUser}=useUser()
@@ -172,6 +174,9 @@ export default function LinkLibrary(){
  const [expanded,setExpanded]=useState<string[]>([])
  const [category,setCategory]=useState('all')
  const [query,setQuery]=useState('')
+ const [focusedEntry,setFocusedEntry]=useState<string|null>(linkedEntry)
+ useEffect(()=>{setFocusedEntry(linkedEntry)},[linkedEntry])
+ useEffect(()=>{if(focusedEntry&&loaded){const row=entries.find(x=>x.id===focusedEntry);if(row){setCategory('all');setQuery(row.title)}}},[focusedEntry,loaded,entries])
  const [sort,setSort]=useState<LibrarySort>('newest')
  const [tiles,setTiles]=useState(false)
  const [multi,setMulti]=useState(false)
@@ -213,14 +218,14 @@ export default function LinkLibrary(){
   if(!meta)return entry
   return {...entry,title:entry.title===entry.url?meta.title:entry.title,youtubeTitle:meta.title,youtubeThumbnail:meta.thumbnail}
  }),[entries,youtubeMeta])
- const visible=useMemo(()=>filterLinks(displayEntries,categories,category,query,sort,locale),[displayEntries,categories,category,query,sort,locale])
+ const visible=useMemo(()=>focusedEntry?displayEntries.filter(row=>row.id===focusedEntry):filterLinks(displayEntries,categories,category,query,sort,locale),[displayEntries,categories,category,query,sort,locale,focusedEntry])
  const count=(id:string)=>entries.filter(entry=>categoryContains(categories,id,entry.categoryId)).length
  const name=(id:string)=>id==='all'?t('all'):id==='unsorted'?t('unsorted'):categories.find(c=>c.id===id)?.label??t('all')
  const initialCategory=category==='all'||category==='unsorted'?'':category
  const saved=(entry:LibraryLink)=>setEntries(old=>old.some(x=>x.id===entry.id)?old.map(x=>x.id===entry.id?entry:x):[entry,...old])
  const current=categories.find(c=>c.id===category)
  const currentTitle=current?.parentId?name(current.parentId)+' · '+name(category):name(category)
- const choose=(id:string)=>{setCategory(id);setSelected([])}
+ const choose=(id:string)=>{if(focusedEntry){setFocusedEntry(null);setQuery('')}setCategory(id);setSelected([])}
  const expand=(id:string)=>setExpanded(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id])
  const categoryCreated=(item:LibraryCategory)=>{setCustomCategories(old=>old.some(c=>c.id===item.id)?old.map(c=>c.id===item.id?item:c):[...old,item]);const ancestors:string[]=[];let parent=item.parentId;while(parent&&!ancestors.includes(parent)){ancestors.push(parent);parent=categories.find(c=>c.id===parent)?.parentId}if(ancestors.length)setExpanded(old=>[...new Set([...old,...ancestors])])}
  const startCategory=(parent:string)=>{setCategoryParent(parent);setCategoryMenu(null);setDialog('category')}
@@ -272,7 +277,7 @@ export default function LinkLibrary(){
      </FilterGroup>
     </div>
     <div className="flex shrink-0 flex-wrap items-center gap-2 p-2">
-     <div className="relative min-w-[8rem] flex-1"><Search size={16} aria-hidden="true" className="z-10 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><ClearableSearchInput type="search" className="workspace-control w-full" style={{paddingInlineStart:'2.75rem'}} placeholder={t('search')} aria-label={t('search')} value={query} onChange={e=>{setQuery(e.target.value);setSelected([])}} onClear={()=>{setQuery('');setSelected([])}}/></div>
+     <div className="relative min-w-[8rem] flex-1"><Search size={16} aria-hidden="true" className="z-10 pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground"/><ClearableSearchInput type="search" className="workspace-control w-full" style={{paddingInlineStart:'2.75rem'}} placeholder={t('search')} aria-label={t('search')} value={query} onChange={e=>{setFocusedEntry(null);setQuery(e.target.value);setSelected([])}} onClear={()=>{setFocusedEntry(null);setQuery('');setSelected([])}}/></div>
      <WorkspaceSelect aria-label={t('sort')} value={sort} onChange={e=>setSort(e.target.value as LibrarySort)} className="max-w-full">
       <option value="newest">{t('newest')}</option><option value="oldest">{t('oldest')}</option><option value="title">{t('titleSort')}</option>
      </WorkspaceSelect>

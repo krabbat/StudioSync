@@ -390,3 +390,60 @@ def test_planning_piece_links_and_order_are_pupil_scoped(authenticated_client, s
     invalid = deepcopy(restored)
     invalid["plan"][0]["pieceId"] = "legacy:" + str(other_goal.pk)
     assert save(authenticated_client, student, invalid, 2).status_code == 400
+
+
+def test_shared_block_library_updates_across_pupils(authenticated_client, student, studio):
+    client = authenticated_client
+    peer = new_student(studio, "block-peer")
+    created = client.post(url(student)+"blocks/", {
+        "title": "Arpeggio", "instructions": "Play slowly", "minutes": 5,
+        "topics": ["technique:coordination"], "instruments": ["piano", "accordion"],
+        "learning_goal": "Independent hands",
+        "external_links": [{"title": "Reference", "url": "https://example.com/exercise"}],
+    }, format="json")
+    assert created.status_code == 201, created.data
+    block_id = created.data["id"]
+    updated = client.patch(url(peer)+"blocks/"+block_id+"/", {"title": "Updated exercise"}, format="json")
+    assert updated.status_code == 200, updated.data
+    assert updated.data["instruments"] == ["piano", "accordion"]
+    assert updated.data["learning_goal"] == "Independent hands"
+    assert updated.data["external_links"][0]["url"] == "https://example.com/exercise"
+    assert client.get(url(student)).data["profile"]["studio_blocks"][0]["title"] == "Updated exercise"
+    assert client.get(url(peer)).data["state"] == empty_state()
+    assert client.get(url(student)+"blocks/").status_code == 200
+    assert client.patch(url(student)+"blocks/"+block_id+"/", {"material_ids": [str(uuid4())]}, format="json").status_code == 400
+    assert client.patch(url(student)+"blocks/"+block_id+"/", {"link_ids": [str(uuid4())]}, format="json").status_code == 400
+    assert client.patch(url(student)+"blocks/"+block_id+"/", {"external_links": [{"url": "ftp://example.com/file"}]}, format="json").status_code == 400
+    assert client_for(student.user).patch(url(student)+"blocks/"+block_id+"/", {"title": "Denied"}, format="json").status_code == 403
+
+
+def test_shared_block_references_stay_in_studio_and_outside_personal_folders(authenticated_client, student, studio):
+    from apps.resources.models import Resource, ResourceFolder, LinkLibraryEntry
+    client = authenticated_client
+    material = Resource.objects.create(studio=studio, title="Teacher material", resource_type="pdf")
+    student_root, _ = ResourceFolder.objects.get_or_create(studio=studio, kind="students", defaults={"name": "Student folders"})
+    personal, _ = ResourceFolder.objects.get_or_create(student=student, defaults={
+        "studio": studio, "kind": "personal", "parent": student_root, "name": "Personal material",
+    })
+    private_material = Resource.objects.create(studio=studio, title="Personal exercise", resource_type="pdf", folder=personal)
+    link = LinkLibraryEntry.objects.create(studio=studio, kind="link", title="Example", original_url="https://example.com/")
+    outsider = User.objects.create_user(email="block-outsider@example.test", role="admin")
+    other_studio = Studio.objects.create(owner=outsider, name="Other studio")
+    other_link = LinkLibraryEntry.objects.create(studio=other_studio, kind="link", title="Other", original_url="https://example.org/")
+    options = client.get(url(student)+"blocks/").data
+    assert str(material.pk) in [m["id"] for m in options["materials"]]
+    assert str(private_material.pk) not in [m["id"] for m in options["materials"]]
+    assert str(other_link.pk) not in [m["id"] for m in options["library_links"]]
+    payload = {"title": "Shared", "instructions": "", "minutes": 5, "topics": ["rhythm:pulse"],
+               "material_ids": [str(material.pk)], "link_ids": [str(link.pk)]}
+    response = client.post(url(student)+"blocks/", payload, format="json")
+    assert response.status_code == 201, response.data
+    assert response.data["materials"][0]["id"] == str(material.pk)
+    assert response.data["library_links"][0]["id"] == str(link.pk)
+    detail = url(student)+"blocks/"+response.data["id"]+"/"
+    assert client.patch(detail, {"material_ids": [str(private_material.pk)]}, format="json").status_code == 400
+    assert client.patch(detail, {"link_ids": [str(other_link.pk)]}, format="json").status_code == 400
+    assert not Resource.objects.get(pk=material.pk).is_public
+    assert client.delete(detail).status_code == 204
+    assert Resource.objects.filter(pk=material.pk).exists()
+    assert LinkLibraryEntry.objects.filter(pk=link.pk).exists()

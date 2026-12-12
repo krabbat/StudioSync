@@ -10,12 +10,12 @@ from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from apps.resources.access import resources_visible_to_student
-from apps.resources.models import Resource, ResourceFolder
+from apps.resources.access import FolderAccess, resources_visible_to_student
+from apps.resources.models import Resource, ResourceFolder, LinkLibraryEntry
 from apps.students.lesson_history import contract_start
 from .board_access import board_students
 from .models import Lesson, LessonParticipant, LessonPlan, StudentGoal, TeachingConceptProfile, TeachingConceptBlock, RepertoireWork
-from .teaching_concept_serializers import BlockSerializer, SaveSerializer, empty_state, ident
+from .teaching_concept_serializers import SharedBlockSerializer, SaveSerializer, empty_state, ident
 from . import handwritten_notes as notes
 from . import text_notes, absence_reviews
 from .repertoire import RepertoireInput, save_work, work_data, normalize, material_file_extension
@@ -64,9 +64,62 @@ def canonical_state(state, student):
     return state
 
 
-def block_data(block):
-    return {"id": str(block.pk), "title": block.title, "instructions": block.instructions,
-            "minutes": block.minutes, "topics": block.topics}
+def shared_block_materials(studio_id):
+    # Personal pupil folders, including their descendants, are not a shared library.
+    access = FolderAccess(studio_id)
+    return Resource.objects.filter(studio_id=studio_id, band__isnull=True).filter(
+        Q(folder__isnull=True) | Q(folder_id__in=access.general_folders())
+    )
+
+
+def shared_block_links(studio_id):
+    return LinkLibraryEntry.objects.filter(studio_id=studio_id)
+
+
+def block_data(block, allowed_material_ids=None):
+    if allowed_material_ids is None:
+        allowed_material_ids = set(shared_block_materials(block.studio_id).values_list("pk", flat=True))
+    return {
+        "id": str(block.pk), "title": block.title, "instructions": block.instructions,
+        "minutes": block.minutes, "topics": block.topics,
+        "instruments": block.instruments, "learning_goal": block.learning_goal,
+        "external_links": block.external_links,
+        "materials": [{"id": str(m.pk), "title": m.title} for m in block.materials.all() if m.pk in allowed_material_ids],
+        "library_links": [{"id": str(link.pk), "title": link.title, "kind": link.kind}
+                          for link in block.library_links.all() if link.studio_id == block.studio_id],
+    }
+
+
+def shared_blocks_data(student):
+    blocks = list(TeachingConceptBlock.objects.filter(studio=student.studio).prefetch_related("materials", "library_links"))
+    if not blocks:
+        return []
+    allowed = set(shared_block_materials(student.studio_id).values_list("pk", flat=True))
+    return [block_data(block, allowed) for block in blocks]
+
+
+@transaction.atomic
+def write_shared_block(request, student, block=None):
+    serializer = SharedBlockSerializer(
+        data=request.data, partial=block is not None,
+        context={"materials": shared_block_materials(student.studio_id), "links": shared_block_links(student.studio_id)},
+    )
+    serializer.is_valid(raise_exception=True)
+    data = dict(serializer.validated_data)
+    material_ids = data.pop("material_ids", None)
+    link_ids = data.pop("link_ids", None)
+    if block is None:
+        block = TeachingConceptBlock.objects.create(studio=student.studio, **data)
+    else:
+        for field, value in data.items():
+            setattr(block, field, value)
+        if data:
+            block.save(update_fields=list(data))
+    if material_ids is not None:
+        block.materials.set(material_ids)
+    if link_ids is not None:
+        block.library_links.set(link_ids)
+    return block_data(block)
 
 
 def pupil_lessons(student):
@@ -118,7 +171,7 @@ def profile_data(student):
                      "summary": lesson.summary} for lesson in past],
         "materials": [{"id": m.pk, "title": m.title, "resource_type": m.resource_type, "file_extension": material_file_extension(m.file)} for m in materials[:100]],
         "board": board,
-        "studio_blocks": [block_data(b) for b in TeachingConceptBlock.objects.filter(studio=student.studio)],
+        "studio_blocks": shared_blocks_data(student),
         "templates": [{"id": f"template:{p.pk}", "title": p.title,
                        "instructions": "\n\n".join(filter(None, (p.description, p.content))),
                        "minutes": p.estimated_duration_minutes, "topics": [], "template": True,
@@ -306,19 +359,25 @@ class TeachingConceptViewSet(viewsets.ViewSet):
         work_id = serializers.UUIDField().run_validation(work_id)
         return Response(work_data(get_object_or_404(RepertoireWork.objects.select_related("creator"), pk=work_id, creator__studio_id=student.studio_id)))
 
-    @action(detail=True, methods=["post"], url_path="blocks")
+    @action(detail=True, methods=["get", "post"], url_path="blocks")
     def blocks(self, request, pk=None):
         student = pupil(request, pk)
-        serializer = BlockSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        block = TeachingConceptBlock.objects.create(studio=student.studio, **serializer.validated_data)
-        return Response(block_data(block), status=201)
+        if request.method == "GET":
+            materials = shared_block_materials(student.studio_id).order_by("title", "id")
+            links = shared_block_links(student.studio_id).order_by("title", "id")
+            return Response({
+                "materials": [{"id": str(m.pk), "title": m.title} for m in materials.only("id", "title")],
+                "library_links": [{"id": str(link.pk), "title": link.title, "kind": link.kind} for link in links.only("id", "title", "kind")],
+            })
+        return Response(write_shared_block(request, student), status=201)
 
 
-    @action(detail=True, methods=["delete"], url_path=r"blocks/(?P<block_id>[^/.]+)")
+    @action(detail=True, methods=["delete", "patch"], url_path=r"blocks/(?P<block_id>[^/.]+)")
     def delete_block(self, request, pk=None, block_id=None):
         student = pupil(request, pk)
         block_id = serializers.UUIDField().run_validation(block_id)
         block = get_object_or_404(TeachingConceptBlock, studio=student.studio, pk=block_id)
+        if request.method == "PATCH":
+            return Response(write_shared_block(request, student, block))
         block.delete()
         return Response(status=204)

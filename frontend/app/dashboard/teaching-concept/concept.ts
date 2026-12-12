@@ -28,7 +28,7 @@ export const starterTopics: Topic[] = domains.flatMap(domain=>topicKeys[domain].
 export const techniqueExtras: Record<string,string[]> = {"piano":["fingerIndependence","handIndependence","thumbUnder","pedal"],"guitar":["fretting","picking","barre","stringCrossing"],"accordion":["bellows","bassButtons","handIndependence","bellowsChanges"],"recorder":["breath","tongue","fingerHoles","register"],"flute":["embouchure","breath","tongue","register"],"saxophone":["embouchure","breath","tongue","register"],"violin":["bowing","intonation","shifting","stringCrossing"],"percussion":["handAlternation","strokeTechnique","rhythmIndependenceTech"]}
 const allExtraKeys = [...new Set(Object.values(techniqueExtras).flat())]
 export const catalogTopics: Topic[] = [...starterTopics,...allExtraKeys.map(key=>({id:'technique:'+key,domain:'technique' as const,labelKey:key}))]
-function instrumentKind(instrument:string){
+export function instrumentKind(instrument:string){
  const key=instrument.toLowerCase()
  if(/klavier|piano|keyboard|flügel/.test(key))return 'piano'
  if(/gitarre|guitar|ukulele/.test(key))return 'guitar'
@@ -40,7 +40,9 @@ function instrumentKind(instrument:string){
  if(/bongo|cajon|cajón|schlagzeug|percussion|drum/.test(key))return 'percussion'
  return ''
 }
-export type Block = {id:string; title?:string; labelKey?:string; instructions?:string; instructionsKey?:string; minutes:number; topics:string[]; materials?:{id:string;title:string}[]; template?:boolean}
+export type BlockReference = {id:string;title:string;kind?:string}
+export type BlockExternalLink = {title:string;url:string}
+export type Block = {id:string; title?:string; labelKey?:string; instructions?:string; instructionsKey?:string; minutes:number; topics:string[]; materials?:BlockReference[]; template?:boolean; instruments?:string[]; learning_goal?:string; external_links?:BlockExternalLink[]; library_links?:BlockReference[]}
 export const starterBlocks:Block[] = [
  {id:'rhythmEcho',labelKey:'rhythmEcho',instructionsKey:'rhythmEchoText',minutes:5,topics:['ear:rhythmicEar','rhythm:rhythmSense']},
  {id:'melodyEcho',labelKey:'melodyEcho',instructionsKey:'melodyEchoText',minutes:5,topics:['ear:melodicEar','ear:memory']},

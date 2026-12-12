@@ -13,7 +13,7 @@ type Props={
  state:ConceptState;profile:PupilProfile;topics:Topic[];labelFor:(topic:Topic)=>string;stage:(id:string)=>Status;
  setState:(update:(old:ConceptState)=>ConceptState)=>void;
  onAdd:(title:string,topics:string[],blockId?:string,pieceId?:string)=>string;
- onOpen:(domain:Domain,topic?:string,block?:string,pieceId?:string)=>void;onBlocks:()=>void;
+ onOpen:(domain:Domain,topic?:string,block?:string,pieceId?:string)=>void;onBlocks:()=>void;sharedBlockIds:string[];onOpenBlock:(id:string)=>void;
  appointmentDate:(date:string)=>string;disabled:boolean
 }
 export function movePlan(plan:PlanItem[],id:string,delta:number):PlanItem[]{
@@ -24,7 +24,7 @@ export function movePlan(plan:PlanItem[],id:string,delta:number):PlanItem[]{
 export function findPlannedPiece(pieces:Item[],id?:string){
  return id?pieces.find(p=>p.id===id||('legacy:'+p.legacyId===id&&Boolean(p.legacyId))):undefined
 }
-export function PlanningWorkspace({state,profile,topics,labelFor,stage,setState,onAdd,onOpen,onBlocks,appointmentDate,disabled}:Props){
+export function PlanningWorkspace({state,profile,topics,labelFor,stage,setState,onAdd,onOpen,onBlocks,sharedBlockIds,onOpenBlock,appointmentDate,disabled}:Props){
  const t=useTranslations('TeachingConcept'),p=useTranslations('LessonPlanning'),locale=useLocale()
  const [expanded,setExpanded]=useState<Domain[]>([])
  const pieces=sortRepertoire(repertoireItems(state,profile.board),state,'title',locale)
@@ -85,6 +85,7 @@ export function PlanningWorkspace({state,profile,topics,labelFor,stage,setState,
      const piece=findPlannedPiece(pieces,row.pieceId),topic=topicById(row.topics[0]),categories=planDomains(row)
      const linked=row.lessonId?[...(profile.next_appointment?[profile.next_appointment]:[]),...profile.lessons].find(l=>l.id===row.lessonId):undefined
      const title=piece?.title??row.title
+     const sharedBlock=row.blockId&&sharedBlockIds.includes(row.blockId)?row.blockId:undefined
      return <div key={row.id} role="listitem" className="flex items-center gap-1 min-w-0 py-1">
       <input type="checkbox" className="h-4 w-4 shrink-0 accent-primary" aria-label={t('finished')+' · '+title} checked={row.done} disabled={disabled} onChange={e=>{const done=e.target.checked;setState(old=>({...old,plan:old.plan.map(i=>i.id===row.id?{...i,done}:i)}))}}/>
       <div className="flex-1 min-w-0">
@@ -92,7 +93,7 @@ export function PlanningWorkspace({state,profile,topics,labelFor,stage,setState,
        <div className={'text-sm break-words '+(row.done?'line-through text-muted-foreground':'')}>{title}</div>
        {row.lessonId&&<div className="text-xs text-muted-foreground">{linked?appointmentDate(linked.date):t('linkedAppointment')}</div>}
       </div>
-      {(piece||(!row.pieceId&&topic))&&<Button type="button" size="list-icon" variant="ghost" aria-label={t('details')+' · '+title} onClick={()=>piece?onOpen('repertoire',undefined,undefined,piece.id):topic&&onOpen(topic.domain,topic.id,row.blockId)}><ArrowRight size={14}/></Button>}
+      {(sharedBlock||piece||(!row.pieceId&&topic))&&<Button type="button" size="list-icon" variant="ghost" aria-label={t('details')+' · '+title} onClick={()=>sharedBlock?onOpenBlock(sharedBlock):piece?onOpen('repertoire',undefined,undefined,piece.id):topic&&onOpen(topic.domain,topic.id,row.blockId)}><ArrowRight size={14}/></Button>}
       <Button type="button" size="list-icon" variant="ghost" disabled={disabled||index===0} aria-label={p('moveUp')+' · '+title} onClick={()=>move(row.id,-1)}><ArrowUp size={14}/></Button>
       <Button type="button" size="list-icon" variant="ghost" disabled={disabled||index===state.plan.length-1} aria-label={p('moveDown')+' · '+title} onClick={()=>move(row.id,1)}><ArrowDown size={14}/></Button>
       <Button type="button" size="list-icon" variant="ghost" className="text-error" disabled={disabled} aria-label={t('remove')+' · '+title} onClick={()=>{if(window.confirm(t('deleteEntryConfirm')))setState(old=>({...old,plan:old.plan.filter(i=>i.id!==row.id)}))}}><Trash2 size={16}/></Button>

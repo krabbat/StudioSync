@@ -22,7 +22,7 @@ test('custom topic deletion does not impose a taller row',()=>{
  assert.match(topics,/flex flex-col gap-0\.5 px-3/)
 })
 test('shared overview and exercise history use compact row controls',()=>{
- const events=concept.slice(concept.indexOf('function eventList('),concept.indexOf('function blockCard('))
+ const events=concept.slice(concept.indexOf('function eventList('),concept.indexOf('const startWeek=',concept.indexOf('function eventList(')))
  assert.match(events,/py-1 flex flex-wrap items-center/)
  assert.doesNotMatch(events,/size="icon"|space-y-1|py-2 flex/)
  const rows=topics.slice(topics.indexOf('{rows.map(entry=><tr'))

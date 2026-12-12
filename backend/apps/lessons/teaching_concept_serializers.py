@@ -52,6 +52,42 @@ class BlockSerializer(serializers.Serializer):
         return values
 
 
+BLOCK_INSTRUMENTS = ("piano", "guitar", "accordion", "recorder", "flute", "saxophone", "violin", "percussion")
+
+
+class ExternalBlockLinkSerializer(serializers.Serializer):
+    title = serializers.CharField(max_length=300, allow_blank=True, required=False, default="")
+    url = serializers.URLField(max_length=2048)
+
+    def validate_url(self, value):
+        if not value.lower().startswith(("https://", "http://")):
+            raise serializers.ValidationError("invalid_external_url")
+        return value
+
+
+class SharedBlockSerializer(BlockSerializer):
+    instruments = serializers.ListField(child=serializers.ChoiceField(choices=BLOCK_INSTRUMENTS), required=False, max_length=len(BLOCK_INSTRUMENTS))
+    learning_goal = serializers.CharField(max_length=16000, allow_blank=True, required=False)
+    external_links = ExternalBlockLinkSerializer(many=True, max_length=50, required=False)
+    material_ids = serializers.ListField(child=serializers.UUIDField(), required=False, max_length=100)
+    link_ids = serializers.ListField(child=serializers.UUIDField(), required=False, max_length=100)
+
+    def validate_instruments(self, values):
+        return list(dict.fromkeys(values))
+
+    def validate_material_ids(self, values):
+        allowed = self.context["materials"].filter(pk__in=values)
+        if set(allowed.values_list("pk", flat=True)) != set(values):
+            raise serializers.ValidationError("invalid_shared_material")
+        return list(dict.fromkeys(values))
+
+    def validate_link_ids(self, values):
+        allowed = self.context["links"].filter(pk__in=values)
+        if set(allowed.values_list("pk", flat=True)) != set(values):
+            raise serializers.ValidationError("invalid_shared_link")
+        return list(dict.fromkeys(values))
+
+
 class StoredBlockSerializer(BlockSerializer):
     id = ident()
 

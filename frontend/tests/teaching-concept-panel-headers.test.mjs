@@ -20,8 +20,11 @@ test('first rating dot aligns with the heading without changing other buttons or
 })
 test('planning, blocks and chronology use the same header',()=>{
  assert.match(read(dir+'PlanningWorkspace.tsx'),/headerClass='teaching-panel-header teaching-panel-header-top/)
- for(const title of ['works','newBlock','blocks','existingAppointments'])assert.ok(main.includes("<PanelHeading>{t('"+title+"')}</PanelHeading>"))
- assert.match(main,/<PanelHeading first=\{false\}>\{t\('existingPlans'\)\}/)
+ for(const title of ['works','existingAppointments'])assert.ok(main.includes("<PanelHeading>{t('"+title+"')}</PanelHeading>"))
+ const library=read(dir+'BlockLibrary.tsx')
+ assert.match(library,/header='teaching-panel-header teaching-panel-header-top/)
+ assert.match(library,/data-block-editor/)
+ assert.match(main,/view==='blocks'&&<BlockLibrary/)
  assert.match(main,/view==='chronology'&&<><WorkspacePanel className=\{panel\}><div className="[^"]*teaching-panel-header/)
  assert.match(main,/data-design-grid/)
 })
