@@ -514,5 +514,108 @@
     "accessibility_adaptation": "Kürzere Gruppen, individuell angemessenes Tempo und regelmäßige Pausen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-INTERPRETATION-0011",
+    "group": "interpretation",
+    "title": "Kleines Vorspiel auf eigenen Wunsch",
+    "topics": [
+      "repertoire:performance",
+      "projects:projectMotivation",
+      "projects:projectDecide"
+    ],
+    "instruments": [],
+    "minutes": 10,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Kurzer Abschnitt weitgehend sicher; Schüler möchte eine Vorspielsituation ausprobieren.",
+    "learning_goal": "Eine freiwillige kurze Aufführung vorbereiten, beginnen und mit einer konkreten positiven oder hilfreichen Beobachtung abschließen.",
+    "steps": [
+      "Schüler entscheidet, ob er nur für den Lehrer, eine vertraute Person oder ohne Zuhörer als Durchspiel probieren möchte.",
+      "Vereinbart einen überschaubaren Abschnitt, Startzeichen, erlaubte Unterbrechung und musikalisches Ziel; kein überraschendes Vorspiel.",
+      "Schüler bereitet den Anfang innerlich vor und spielt; Lehrer unterbricht nicht für Korrekturen, sofern kein Stopp gewünscht oder erforderlich ist.",
+      "Besprecht eine gelungene Stelle und einen kleinen nächsten Schritt; Schüler entscheidet, ob eine Wiederholung oder eine einfachere Situation sinnvoll ist."
+    ],
+    "simplification": "Ein Motiv für den vertrauten Lehrer spielen oder nur den Anfang gedanklich vorbereiten.",
+    "extension": "Auf eigenen Wunsch längeren Abschnitt oder kleines Duett vor vertrauter Person spielen.",
+    "success_criteria": "Schüler trifft eine eigene Entscheidung, führt den vereinbarten Schritt durch oder stoppt selbstbestimmt und benennt eine Beobachtung.",
+    "transfer": "Vor einem freiwilligen Vorspiel eine individuell passende Probe planen.",
+    "home_practice": "Einen sicheren Anfang und Schluss kurz vorbereiten; keine Pflicht zu Publikum oder Aufnahme.",
+    "materials_needed": [
+      "Vertrautes Stück, freiwillige Zuhörsituation"
+    ],
+    "source_ids": [
+      "MPA-TEACHERS",
+      "MM-HOLISTIC"
+    ],
+    "methods": [
+      "Selbstbestimmte Aufführung",
+      "Reflexion"
+    ],
+    "pedagogical_note": "Unterricht kann unterstützende Aufführungserfahrung ermöglichen, ersetzt bei starker oder anhaltender Angst keine professionelle psychologische Hilfe.",
+    "accessibility_adaptation": "Jederzeit abbrechen oder Zuhörsituation reduzieren; keine Bewertung der Person.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-INTERPRETATION-0012",
+    "group": "interpretation",
+    "title": "Transferprobe: Kann ich die Lösung woanders nutzen?",
+    "topics": [
+      "repertoire:review",
+      "projects:projectInitiative",
+      "projects:projectDevelopIdea"
+    ],
+    "instruments": [],
+    "minutes": 9,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Eine konkrete Übestrategie hat bei einer Stelle bereits geholfen.",
+    "learning_goal": "Eine erlernte Strategie auf eine neue vergleichbare Stelle übertragen und ihren Nutzen selbst überprüfen.",
+    "steps": [
+      "Schüler beschreibt eine frühere Schwierigkeit und die damals hilfreiche Methode, etwa kleine Griffgruppe oder hörbare rhythmische Unterteilung.",
+      "Wähle eine andere kurze Stelle mit ähnlicher Anforderung; spiele sie einmal und prüfe, ob die Ursache tatsächlich vergleichbar ist.",
+      "Schüler wendet die bekannte Methode selbst an, Lehrer unterstützt bei Bedarf und achtet auf passende technische Ausführung.",
+      "Spiele die neue Stelle erneut und prüfe nach einer anderen Aufgabe einen weiteren ersten Durchlauf; entscheide, ob die Strategie angepasst werden muss."
+    ],
+    "simplification": "Lehrer bietet zwei passende Stellen und eine konkrete Strategie an.",
+    "extension": "Strategie auf ein anderes Stück, Instrument oder musikalisches Lernziel übertragen, wenn sinnvoll.",
+    "success_criteria": "Schüler benennt Gemeinsamkeit, führt die Methode aus und beurteilt anhand eines konkreten Kriteriums den Nutzen.",
+    "transfer": "Lernfortschritt im Unterricht nicht nur an einem einzelnen Stück, sondern auch an neuer Anwendung beobachten.",
+    "home_practice": "Eine bekannte Methode an einer neuen kleinen Stelle testen und beim nächsten Unterricht berichten.",
+    "materials_needed": [
+      "Aktuelles Stück, zweite passende kurze Passage"
+    ],
+    "source_ids": [
+      "FEEDBACK-26",
+      "MM-DIFF"
+    ],
+    "methods": [
+      "Transferprüfung",
+      "Selbstregulation"
+    ],
+    "pedagogical_note": "Transfer ist nicht automatisch; unmittelbare Verbesserung ist kein Beweis langfristigen Lernens.",
+    "accessibility_adaptation": "Aufgaben verkleinern, bei Beschwerden oder fehlender Wirkung andere Strategie gemeinsam wählen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

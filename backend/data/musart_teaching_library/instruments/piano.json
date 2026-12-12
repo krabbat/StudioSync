@@ -891,5 +891,164 @@
     "accessibility_adaptation": "Bei Beschwerden oder begrenzter Beweglichkeit kleinere Gruppen und langsames Tempo.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0018",
+    "group": "piano",
+    "title": "Tastaturatlas ohne Blick auf die Finger",
+    "topics": [
+      "technique:fingering",
+      "technique:coordination",
+      "reading:sight"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 6,
+    "levels": [
+      "einstieg",
+      "grundlagen"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Keine Notenkenntnisse erforderlich; einzelne Tasten bequem anschlagbar.",
+    "learning_goal": "C und F in verschiedenen Oktaven anhand der schwarzen Tastengruppen finden und eine kurze Folge ohne ständige Blickkontrolle spielen.",
+    "steps": [
+      "Suche auf der Tastatur zwei schwarze Tasten und spiele das C unmittelbar links davon; wiederhole in drei bequemen Lagen.",
+      "Finde bei einer Dreiergruppe entsprechend F und vergleiche die beiden Orientierungsmuster.",
+      "Lehrer nennt C oder F und eine ungefähre Lage; Schüler sucht mit Blick und Tastgefühl, ohne die Hand weit zu spreizen.",
+      "Spiele c'–d'–e'–c' mit 1–2–3–1 und schaue während der kurzen Folge auf einen festen Punkt vor dir, soweit sicher."
+    ],
+    "simplification": "Nur C an zwei verschiedenen Stellen mit sichtbarer Orientierung.",
+    "extension": "Anker auf D und G übertragen und kurze Notenfolge vom Blatt lesen.",
+    "success_criteria": "Vier von fünf angesagten Ankertasten gefunden und kurze Folge ohne ständiges Suchen gespielt.",
+    "transfer": "Beim Lesen eines neuen Stücks Ausgangsposition über Tastengruppen bestimmen.",
+    "home_practice": "Drei C- und F-Positionen suchen und eine eigene Dreitonfolge spielen.",
+    "materials_needed": [
+      "Klavier"
+    ],
+    "source_ids": [
+      "MM",
+      "MM-DIFF"
+    ],
+    "methods": [
+      "Räumliche Orientierung",
+      "Tastgefühl"
+    ],
+    "pedagogical_note": "Sichtkontrolle ist legitim; Ziel ist flexible Orientierung, nicht erzwungenes Blindspiel.",
+    "accessibility_adaptation": "Bei Sehbeeinträchtigung schwarze Tastengruppen ertasten; kleine Handbewegungen zulassen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0019",
+    "group": "piano",
+    "title": "Melodie wandert zwischen den Händen",
+    "topics": [
+      "technique:handAlternation",
+      "technique:coordination",
+      "technique:articulation"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einfache Viertel in beiden Händen sicher spielbar.",
+    "learning_goal": "Eine einstimmige Linie über einen Handwechsel hinweg mit gleichmäßigem Puls und Klang führen.",
+    "steps": [
+      "Spiele c'–d'–e' links und f'–g'–a' rechts in bequemer mittlerer Lage mit individuell passendem Fingersatz; Hände nacheinander einsetzen.",
+      "Lass den Lehrer den Übergang E–F anhören und vergleiche Lautstärke sowie Notendauer beider Töne.",
+      "Übe nur die beiden Übergangstöne in verschiedenen bequemen Tempi, danach drei Töne davor und danach.",
+      "Spiele eine eigene Folge mit zwei Handwechseln und versuche, dass der Zuhörer keine unbeabsichtigte Naht hört."
+    ],
+    "simplification": "Zwei Töne links, zwei rechts mit kurzer Pause zwischen den Gruppen.",
+    "extension": "Arpeggio über größere Distanz oder schnelle alternierende Töne mit geplanter Handbewegung.",
+    "success_criteria": "Zwei Handwechsel im Puls mit klanglich nachvollziehbarer Verbindung.",
+    "transfer": "Über beide Hände verteilte Melodie oder Arpeggiofigur im Stück als eine musikalische Stimme auffassen.",
+    "home_practice": "Zwei kurze Wechselgruppen spielen, danach ganze Phrase hören.",
+    "materials_needed": [
+      "Klavier"
+    ],
+    "source_ids": [
+      "MM",
+      "FOCUS-24"
+    ],
+    "methods": [
+      "Klangkontinuität",
+      "Rollenwechsel"
+    ],
+    "pedagogical_note": "Handwechsel muss nicht unsichtbar sein; entscheidend sind Klang und sichere Bewegung.",
+    "accessibility_adaptation": "Bei Reichweitenproblemen andere Lage und kleinere Gruppen wählen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0020",
+    "group": "piano",
+    "title": "Nachhall als Teil des Taktes",
+    "topics": [
+      "technique:pedal",
+      "ear:selective",
+      "repertoire:performance"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einfacher Pedalwechsel bereits eingeführt; Pedal bequem erreichbar.",
+    "learning_goal": "Den Nachklang eines Akkords bewusst in eine Pause hinein gestalten und den Zeitpunkt des Pedallösens wählen.",
+    "steps": [
+      "Spiele einen C-Dur-Dreiklang auf Zählzeit 1, halte ihn mit Pedal bis Zählzeit 3 und höre den Nachhall nach dem Loslassen der Tasten.",
+      "Vergleiche ein Pedallösen auf 2 mit einem auf 4 bei gleichem Anschlag und Puls; höre den Raum zwischen den Klängen.",
+      "Lehrer spielt einen folgenden G-Dur-Akkord; Schüler entscheidet, wann der alte Klang beendet sein soll, damit die neue Harmonie klar bleibt.",
+      "Gestalte eine eigene Zweitaktfigur aus Akkord, Pause und neuem Klang und begründe den gewählten Pedalzeitpunkt."
+    ],
+    "simplification": "Ohne Pedal Tondauer und Stille über die Tasten kontrollieren.",
+    "extension": "Halbpedal nur bei entsprechendem Instrument und sicherer Einführung; Raumakustik vergleichen.",
+    "success_criteria": "Zwei verschiedene Nachhallvarianten hörbar unterschieden und bewusst reproduziert.",
+    "transfer": "Pausen und Schlussakkorde eines Stücks nach gewünschter Klangdauer gestalten.",
+    "home_practice": "Zwei kurze Akkordfolgen mit verschiedenen Pedalendpunkten vergleichen.",
+    "materials_needed": [
+      "Klavier mit Haltepedal"
+    ],
+    "source_ids": [
+      "MM",
+      "FOCUS-24"
+    ],
+    "methods": [
+      "Akustischer Vergleich",
+      "Pausengestaltung"
+    ],
+    "pedagogical_note": "Pedalwirkung hängt von Instrument und Raum ab; Pause kann je nach Notentext klingend oder tatsächlich still sein.",
+    "accessibility_adaptation": "Bei nicht erreichbarem Pedal Lehrer übernimmt es oder Übung ohne Pedal.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

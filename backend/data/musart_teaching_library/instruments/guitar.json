@@ -896,5 +896,162 @@
     "accessibility_adaptation": "Bei Reichweitenproblemen Melodie und Bass nacheinander oder als Duett spielen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0018",
+    "group": "guitar",
+    "title": "Angelegt oder frei: zwei Anschläge im Hörvergleich",
+    "topics": [
+      "technique:picking",
+      "technique:sound",
+      "technique:expression"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einzelanschlag mit Zeige- und Mittelfinger bekannt.",
+    "learning_goal": "Apoyando und Tirando in einer kurzen Melodie unterscheiden und passend einsetzen.",
+    "steps": [
+      "Lehrer zeigt auf der H-Saite einen angelegten Anschlag, bei dem der Finger auf der G-Saite zur Ruhe kommt, und einen freien Anschlag.",
+      "Spiele vier langsame Viertel im Wechsel i–m mit jeder Technik; vergleiche Klang und angenehmen Bewegungsablauf.",
+      "Spiele H–C–D–C auf der H-Saite mit beiden Anschlagsvarianten in gleicher Dynamik; vermeide übermäßigen Druck.",
+      "Wähle die Anschlagsart für die Melodie einer kurzen Phrase und prüfe, ob benachbarte Begleitsaiten weiterklingen können."
+    ],
+    "simplification": "Nur Einzelanschläge mit einem Finger und deutlicher Pause.",
+    "extension": "Melodieton hervorheben, während Bass- oder Begleitsaiten frei ausklingen.",
+    "success_criteria": "Beide Anschlagsarten klar unterscheidbar und eine begründete Wahl für die Phrase getroffen.",
+    "transfer": "Melodie- und Begleitpassage eines klassischen Gitarrenstücks vergleichen.",
+    "home_practice": "Je drei kurze Gruppen pro Anschlagsart, danach Pause.",
+    "materials_needed": [
+      "Klassische Gitarre"
+    ],
+    "source_ids": [
+      "GUITAR-STROKE",
+      "MM"
+    ],
+    "methods": [
+      "Anschlagsvergleich",
+      "Klangwahl"
+    ],
+    "pedagogical_note": "Angelegter Anschlag kann die Nachbarsaite dämpfen; nicht für jede mehrstimmige Stelle geeignet.",
+    "accessibility_adaptation": "Bei Nagel- oder Fingerbeschwerden Kontakt und Haltung individuell anpassen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0019",
+    "group": "guitar",
+    "title": "Nur die gewollten Saiten klingen",
+    "topics": [
+      "technique:fretting",
+      "technique:picking",
+      "technique:coordination"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Offener D-Dur-Griff oder vergleichbarer Teilgriff bekannt.",
+    "learning_goal": "Beim Akkordanschlag die vorgesehenen Saiten treffen und unerwünschte Leersaiten vermeiden.",
+    "steps": [
+      "Greife D-Dur xx0232; spiele die vier gewünschten Saiten einzeln und benenne D, A, D und Fis.",
+      "Schlage den Griff langsam von D-Saite aus an und höre, ob tiefe E- oder A-Saite unbeabsichtigt mitschwingt.",
+      "Vergleiche einen kleinen gezielten Anschlag mit einer passenden sanften Dämpfung durch einen verfügbaren Finger, ohne den Griff zu verspannen.",
+      "Spiele zwei Takte mit Viertelanschlägen und prüfe danach wieder die vier Einzeltöne."
+    ],
+    "simplification": "Nur drei hohe Saiten mit D-Dur-Teilgriff.",
+    "extension": "Akkordwechsel zwischen D, A und E mit wechselndem Bass-Saitenstart.",
+    "success_criteria": "Vier Anschläge mit vorgesehenen Saiten und klaren Akkordtönen.",
+    "transfer": "Bei unerwünschten Basstönen einer Liedbegleitung Anschlagsweg und Griff getrennt untersuchen.",
+    "home_practice": "Drei Einzeltonprüfungen und vier langsame Akkordanschläge.",
+    "materials_needed": [
+      "Gitarre"
+    ],
+    "source_ids": [
+      "GUITAR",
+      "MM"
+    ],
+    "methods": [
+      "Fehlerlokalisierung",
+      "Klangkontrolle"
+    ],
+    "pedagogical_note": "Tiefe A-Saite ist bei D/A musikalisch möglich, aber hier ausdrücklich nicht Teil des gewählten D-Griffs.",
+    "accessibility_adaptation": "Bei kleiner Hand gezielt anschlagen statt zusätzliche Dämpfgriffe erzwingen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0020",
+    "group": "guitar",
+    "title": "Kapodaster als Tonartübersetzer",
+    "topics": [
+      "harmony:intervals",
+      "harmony:harmonicUse",
+      "technique:fretting"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 9,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Offene G-, C- und D-Dur-Griffe bekannt.",
+    "learning_goal": "Griffbezeichnung und klingende Harmonie bei Verwendung eines Kapodasters unterscheiden.",
+    "steps": [
+      "Spiele G–C–D–G ohne Kapodaster und benenne die klingenden Akkorde.",
+      "Lehrer befestigt den passenden Kapodaster im zweiten Bund nach Herstellerhinweis; kontrolliere die Stimmung und spiele dieselben relativen Griffbilder.",
+      "Bestimme die klingenden Akkorde A–D–E–A anhand des Ganztonabstands; Lehrer prüft mit Referenzinstrument.",
+      "Wähle für eine kurze Gesangsmelodie eine passende klingende Tonart und leite die benötigte Kapodasterposition aus einer vertrauten Grifffolge ab."
+    ],
+    "simplification": "Nur einen G-Dur-Griff ohne und mit Kapodaster vergleichen.",
+    "extension": "Weitere Positionen, Grenzen der Griffbarkeit und andere Grifffamilien untersuchen.",
+    "success_criteria": "Drei klingende Akkorde richtig aus Griffbild und Position abgeleitet.",
+    "transfer": "Wunschlied in bequeme Gesangs- oder Ensembletonart übertragen.",
+    "home_practice": "Eine bekannte Dreiklangfolge in zwei Positionen benennen und spielen.",
+    "materials_needed": [
+      "Gitarre, passender Kapodaster"
+    ],
+    "source_ids": [
+      "GUITAR-TUNE",
+      "OMT"
+    ],
+    "methods": [
+      "Transposition",
+      "praktischer Transfer"
+    ],
+    "pedagogical_note": "Kapodaster erhöht alle Saiten um die entsprechende Zahl von Halbtönen; Greif- und Klangtonart getrennt angeben.",
+    "accessibility_adaptation": "Bei schwergängigem Kapodaster Lehrer bedienen lassen und sicheren Sitz prüfen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

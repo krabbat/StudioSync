@@ -816,5 +816,107 @@
     "accessibility_adaptation": "Begleitung langsam und klar, bei Hörschwierigkeit Bass separat vorspielen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-EAR-0017",
+    "group": "ear",
+    "title": "Form hören ohne Notenbild",
+    "topics": [
+      "ear:memory",
+      "ear:selective",
+      "composition:form"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Zwei kurze unterschiedliche Motive erkennbar.",
+    "learning_goal": "Wiederholung, Variation und Kontrast in einer kurzen gehörten Form unterscheiden.",
+    "steps": [
+      "Lehrer erfindet ein zweitaktiges Motiv A und ein kontrastierendes Motiv B; Schüler hört beide ohne Noten.",
+      "Spiele A–A–B–A; Schüler zeigt nach jedem Motiv eine selbst beschriftete Karte oder nennt den Buchstaben.",
+      "Ersetze das zweite A durch A' mit verändertem Ende; Schüler entscheidet, ob Gemeinsamkeit oder Kontrast überwiegt.",
+      "Lehrer spielt eine neue kurze Form, Schüler legt die Reihenfolge und beschreibt den Schluss."
+    ],
+    "simplification": "Nur A und B, deutlich unterschiedlicher Rhythmus.",
+    "extension": "Vier Phrasen mit motivischer Fragmentierung oder zwei unterschiedlichen Variationen.",
+    "success_criteria": "Zwei neue Formen überwiegend richtig zugeordnet und mindestens eine Variation erkannt.",
+    "transfer": "Beim Hören eines aktuellen Stücks Abschnitte nach musikalischer Verwandtschaft gliedern.",
+    "home_practice": "Eine kurze eigene Form spielen und später aus dem Gedächtnis rekonstruieren.",
+    "materials_needed": [
+      "Lehrer mit Instrument, eigene kurze Miniatur"
+    ],
+    "source_ids": [
+      "MM-HOLISTIC",
+      "GORDON"
+    ],
+    "methods": [
+      "Formhören",
+      "Motivgedächtnis"
+    ],
+    "pedagogical_note": "Formhören stützt sich auf mehrere Klangmerkmale; alternative plausible Deutungen besprechen.",
+    "accessibility_adaptation": "Bei Hörbeeinträchtigung klare Motive, passende Lautstärke und sichtbare Karten.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-EAR-0018",
+    "group": "ear",
+    "title": "Hörperspektive wechseln: Puls, Melodie, Begleitung",
+    "topics": [
+      "ear:selective",
+      "ear:rhythmicEar",
+      "ear:harmonicEar"
+    ],
+    "instruments": [],
+    "minutes": 9,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einfacher Puls und kurze Melodie einzeln nachvollziehbar.",
+    "learning_goal": "Drei musikalische Schichten derselben Klangfolge gezielt hören und jeweils eine konkrete Beobachtung formulieren.",
+    "steps": [
+      "Lehrer spielt eine eigene viertaktige Folge aus einfacher Melodie und Akkordbegleitung mit regelmäßigem Puls.",
+      "Schüler hört beim ersten Durchlauf nur gezielt auf den Puls und klopft ihn anschließend.",
+      "Beim zweiten Durchlauf folgt er der Melodie und singt oder spielt zwei sichere Töne nach.",
+      "Beim dritten Durchlauf hört er auf Wechsel der Begleitung und markiert sie; vergleicht anschließend die drei Beobachtungen."
+    ],
+    "simplification": "Nur Puls und Melodie in deutlich getrennten Lagen.",
+    "extension": "Weitere Stimme, Bassbewegung oder Artikulationskontrast in einem echten Duett verfolgen.",
+    "success_criteria": "Schüler benennt für jede von drei Schichten eine nachvollziehbare Beobachtung.",
+    "transfer": "Beim Anhören einer eigenen Darbietung jeweils nur ein musikalisches Kriterium verfolgen.",
+    "home_practice": "Kurze Musikfolge mehrfach mit verschiedenen Hörfragen anhören, rechtmäßig zugängliche Quellen verwenden.",
+    "materials_needed": [
+      "Lehrer mit Akkordinstrument oder eigene kurze Mehrstimmenaufnahme"
+    ],
+    "source_ids": [
+      "GORDON",
+      "MM-HOLISTIC"
+    ],
+    "methods": [
+      "Aufmerksamkeitswechsel",
+      "Schichtenhören"
+    ],
+    "pedagogical_note": "Aufmerksamkeit gezielt lenken, nicht alle musikalischen Eigenschaften gleichzeitig bewerten.",
+    "accessibility_adaptation": "Bei Hörüberlastung weniger Schichten und Wiederholungen mit Pause.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

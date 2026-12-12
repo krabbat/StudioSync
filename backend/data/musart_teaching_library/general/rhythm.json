@@ -816,5 +816,107 @@
     "accessibility_adaptation": "Tempi individuell bequem wählen, Zeitreferenz durch Lehrer statt Metronom.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-RHYTHM-0017",
+    "group": "rhythm",
+    "title": "Auftakt und erste Eins",
+    "topics": [
+      "rhythm:metres",
+      "rhythm:pulse",
+      "reading:rhythmNotation"
+    ],
+    "instruments": [],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "2/4 und Viertel bekannt.",
+    "learning_goal": "Einen Auftakt vor der ersten vollen Eins korrekt zählen und spielen.",
+    "steps": [
+      "Notiere vor einem 2/4-Takt eine einzelne Auftaktviertel, danach zwei volle Takte mit Vierteln und einen passenden unvollständigen Schlusstakt.",
+      "Lehrer zählt einen vollständigen Takt ein; Schüler klopft den Auftakt auf der letzten Zählzeit und betont die nächste Eins leicht.",
+      "Spiele eine eigene Tonfolge mit demselben Rhythmus und höre, ob der Auftakt tatsächlich zur ersten Eins führt.",
+      "Vergleiche mit einem ohne Auftakt beginnenden Motiv und lass Schüler den Einsatz selbst ansagen."
+    ],
+    "simplification": "Lehrer gibt sichtbares Zeichen für Auftakt und Eins.",
+    "extension": "Achtelauftakt, mehrere Auftakttöne oder Auftakt im 6/8-Takt.",
+    "success_criteria": "Drei von vier Auftakteinsätzen stimmen mit der nachfolgenden Eins überein.",
+    "transfer": "Auftakt eines aktuellen Liedes vor dem gemeinsamen Start klären.",
+    "home_practice": "Zwei eigene Auftaktmotive zählen und spielen.",
+    "materials_needed": [
+      "Stimme, Instrument, eigene Noten"
+    ],
+    "source_ids": [
+      "OMT",
+      "DALCROZE"
+    ],
+    "methods": [
+      "Metrische Orientierung",
+      "Einsatzplanung"
+    ],
+    "pedagogical_note": "Auftakt ist metrisch vorbereitend; nicht jeder unvollständige Schlusstakt ist zwingend komplementär, Ausgabe beachten.",
+    "accessibility_adaptation": "Sichtbares Dirigat und Sprechen statt Klopfen bei motorischer Belastung.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-RHYTHM-0018",
+    "group": "rhythm",
+    "title": "Betonung wandert über den Takt",
+    "topics": [
+      "rhythm:rhythmSense",
+      "rhythm:syncopation",
+      "rhythm:metres"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Gleichmäßige Achtel im 4/4-Takt sicher.",
+    "learning_goal": "Eine Akzentfolge über einen unveränderten Grundpuls hinweg gestalten und Taktbeginn behalten.",
+    "steps": [
+      "Spiele acht gleichmäßige Achtel auf einem Ton und betone zunächst die erste jedes Viertelpaars.",
+      "Akzentuiere nun fortlaufend jede dritte Achtel über zwei Takte; Lehrer markiert weiterhin alle Viertel.",
+      "Sprich die Taktzahlen und prüfe, wo die Akzente relativ zur Eins liegen; vereinbare einen klaren Schluss am Ende des zweiten Takts.",
+      "Spiele eine kurze Melodie mit derselben Akzentfolge und danach die ursprüngliche metrische Betonung."
+    ],
+    "simplification": "Nur zwei Viertelschläge mit verschobenem Akzent auf einem Offbeat.",
+    "extension": "Drei über vier oder andere Akzentperioden über mehrere Takte mit sicherem Formende.",
+    "success_criteria": "Zwei Takte im stabilen Viertelpuls trotz wandernder Akzente gespielt.",
+    "transfer": "Akzentverschiebungen eines Jazz-, Pop- oder zeitgenössischen Stücks analysieren.",
+    "home_practice": "Eine kurze Achtelkette mit zwei verschiedenen Akzentmustern spielen.",
+    "materials_needed": [
+      "Instrument, Stimme oder Tisch"
+    ],
+    "source_ids": [
+      "DALCROZE",
+      "JAZZ-OMT"
+    ],
+    "methods": [
+      "Akzentverschiebung",
+      "Metrumkontrolle"
+    ],
+    "pedagogical_note": "Akzentverschiebung ändert nicht automatisch die Taktart; Grundmetrum bleibt vereinbart.",
+    "accessibility_adaptation": "Lehrer hält Puls, Schüler spielt nur die Akzentfolge; kleine Dynamikspanne.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

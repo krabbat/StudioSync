@@ -647,5 +647,82 @@
     "access": "page",
     "checked_on": "2026-12-12",
     "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "MM-HOLISTIC",
+    "title": "Music Mark – A Holistic Approach to Teaching and Learning",
+    "url": "https://www.musicmark.org.uk/a-common-approach/principles/a-holistic-approach-to-teaching-and-learning/",
+    "type": "institutional_curriculum",
+    "relevance": "Verbindung von Spieltechnik, Gehör, Repertoire, eigener Gestaltung, Üben und Aufführung.",
+    "limitations": "Curriculum und Praxisorientierung; keine experimentelle Einzelprüfung.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "MM-DIFF",
+    "title": "Music Mark – Progression and Differentiation",
+    "url": "https://www.musicmark.org.uk/a-common-approach/application/progression-and-differentiation/",
+    "type": "institutional_curriculum",
+    "relevance": "Individuelle, nicht altersgebundene Lernwege und differenzierte Kompetenzentwicklung.",
+    "limitations": "Rahmen für Unterrichtsplanung, keine feste Altersnorm oder Wirksamkeitsgarantie.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "GUITAR-STROKE",
+    "title": "Bradford Werner – Q&A Lesson: Rest and Free Stroke on Classical Guitar",
+    "url": "https://www.thisisclassicalguitar.com/lesson-rest-free-stroke-on-classical-guitar/",
+    "type": "professional_practice",
+    "relevance": "Angelegter und freier Anschlag, Auswahl nach musikalischer Aufgabe.",
+    "limitations": "Praxisquelle; Textseite geprüft, Video nicht vollständig angesehen; eigene Tonbeispiele.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "SAX-CARE",
+    "title": "Yamaha – Care and maintenance after playing (Saxophone)",
+    "url": "https://www.yamaha.com/en/musical_instrument_guide/saxophone/maintenance/maintenance002.html",
+    "type": "manufacturer_reference",
+    "relevance": "Instrumentgerechte Trocknung und Pflege, Grenzen der Eigenwartung.",
+    "limitations": "Herstellerhinweise, je nach Saxophontyp und Zubehör individuell beachten.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "REC-CARE",
+    "title": "Yamaha – Care and Maintenance of a Recorder",
+    "url": "https://www.yamaha.com/en/musical_instrument_guide/recorder/maintenance/",
+    "type": "manufacturer_reference",
+    "relevance": "Kondenswasser als mögliche Ursache dumpfer Ansprache, materialgerechte Pflege.",
+    "limitations": "Herstellerhinweis; konkrete Reinigung nur nach Einweisung und passender Bauart.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "SEVENTHS",
+    "title": "Open Music Theory – Seventh Chords",
+    "url": "https://viva.pressbooks.pub/openmusictheory/chapter/seventh-chords/",
+    "type": "open_textbook",
+    "relevance": "Struktur und Benennung verschiedener Septakkordqualitäten.",
+    "limitations": "Theoriegrundlage; eigene musikalische Beispiele, kein Wirksamkeitsbeleg.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "MPA-TEACHERS",
+    "title": "Mazzarolo, Burwell & Schubert (2023) – Teachers' approaches to music performance anxiety management: a systematic review",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10426800/",
+    "type": "research_review",
+    "relevance": "Pädagogische Unterstützung, Vorbereitung, freiwillige Aufführungsproben und Grenzen der Lehrerrolle.",
+    "limitations": "Übersicht über berichtete pädagogische Strategien; keine Wirksamkeitsgarantie der konkreten Übung, keine Therapie.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
   }
 ]

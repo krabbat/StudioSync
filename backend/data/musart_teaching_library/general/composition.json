@@ -459,5 +459,57 @@
     "accessibility_adaptation": "Stimmen an Reichweite und motorische Fähigkeiten anpassen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-COMPOSITION-0010",
+    "group": "composition",
+    "title": "Vom Entwurf zur aufführbaren Miniatur",
+    "topics": [
+      "composition:record",
+      "composition:form",
+      "projects:projectRecording",
+      "projects:projectSpecify"
+    ],
+    "instruments": [],
+    "minutes": 15,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Eine eigene kurze Komposition oder mehrere eigene Motive vorhanden.",
+    "learning_goal": "Eine eigene Miniatur überarbeiten, verständlich dokumentieren und in einer selbst gewählten Form abschließen.",
+    "steps": [
+      "Spiele den vorhandenen Entwurf und bestimme mit Lehrer ein konkretes Ziel, etwa klarerer Schluss, leichterer Übergang oder verständliche Form.",
+      "Ändere nur eine Stelle und vergleiche alte und neue Fassung nach diesem Ziel; bewahre die ursprüngliche Version bei Bedarf auf.",
+      "Prüfe Notation, Spielbarkeit und Rollen bei einer Begleitung; halte die gewählte Fassung lesbar oder in einer freiwilligen lokalen Aufnahme fest.",
+      "Schüler entscheidet, ob das Projekt privat abgeschlossen, dem Lehrer vorgespielt oder später freiwillig präsentiert wird; notiere einen möglichen nächsten Schritt."
+    ],
+    "simplification": "Zwei bis vier Takte und eine einzige kleine Änderung.",
+    "extension": "Eine eigene zweite Stimme, längeres Arrangement oder freiwillige Präsentation planen.",
+    "success_criteria": "Eine reproduzierbare Endfassung und eine begründete Überarbeitungsentscheidung vorhanden.",
+    "transfer": "Eigene Komposition als abgeschlossenes oder weiterführendes Projekt dokumentieren.",
+    "home_practice": "Die gewählte Fassung einmal spielen und bei Bedarf einen kleinen Änderungswunsch notieren.",
+    "materials_needed": [
+      "Eigene Komposition, Notenpapier oder lokales Aufnahmegerät"
+    ],
+    "source_ids": [
+      "MM-HOLISTIC",
+      "MF"
+    ],
+    "methods": [
+      "Revision",
+      "Projektabschluss"
+    ],
+    "pedagogical_note": "Projektabschluss bedeutet nicht perfekte Aufführung; Aufnahme und Veröffentlichung nur freiwillig und mit erforderlicher Zustimmung.",
+    "accessibility_adaptation": "Bei Schreibschwierigkeiten Diktat oder grafische Notation; bei Aufnahmestress ohne Aufnahme abschließen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

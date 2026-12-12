@@ -719,5 +719,105 @@
     "accessibility_adaptation": "Tonraum und Begleittonart an Instrument anpassen, bei Blasinstrumenten kurze Phrasen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-IMPROVISATION-0015",
+    "group": "improvisation",
+    "title": "Tonartwechsel mit musikalischer Brücke",
+    "topics": [
+      "improvisation:harmonicImpro",
+      "improvisation:melodicImpro",
+      "harmony:cadences"
+    ],
+    "instruments": [],
+    "minutes": 10,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "C-Dur und G-Dur, einfache Kadenz und Motivspiel bekannt.",
+    "learning_goal": "Ein Motiv beim Wechsel zwischen zwei nahen Tonarten sinnvoll weiterführen.",
+    "steps": [
+      "Lehrer spielt zwei Takte C-Dur, einen Takt D7 und einen Takt G-Dur, danach eine kurze bestätigende G-Dur-Kadenz.",
+      "Schüler erfindet über C-Dur ein kleines Motiv mit G als möglichem gemeinsamen Ton zum neuen Zentrum.",
+      "Spiele über D7 eine kurze Brücke mit Fis–G oder einem anderen bewusst gewählten Zielton; Lehrer hält den Formablauf klar.",
+      "Wiederhole die Folge mit verändertem Motivschluss in G-Dur und begründe, welche Tonbeziehung den Wechsel hörbar macht."
+    ],
+    "simplification": "Nur G als gehaltener gemeinsamer Ton und Fis–G über D7–G.",
+    "extension": "Rückkehr nach C-Dur oder zweite Modulation mit geeigneter Begleitung.",
+    "success_criteria": "Zwei kurze Improvisationen mit erkennbarem Motiv und geplantem Zielton im neuen Zentrum.",
+    "transfer": "Ein längeres Solo nach harmonischen Abschnitten statt bloßen Skalen planen.",
+    "home_practice": "Ein Motiv über zwei nahen Tonarten erfinden und Übergang hören.",
+    "materials_needed": [
+      "Instrument und Lehrerbegleitung"
+    ],
+    "source_ids": [
+      "JAZZ-OMT",
+      "CREATIVE"
+    ],
+    "methods": [
+      "Zieltonplanung",
+      "Formbewusstsein"
+    ],
+    "pedagogical_note": "Tonartwechsel benötigt musikalischen Kontext; Leitton ist eine Möglichkeit, keine Pflicht.",
+    "accessibility_adaptation": "Begleitung in passende klingende Tonart transponieren und Tonvorrat begrenzen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-IMPROVISATION-0016",
+    "group": "improvisation",
+    "title": "Aus einem Fehler eine musikalische Idee machen",
+    "topics": [
+      "improvisation:free",
+      "improvisation:motifs",
+      "projects:projectInitiative"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein kurzes Motiv auf zwei oder drei Tönen spielbar.",
+    "learning_goal": "Auf eine unerwartete Ton- oder Rhythmusänderung musikalisch reagieren, ohne den Spielfluss zwangsläufig abzubrechen.",
+    "steps": [
+      "Lehrer und Schüler vereinbaren eine freie Zweitaktantwort; Schüler spielt ein eigenes sicheres Motiv.",
+      "Lehrer spielt eine absichtlich veränderte Antwort und fragt, welches Merkmal daraus als neue Idee nutzbar wäre.",
+      "Schüler übernimmt einen unerwarteten Ton oder Rhythmus bewusst in zwei Wiederholungen und findet einen passenden Schluss.",
+      "Spielt einen kurzen Dialog, in dem Änderungen ausdrücklich erlaubt sind; bespricht danach den Unterschied zwischen freier Improvisation und genauem Notenspiel."
+    ],
+    "simplification": "Nur einen rhythmischen Unterschied übernehmen.",
+    "extension": "Über harmonischer Begleitung einen unerwarteten Ton bewusst wiederholen oder auflösen.",
+    "success_criteria": "Schüler entwickelt aus einer Veränderung eine nachvollziehbare eigene Fortsetzung im vereinbarten Puls.",
+    "transfer": "Bei einem freien Zwischenspiel nach einer Unsicherheit musikalisch weiterdenken.",
+    "home_practice": "Zwei verschiedene Fortsetzungen eines eigenen Motivs erfinden.",
+    "materials_needed": [
+      "Instrument oder Stimme, Lehrerbegleitung"
+    ],
+    "source_ids": [
+      "CREATIVE",
+      "SDT-AU"
+    ],
+    "methods": [
+      "Kreative Fehlerreaktion",
+      "Motivbildung"
+    ],
+    "pedagogical_note": "Nur im vereinbarten kreativen Rahmen; Fehler bei notentreuem Spiel werden weiterhin sachlich untersucht.",
+    "accessibility_adaptation": "Kein Überraschungstest oder Bloßstellen; Schüler kann jederzeit stoppen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

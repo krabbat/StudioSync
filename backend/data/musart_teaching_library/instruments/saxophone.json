@@ -898,5 +898,160 @@
     "accessibility_adaptation": "Bei Ansatz- oder Atembelastung kleinere Akzente und kürzere Phrasen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0018",
+    "group": "saxophone",
+    "title": "Palmkeys als vorbereitete Griffgruppe",
+    "topics": [
+      "technique:register",
+      "technique:fingering",
+      "technique:coordination"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 8,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Geschriebene Töne c''' und d''' bereits eingeführt und einzeln bequem spielbar.",
+    "learning_goal": "Den Übergang zum hohen d''' mit korrektem Griff und kontrollierter Tonansprache vorbereiten.",
+    "steps": [
+      "Lehrer prüft die regulären Griffe für c''' und d''' am vorhandenen Saxophon und zeigt die beteiligten Palmkeys.",
+      "Schüler führt den Wechsel lautlos aus, ohne die linke Hand fest um das Instrument zu klammern.",
+      "Spiele beide Töne einzeln mit normaler Atemreserve, dann in langsamer gebundener Folge; bei unklarer Ansprache zum Einzeltontest zurückkehren.",
+      "Füge h'' als Vor- oder Nachton hinzu und prüfe den Wechsel im musikalischen Zusammenhang."
+    ],
+    "simplification": "Nur die beiden Zielgriffe lautlos vorbereiten und einzeln anspielen.",
+    "extension": "Weitere bereits sicher eingeführte hohe Töne und chromatische Übergänge.",
+    "success_criteria": "Drei bequeme Griffwechsel mit klarer Ansprache oder eine nachvollziehbare nächste Teilaufgabe.",
+    "transfer": "Hohe Stelle des Repertoires aus Zielgriff und benachbarter Bewegung vorbereiten.",
+    "home_practice": "Zwei kurze Wechsel mit Atempausen, keine erzwungenen hohen Ansätze.",
+    "materials_needed": [
+      "Saxophon, passende Grifftabelle"
+    ],
+    "source_ids": [
+      "YAMAHA-SAX",
+      "FOCUS-24"
+    ],
+    "methods": [
+      "Zielgriff",
+      "Übergangsdiagnose"
+    ],
+    "pedagogical_note": "Palmkeys und Alternativgriffe sind instrumentabhängig; keine zusätzliche Kieferkraft erzwingen.",
+    "accessibility_adaptation": "Bei Schwindel, Kiefer- oder Handbeschwerden abbrechen und Lehrerhilfe nutzen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0019",
+    "group": "saxophone",
+    "title": "Vibrato mit hörbarem Anfang und Ende",
+    "topics": [
+      "technique:expression",
+      "technique:embouchure",
+      "ear:selective"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 8,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Vibrato bereits individuell eingeführt; gerader Ton stabil.",
+    "learning_goal": "Ein vertrautes Vibrato bewusst einsetzen, weglassen und in einer Phrase musikalisch platzieren.",
+    "steps": [
+      "Spiele einen bequemen geschriebenen g'-Ton drei Schläge lang gerade und höre die stabile Tonhöhe.",
+      "Lehrer zeigt eine zum Stil passende Vibratovariante; Schüler setzt sein bereits erlerntes leichtes Vibrato erst im letzten Schlag ein.",
+      "Vergleiche mit einem geraden Abschluss nach früherem Vibrato; bei Spannung oder instabiler Tonhöhe sofort zum geraden Ton zurückkehren.",
+      "Spiele eine kurze Phrase mit einem langen Zielton und entscheide, ob und wann Vibrato musikalisch sinnvoll ist."
+    ],
+    "simplification": "Nur geraden und bereits vertrauten leicht vibrierenden kurzen Ton vergleichen.",
+    "extension": "Variiere Breite und Geschwindigkeit innerhalb komfortabler Grenzen nach einem konkreten Stilvorbild.",
+    "success_criteria": "Zwei Fassungen mit bewusstem Beginn oder Ende hörbar verschieden, Tonansprache bleibt stabil.",
+    "transfer": "Einen langen Ton des Repertoires bewusst ohne oder mit Vibrato gestalten.",
+    "home_practice": "Zwei kurze Klangvergleiche mit normaler Atemerholung.",
+    "materials_needed": [
+      "Saxophon, Referenzton"
+    ],
+    "source_ids": [
+      "SAX",
+      "INTERPRET"
+    ],
+    "methods": [
+      "Stilvergleich",
+      "Klangkontrolle"
+    ],
+    "pedagogical_note": "Keine starre Vibratofrequenz oder übermäßige Kieferbewegung verlangen; Unterrichtstechnik und Stil beachten.",
+    "accessibility_adaptation": "Bei Kiefer- oder Atembeschwerden Vibrato auslassen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0020",
+    "group": "saxophone",
+    "title": "Pflegecheck als Teil der Klangdiagnose",
+    "topics": [
+      "technique:sound",
+      "technique:posture",
+      "projects:projectInitiative"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 6,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Lehrer hat sicheren Aufbau und Abbau am eigenen Instrument gezeigt.",
+    "learning_goal": "Nach dem Spielen eine sichere Pflegeroutine durchführen und pflegebedingte Klangprobleme von technischen Schwierigkeiten unterscheiden.",
+    "steps": [
+      "Spiele einen sicheren kurzen Ton und beschreibe, ob Ansprache normal ist; bei Störung zunächst Lehrer informieren.",
+      "Nach dem Spiel Blatt und Mundstück nach Einweisung abnehmen und das eigene Blatt entsprechend der vorgesehenen Aufbewahrung trocknen lassen.",
+      "Lehrer demonstriert den passenden Durchziehwischer für den eigenen Saxophontyp; Schüler führt ihn ohne Gewalt und ohne Druck auf Klappen ein und heraus.",
+      "Verstaue Instrument und Zubehör sicher; nenne einen Fall, der in die Fachwerkstatt gehört, etwa dauerhaft klemmende Klappen oder einen festsitzenden Wischer."
+    ],
+    "simplification": "Lehrer führt Pflege durch, Schüler benennt Reihenfolge.",
+    "extension": "Eine kurze eigene Checkliste für Auf- und Abbau erstellen und bei nächster Stunde ohne Erinnerung benutzen.",
+    "success_criteria": "Schüler führt die vereinbarten Schritte sicher aus und erkennt, wann fachliche Hilfe nötig ist.",
+    "transfer": "Bei plötzlich veränderter Ansprache zuerst Aufbau und Pflegezustand mit Lehrer prüfen.",
+    "home_practice": "Nach dem Spielen die gezeigte Pflegeroutine durchführen.",
+    "materials_needed": [
+      "Saxophon, eigenes Blatt, geeigneter Durchziehwischer und Etui"
+    ],
+    "source_ids": [
+      "SAX-CARE",
+      "SAX-REED"
+    ],
+    "methods": [
+      "Instrumentenpflege",
+      "Selbstständigkeit"
+    ],
+    "pedagogical_note": "Keine Klappen demontieren oder verstopfte Mechanik gewaltsam bearbeiten; Herstellervorgaben beachten.",
+    "accessibility_adaptation": "Bei eingeschränkter Handkraft Lehrer oder geeignete Unterstützung einbeziehen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

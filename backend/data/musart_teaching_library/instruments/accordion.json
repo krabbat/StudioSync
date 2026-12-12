@@ -897,5 +897,164 @@
     "accessibility_adaptation": "Tonumfang und Tempo reduzieren, bei Bedarf nur eine Tonart bearbeiten.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0018",
+    "group": "accordion",
+    "title": "Luftknopf und startbereiter Balg",
+    "topics": [
+      "technique:bellows",
+      "technique:posture",
+      "technique:bellowsChanges"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 6,
+    "levels": [
+      "einstieg",
+      "grundlagen"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Lehrer hat Gurte und Instrumentengröße geprüft.",
+    "learning_goal": "Den Balg mit dem vorgesehenen Luftknopf leise vorbereiten und eine kurze Phrase aus sinnvoller Ausgangsstellung beginnen.",
+    "steps": [
+      "Lehrer zeigt den Luftknopf des eigenen Instruments und erklärt seine Funktion ohne Tonerzeugung.",
+      "Öffne den Balg geringfügig mit gedrücktem Luftknopf und ohne Tonknopf; lasse den Luftknopf vor dem Spielen wieder los.",
+      "Spiele zwei kurze Töne in der gewählten Balgrichtung, stoppe mit komfortabler Reserve und stelle die Ausgangsposition leise wieder her.",
+      "Wiederhole den Ablauf mit einer kurzen eigenen Melodie und entscheide, ob die Ausgangsöffnung für den gewünschten Klang passt."
+    ],
+    "simplification": "Lehrer bedient den Luftknopf und Schüler spielt einen Ton.",
+    "extension": "Start in beiden Balgrichtungen und leiser Übergang zwischen zwei getrennten Stücken.",
+    "success_criteria": "Zwei leise Vorbereitungen und kontrollierte musikalische Einsätze ohne mechanischen Anschlag.",
+    "transfer": "Vor jedem neuen Stück einen geeigneten Balgstart planen.",
+    "home_practice": "Einmal ruhig vorbereiten, zwei Töne spielen und sicher beenden.",
+    "materials_needed": [
+      "Akkordeon mit Luftknopf"
+    ],
+    "source_ids": [
+      "ACCORDION",
+      "BALG"
+    ],
+    "methods": [
+      "Instrumentenorientierung",
+      "Startvorbereitung"
+    ],
+    "pedagogical_note": "Luftknopf dient der Luftführung ohne Ton; Balg nicht gewaltsam öffnen oder schließen.",
+    "accessibility_adaptation": "Bei schwerem Instrument Lehrer unterstützt das Gewicht und reduziert Balgweg.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0019",
+    "group": "accordion",
+    "title": "Zwei Diskanttöne, eine bewegte Stimme",
+    "topics": [
+      "technique:fingerIndependence",
+      "technique:articulation",
+      "ear:selective"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Zwei Töne gleichzeitig im Diskant bequem spielbar.",
+    "learning_goal": "Einen gehaltenen Diskantton mit einer unabhängig wechselnden zweiten Stimme verbinden.",
+    "steps": [
+      "Halte rechts c' und spiele darüber e'–f'–e' in Vierteln mit bequemer Fingerwahl am eigenen Diskantsystem.",
+      "Löse die bewegte Stimme einzeln und höre, ob c' ohne Unterbrechung weiterklingt; Balg gleichmäßig führen.",
+      "Wechsle die Aufgabe: halte g' und spiele darunter e'–d'–e', soweit bequem erreichbar.",
+      "Verbinde zwei kleine Figuren und füge bei Sicherheit einen einzelnen Bass auf Taktbeginn hinzu."
+    ],
+    "simplification": "Lehrer hält die zweite Stimme auf anderem Instrument.",
+    "extension": "Zwei bewegte Diskantstimmen in kleinen Intervallen oder passende Bassbegleitung.",
+    "success_criteria": "Zwei gehaltene Töne bleiben bei wechselnder anderer Stimme ohne ungewollte Unterbrechung hörbar.",
+    "transfer": "Mehrstimmige Diskantstelle in einzelne Stimmen und gemeinsame Griffwechsel zerlegen.",
+    "home_practice": "Zwei kurze Gegenstimmen mit vollständigem Loslassen dazwischen spielen.",
+    "materials_needed": [
+      "Akkordeon mit bequem greifbaren Zweiklängen"
+    ],
+    "source_ids": [
+      "ACCORDION",
+      "MM"
+    ],
+    "methods": [
+      "Stimmführung",
+      "Klangkontrolle"
+    ],
+    "pedagogical_note": "Dynamik beider Diskantstimmen ist durch gemeinsamen Balg gekoppelt; Unabhängigkeit betrifft hier Einsatz und Dauer.",
+    "accessibility_adaptation": "Bei kleinem Griffumfang engere Zweiklänge oder Duett statt Spreizung.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0020",
+    "group": "accordion",
+    "title": "Ein Stück auf Melodiebass übertragen",
+    "topics": [
+      "technique:bassButtons",
+      "reading:clefBass",
+      "technique:handIndependence"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 10,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Melodiebasssystem vorhanden und vom Lehrer eingeführt; drei Töne links auffindbar.",
+    "learning_goal": "Eine kurze notierte Einzeltonlinie auf dem vorhandenen Melodiebasssystem spielen und mit Diskant verbinden.",
+    "steps": [
+      "Lehrer wählt drei sicher erreichbare Töne des Melodiebasses und notiert eine Viertaktfolge in 2/4 im passenden Schlüssel.",
+      "Spiele die Basslinie links allein und prüfe klingende Oktave und Fingersatz anhand des eigenen Systems.",
+      "Lehrer ergänzt eine einfache rechte Gegenstimme; Schüler hört die beiden Linien und behält seinen Puls.",
+      "Schüler spielt einen langen Diskantton pro Takt zur Basslinie, sofern die Koordination gelingt; andernfalls bleibt es beim Duett."
+    ],
+    "simplification": "Nur zwei Melodiebasstöne; bei reinem Standardbass als Duett auf getrennten Instrumenten durchführen.",
+    "extension": "Zwei selbstständige Stimmen oder größere Melodiebassintervalle.",
+    "success_criteria": "Eine kurze Bassmelodie richtig gelesen und im gemeinsamen Puls gespielt.",
+    "transfer": "Ein polyphones Stück für Melodiebass nach einzelnen Stimmen vorbereiten.",
+    "home_practice": "Zwei Takte der Basslinie ohne und mit Lehrerbegleitung spielen.",
+    "materials_needed": [
+      "Akkordeon mit Melodiebass oder Konverter"
+    ],
+    "source_ids": [
+      "ACCORDION",
+      "MM-DIFF"
+    ],
+    "methods": [
+      "Systemtransfer",
+      "Schichtenaufbau"
+    ],
+    "pedagogical_note": "Melodiebasssysteme unterscheiden sich; Standardbass ist nicht automatisch ein Ersatz für oktavgenaues Melodiespiel.",
+    "accessibility_adaptation": "Nur vorhandene und bequeme Knopfrouten nutzen; Konverter ausschließlich nach Einweisung bedienen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

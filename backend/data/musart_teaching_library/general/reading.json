@@ -812,5 +812,107 @@
     "accessibility_adaptation": "Bei Leseschwierigkeiten größere Abstände und kürzere Gruppen, keine Blickgeschwindigkeit erzwingen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-READING-0017",
+    "group": "reading",
+    "title": "Gleicher Ton, anderer Name",
+    "topics": [
+      "reading:accidentals",
+      "harmony:intervals",
+      "reading:sight"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Kreuz, Be und chromatische Halbtonschritte bekannt.",
+    "learning_goal": "Enharmonische Tonbezeichnungen in einfacher Notation erkennen und ihren Zusammenhang mit der musikalischen Schreibweise erklären.",
+    "steps": [
+      "Notiere fis' und ges' getrennt und spiele beide auf dem Klavier auf derselben Taste; bei anderen Instrumenten eine passende Referenz nutzen.",
+      "Vergleiche g'–fis'–g' mit f'–ges'–f' und beschreibe die unterschiedliche Buchstabenrichtung der jeweiligen Nachbarbewegung.",
+      "Notiere cis' und des' und untersuche sie als Leitton in D-Dur beziehungsweise Grundton in Des-Dur.",
+      "Schüler liest eine neue kurze chromatische Folge, nennt den geschriebenen Namen und findet die passende Tonhöhe am Instrument."
+    ],
+    "simplification": "Nur ein enharmonisches Paar mit sichtbarer Tastatur.",
+    "extension": "Doppelkreuz oder Doppel-Be und harmonische Umdeutung anhand eines konkreten Stücks.",
+    "success_criteria": "Vier von fünf notierten Tönen richtig benannt und klingend zugeordnet.",
+    "transfer": "Ungewohnte Schreibweise eines chromatischen Tons im Repertoire anhand von Tonart und Stimmführung prüfen.",
+    "home_practice": "Zwei enharmonische Paare notieren und in je ein kleines Motiv einfügen.",
+    "materials_needed": [
+      "Notenpapier, Klavier oder geeignetes Referenzinstrument"
+    ],
+    "source_ids": [
+      "OMT",
+      "MM"
+    ],
+    "methods": [
+      "Enharmonik",
+      "Kontextlesen"
+    ],
+    "pedagogical_note": "Gleichstufig klingende Tonhöhen können auf flexibel intonierenden Instrumenten kontextabhängig abweichen; Schreibweise ist nicht beliebig.",
+    "accessibility_adaptation": "Große Vorzeichen und Tonkarten nutzen; kein schneller Lesetest.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-READING-0018",
+    "group": "reading",
+    "title": "Transponieren direkt aus einer kurzen Zeile",
+    "topics": [
+      "reading:sight",
+      "harmony:intervals",
+      "harmony:scales"
+    ],
+    "instruments": [],
+    "minutes": 9,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einfache Intervalle und zwei vertraute Tonarten bekannt.",
+    "learning_goal": "Eine kurze notierte Melodie in einer neuen Tonart lesen und spielen, ohne ihre Intervallbeziehungen zu verlieren.",
+    "steps": [
+      "Notiere in 2/4 zwei Takte c'–d' und e'–c' als Viertel in C-Dur; spiele die Originalfolge.",
+      "Bestimme die Tonstufen 1–2–3–1 und den neuen Ausgangston g' in G-Dur.",
+      "Spiele g'–a'–h'–g' ohne zuvor jede Note umzurechnen; prüfe die Zieltonart und notiere anschließend die neue Fassung.",
+      "Zeige eine neue kurze Zeile mit vier bis sechs Tönen und lasse Schüler zwischen Tonstufen- und Intervallstrategie wählen."
+    ],
+    "simplification": "Nur zwei Töne auf einem neuen Ausgangston.",
+    "extension": "Längere Folge mit Leitton oder Versetzungszeichen und schriftlicher Übertragung.",
+    "success_criteria": "Zwei kurze Folgen in einer neuen Tonart mit korrekten Intervallen gelesen und gespielt.",
+    "transfer": "Wunschmelodie an passenden Tonraum anpassen oder Duettstimme transponieren.",
+    "home_practice": "Eine eigene Zweitaktfolge in zwei Tonarten lesen und spielen.",
+    "materials_needed": [
+      "Eigene Notenzeile und Instrument"
+    ],
+    "source_ids": [
+      "OMT",
+      "READING"
+    ],
+    "methods": [
+      "Relatives Lesen",
+      "Transfer"
+    ],
+    "pedagogical_note": "Bei transponierenden Instrumenten zunächst innerhalb der geschriebenen Tonarten arbeiten und klingende Tonart separat klären.",
+    "accessibility_adaptation": "Nur motorisch erreichbare Tonarten wählen und Notation vergrößern.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

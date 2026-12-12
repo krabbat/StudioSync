@@ -847,5 +847,217 @@
     "accessibility_adaptation": "Bei Schwindel oder Luftnot unterbrechen; kürzere Figuren statt längerem Durchhalten.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-RECORDER-0017",
+    "group": "recorder",
+    "title": "Kondenswasser oder falscher Griff?",
+    "topics": [
+      "technique:sound",
+      "technique:fingerHoles",
+      "projects:projectInitiative"
+    ],
+    "instruments": [
+      "recorder"
+    ],
+    "minutes": 6,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein bekannter Ton war zuvor klar spielbar.",
+    "learning_goal": "Eine plötzlich dumpfe Ansprache erkennen und mit Lehrer eine sichere Pflege- oder Spielkorrektur auswählen.",
+    "steps": [
+      "Spiele einen vertrauten Ton und beschreibe, ob er plötzlich dumpf, instabil oder unklar klingt.",
+      "Prüfe zuerst den vertrauten Griff und die bequeme Luftführung; vergleiche einen zweiten sicheren Ton.",
+      "Wenn Kondenswasser vermutet wird, zeigt der Lehrer eine zur Bauart passende sichere Entfernung nach Herstellervorgaben; keine Gegenstände in den Windkanal stecken.",
+      "Spiele den ursprünglichen Ton erneut und vergleiche den Klang; bei anhaltender Störung Instrument fachlich prüfen lassen."
+    ],
+    "simplification": "Lehrer übernimmt jede Pflegehandlung; Schüler hört den Vorher-Nachher-Unterschied.",
+    "extension": "Eine sichere persönliche Pflegecheckliste für Kunststoff- oder Holzflöte erstellen.",
+    "success_criteria": "Schüler unterscheidet zwei mögliche Ursachen und kann eine sichere nächste Handlung benennen.",
+    "transfer": "Bei plötzlichem Klangproblem nicht automatisch stärker blasen.",
+    "home_practice": "Nach dem Spielen Instrument nach Einweisung trocknen und sicher aufbewahren.",
+    "materials_needed": [
+      "Eigene Blockflöte, geeignetes Pflegematerial"
+    ],
+    "source_ids": [
+      "REC-CARE",
+      "REC"
+    ],
+    "methods": [
+      "Ursachenvergleich",
+      "Instrumentenpflege"
+    ],
+    "pedagogical_note": "Labium und Windkanal sind empfindlich; Reinigungsmethoden müssen zum Material und Hersteller passen.",
+    "accessibility_adaptation": "Bei Atembeschwerden keine forcierte Luftreinigung; Lehrer übernimmt.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-RECORDER-0018",
+    "group": "recorder",
+    "title": "Rechte Hand trägt, Finger bleiben beweglich",
+    "topics": [
+      "technique:posture",
+      "technique:fingerHoles",
+      "technique:fingering"
+    ],
+    "instruments": [
+      "recorder"
+    ],
+    "minutes": 6,
+    "levels": [
+      "einstieg",
+      "grundlagen"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Zwei einfache Töne sicher ansprechbar.",
+    "learning_goal": "Eine stabile bequeme Instrumentenhaltung finden, bei der die Finger die Löcher ohne Klammern erreichen.",
+    "steps": [
+      "Lehrer prüft Instrumentengröße und zeigt eine bequeme Unterstützung durch rechten Daumen, ohne die Flöte fest an die Lippen zu drücken.",
+      "Spiele G–A auf Sopranblockflöte und beobachte, ob unbeteiligte Finger unnötig fest aufliegen oder weit wegstehen.",
+      "Probiere eine kleine Änderung der Daumenposition und höre, ob beide Töne weiterhin klar ansprechen.",
+      "Spiele G–A–H–A mit derselben bequemen Haltung; bei Bedarf Lehrer eine passende Stütze prüfen lassen."
+    ],
+    "simplification": "Nur einen Ton mit Lehrerunterstützung spielen.",
+    "extension": "Mehrfingerwechsel bis E mit ruhiger und beweglicher Handhaltung.",
+    "success_criteria": "Kurze Tonfolge mit sicherer Unterstützung und ohne unangenehmen Greifdruck.",
+    "transfer": "Vor einem neuen tiefen Griff bequeme Handposition überprüfen.",
+    "home_practice": "Vor dem Üben zwei kurze Töne mit entspannten Händen spielen.",
+    "materials_needed": [
+      "Blockflöte, gegebenenfalls geeignete Daumenstütze"
+    ],
+    "source_ids": [
+      "REC",
+      "REC-NSW"
+    ],
+    "methods": [
+      "Ergonomie",
+      "Bewegungsbeobachtung"
+    ],
+    "pedagogical_note": "Handgröße und Instrumentenbauart bestimmen die geeignete Unterstützung; keine starre Fingerhaltung verlangen.",
+    "accessibility_adaptation": "Bei kleiner Hand kürzeres Instrument oder geeignete Stütze wählen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-RECORDER-0019",
+    "group": "recorder",
+    "title": "Kanon mit eigener Einsatzmarke",
+    "topics": [
+      "ear:selective",
+      "rhythm:pulse",
+      "projects:projectEnsemble"
+    ],
+    "instruments": [
+      "recorder"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Vier-Ton-Folge mit Vierteln sicher spielbar.",
+    "learning_goal": "Eine eigene kurze Stimme beim versetzten Einsatz einer zweiten Stimme beibehalten.",
+    "steps": [
+      "Notiere auf der Sopranblockflöte vier 2/4-Takte: G–A, H–A, G–E, G als halbe Note; Schüler spielt sie allein.",
+      "Lehrer spielt zunächst den Puls, dann beginnt er dieselbe Folge einen Takt später; vereinbart vorher, dass der Schüler nach seinem letzten Ton pausiert.",
+      "Spiele beide Stimmen im langsamen Puls und achte darauf, die eigene Tonfolge trotz anderer Stimme beizubehalten.",
+      "Tauscht die Einsatzrollen und entscheidet gemeinsam, ob einzelne Zusammenklänge musikalisch passen oder das eigene Modell geändert werden soll."
+    ],
+    "simplification": "Nur zwei Takte mit einem späteren Lehrereinsatz oder Lehrer spielt ein rhythmisches Ostinato.",
+    "extension": "Weitere Wiederholung oder angepasste Tonfolge für einen bewusst konsonanten Kanon entwickeln.",
+    "success_criteria": "Zwei versetzte Einsätze im Puls und eigener Schluss ohne vorzeitiges Folgen der anderen Stimme.",
+    "transfer": "Ein einfaches Kanonstück nach eigener Stimme und Einsatzfolge vorbereiten.",
+    "home_practice": "Eigene Stimme einmal allein, danach mit Lehrer oder selbst erstellter Begleitung spielen.",
+    "materials_needed": [
+      "Zwei Blockflöten oder Lehrerbegleitung, eigene Noten"
+    ],
+    "source_ids": [
+      "MM-HOLISTIC",
+      "REC"
+    ],
+    "methods": [
+      "Kanon",
+      "unabhängiger Puls"
+    ],
+    "pedagogical_note": "Das Modell ist freie Imitation; nicht jeder Zusammenklang eines Kanons muss konsonant sein.",
+    "accessibility_adaptation": "Bei Hörüberlastung Lehrer leiser spielen lassen und sichtbare Einsatzzeichen nutzen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-RECORDER-0020",
+    "group": "recorder",
+    "title": "Zwei Flöten finden eine gemeinsame Balance",
+    "topics": [
+      "technique:sound",
+      "technique:intonation",
+      "ear:selective",
+      "projects:projectEnsemble"
+    ],
+    "instruments": [
+      "recorder"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Kurze Duettstimme sicher spielbar.",
+    "learning_goal": "Eigene Lautstärke und Klanggestaltung an eine andere Stimme anpassen, ohne Tonhöhe durch übermäßigen Luftdruck zu verändern.",
+    "steps": [
+      "Lehrer und Schüler stimmen einen sicheren gemeinsamen Ton in bequemer Dynamik ab.",
+      "Lehrer spielt eine eigene kurze Melodie, Schüler begleitet mit einem gehaltenen oder wiederholten passenden Ton; beide achten auf Hörbarkeit der Melodie.",
+      "Tauscht Rollen und probiert eine kleine Balanceänderung über Tondauer, Artikulation und bequeme Dynamik.",
+      "Spielt dieselben zwei Takte erneut; beide beschreiben, ob die führende Stimme wahrnehmbar und die Intonation angenehm blieb."
+    ],
+    "simplification": "Nur zwei kurze gemeinsame Töne und Lehrer passt Lautstärke an.",
+    "extension": "Sopran-Alt-Duett oder wechselnde Führungsstimmen mit bewusstem Phrasenende.",
+    "success_criteria": "Beide Rollen hörbar unterschieden und mindestens eine passende Balanceanpassung gefunden.",
+    "transfer": "In einem Duett führende und unterstützende Stimme markieren.",
+    "home_practice": "Eine kurze Begleitfigur mit leiserem, aber tragfähigem Klang vorbereiten.",
+    "materials_needed": [
+      "Zwei Blockflöten in passender Stimmung oder anderes Lehrerinstrument"
+    ],
+    "source_ids": [
+      "REC-TUNE",
+      "MM-HOLISTIC"
+    ],
+    "methods": [
+      "Ensemblebalance",
+      "Hörvergleich"
+    ],
+    "pedagogical_note": "Blockflötenintonation reagiert auf Luftführung; Balance nicht durch extremes Leise- oder Lautblasen erzwingen.",
+    "accessibility_adaptation": "Bei Atembelastung kürzere Töne und Lehrer übernimmt lange Stimme.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

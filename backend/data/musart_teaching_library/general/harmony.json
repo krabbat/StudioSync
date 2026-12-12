@@ -806,5 +806,105 @@
     "accessibility_adaptation": "Melodieinstrumente spielen Grundtöne, Lehrer übernimmt Harmonien.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-HARMONY-0017",
+    "group": "harmony",
+    "title": "Vier Septakkorde auf demselben Grundton",
+    "topics": [
+      "harmony:triads",
+      "harmony:harmonicUse",
+      "ear:harmonicEar"
+    ],
+    "instruments": [],
+    "minutes": 10,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Dur- und Molldreiklang sowie große und kleine Septime bekannt.",
+    "learning_goal": "Maj7, Dominantseptakkord, Mollseptakkord und halbverminderten Septakkord strukturell unterscheiden.",
+    "steps": [
+      "Spiele Cmaj7 (C–E–G–H) und C7 (C–E–G–B) und höre den Unterschied der Septime.",
+      "Spiele Cm7 (C–Es–G–B) und Cm7b5 (C–Es–Ges–B) und benenne die veränderten Terzen und Quinten.",
+      "Lehrer spielt die vier Klänge in wechselnder Reihenfolge; Schüler benennt erst den Dreiklangstyp, dann die Septime.",
+      "Baue dieselben Typen auf G und vergleiche eine sinnvolle Verwendung in einer passenden harmonischen Folge."
+    ],
+    "simplification": "Nur Cmaj7 und C7 vergleichen.",
+    "extension": "Verminderten Septakkord ergänzen oder die Typen in einer Jazzkadenz zuordnen.",
+    "success_criteria": "Vier von fünf Beispielen anhand von Dreiklang und Septime korrekt bestimmt.",
+    "transfer": "Septakkordsymbole eines Lead Sheets auf ihren tatsächlichen Tonbestand prüfen.",
+    "home_practice": "Zwei Typen auf einem neuen Grundton bilden und hören.",
+    "materials_needed": [
+      "Akkordinstrument oder Lehrerinstrument"
+    ],
+    "source_ids": [
+      "SEVENTHS",
+      "OMT"
+    ],
+    "methods": [
+      "Intervallstruktur",
+      "Klangvergleich"
+    ],
+    "pedagogical_note": "Akkordqualität beschreibt Struktur, harmonische Funktion hängt vom Zusammenhang ab.",
+    "accessibility_adaptation": "Gebrochene Klänge oder einzelne Akkordtöne mit Lehrerbegleitung.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-HARMONY-0018",
+    "group": "harmony",
+    "title": "Gleiche Akkorde, anderer harmonischer Rhythmus",
+    "topics": [
+      "harmony:harmonicUse",
+      "harmony:cadences",
+      "rhythm:metres"
+    ],
+    "instruments": [],
+    "minutes": 9,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einfache Tonika-, Subdominant- und Dominantakkorde bekannt.",
+    "learning_goal": "Die Wirkung unterschiedlicher Dauerverteilung derselben Akkordfolge hören und bewusst gestalten.",
+    "steps": [
+      "Spiele im 4/4-Takt C zwei Takte, F einen Takt, G einen Takt und C zwei Takte; halte den Viertelpuls konstant.",
+      "Spiele C zwei Takte, F und G je zwei Schläge im dritten Takt und C ab dem vierten Takt; vergleiche die kürzere harmonische Annäherung.",
+      "Lehrer spielt eine eigene kurze Melodie, Schüler zeigt die jeweiligen Akkordwechsel durch Klopfen oder Grundtöne.",
+      "Entwirf eine weitere Fassung mit denselben Akkorden, aber anderer Dauer, und erkläre, wo harmonische Bewegung schneller wird."
+    ],
+    "simplification": "Nur C und G jeweils unterschiedlich lange spielen.",
+    "extension": "Harmonischen Rhythmus eines Stücks mit Melodie- und Phrasenrhythmus vergleichen.",
+    "success_criteria": "Zwei Dauerfassungen im gleichen Grundpuls nachvollzogen und Wechsel korrekt markiert.",
+    "transfer": "Begleitung eines eigenen Liedes durch geeignete Akkordwechselzeitpunkte gestalten.",
+    "home_practice": "Eine Akkordfolge in zwei unterschiedlichen Dauerverteilungen spielen.",
+    "materials_needed": [
+      "Akkordinstrument, Stimme oder Melodieinstrument"
+    ],
+    "source_ids": [
+      "PHRASE-OMT",
+      "OMT"
+    ],
+    "methods": [
+      "Harmonischer Rhythmus",
+      "Formwirkung"
+    ],
+    "pedagogical_note": "Harmonischer Rhythmus bezeichnet Wechselhäufigkeit und Dauer von Harmonien, nicht das Spieltempo.",
+    "accessibility_adaptation": "Lehrer übernimmt Akkorde, Schüler spielt oder zeigt Wechsel.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

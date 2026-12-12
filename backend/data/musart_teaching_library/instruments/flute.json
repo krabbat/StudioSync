@@ -891,5 +891,162 @@
     "accessibility_adaptation": "Bei festsitzendem Kopfstück keine Gewalt anwenden; fachliche Hilfe.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0018",
+    "group": "flute",
+    "title": "Tiefer Schluss mit sicherer Klappenabdeckung",
+    "topics": [
+      "technique:register",
+      "technique:sound",
+      "technique:fingering"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Tiefes d' und e' bereits spielbar, c' am Instrument vorhanden und eingeführt.",
+    "learning_goal": "Eine kurze absteigende Phrase bis zum tiefen c' mit klarer Ansprache vorbereiten.",
+    "steps": [
+      "Spiele e' und d' einzeln bei bequemer Lautstärke; Lehrer prüft die regulären tiefen Griffe.",
+      "Bereite c' gemäß Grifftabelle vor, achte auf sichere Klappenabdeckung und bequeme Position des rechten kleinen Fingers.",
+      "Spiele d'–c' einzeln und gebunden; vergleiche sanft geänderte Luftstrahlrichtung, ohne die Lippen zusammenzupressen.",
+      "Verbinde e'–d'–c' zu einem kurzen Schluss; bei wiederholt undichter Ansprache auch Instrumentenmechanik prüfen lassen."
+    ],
+    "simplification": "Nur e'–d' oder einen tiefen sicher ansprechbaren Ton.",
+    "extension": "Tiefes cis' oder längere absteigende Phrase mit passender Atemreserve.",
+    "success_criteria": "Drei klare tiefe Zieltonansätze oder sinnvoll eingegrenzte Ursache einer Störung.",
+    "transfer": "Tiefen Schlusston im aktuellen Stück als kurze Zieltonverbindung üben.",
+    "home_practice": "Zwei kurze absteigende Tonfolgen mit normalen Atempausen.",
+    "materials_needed": [
+      "Querflöte, passende Grifftabelle"
+    ],
+    "source_ids": [
+      "FLUTE",
+      "FLUTE-GUIDE"
+    ],
+    "methods": [
+      "Ursachenvergleich",
+      "Zieltonvorstellung"
+    ],
+    "pedagogical_note": "Tiefe Töne reagieren auf Ansatz und Dichtigkeit; keine übermäßige Griffkraft einsetzen.",
+    "accessibility_adaptation": "Bei kleinem Finger oder Handbeschwerden tieferen Zielton vorerst auslassen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0019",
+    "group": "flute",
+    "title": "Trillergriff im musikalischen Zusammenhang",
+    "topics": [
+      "technique:fingering",
+      "technique:articulation",
+      "repertoire:performance"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 8,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Triller als musikalisches Zeichen bekannt; ausgewähltes Tonpaar sicher spielbar.",
+    "learning_goal": "Für eine konkrete Verzierung einen geeigneten regulären oder alternativen Trillergriff wählen und rhythmisch kontrollieren.",
+    "steps": [
+      "Lehrer wählt eine kurze Verzierung aus dem Repertoire und zeigt anhand einer passenden Trillertabelle die verfügbaren Griffvarianten.",
+      "Spiele Haupt- und Nebenton zunächst einzeln und kontrolliere Tonhöhe und bequeme Griffbewegung.",
+      "Vergleiche zwei kurze langsame Wechselgruppen, sofern beide Griffwege musikalisch und technisch geeignet sind.",
+      "Setze die gewählte Variante in die Phrase ein und prüfe Beginn, Dauer und Ende nach Stil und Notentext."
+    ],
+    "simplification": "Nur reguläre Griffe für zwei Töne und langsame Wechsel.",
+    "extension": "Weitere Trillergriffe, vorbereitete Nachschläge und unterschiedliche Verzierungslängen.",
+    "success_criteria": "Drei kontrollierte kurze Gruppen mit passendem Zielton und begründeter Griffwahl.",
+    "transfer": "Trillerstelle eines Stücks vor dem schnellen Spiel auf Griff und Stil prüfen.",
+    "home_practice": "Zwei kurze Wechselgruppen mit Pause, nicht dauerhaft schnell trillern.",
+    "materials_needed": [
+      "Querflöte, zum Instrument passende Trillertabelle"
+    ],
+    "source_ids": [
+      "FLUTE-GUIDE",
+      "MM"
+    ],
+    "methods": [
+      "Griffvergleich",
+      "Verzierungsplanung"
+    ],
+    "pedagogical_note": "Alternativgriffe können Klang und Intonation verändern; Tabelle und fachliche Demonstration erforderlich.",
+    "accessibility_adaptation": "Bei Finger- oder Atembeschwerden Verzierung vereinfachen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0020",
+    "group": "flute",
+    "title": "Begleitstimme mit hörbarem Gegenüber",
+    "topics": [
+      "ear:selective",
+      "technique:expression",
+      "projects:projectEnsemble"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einfache Duettstimme mit Pausen sicher spielbar.",
+    "learning_goal": "Eine unterstützende Flötenstimme spielen, hörbar auf Phrasierung und Einsatz der anderen Stimme reagieren.",
+    "steps": [
+      "Lehrer spielt eine eigene viertaktige Melodie; Schüler hört den Verlauf und markiert zwei mögliche gemeinsame Phrasengrenzen.",
+      "Spiele eine einfache Begleitstimme aus sicheren Tönen und Pausen; Lehrer hält die Melodie gut hörbar.",
+      "Vereinbart ein sichtbares oder hörbares Einsatzzeichen nach einer Pause und stimmt das musikalische Ende aufeinander ab.",
+      "Tauscht die Rollen oder verändert die Artikulation der Begleitstimme; vergleiche, welche Fassung der Melodie mehr Raum lässt."
+    ],
+    "simplification": "Nur einen Begleitton je Takt mit sichtbarem Einsatzzeichen.",
+    "extension": "Zwei gleichberechtigte Stimmen mit versetzten Phrasenenden und wechselnder Führung.",
+    "success_criteria": "Drei vereinbarte Einsätze gelingen und beide Stimmen bleiben nachvollziehbar hörbar.",
+    "transfer": "Duett oder Paarunterricht nach musikalischen Rollen vorbereiten.",
+    "home_practice": "Eine kurze Begleitstimme mit bewussten Pausen und Enden spielen.",
+    "materials_needed": [
+      "Querflöte und Lehrer mit geeignetem Instrument"
+    ],
+    "source_ids": [
+      "MM-HOLISTIC",
+      "FLUTE"
+    ],
+    "methods": [
+      "Ensemblehören",
+      "Phrasenabstimmung"
+    ],
+    "pedagogical_note": "Ensemblebalance bedeutet nicht möglichst leise spielen; Intonation und Klangreserve berücksichtigen.",
+    "accessibility_adaptation": "Bei Atembelastung kürzere Begleittöne, Lehrer passt Dynamik an.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

@@ -891,5 +891,163 @@
     "accessibility_adaptation": "Bei Schulter- oder Handbeschwerden kleinere Bewegungswege, Pausen und fachliche Unterstützung.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-VIOLIN-0018",
+    "group": "violin",
+    "title": "Bogen halten und wieder lösen",
+    "topics": [
+      "technique:posture",
+      "technique:bowing",
+      "technique:coordination"
+    ],
+    "instruments": [
+      "violin"
+    ],
+    "minutes": 6,
+    "levels": [
+      "einstieg",
+      "grundlagen"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Lehrer hat passende Instrumenten- und Bogengröße geprüft.",
+    "learning_goal": "Eine sichere bequeme Bogenhaltung finden und zwischen kurzen Strichen unnötige Spannung lösen.",
+    "steps": [
+      "Lehrer richtet eine individuell passende Bogenhaltung ein und lässt den Schüler den Bogen mit Unterstützung kurz sicher halten.",
+      "Spiele einen kurzen offenen D-Ton in der Bogenmitte und lege den Bogen danach mit Lehrerhilfe sicher ab oder entlaste die Hand.",
+      "Wiederhole mit zwei kurzen Strichen und prüfe, ob Finger und Handgelenk beweglich bleiben, ohne einen starren Griff einzufordern.",
+      "Spiele eine kurze Folge mit Pausen und beschreibe, wann die Hand entlastet werden kann."
+    ],
+    "simplification": "Nur mit Lehrerunterstützung einen kurzen Strich und anschließende Pause.",
+    "extension": "Wechsel zwischen kurzen und längeren Strichen mit angepasster Handbewegung.",
+    "success_criteria": "Drei kurze Strichfolgen in bequemer Haltung, Schüler erkennt eine Entlastungsmöglichkeit.",
+    "transfer": "Vor einer längeren Bogenpassage Haltung und Beweglichkeit kurz prüfen.",
+    "home_practice": "Zwei kurze Striche, vollständige Entlastung und erneuter Beginn.",
+    "materials_needed": [
+      "Violine, Bogen"
+    ],
+    "source_ids": [
+      "VIOLIN",
+      "MM-DIFF"
+    ],
+    "methods": [
+      "Ergonomie",
+      "Bewegungsvorbereitung"
+    ],
+    "pedagogical_note": "Bogenhaltung ist individuell; keine starren Fingerwinkel oder Übungen gegen Schmerz.",
+    "accessibility_adaptation": "Bei motorischer Einschränkung kleinere Bewegungswege und geeigneten Bogen mit Fachperson wählen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-VIOLIN-0019",
+    "group": "violin",
+    "title": "Bindung über drei Töne planen",
+    "topics": [
+      "technique:bowing",
+      "technique:coordination",
+      "reading:rhythmNotation"
+    ],
+    "instruments": [
+      "violin"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Drei benachbarte gegriffene Töne und gebundene Zweitongruppe bekannt.",
+    "learning_goal": "Drei Töne innerhalb eines Bogenstrichs rhythmisch und klanglich kontrollieren.",
+    "steps": [
+      "Spiele auf D-Saite E–Fis–G als Viertel mit einzelnen Strichen; höre auf gleichmäßige Notendauer.",
+      "Spiele auf leerer D-Saite einen drei Schläge langen Strich und plane einen bequem verfügbaren Bogenweg.",
+      "Spiele E–Fis–G in einem Strich; höre, ob Fingerwechsel und Bogenbewegung zusammenpassen.",
+      "Spiele einen kurzen 3/4-Takt mit drei gebundenen Vierteln und danach einen Takt mit einzelnen Strichen; prüfe die Rückkehr zur Ausgangsregion."
+    ],
+    "simplification": "Zwei gebundene Viertel und anschließende Pause.",
+    "extension": "Ungleich lange Bindungsgruppen, Saitenwechsel innerhalb eines Strichs.",
+    "success_criteria": "Drei gebundene Töne mit gleichmäßigen Notenwerten und ohne abruptes Bogenende.",
+    "transfer": "Bindungsgruppen des Repertoires zuerst als Bogenweg, dann mit Tonfolge vorbereiten.",
+    "home_practice": "Zwei kurze gebundene Gruppen, Pause und erneut spielen.",
+    "materials_needed": [
+      "Violine, Bogen, eigene Noten"
+    ],
+    "source_ids": [
+      "VIOLIN",
+      "MM"
+    ],
+    "methods": [
+      "Bogeneinteilung",
+      "Schichtenaufbau"
+    ],
+    "pedagogical_note": "Bogenweg an Dauer und Klangabsicht anpassen, nicht gleichmäßig viel Weg für jede Note erzwingen.",
+    "accessibility_adaptation": "Bei Schulterermüdung kurze bequeme Bogenregion und weniger Töne.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-VIOLIN-0020",
+    "group": "violin",
+    "title": "Pizzicato und Arco als geplante Übergänge",
+    "topics": [
+      "technique:bowing",
+      "technique:coordination",
+      "repertoire:performance"
+    ],
+    "instruments": [
+      "violin"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Pizzicato und Arco einzeln sicher eingeführt.",
+    "learning_goal": "Zwischen gezupfter und gestrichener Spielweise mit sicherer Bogenhand und passender Vorbereitungszeit wechseln.",
+    "steps": [
+      "Lehrer zeigt, wie der Bogen beim Pizzicato sicher in der Hand gehalten wird; Schüler probiert dies ohne Zeitdruck.",
+      "Spiele im ersten 4/4-Takt zwei gezupfte Viertel auf D und zwei Schläge Pause zur Vorbereitung des Bogens.",
+      "Spiele im zweiten Takt zwei gestrichene Viertel und zwei Schläge Pause zur Vorbereitung des nächsten Pizzicato.",
+      "Wiederhole beide Takte im ruhigen Puls; verkürze die Vorbereitung nur, wenn Bogen und Instrument jederzeit sicher kontrolliert bleiben."
+    ],
+    "simplification": "Lehrer übernimmt Bogen oder beide Spielarten getrennt ohne Übergang üben.",
+    "extension": "Eine Repertoirestelle mit notiertem Wechsel und individuell geeigneter Vorbereitungszeit.",
+    "success_criteria": "Zwei sichere Übergänge im Puls ohne Verlust der Bogenkontrolle.",
+    "transfer": "Pizzicato-Arco-Wechsel eines Stücks vor dem Durchspiel markieren.",
+    "home_practice": "Zwei langsame Übergänge mit ausreichend Pause.",
+    "materials_needed": [
+      "Violine, Bogen, eigene Zweitaktfigur"
+    ],
+    "source_ids": [
+      "VIOLIN",
+      "MM-HOLISTIC"
+    ],
+    "methods": [
+      "Übergangsplanung",
+      "Klangkontrast"
+    ],
+    "pedagogical_note": "Instrument und Bogen sicher halten; keine erzwungenen schnellen Wechsel.",
+    "accessibility_adaptation": "Bei Handbeschwerden oder unpassender Bogengröße getrennte Spielarten und Lehrerhilfe.",
+    "language": "de",
+    "status": "pilot"
   }
 ]
