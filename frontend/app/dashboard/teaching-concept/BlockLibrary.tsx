@@ -143,7 +143,7 @@ export default function BlockLibrary({initialBlockId,studentId,studentName,stude
  const [planInstrument,setPlanInstrument]=useState(''),[deleting,setDeleting]=useState(false),[deleteError,setDeleteError]=useState(false)
  const selected=blocks.find(b=>b.id===focus)
  const editing=editor!==null
- useEffect(()=>{onPending(editing||deleting);return()=>onPending(false)},[editing,deleting,onPending])
+ useEffect(()=>{if(!editing&&!deleting)return;onPending(true);return()=>onPending(false)},[editing,deleting,onPending])
  const instrumentBlocks=useMemo(()=>blocks.filter(b=>matchesInstrument(b,filter)),[blocks,filter])
  const visible=useMemo(()=>instrumentBlocks.filter(b=>matchesTopic(b,category)&&[b.title,b.learning_goal,b.instructions,...b.topics.map(id=>topicLabel(c,id))].join(' ').toLocaleLowerCase(locale).includes(query.trim().toLocaleLowerCase(locale))).sort((a,b)=>(a.title??'').localeCompare(b.title??'',locale)),[instrumentBlocks,category,query,locale,c])
  const count=(id:string)=>instrumentBlocks.filter(b=>matchesTopic(b,id)).length

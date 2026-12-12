@@ -24,7 +24,7 @@ test('planning, blocks and chronology use the same header',()=>{
  const library=read(dir+'BlockLibrary.tsx')
  assert.match(library,/header='teaching-panel-header teaching-panel-header-top/)
  assert.match(library,/data-block-editor/)
- assert.match(main,/view==='blocks'&&<BlockLibrary/)
+ assert.match(main,/view==='blocks'\?<BlockLibrary/)
  assert.match(main,/view==='chronology'&&<><WorkspacePanel className=\{panel\}><div className="[^"]*teaching-panel-header/)
  assert.match(main,/data-design-grid/)
 })

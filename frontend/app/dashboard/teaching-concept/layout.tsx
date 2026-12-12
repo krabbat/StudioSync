@@ -8,5 +8,5 @@ export default function ConceptLayout({children}:{children:ReactNode}){
  const t=useTranslations('TeachingConcept')
  if(isLoading)return <p className="p-4" role="status">{t('loading')}</p>
  if(currentUser?.role!=='admin')return <p className="p-4" role="alert">{t('accessDenied')}</p>
- return <Suspense fallback={<p className="p-4" role="status">{t('loading')}</p>}><ConceptWorkspace key={currentUser.id}>{children}</ConceptWorkspace></Suspense>
+ return <Suspense fallback={<p className="p-4" role="status">{t('loading')}</p>}><ConceptWorkspace key={currentUser.id}/>{children}</Suspense>
 }
