@@ -107,5 +107,161 @@
     "accessibility_adaptation": "Wenn Pedal nicht bequem erreichbar ist, geeignete Pedalhilfe nutzen oder zunächst Lehrer pedalisieren lassen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0003",
+    "group": "piano",
+    "title": "Daumenwechsel ohne Stolperkante",
+    "topics": [
+      "technique:thumbUnder",
+      "technique:fingering",
+      "technique:coordination"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "C-Dur aufwärts rechts mit bekanntem Fingersatz.",
+    "learning_goal": "E–F ohne hörbaren Akzent und abrupten Handruck verbinden.",
+    "steps": [
+      "Spiele D–E–F–G mit 2–3–1–2 langsam und höre auf E–F.",
+      "Bewege Hand und Unterarm schon während E sanft nach rechts, statt den Daumen weit unter eine starre Hand zu zwingen.",
+      "Spiele die vier Töne mit zwei verschiedenen Betonungen, danach gleichmäßig.",
+      "Füge C davor und A danach an; bei einem Ruck wieder auf vier Töne zurückgehen."
+    ],
+    "simplification": "Nur E–F mit bequemem Handtransport.",
+    "extension": "D-Dur und abwärts gerichtete Übergänge untersuchen.",
+    "success_criteria": "Drei ruhige Übergänge mit gleichmäßiger Lautstärke ohne Verkrampfung.",
+    "transfer": "Daumenwechsel im aktuellen Stück isolieren.",
+    "home_practice": "An zwei Tagen je drei bewusst gehörte Übergänge.",
+    "materials_needed": [
+      "Klavier"
+    ],
+    "source_ids": [
+      "MM",
+      "PIANO-BIO"
+    ],
+    "methods": [
+      "Bewegungsvorbereitung",
+      "Übergangsfenster"
+    ],
+    "pedagogical_note": "Mitbewegung erwünscht; kein erzwungenes Untergreifen.",
+    "accessibility_adaptation": "Bei kleiner Hand Fingersatz individuell anpassen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0004",
+    "group": "piano",
+    "title": "Akkordlandung aus der Luft",
+    "topics": [
+      "technique:coordination",
+      "technique:fingering",
+      "harmony:inversions"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Zwei bequem greifbare Dreiklänge oder Zweiklänge.",
+    "learning_goal": "Den nächsten Griff geschlossen und ohne nachträgliches Zusammensuchen finden.",
+    "steps": [
+      "Wähle C–E–G und C–F–A rechts; spiele beide einzeln und lasse dazwischen vollständig los.",
+      "Lande mit den Fingerspitzen lautlos auf dem Zielgriff, prüfe die Lage und spiele erst dann.",
+      "Wechsle die Griffe auf einen langsamen Puls mit einem Leerschlag zur Vorbereitung.",
+      "Entferne den Leerschlag erst bei zuverlässiger Landung."
+    ],
+    "simplification": "Zweiklänge und beliebig lange Pause.",
+    "extension": "G-Dur in bequemer Umkehrung ergänzen; zufällige Zielansagen.",
+    "success_criteria": "Vier von fünf Griffen ohne Suchbewegung nach Anschlag.",
+    "transfer": "Sprung oder Akkordwechsel einer Begleitung so vorbereiten.",
+    "home_practice": "Fünf langsame Landungen in wechselnder Reihenfolge.",
+    "materials_needed": [
+      "Klavier"
+    ],
+    "source_ids": [
+      "MM",
+      "DUKE"
+    ],
+    "methods": [
+      "Zielbewegung",
+      "stumme Vorbereitung"
+    ],
+    "pedagogical_note": "Vorbereitete Bewegung entlastet den Anschlag; nicht aus großer Höhe fallen lassen.",
+    "accessibility_adaptation": "Bei kleinen Händen gebrochene Akkorde.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0005",
+    "group": "piano",
+    "title": "Eine Hand hält, die andere atmet",
+    "topics": [
+      "technique:handIndependence",
+      "technique:articulation",
+      "technique:coordination"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Zwei benachbarte Töne pro Hand sicher spielbar.",
+    "learning_goal": "Gebundenes und kurzes Spiel gleichzeitig in beiden Händen unterscheiden.",
+    "steps": [
+      "Links C–D–C–D gebunden, rechts E–F–E–F kurz spielen; beide Aufgaben einzeln hören.",
+      "Lehrer spielt zunächst eine Stimme, Schüler die andere, danach tauschen.",
+      "Schüler verbindet beide Stimmen bei langsamem Puls; auf je zwei Töne begrenzen.",
+      "Artikulation der Hände tauschen und bei gleicher Lautstärke vergleichen."
+    ],
+    "simplification": "Eine Hand hält, die andere spielt zwei kurze Töne.",
+    "extension": "Vier Takte mit Artikulationswechsel nach jedem zweiten Takt.",
+    "success_criteria": "Beide Artikulationen bleiben bei drei Wiederholungen hörbar verschieden.",
+    "transfer": "Zwei Takte mit unterschiedlichen Artikulationszeichen auswählen.",
+    "home_practice": "Zwei Durchläufe pro Rollenverteilung, kurze Pause.",
+    "materials_needed": [
+      "Klavier"
+    ],
+    "source_ids": [
+      "MM",
+      "PIANO-MOTOR"
+    ],
+    "methods": [
+      "Kontrastkoordination",
+      "Rollenwechsel"
+    ],
+    "pedagogical_note": "Finger der anderen Hand nicht starr fixieren.",
+    "accessibility_adaptation": "Bei Ermüdung Lehrer eine Stimme übernehmen lassen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

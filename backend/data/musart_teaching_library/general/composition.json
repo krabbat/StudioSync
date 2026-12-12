@@ -54,5 +54,107 @@
     "accessibility_adaptation": "Bei Schreib- oder Leseschwierigkeiten Audio, Farben oder grafische Notation; keine Notationspflicht für die erste Idee.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-COMPOSITION-0002",
+    "group": "composition",
+    "title": "A–B–A aus Klangfarben",
+    "topics": [
+      "composition:form",
+      "composition:ideas",
+      "technique:expression"
+    ],
+    "instruments": [],
+    "minutes": 12,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Kurze Tonfolge oder Rhythmusfigur selbst erfindbar.",
+    "learning_goal": "Dreiteilige Miniatur mit wiedererkennbarem A und hörbarem Kontrast in B gestalten.",
+    "steps": [
+      "Erfinde einen zwei- oder viertaktigen A-Teil und halte ihn durch Notation, Zeichen oder Aufnahme fest.",
+      "Entwickle B mit deutlich anderer Artikulation, Dynamik oder Tonlage; behalte eine Gemeinsamkeit zu A.",
+      "Spiele A–B–A ohne Unterbrechung und lass Lehrer Übergänge identifizieren.",
+      "Überarbeite eine Stelle, an der Kontrast oder Rückkehr noch unklar klingt."
+    ],
+    "simplification": "Je zwei kurze Klangereignisse pro Teil.",
+    "extension": "A' mit gezielter Variation bei Rückkehr komponieren.",
+    "success_criteria": "Zuhörer erkennt B und Wiederkehr von A; Schüler erklärt Gestaltungswahl.",
+    "transfer": "Dreiteilige Form eines Stücks mit eigener Miniatur vergleichen.",
+    "home_practice": "Neue B-Variante vorbereiten und im Unterricht auswählen.",
+    "materials_needed": [
+      "Instrument, Papier oder Aufnahmegerät"
+    ],
+    "source_ids": [
+      "CREATIVE",
+      "MM"
+    ],
+    "methods": [
+      "Formbildung",
+      "Kontrast"
+    ],
+    "pedagogical_note": "Form kann auch ohne konventionelle Notation bewusst gestaltet werden.",
+    "accessibility_adaptation": "Grafische Notation und kurze Aufnahme statt Notenschrift.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-COMPOSITION-0003",
+    "group": "composition",
+    "title": "Melodie über einem Rhythmusgerüst",
+    "topics": [
+      "composition:writeMelody",
+      "composition:notation",
+      "reading:rhythmNotation"
+    ],
+    "instruments": [],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Viertel und Achtel notierbar, drei bis fünf spielbare Töne.",
+    "learning_goal": "Viertaktige Melodie entwickeln, deren Rhythmus lesbar bleibt und deren Ende bewusst gewählt ist.",
+    "steps": [
+      "Notiere vier Takte nur als Rhythmus auf einem Ton; klatsche Folge im Puls.",
+      "Wähle einen kleinen Tonvorrat und setze Tonhöhen auf bestehendes Rhythmusgerüst.",
+      "Spiele Melodie und ändere genau zwei Tonhöhen für zweite Fassung.",
+      "Entscheide dich für eine Fassung, prüfe Taktfüllung und Schluss und notiere endgültig."
+    ],
+    "simplification": "Zwei Takte mit Vierteln und drei Tönen.",
+    "extension": "Motivische Wiederholung mit verändertem Schluss oder Akkordbegleitung.",
+    "success_criteria": "Vier Takte metrisch korrekt notiert und ohne zusätzliche Erklärung spielbar.",
+    "transfer": "Rhythmus eines eigenen Motivs mit Repertoiremotiv vergleichen.",
+    "home_practice": "Weitere kurze Fassung notieren und am Folgetag lesen.",
+    "materials_needed": [
+      "Notenpapier oder Tablet, Instrument"
+    ],
+    "source_ids": [
+      "CREATIVE",
+      "OMT"
+    ],
+    "methods": [
+      "Rhythmus zuerst",
+      "Revision"
+    ],
+    "pedagogical_note": "Eigene Tonfolgen und Rhythmen; keine geschützte Vorlage kopieren.",
+    "accessibility_adaptation": "Lehrer notiert bei Bedarf nach musikalischem Diktat.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

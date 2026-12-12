@@ -53,5 +53,158 @@
     "accessibility_adaptation": "Bei Hörschwierigkeiten zunächst deutlich kontrastierende Tonhöhen und passende Lautstärke; alternative visuelle Rückmeldung ergänzen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-EAR-0002",
+    "group": "ear",
+    "title": "Melodiekontur ohne Instrument",
+    "topics": [
+      "ear:melodicEar",
+      "ear:memory",
+      "reading:sight"
+    ],
+    "instruments": [],
+    "minutes": 6,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Aufwärts und abwärts hörbar unterscheidbar.",
+    "learning_goal": "Richtung mehrerer Töne erkennen und kurze Kontur nach Pause reproduzieren.",
+    "steps": [
+      "Lehrer spielt vier Töne in bequemer Lage, etwa C–E–D–G, ohne Noten zu zeigen.",
+      "Schüler zeichnet Linie mit Richtungswechseln und singt oder summt die Kontur.",
+      "Nach fünf Sekunden Pause spielt oder singt Schüler sie erneut.",
+      "Lehrer spielt neue Folge; Schüler unterscheidet gleiche Kontur von verändertem Intervall."
+    ],
+    "simplification": "Drei Töne und sichtbare Handbewegung.",
+    "extension": "Exakte Intervalle notieren oder Kontur transponieren.",
+    "success_criteria": "Drei von vier neuen Folgen in korrekter Richtung nachvollzogen.",
+    "transfer": "Vor Erarbeiten einer Phrase deren Kontur hören und skizzieren.",
+    "home_practice": "Kurze gehörte Melodie gedanklich nachzeichnen.",
+    "materials_needed": [
+      "Stimme, Papier oder Tablet"
+    ],
+    "source_ids": [
+      "GORDON",
+      "MM"
+    ],
+    "methods": [
+      "Konturhören",
+      "verzögerter Abruf"
+    ],
+    "pedagogical_note": "Richtungserkennen und exakte Tonhöhenreproduktion getrennt bewerten.",
+    "accessibility_adaptation": "Antwort durch Gestik oder Instrument statt Singen zulassen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-EAR-0003",
+    "group": "ear",
+    "title": "Der fehlende Ton im Akkord",
+    "topics": [
+      "ear:harmonicEar",
+      "ear:selective",
+      "harmony:triads"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Dur-Dreiklang hörend oder spielend bekannt.",
+    "learning_goal": "Vorgegebene Akkordstimme innerlich hören und mit Stimme oder Instrument ergänzen.",
+    "steps": [
+      "Lehrer spielt C–E–G gebrochen und zusammen; Schüler singt Mittelton E nach.",
+      "Lehrer spielt nur C und G, Schüler ergänzt nach Vorgabe E, danach Vergleich mit Es als Mollvariante.",
+      "Wiederhole in einer bequemen anderen Tonart mit bekanntem Grundton und vorgegebener Tongeschlechtswahl.",
+      "Spiele drei vollständige Dreiklänge und lass Schüler gezielt eine vorher gewählte Stimme heraushören."
+    ],
+    "simplification": "Nur Durakkord mit vorher gesungenem Zielton.",
+    "extension": "Umkehrungen oder fehlende Quinte statt Terz.",
+    "success_criteria": "In vier von fünf Versuchen geforderte Stimme korrekt ergänzt oder identifiziert.",
+    "transfer": "Beim Duett eine leise Begleitstimme bewusst verfolgen.",
+    "home_practice": "Zwei Töne spielen und dritten innerlich ergänzen.",
+    "materials_needed": [
+      "Lehrerinstrument mit Akkordfähigkeit"
+    ],
+    "source_ids": [
+      "GORDON",
+      "OMT"
+    ],
+    "methods": [
+      "Selektives Hören",
+      "Ergänzen"
+    ],
+    "pedagogical_note": "Leere Quinte allein legt Dur oder Moll nicht fest; klingende Tonhöhe absprechen.",
+    "accessibility_adaptation": "Bei unsicherem Singen auf Instrument suchen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-EAR-0004",
+    "group": "ear",
+    "title": "Gleiches Motiv, neuer Startton",
+    "topics": [
+      "ear:intervalEar",
+      "ear:melodicEar",
+      "ear:memory"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Kurze Dreitonmotive nachspielbar.",
+    "learning_goal": "Gehörtes Motiv auf anderen Startton unter Erhalt der Intervalle übertragen.",
+    "steps": [
+      "Lehrer spielt C–D–E–C im bequemen Tonraum; Schüler singt oder spielt nach.",
+      "Lehrer gibt G als neuen Anfangston, ohne restliche Töne vorzuspielen.",
+      "Schüler stellt sich Abstände innerlich vor und sucht G–A–H–G; anschließend Hörvergleich.",
+      "Ein weiteres selbst erfundenes Motiv mit Abwärtsbewegung auf anderen Startton übertragen."
+    ],
+    "simplification": "Zwei Töne und vorgegebenes Intervall.",
+    "extension": "Vier bis sechs Töne mit Halbtonschritten oder Mollkontur.",
+    "success_criteria": "Drei von vier Motiven mit passenden Intervallen transponiert.",
+    "transfer": "Melodischen Baustein eines aktuellen Stücks in anderer Lage spielen.",
+    "home_practice": "Ein kurzes Motiv auf zwei neuen Starttönen ausprobieren.",
+    "materials_needed": [
+      "Instrument und Referenzton"
+    ],
+    "source_ids": [
+      "GORDON",
+      "MM"
+    ],
+    "methods": [
+      "Auditiver Transfer",
+      "relative Tonvorstellung"
+    ],
+    "pedagogical_note": "Transposition ist nicht Umkehrung; Klangbeziehungen bleiben gleich.",
+    "accessibility_adaptation": "Tonraum und neue Starttöne motorisch erreichbar halten.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

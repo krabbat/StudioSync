@@ -107,5 +107,162 @@
     "accessibility_adaptation": "Bei unsicherem Ansatz erst Kopfstück-Labor, dann Tonanfänge.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0003",
+    "group": "flute",
+    "title": "Oktaven mit einer kleinen Luftänderung",
+    "topics": [
+      "technique:register",
+      "technique:embouchure",
+      "technique:breath"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Tiefes und mittleres D einzeln spielbar.",
+    "learning_goal": "Höheres Register mit gezielter Luftführung statt massivem Mehrdruck erreichen.",
+    "steps": [
+      "Spiele d' und d'' einzeln; kontrolliere die jeweils korrekte Griffvariante.",
+      "Höre die obere Tonhöhe vor dem Ansatz innerlich und verändere Luftgeschwindigkeit und Strahlrichtung vorsichtig.",
+      "Wechsle langsam zwischen d' und d'' mit normalen Atempausen.",
+      "Vergleiche eine mühelose mit einer zu lauten Ansprache und behalte die angenehmere Variante."
+    ],
+    "simplification": "Bequemes Oktavpaar einzeln spielen.",
+    "extension": "Gebundene Oktavsprünge in weiteren sicheren Tonarten.",
+    "success_criteria": "Drei kontrollierte obere Ansätze ohne übermäßige Lautstärke oder Lippenpressen.",
+    "transfer": "Registerwechsel in einer Phrase gezielt vorbereiten.",
+    "home_practice": "Drei kurze Tonpaare, dann Pause.",
+    "materials_needed": [
+      "Querflöte"
+    ],
+    "source_ids": [
+      "FLUTE",
+      "MM"
+    ],
+    "methods": [
+      "Klangexperiment",
+      "Registervergleich"
+    ],
+    "pedagogical_note": "Ansatz und Luftstrahl sind gekoppelt; keine starre Lippenform erzwingen.",
+    "accessibility_adaptation": "Bei Schwindel oder Spannung sofort pausieren.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0004",
+    "group": "flute",
+    "title": "Klappenschatten am Taktstrich",
+    "topics": [
+      "technique:fingering",
+      "technique:coordination",
+      "reading:sight"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Passage mit bekannten Einzelgriffen.",
+    "learning_goal": "Unsauberen Mehrfingerwechsel lokalisieren und stabilisieren.",
+    "steps": [
+      "Spiele zwei Takte langsam und markiere den ersten unsauberen Übergang.",
+      "Führe nur die beiden Griffe ohne Luft aus und prüfe, welche Finger gleichzeitig wechseln müssen.",
+      "Spiele den Übergang gebunden auf zwei Vierteln, dann in umgekehrter Richtung.",
+      "Setze einen Ton davor und danach und höre, ob die Störung verschwunden ist."
+    ],
+    "simplification": "Nur zwei Griffe in beliebigem Tempo.",
+    "extension": "Übergang in verschiedenen Rhythmen und anschließend im Originaltempo.",
+    "success_criteria": "Vier hörbar saubere Übergänge bei kleiner Fingerbewegung.",
+    "transfer": "Andere Stelle mit demselben Diagnoseverfahren untersuchen.",
+    "home_practice": "Eine Stelle pro Übeeinheit, erst stumm dann klingend.",
+    "materials_needed": [
+      "Querflöte und Noten"
+    ],
+    "source_ids": [
+      "FLUTE",
+      "MM"
+    ],
+    "methods": [
+      "Stumme Vorbereitung",
+      "Fehlerlokalisierung"
+    ],
+    "pedagogical_note": "Bei anhaltendem Problem Mechanik und Polster durch Fachperson prüfen.",
+    "accessibility_adaptation": "Flöte bequem abstützen, kurze Versuche statt langer statischer Haltung.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0005",
+    "group": "flute",
+    "title": "Tonende mit musikalischer Absicht",
+    "topics": [
+      "technique:sound",
+      "technique:breath",
+      "technique:expression"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 6,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein bequemer Ton zwei bis drei Schläge haltbar.",
+    "learning_goal": "Tonenden bewusst gestalten, statt den Ton unkontrolliert abreißen zu lassen.",
+    "steps": [
+      "Spiele einen bequemen G-Ton zwei Schläge lang und höre auf den Schluss.",
+      "Erzeuge einmal einen klaren Abschluss und einmal sanftes Verklingen, ohne Luft bis zur Erschöpfung auszunutzen.",
+      "Lehrer spielt zwei Varianten, Schüler entscheidet, welche zur vorgestellten Phrase passt.",
+      "Übertrage beide Enden auf eine Dreitonmelodie und wähle eine passende Gestaltung."
+    ],
+    "simplification": "Je ein kurzer Ton mit ausreichender Atemreserve.",
+    "extension": "Leise Abschlüsse bei möglichst stabiler Tonhöhe; dynamische Bögen ergänzen.",
+    "success_criteria": "Zwei unterschiedliche Abschlüsse gelingen bewusst ohne unfreiwilligen Nebenton.",
+    "transfer": "Phrasenende eines aktuellen Stücks gestalten.",
+    "home_practice": "Zwei kurze Klangenden vergleichen, bequeme Atempausen.",
+    "materials_needed": [
+      "Querflöte"
+    ],
+    "source_ids": [
+      "FLUTE",
+      "MM"
+    ],
+    "methods": [
+      "Klangformung",
+      "Hörvergleich"
+    ],
+    "pedagogical_note": "Klangvorstellung vor technischer Detailkorrektur; nicht auspressen.",
+    "accessibility_adaptation": "Bei Atemeinschränkungen sehr kurze Töne wählen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

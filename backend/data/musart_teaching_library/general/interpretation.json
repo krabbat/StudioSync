@@ -54,5 +54,108 @@
     "accessibility_adaptation": "Wenn Aufnahme oder Vergleich Stress verursacht, Lehrer hört live und formuliert wertfreie Beobachtungen; kurze Passage auswählen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-INTERPRETATION-0002",
+    "group": "interpretation",
+    "title": "Die Phrase findet ihren Schwerpunkt",
+    "topics": [
+      "repertoire:performance",
+      "technique:expression",
+      "ear:selective"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Vier zusammenhängende Takte sicher spielbar.",
+    "learning_goal": "Musikalisch begründeten Phrasenhöhepunkt wählen und nachvollziehbaren Weg dorthin gestalten.",
+    "steps": [
+      "Sing oder spiele die Phrase und markiere mögliche Höhepunkte anhand von Verlauf und Harmonie.",
+      "Spiele mit dynamischem oder agogischem Schwerpunkt an erster markierter Stelle.",
+      "Spiele dieselbe Phrase mit zweitem Schwerpunkt und vergleiche Spannung, Richtung und Schluss.",
+      "Wähle eine zu Stil und Notentext passende Variante und spiele im Zusammenhang."
+    ],
+    "simplification": "Zweitaktige Phrase mit einem dynamischen Bogen.",
+    "extension": "Mehrere Stimmen, harmonische Spannung oder zurückhaltende Agogik.",
+    "success_criteria": "Schüler benennt Schwerpunkt; beim erneuten Spiel hörbar.",
+    "transfer": "Folgende Phrase auf eigenen Schwerpunkt untersuchen.",
+    "home_practice": "Zwei Phrasenbögen markieren und bewusst spielen.",
+    "materials_needed": [
+      "Aktuelles Unterrichtsstück"
+    ],
+    "source_ids": [
+      "INTERPRET",
+      "MM"
+    ],
+    "methods": [
+      "Phrasenanalyse",
+      "Klanggestaltung"
+    ],
+    "pedagogical_note": "Höhepunkt muss nicht höchster oder lautester Ton sein.",
+    "accessibility_adaptation": "Bei unsicherem Spiel Lehrer demonstriert, Schüler entscheidet.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-INTERPRETATION-0003",
+    "group": "interpretation",
+    "title": "Wiedereinstieg statt Neustart",
+    "topics": [
+      "repertoire:performance",
+      "repertoire:review",
+      "ear:memory",
+      "projects:projectMotivation"
+    ],
+    "instruments": [],
+    "minutes": 9,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Kurzer Abschnitt weitgehend sicher spielbar.",
+    "learning_goal": "Nach Unterbrechung an musikalisch sinnvollen Stellen wieder einsteigen statt von vorn zu beginnen.",
+    "steps": [
+      "Markiere drei sinnvolle Startpunkte, etwa Phrasenbeginn, Harmoniewechsel und Abschnittsbeginn.",
+      "Beginne an jedem Punkt einzeln und benenne vorher Ton, Puls und musikalische Absicht.",
+      "Lehrer gibt zufälligen Startpunkt vor; Schüler beginnt dort nach kurzer Vorbereitung.",
+      "Spiele ganzen Abschnitt; bei Störung nicht hastig neu beginnen, sondern zum nächsten vereinbarten Punkt finden."
+    ],
+    "simplification": "Zwei Startpunkte in kurzer Phrase, Noten bleiben sichtbar.",
+    "extension": "Startpunkte ohne Noten oder in längerem Aufführungsteil erproben.",
+    "success_criteria": "Drei von vier Startansagen führen zu musikalisch stimmigem Wiedereinstieg.",
+    "transfer": "Vor Vorspiel sichere Orientierungspunkte festlegen.",
+    "home_practice": "An drei wechselnden Stellen statt immer vom Anfang beginnen.",
+    "materials_needed": [
+      "Bekanntes Stück und Noten"
+    ],
+    "source_ids": [
+      "DUKE",
+      "MM-PRACTICE"
+    ],
+    "methods": [
+      "Abrufpunkte",
+      "Fehlerbewältigung"
+    ],
+    "pedagogical_note": "Mehrere Abrufwege schaffen Sicherheit; keine absichtlich stressvolle Prüfung.",
+    "accessibility_adaptation": "Bei Auftrittsangst Unterbrechungen ankündigen und selbst bestimmen lassen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

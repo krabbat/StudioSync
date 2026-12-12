@@ -52,5 +52,157 @@
     "accessibility_adaptation": "Bei Leseproblemen Notengröße, Kontrast und Abstand vergrößern; bei Melodieinstrumenten ohne Bassschlüssel als optionale allgemeine Notationsübung.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-READING-0002",
+    "group": "reading",
+    "title": "Noten als Treppe und Sprung",
+    "topics": [
+      "reading:clefTreble",
+      "reading:sight",
+      "harmony:intervals"
+    ],
+    "instruments": [],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein bekannter Anker im Violinschlüssel.",
+    "learning_goal": "Schritte und Terzsprünge von bekanntem Anfangston aus lesen statt jede Note abzuzählen.",
+    "steps": [
+      "Notiere g'–a'–h'–g'–a' in Vierteln und markiere nur den Anfangston.",
+      "Lass den Schüler die Bewegungen als Schritt aufwärts oder Sprung abwärts beschreiben und singen.",
+      "Spiele die Folge, dann eine gleich gebaute Folge ab c' oder einem bequem erreichbaren Anfangston.",
+      "Gib eine neue Fünftonfolge und prüfe die Leserichtung ohne vorheriges Auswendiglernen."
+    ],
+    "simplification": "Drei Töne und nur Schritte; Anfangston benennen.",
+    "extension": "Quarten, Richtungswechsel und ein Vorzeichen.",
+    "success_criteria": "Vier von fünf neuen Intervallbewegungen richtig erkannt und gespielt.",
+    "transfer": "Wiederkehrende Kontur in aktuellen Noten markieren.",
+    "home_practice": "Zwei neue Folgen relativ lesen und Anfangston unabhängig prüfen.",
+    "materials_needed": [
+      "Notenpapier oder Tablet"
+    ],
+    "source_ids": [
+      "MM",
+      "EYE-SPAN"
+    ],
+    "methods": [
+      "Relatives Lesen",
+      "Mustererkennung"
+    ],
+    "pedagogical_note": "Relatives Lesen ergänzt absolute Notenkenntnis; Anker wechseln.",
+    "accessibility_adaptation": "Große Notenköpfe oder kontrastreiche Darstellung ohne Zeitdruck.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-READING-0003",
+    "group": "reading",
+    "title": "Die nächste Note im Blick",
+    "topics": [
+      "reading:sight",
+      "reading:rhythmNotation",
+      "rhythm:pulse"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Sehr leichte Notenwerte und Tonraum sicher bekannt.",
+    "learning_goal": "Bei unbekanntem Beispiel Puls halten und Blick bei einfachen Stellen etwas voraus richten.",
+    "steps": [
+      "Zeige vier neue Takte deutlich unter dem technischen Leistungsstand; Schüler prüft Takt, Tonraum und Wechsel.",
+      "Spiele im langsamen gemeinsamen Puls, ohne bei jedem Fehler neu anzufangen.",
+      "Besprich nach dem Durchlauf, wo der Blick vorausgehen konnte und wo mehr Lesezeit nötig war.",
+      "Spiele ein zweites gleich schweres neues Beispiel und vergleiche Puls und Wiedereinstieg."
+    ],
+    "simplification": "Nur zwei Takte oder Lehrer spricht Puls mit.",
+    "extension": "Begleitfigur oder größere rhythmische Vielfalt ohne festen Blickabstand.",
+    "success_criteria": "Vier Takte im Puls abgeschlossen und nach Fehler selbstständig fortgesetzt.",
+    "transfer": "Unbekanntes sehr leichtes Duettblatt mit Lehrer spielen.",
+    "home_practice": "Täglich neue kurze Zeile, alte nicht als Blattspieltest wiederholen.",
+    "materials_needed": [
+      "Leichtes unbekanntes Notenbeispiel"
+    ],
+    "source_ids": [
+      "EYE-SPAN",
+      "MM"
+    ],
+    "methods": [
+      "Vorausschau",
+      "Blattspiel"
+    ],
+    "pedagogical_note": "Vorausblick hängt von Komplexität und Können ab; kein starres Ziel von einem Takt.",
+    "accessibility_adaptation": "Bei Leseschwierigkeiten größere Schrift und geringere Informationsdichte.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-READING-0004",
+    "group": "reading",
+    "title": "Vorzeichen mit Gedächtnisspur",
+    "topics": [
+      "reading:accidentals",
+      "reading:sight",
+      "harmony:scales"
+    ],
+    "instruments": [],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Kreuz, Be und Auflösungszeichen bekannt.",
+    "learning_goal": "Versetzungszeichen bis zum Taktstrich beachten und von Tonartvorzeichnung unterscheiden.",
+    "steps": [
+      "Notiere im 4/4-Takt fis'–g'–fis'–f' mit Auflösungszeichen vor dem letzten f; danach f' ohne Vorzeichen im neuen Takt, ohne Tonartvorzeichnung.",
+      "Schüler erklärt bei jedem f die gültige Tonhöhe und spielt die Folge.",
+      "Erstelle eine zweite Folge mit einem b und dem gleichen Notennamen in anderer Oktave; besprich die übliche Oktavbindung des Versetzungszeichens.",
+      "Zeige ein Beispiel mit G-Dur-Vorzeichnung und Auflösungszeichen und vergleiche die Regel."
+    ],
+    "simplification": "Zwei gleiche Noten im selben Takt mit einem Vorzeichen.",
+    "extension": "Bindung über Taktstrich oder mehrere Stimmen nach Notationskonvention.",
+    "success_criteria": "Fünf von sechs markierten Stellen korrekt erklärt und gespielt.",
+    "transfer": "Versetzungszeichen einer aktuellen Zeile vor dem Spiel prüfen.",
+    "home_practice": "Drei eigene Zwei-Takt-Beispiele notieren und später lesen.",
+    "materials_needed": [
+      "Notenpapier oder Tablet, Instrument"
+    ],
+    "source_ids": [
+      "OMT",
+      "MM"
+    ],
+    "methods": [
+      "Regeltransfer",
+      "Fehlerdetektion"
+    ],
+    "pedagogical_note": "Tonartvorzeichnung und lokale Versetzungszeichen ausdrücklich unterscheiden.",
+    "accessibility_adaptation": "Farbliche Markierung zunächst erlauben, schrittweise abbauen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

@@ -108,5 +108,164 @@
     "accessibility_adaptation": "Bei eingeschränkter Handbeweglichkeit Grundbass-only und kleinerer Tonraum.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0003",
+    "group": "accordion",
+    "title": "Balgwechsel an der Satzgrenze",
+    "topics": [
+      "technique:bellowsChanges",
+      "technique:expression",
+      "repertoire:performance"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Kurze Phrase mit kontrolliertem Balg.",
+    "learning_goal": "Richtungswechsel planen, ohne den musikalischen Satz unbeabsichtigt zu unterbrechen.",
+    "steps": [
+      "Spiele eine kurze Phrase und notiere, wo Luftvorrat oder Bewegung knapp werden.",
+      "Wähle zwei mögliche Wechselstellen, eine am Phrasenende und eine innerhalb der Phrase.",
+      "Spiele beide Fassungen mit vergleichbarer Dynamik und höre auf ungewollte Akzente.",
+      "Markiere die passende Stelle und probiere sie anschließend mit Bassbegleitung."
+    ],
+    "simplification": "Zwei Töne mit einer Pause für den Wechsel.",
+    "extension": "Balgreserve für ein Crescendo einplanen.",
+    "success_criteria": "Zwei Durchläufe ohne erzwungenen Wechsel oder unbeabsichtigten Akzent.",
+    "transfer": "Balgzeichen nach Klang und Luftbedarf ergänzen.",
+    "home_practice": "Zwei Fassungen ausprobieren und die bessere begründen.",
+    "materials_needed": [
+      "Akkordeon und kurze Melodie"
+    ],
+    "source_ids": [
+      "BALG",
+      "ACCORDION"
+    ],
+    "methods": [
+      "Phrasenplanung",
+      "Hörvergleich"
+    ],
+    "pedagogical_note": "Richtungswechsel ist eine Gestaltungsentscheidung, keine starre Taktregel.",
+    "accessibility_adaptation": "Bei schwerem Instrument kurze Passagen, geeignete Gurte und Pausen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0004",
+    "group": "accordion",
+    "title": "Bass-Akkord-Pendel ohne Hast",
+    "topics": [
+      "technique:bassButtons",
+      "technique:coordination",
+      "rhythm:pulse"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "C-Grundbass und Durakkord auffindbar.",
+    "learning_goal": "Bass–Akkord im Puls spielen und nach Wechsel den Grundbass zurückfinden.",
+    "steps": [
+      "Spiele C-Bass auf 1 und C-Dur-Knopf auf 2, jeweils kurz und locker.",
+      "Zähle zwei Takte ohne rechte Hand; halte nach jedem Takt kurz inne und finde C erneut.",
+      "Wechsle im nächsten Takt zu G-Bass und G-Dur-Knopf, dann zurück zu C.",
+      "Rechts zunächst nur einen langen Melodieton pro Takt ergänzen."
+    ],
+    "simplification": "Nur C-Bass und Pause auf 2.",
+    "extension": "Dreiertakt Bass–Akkord–Akkord oder Wechsel C–F–G–C.",
+    "success_criteria": "Vier Takte ohne verlorenen Puls oder falschen Bassknopf.",
+    "transfer": "Begleitung eines Tanzstücks vorbereiten.",
+    "home_practice": "Je zwei Takte C und G im langsam gewählten Tempo.",
+    "materials_needed": [
+      "Standardbass-Akkordeon"
+    ],
+    "source_ids": [
+      "BASS",
+      "MM"
+    ],
+    "methods": [
+      "Pulsgerüst",
+      "Schichtenaufbau"
+    ],
+    "pedagogical_note": "Taktile Orientierung vor Geschwindigkeit; Standardbass vorausgesetzt.",
+    "accessibility_adaptation": "Bei begrenzter Reichweite nur erreichbare Bassknöpfe.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0005",
+    "group": "accordion",
+    "title": "Zwei Hände, zwei Artikulationen am Balg",
+    "topics": [
+      "technique:articulation",
+      "technique:coordination",
+      "technique:bellows"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Kurze Bass- und Diskanttöne kontrollierbar.",
+    "learning_goal": "Eine gebundene Diskantlinie mit kurzen Bassimpulsen bei gleichmäßiger Balgführung spielen.",
+    "steps": [
+      "Rechts C–D–E–D gebunden in Vierteln spielen, links zunächst Pause.",
+      "Links auf C kurze Bassimpulse im selben Tempo spielen; Balg nicht bei jedem Impuls ruckartig bewegen.",
+      "Beide Stimmen verbinden und hören, ob die rechte Linie durch die Bassimpulse zerrissen wird.",
+      "Bei Störungen links nur auf Zählzeit 1 spielen, dann die übrigen Impulse hinzufügen."
+    ],
+    "simplification": "Rechts einen gehaltenen Ton, links zwei kurze Impulse.",
+    "extension": "Links Bass–Akkord wechseln; anschließend Artikulation vertauschen.",
+    "success_criteria": "Vier Viertel rechts gebunden, links klar getrennt, ohne hörbares Balgpumpen.",
+    "transfer": "Legatomelodie über kurzer Begleitung gestalten.",
+    "home_practice": "Zwei Durchläufe pro Variante, danach Arme entlasten.",
+    "materials_needed": [
+      "Akkordeon"
+    ],
+    "source_ids": [
+      "ACCORDION",
+      "BALG"
+    ],
+    "methods": [
+      "Artikulationskontrast",
+      "Schichtenaufbau"
+    ],
+    "pedagogical_note": "Gemeinsame Luftversorgung verbindet Stimmen; Artikulation überwiegend durch Tasten und Knöpfe.",
+    "accessibility_adaptation": "Bei Koordinationsproblemen Lehrer Stimmen separat vormachen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

@@ -1,13 +1,13 @@
 {
   "library": "MUSart Teaching Library",
-  "version": "0.1.0-pilot",
+  "version": "0.2.0",
   "language": "de",
-  "status": "pilot authorized for initial practical evaluation; not field-tested",
+  "status": "20 pilot records imported; 40 additional original records prepared for practical evaluation; not field-tested",
   "repository": "krabbat/StudioSync",
   "branch": "musart-development",
-  "checked_commit": "bbf6ea8dacd3714842517a4f93df99fcb137f09c",
+  "checked_commit": "1d5c8194c56b14be2f0a3ad56d4781db0de42d82",
   "created_on": "2026-12-12",
-  "count": 20,
+  "count": 60,
   "files": [
     "general/composition.json",
     "general/ear.json",

@@ -54,5 +54,158 @@
     "accessibility_adaptation": "Puls sitzend durch Fingerbewegung, Blickzeichen oder leises Tippen statt Fußbewegung; Lautstärke anpassen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-RHYTHM-0002",
+    "group": "rhythm",
+    "title": "Puls unter dem Teppich",
+    "topics": [
+      "rhythm:pulse",
+      "rhythm:metres",
+      "ear:rhythmicEar"
+    ],
+    "instruments": [],
+    "minutes": 6,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Vier regelmäßige Schläge nachvollziehbar.",
+    "learning_goal": "Inneren Puls während zwei stummer Takte halten und auf nächster Eins einsetzen.",
+    "steps": [
+      "Lehrer und Schüler klopfen vier Viertel je Takt bei bequemem Tempo.",
+      "Lehrer spielt zwei Takte mit einfachem Motiv; Schüler hält Puls.",
+      "Für zwei Takte verstummen beide äußerlich, Schüler zählt oder bewegt sich unauffällig weiter.",
+      "Beide setzen auf verabredeter nächster Eins wieder ein; Dauer nach Erfolg variieren."
+    ],
+    "simplification": "Ein stummer Takt mit sichtbarem Dirigat.",
+    "extension": "Metronom nur auf 1 oder wechselnde stille Taktzahl nach Absprache.",
+    "success_criteria": "Drei Wiedereinstiege nahe der gemeinsamen Eins ohne beschleunigtes Zählen.",
+    "transfer": "Pausentakte eines Duetts so proben.",
+    "home_practice": "Vier hörbare und vier gedachte Schläge im Wechsel.",
+    "materials_needed": [
+      "Stimme oder Instrument, optional Metronom"
+    ],
+    "source_ids": [
+      "DALCROZE",
+      "MM"
+    ],
+    "methods": [
+      "Pulsfortsetzung",
+      "Bewegung"
+    ],
+    "pedagogical_note": "Zeitliche Kontinuität statt perfekter metronomischer Genauigkeit.",
+    "accessibility_adaptation": "Sitzendes Tippen oder inneres Zählen statt Gehen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-RHYTHM-0003",
+    "group": "rhythm",
+    "title": "Die verschwundene Eins",
+    "topics": [
+      "rhythm:syncopation",
+      "rhythm:pulse",
+      "reading:rhythmNotation"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Achtelunterteilung und Haltebogen bekannt.",
+    "learning_goal": "Metrum halten, während ein Ton von letzter Achtel über die Eins gebunden wird.",
+    "steps": [
+      "Zähle zwei 4/4-Takte mit 1-und-2-und-3-und-4-und.",
+      "Klatsche nur auf 4-und und halte die gedachte Dauer über die folgende Eins bis zum Ende dieser Zählzeit.",
+      "Spiele einen Ton auf 4-und, binde ihn als Achtel über den Taktstrich an eine Viertel und setze auf 2 neu an.",
+      "Notiere die Figur und spiele sie über einem unveränderten Viertelpuls."
+    ],
+    "simplification": "Erst nur auf Achtel nach 2 klatschen, noch ohne Bindung.",
+    "extension": "Synkopen auf wechselnden Zählzeiten oder in einem Pop-Groove.",
+    "success_criteria": "Drei korrekte Einsätze auf 4-und und kein neuer Anschlag auf gebundener Eins.",
+    "transfer": "Synkope des aktuellen Stücks mit klarem Begleitpuls üben.",
+    "home_practice": "Zwei Takte zählen, klatschen und auf einem Ton spielen.",
+    "materials_needed": [
+      "Metronom oder Lehrerbegleitung, Papier"
+    ],
+    "source_ids": [
+      "OMT",
+      "DALCROZE"
+    ],
+    "methods": [
+      "Schichtentrennung",
+      "Synkopierung"
+    ],
+    "pedagogical_note": "Haltebogen bedeutet Fortdauer statt zweiten Tonansatz.",
+    "accessibility_adaptation": "Bei motorischer Doppelaufgabe Lehrer Puls übernehmen lassen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-RHYTHM-0004",
+    "group": "rhythm",
+    "title": "Sechs Achtel, zwei verschiedene Wege",
+    "topics": [
+      "rhythm:metres",
+      "rhythm:rhythmSense",
+      "rhythm:values"
+    ],
+    "instruments": [],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Gleichmäßige Achtel und Zählzeiten bekannt.",
+    "learning_goal": "Unterschied zwischen 3/4 und 6/8 bei gleicher Achteldauer hören und spielen.",
+    "steps": [
+      "Klopfe sechs gleich schnelle Achtel; betone erste, dritte und fünfte für 3/4.",
+      "Betone anschließend erste und vierte Achtel für 6/8.",
+      "Lehrer wechselt nach jeweils zwei Gruppen und Schüler identifiziert Metrum am Klang.",
+      "Spiele eine eigene Sechstonfolge mit beiden Gruppierungen und notiere die Taktart."
+    ],
+    "simplification": "Nur sprechen: zwei-zwei-zwei und drei-drei.",
+    "extension": "Hemiolenwirkung in einer Folge zweier 3/4-Takte.",
+    "success_criteria": "Vier von fünf Gruppierungen korrekt benannt und ohne Tempowechsel reproduziert.",
+    "transfer": "Walzer- und 6/8-Phrase aus Repertoire vergleichen.",
+    "home_practice": "Eine Sechsergruppe in beiden Betonungsformen spielen.",
+    "materials_needed": [
+      "Stimme, Körperpercussion oder Instrument"
+    ],
+    "source_ids": [
+      "OMT",
+      "DALCROZE"
+    ],
+    "methods": [
+      "Metrumvergleich",
+      "Akzentwahrnehmung"
+    ],
+    "pedagogical_note": "Unterschied ist metrische Organisation, nicht Anzahl der Achtel.",
+    "accessibility_adaptation": "Akzente sprechen oder am Tisch tippen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

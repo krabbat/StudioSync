@@ -109,5 +109,162 @@
     "accessibility_adaptation": "Tempo und Tonlänge an Atemkapazität anpassen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0003",
+    "group": "saxophone",
+    "title": "Oktavschalter ohne Kieferdruck",
+    "topics": [
+      "technique:register",
+      "technique:embouchure",
+      "technique:sound"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Geschriebenes g' und g'' sicher einzeln spielbar.",
+    "learning_goal": "Zwei Oktavlagen ohne deutlichen Kieferdruck oder unbeabsichtigte Unterbrechung verbinden.",
+    "steps": [
+      "Spiele geschriebenes g' und höre g'' als Referenz vom Lehrer.",
+      "Spiele g'–g'' mit Oktavklappe gebunden und langsam bei tragfähigem Luftstrom.",
+      "Spiele zurück nach unten; beobachte, ob der Kiefer unnötig fest wird, ohne ihn gewaltsam zu fixieren.",
+      "Wechsle zu geschriebenem a'–a''; bei Ansprechproblemen Ansatz, Luftführung und Instrument prüfen."
+    ],
+    "simplification": "Beide Register einzeln mit Pause und gesungenem Zielton.",
+    "extension": "Dreitonfolge g'–g''–a' oder Registerübergang einer Melodie.",
+    "success_criteria": "Drei kontrollierte Oktavwechsel bei bequemem Ansatz ohne Zwischentöne.",
+    "transfer": "Registersprung des aktuellen Stücks gesondert vorbereiten.",
+    "home_practice": "Drei kurze Wechsel je Tonpaar mit normalen Atempausen.",
+    "materials_needed": [
+      "Saxophon"
+    ],
+    "source_ids": [
+      "YAMAHA-SAX",
+      "SAX"
+    ],
+    "methods": [
+      "Registerkontrast",
+      "Hörvorstellung"
+    ],
+    "pedagogical_note": "Oktavklappe unterstützt Register; Ansatz und Voicing nicht mit Kraft erzwingen.",
+    "accessibility_adaptation": "Bei Schwindel oder Kieferbeschwerden unterbrechen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0004",
+    "group": "saxophone",
+    "title": "Klappen synchron statt einzeln",
+    "topics": [
+      "technique:fingering",
+      "technique:coordination",
+      "technique:register"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Geschriebenes c'' und d'' mit korrektem Griff bekannt.",
+    "learning_goal": "Zwischen c'' und d'' ohne hörbare Zwischentöne durch verspätete Finger wechseln.",
+    "steps": [
+      "Zeige die beiden Griffe und beobachte, welche Finger und der Oktavdaumen sich ändern.",
+      "Wechsle lautlos bei ruhiger Fingerhaltung zwischen den Griffen, ohne Klappen zuzuschlagen.",
+      "Spiele geschriebenes c''–d'' gebunden in langsamen Vierteln; prüfe auf Zwischentöne.",
+      "Spiele d''–c'' und danach eine kurze Folge h'–c''–d''–e''."
+    ],
+    "simplification": "Griffe getrennt vorbereiten und einzeln anspielen.",
+    "extension": "Andere Registerübergänge und punktierte Wechselrhythmen.",
+    "success_criteria": "Vier Wechsel in beide Richtungen ohne deutliche Zwischentöne.",
+    "transfer": "Schwierigen Griffwechsel einer laufenden Passage isolieren.",
+    "home_practice": "Fünf langsame lautlose und drei klingende Wechsel.",
+    "materials_needed": [
+      "Saxophon"
+    ],
+    "source_ids": [
+      "YAMAHA-SAX",
+      "MM"
+    ],
+    "methods": [
+      "Zeitlupendiagnose",
+      "Übergangsfenster"
+    ],
+    "pedagogical_note": "Bei konstantem Problem auch Undichtigkeiten oder Mechanik durch Fachperson prüfen lassen.",
+    "accessibility_adaptation": "Fingerbewegung klein halten und passenden Gurt tragen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0005",
+    "group": "saxophone",
+    "title": "Atemlandkarte einer Melodie",
+    "topics": [
+      "technique:breath",
+      "technique:expression",
+      "repertoire:performance"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 8,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Vier Takte einer einfachen Melodie spielbar.",
+    "learning_goal": "Atempausen musikalisch sinnvoll setzen und nächste Phrase ohne Hast beginnen.",
+    "steps": [
+      "Lies vier Takte und singe oder summe die Linie in bequemem Tempo.",
+      "Markiere mögliche Atemstellen an Pausen oder musikalischen Grenzen.",
+      "Spiele die Linie und stoppe vor Luftnot; verschiebe Atemzeichen bei Bedarf.",
+      "Spiele erneut und bewerte, ob Tonqualität und Fluss bis zur Pause erhalten bleiben."
+    ],
+    "simplification": "Zwei Takte oder kürzere Phrasen mit häufiger Atempause.",
+    "extension": "Zwei Atempläne bei veränderter Dynamik vergleichen.",
+    "success_criteria": "Markierte Atemstellen funktionieren zweimal ohne erzwungenes Luftanhalten.",
+    "transfer": "Atemzeichen im aktuellen Stück eintragen und später überprüfen.",
+    "home_practice": "Eine Phrase spielen, Atemplan bewerten, normal erholen.",
+    "materials_needed": [
+      "Saxophon und kurze Notenphrase"
+    ],
+    "source_ids": [
+      "SAX",
+      "MM-PRACTICE"
+    ],
+    "methods": [
+      "Phrasenplanung",
+      "Selbstbeobachtung"
+    ],
+    "pedagogical_note": "Keine Atemhalte-Wettbewerbe; die Phrase an den Menschen anpassen.",
+    "accessibility_adaptation": "Bei Atemproblemen kürzere Phrasen, Beschwerden abklären.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

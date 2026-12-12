@@ -108,5 +108,164 @@
     "accessibility_adaptation": "Bei Schmerzen pausieren; Instrumentengröße, Saitenspannung und Setup prüfen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0003",
+    "group": "guitar",
+    "title": "Saitenwechsel im Schritttempo",
+    "topics": [
+      "technique:stringCrossing",
+      "technique:picking",
+      "technique:coordination"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Zwei benachbarte Leersaiten anschlagbar.",
+    "learning_goal": "Zwischen zwei Saiten ohne zusätzlichen Anschlag oder Pulsunterbrechung wechseln.",
+    "steps": [
+      "Spiele G–G–H–H auf Leersaiten bei etwa 50 Vierteln pro Minute mit passendem Wechselschlag.",
+      "Spiele G–H–G–H im selben Puls und beobachte den Weg der Anschlagshand.",
+      "Halte nach einem Fehlanschlag an und probiere nur den Übergang in beide Richtungen.",
+      "Füge eine einfache Greifnote auf jeder Saite hinzu, sobald die rechte Hand sicher arbeitet."
+    ],
+    "simplification": "Nur zwei Anschläge pro Versuch ohne Metronom.",
+    "extension": "Drei Saiten oder wechselnde Gruppierungen 3+1.",
+    "success_criteria": "Vier saubere Wechsel in Folge ohne unnötig große Handbewegung.",
+    "transfer": "Saitenwechsel einer Melodie ohne Greifhand vorbereiten.",
+    "home_practice": "Je vier Wechsel in beiden Richtungen, dann Melodie.",
+    "materials_needed": [
+      "Gitarre"
+    ],
+    "source_ids": [
+      "MM",
+      "DUKE"
+    ],
+    "methods": [
+      "Bewegungsdiagnose",
+      "Wechselschlag"
+    ],
+    "pedagogical_note": "Fingersatz der Anschlagshand und Plektrumtechnik getrennt behandeln.",
+    "accessibility_adaptation": "Sitzposition und Stütze ohne Verdrehen wählen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0004",
+    "group": "guitar",
+    "title": "Barré in kleinen Portionen",
+    "topics": [
+      "technique:barre",
+      "technique:fretting",
+      "technique:posture"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 6,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einzelne Töne nahe dem Bund sauber greifbar.",
+    "learning_goal": "Eine entspannte und tragfähige Teilbarré-Position finden.",
+    "steps": [
+      "Lege den Zeigefinger über zwei benachbarte Saiten in bequemer Bundlage und prüfe sie einzeln.",
+      "Verändere Fingerwinkel und Armposition leicht; suche den kleinsten notwendigen Druck, ohne den Daumen fest anzupressen.",
+      "Löse nach jedem kurzen Versuch vollständig und vergleiche den Klang.",
+      "Erweitere nur bei mühelosem Teilgriff um eine Saite oder einen zusätzlichen Finger."
+    ],
+    "simplification": "Eine Saite oder vereinfachte Akkordfassung.",
+    "extension": "Teilbarré in einen Akkordwechsel integrieren; Vollbarré erst bei Kontrolle.",
+    "success_criteria": "Zwei klar klingende Saiten in drei kurzen schmerzfreien Versuchen.",
+    "transfer": "Barré-Stelle mit Teilgriff oder alternativer Lage vereinfachen.",
+    "home_practice": "Wenige kurze Versuche mit Erholung, bei Beschwerden stoppen.",
+    "materials_needed": [
+      "Gitarre"
+    ],
+    "source_ids": [
+      "GUITAR-PRESS",
+      "MM"
+    ],
+    "methods": [
+      "Teilgriff",
+      "Druckdosierung"
+    ],
+    "pedagogical_note": "Instrumenteneinstellung kann Kraftaufwand beeinflussen.",
+    "accessibility_adaptation": "Bei Gelenkbeschwerden geeignete alternative Voicings.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0005",
+    "group": "guitar",
+    "title": "Bass und Zupfmuster entkoppeln",
+    "topics": [
+      "technique:picking",
+      "technique:coordination",
+      "rhythm:rhythmIndependence"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 9,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "a-Moll-Griff und Daumenanschlag.",
+    "learning_goal": "Gleichmäßigen Basspuls trotz wechselnder Zupffigur halten.",
+    "steps": [
+      "Spiele auf a-Moll mit dem Daumen A und E abwechselnd auf den Vierteln.",
+      "Lehrer ergänzt leise zwei Achtel auf den oberen Saiten; Schüler bleibt beim Bass.",
+      "Schüler ergänzt mit einem Finger einen Anschlag auf die zweite Zählzeit, später auch auf die vierte.",
+      "Ersetze diese Anschläge durch einen kurzen Achtelrhythmus, ohne den Daumenpuls zu ändern."
+    ],
+    "simplification": "Bass auf einer Leersaite, Lehrer übernimmt Oberstimme.",
+    "extension": "Wechsel a-Moll–C-Dur oder synkopierte Oberstimme.",
+    "success_criteria": "Acht Bassschläge bleiben trotz wechselnder oberer Figur gleichmäßig.",
+    "transfer": "Begleitung eines Liedes in Bass und Oberstimme zerlegen.",
+    "home_practice": "Zwei Takte Bass allein, zwei mit Oberstimme im Wechsel.",
+    "materials_needed": [
+      "Gitarre"
+    ],
+    "source_ids": [
+      "MM",
+      "OMT"
+    ],
+    "methods": [
+      "Schichtenaufbau",
+      "Ostinato"
+    ],
+    "pedagogical_note": "Zunächst musikalische Schichten hören statt sämtliche Anschläge auswendig zählen.",
+    "accessibility_adaptation": "Finger oder Hybridtechnik passend zur Spielweise wählen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

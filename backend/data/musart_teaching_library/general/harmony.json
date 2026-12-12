@@ -51,5 +51,157 @@
     "accessibility_adaptation": "Bei fehlenden Akkordkenntnissen Lehrer spielt Harmonien; Schüler zeigt oder beschreibt Höreindruck.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-HARMONY-0002",
+    "group": "harmony",
+    "title": "Dreiklang aus drei Rollen",
+    "topics": [
+      "harmony:triads",
+      "harmony:inversions",
+      "ear:harmonicEar"
+    ],
+    "instruments": [],
+    "minutes": 9,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Dur-Dreiklang und Tonabstände bekannt.",
+    "learning_goal": "Grundstellung und Umkehrungen unabhängig von höchster Stimme erkennen.",
+    "steps": [
+      "Spiele C–E–G als gebrochene und zusammenklingende Töne.",
+      "Lehrer spielt E–G–C und G–C–E in enger Lage; Schüler nennt tiefsten Ton und Grundton.",
+      "Schüler baut drei Varianten auf eigenem Instrument nach, bei Melodieinstrumenten nacheinander.",
+      "Lehrer spielt eine neue Dur-Tonart; Schüler ordnet Basslage zu und begründet."
+    ],
+    "simplification": "Nur Grundstellung und erste Umkehrung mit sichtbaren Tonnamen.",
+    "extension": "Moll-Dreiklang und Umkehrungen in Kadenz vergleichen.",
+    "success_criteria": "Vier von fünf Beispielen nach Grundton und Basston unterschieden.",
+    "transfer": "Akkordumkehrungen in aktueller Begleitung erkennen.",
+    "home_practice": "Einen Dreiklang in drei Lagen spielen und Bassnote nennen.",
+    "materials_needed": [
+      "Instrument und Lehrerbegleitung"
+    ],
+    "source_ids": [
+      "OMT",
+      "GORDON"
+    ],
+    "methods": [
+      "Stimmführung",
+      "Hörvergleich"
+    ],
+    "pedagogical_note": "Umkehrung durch Basston bestimmt, nicht Reihenfolge der Melodie.",
+    "accessibility_adaptation": "Bei kleinem Griffumfang gebrochene Akkorde oder Lehrerklang.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-HARMONY-0003",
+    "group": "harmony",
+    "title": "Akkordweg mit gemeinsamem Ton",
+    "topics": [
+      "harmony:triads",
+      "harmony:inversions",
+      "harmony:harmonicUse"
+    ],
+    "instruments": [],
+    "minutes": 10,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "C-, F- und G-Dur-Dreiklänge bekannt.",
+    "learning_goal": "Bei Akkordwechseln gemeinsame Töne und einfache Bewegungen finden.",
+    "steps": [
+      "Schreibe C–E–G und F–A–C auf und markiere gemeinsamen Ton C.",
+      "Halte C gedanklich oder klingend fest und bewege E nach F und G nach A.",
+      "Lehrer spielt C–F–G–C, Schüler sucht bei jedem Wechsel einen gemeinsamen oder nahen Ton für die Melodie.",
+      "Spiele Folge erneut mit bewusst gewählter ruhiger Stimmführung."
+    ],
+    "simplification": "Nur C-Dur und F-Dur vergleichen.",
+    "extension": "Zweite Tonart oder diatonische Vierklänge.",
+    "success_criteria": "Gemeinsame Töne zweier Wechsel benannt und plausible verbindende Linie gespielt.",
+    "transfer": "Begleitung eines Liedes mit weniger großen Sprüngen gestalten.",
+    "home_practice": "Zwei Akkordwechsel mit gemeinsamem Ton aufschreiben und spielen.",
+    "materials_needed": [
+      "Akkordinstrument als Begleitung, beliebiges Melodieinstrument"
+    ],
+    "source_ids": [
+      "OMT",
+      "MM"
+    ],
+    "methods": [
+      "Stimmführung",
+      "praktische Harmonielehre"
+    ],
+    "pedagogical_note": "Gemeinsame Töne sind Möglichkeit, keine Pflicht für jede Stimme.",
+    "accessibility_adaptation": "Melodieinstrumente spielen gewählte Stimme, Lehrer Harmonie.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-HARMONY-0004",
+    "group": "harmony",
+    "title": "Tonleiter mit eingebautem Kompass",
+    "topics": [
+      "harmony:scales",
+      "harmony:majorMinor",
+      "harmony:intervals"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ganz- und Halbtonschritte unterscheidbar.",
+    "learning_goal": "Durtonleiter aus Intervallmuster statt auswendig gelernter Einzelnoten konstruieren.",
+    "steps": [
+      "Spiele C-Dur und markiere Halbtonschritte E–F und H–C.",
+      "Lege oder notiere Muster Ganz–Ganz–Halb–Ganz–Ganz–Ganz–Halb.",
+      "Beginne auf G, finde jeden Schritt und prüfe besonders Fis statt F.",
+      "Spiele und singe die Tonleiter; übertrage das Muster danach auf D oder F."
+    ],
+    "simplification": "Nur erste vier Tonstufen vergleichen.",
+    "extension": "Natürliches Moll aus eigenem Intervallmuster bilden.",
+    "success_criteria": "Neue Durtonleiter mit richtiger Schreibweise und Halbtonlage selbstständig herstellen.",
+    "transfer": "Tonart eines Stücks aus Vorzeichnung und Tonmaterial prüfen.",
+    "home_practice": "Eine Tonleiter pro Tag herleiten statt nur schnell spielen.",
+    "materials_needed": [
+      "Instrument oder Tonkarten"
+    ],
+    "source_ids": [
+      "OMT",
+      "MM"
+    ],
+    "methods": [
+      "Strukturvergleich",
+      "Transposition"
+    ],
+    "pedagogical_note": "Bei transponierenden Instrumenten schriftliche Tonart und Klangtonart nicht vermischen.",
+    "accessibility_adaptation": "Tonkarten oder Tastaturgrafik für sichtbare Abstände.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

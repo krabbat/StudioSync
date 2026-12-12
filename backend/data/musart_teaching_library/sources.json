@@ -251,5 +251,71 @@
     "access": "abstract",
     "checked_on": "2026-12-12",
     "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "MM-PRACTICE",
+    "title": "Music Mark – Practice: A Summary",
+    "url": "https://www.musicmark.org.uk/a-common-approach/application/practising/practice-a-summary/",
+    "type": "institutional_curriculum",
+    "relevance": "Eigenständiges Üben und Repertoiretransfer.",
+    "limitations": "Curriculum, keine kontrollierte Einzelübung.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "DUKE",
+    "title": "Duke, Simmons & Cash (2009) – It's Not How Much; It's How",
+    "url": "https://journals.sagepub.com/doi/10.1177/0022429408328851",
+    "type": "research_study",
+    "relevance": "Zusammenhang von Übeverhalten und späterer Spielqualität.",
+    "limitations": "Abstract; Beobachtung von 17 fortgeschrittenen Klavierstudierenden, keine kausale Prüfung der Bausteine.",
+    "access": "abstract",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "EYE-SPAN",
+    "title": "Perra et al. (2021) – Review on Eye-Hand Span in Sight-Reading of Music",
+    "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8612695/",
+    "type": "research_review",
+    "relevance": "Flexibler Vorausblick und Verarbeitung musikalischer Strukturen beim Blattspiel.",
+    "limitations": "Review; Volltext im Suchindex, direkter Abruf durch Browserprüfung blockiert. Keine feste Blickdistanz oder direkte Übungswirksamkeit ableitbar.",
+    "access": "indexed_text",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "BALG",
+    "title": "Niclas Wächter – Accordion bellows technique: air and phrasing",
+    "url": "https://www.niclaswaechter.de/en/guides/accordion-bellows-technique/",
+    "type": "professional_practice",
+    "relevance": "Balgreserve, musikalische Wechselstellen und Artikulation.",
+    "limitations": "Praxisleitfaden eines Instrumentallehrers, kein experimenteller Beleg.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "YAMAHA-SAX",
+    "title": "Yamaha Musical Instrument Guide – Saxophone fingering",
+    "url": "https://www.yamaha.com/en/musical_instrument_guide/saxophone/play/play002.html",
+    "type": "manufacturer_reference",
+    "relevance": "Griffreferenz und Zusammenhang von Hören, Griffen und Register.",
+    "limitations": "Herstellerleitfaden, keine geprüfte pädagogische Intervention.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "YAMAHA-REC",
+    "title": "Yamaha Musical Instrument Guide – How to Play the Recorder",
+    "url": "https://www.yamaha.com/en/musical_instrument_guide/recorder/play/",
+    "type": "manufacturer_reference",
+    "relevance": "Kontrollierte Luftführung und Registerverhalten.",
+    "limitations": "Herstellerleitfaden; Griffe und Ansprache instrumentabhängig.",
+    "access": "indexed_text",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
   }
 ]

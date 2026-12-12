@@ -55,5 +55,160 @@
     "accessibility_adaptation": "Bei Lampenfieber zunächst im Duett oder ohne Aufnahme; Wahl zwischen Rhythmus- und Tonhöhenvariation lassen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-IMPROVISATION-0002",
+    "group": "improvisation",
+    "title": "Improvisation mit eingeplanter Stille",
+    "topics": [
+      "improvisation:rhythmicImpro",
+      "improvisation:motifs",
+      "rhythm:pulse"
+    ],
+    "instruments": [],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein bis drei sichere Töne.",
+    "learning_goal": "Pausen als bewusstes musikalisches Mittel nutzen und Puls halten.",
+    "steps": [
+      "Lehrer spielt ruhiges zweitaktiges Ostinato, Schüler antwortet mit maximal drei Tönen.",
+      "Vereinbare, dass mindestens ein ganzer Schlag frei bleibt; Schüler spielt zwei unterschiedliche Antworten.",
+      "Lehrer stoppt kurz, Schüler setzt nächste Antwort nach innerem Zählen passend ein.",
+      "Schüler entscheidet, welche Pause wie Frage oder Schluss wirkt."
+    ],
+    "simplification": "Nur ein Ton und Wechsel von Spiel und Stille.",
+    "extension": "Zwei Takte mit geplantem Synkopenmotiv oder längerer Pause.",
+    "success_criteria": "Drei von vier Antworten enthalten erkennbare Pause und sicheren Wiedereinsatz.",
+    "transfer": "In eigener Melodie Raum zwischen Phrasen lassen.",
+    "home_practice": "Vier Motive mit unterschiedlich langen Pausen erfinden.",
+    "materials_needed": [
+      "Instrument oder Stimme, Lehrerostinato"
+    ],
+    "source_ids": [
+      "CREATIVE",
+      "GORDON"
+    ],
+    "methods": [
+      "Kreative Begrenzung",
+      "Pausengestaltung"
+    ],
+    "pedagogical_note": "Begrenzung schafft Gestaltungsraum; Stille nicht als Fehler deuten.",
+    "accessibility_adaptation": "Zeichen für Beginn und Ende statt lautem Zählen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-IMPROVISATION-0003",
+    "group": "improvisation",
+    "title": "Akkordton als Landepunkt",
+    "topics": [
+      "improvisation:harmonicImpro",
+      "improvisation:melodicImpro",
+      "harmony:triads"
+    ],
+    "instruments": [],
+    "minutes": 9,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Diatonische Töne von C-Dur und Grunddreiklänge bekannt.",
+    "learning_goal": "Kurze Linien improvisieren, die bei Harmoniewechseln bewusst Akkordton erreichen.",
+    "steps": [
+      "Lehrer spielt C-Dur und F-Dur je einen Takt; Schüler nennt passende Akkordtöne.",
+      "Wähle für Beginn jedes Takts Zielton, etwa E über C und F über F.",
+      "Ergänze auf Weg zum nächsten Zielton zwei oder drei diatonische Töne nach Wahl.",
+      "Spiele zwei neue Durchläufe mit anderen Zieltönen und höre entstehende Spannungen."
+    ],
+    "simplification": "Nur zwei Zielnoten abwechselnd spielen.",
+    "extension": "G7 ergänzen und absichtliche Spannung mit Auflösung ausprobieren.",
+    "success_criteria": "Drei von vier Wechseln erreichen gewählten Akkordton im Puls.",
+    "transfer": "Über Harmonien eines Liedes eigene Antwortphrase spielen.",
+    "home_practice": "Zwei Takte mit anderem Zieltonpaar erfinden.",
+    "materials_needed": [
+      "Instrument und Lehrerbegleitung"
+    ],
+    "source_ids": [
+      "OMT",
+      "CREATIVE"
+    ],
+    "methods": [
+      "Zieltonimprovisation",
+      "Dialog"
+    ],
+    "pedagogical_note": "Nicht jeder Ton muss Akkordton sein; Durchgangstöne bewusst nutzen.",
+    "accessibility_adaptation": "Lehrer transponiert Begleitung auf spielbaren Tonraum.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-IMPROVISATION-0004",
+    "group": "improvisation",
+    "title": "Musikalisches Gespräch mit Widerspruch",
+    "topics": [
+      "improvisation:free",
+      "improvisation:motifs",
+      "ear:selective"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Kurzes eigenes Motiv spielbar.",
+    "learning_goal": "Auf musikalischen Impuls mit hörbar verwandter oder kontrastierender Antwort reagieren.",
+    "steps": [
+      "Lehrer spielt aufsteigendes Motiv; Schüler antwortet mit absteigendem oder rhythmisch verändertem Motiv.",
+      "Tauscht Rollen und behaltet jeweils ein Merkmal des anderen Motivs bei.",
+      "Spielt vier Dialogrunden, davon eine absichtlich kontrastierende, und benennt die Wirkung.",
+      "Schüler bestimmt, wann das Gespräch musikalisch abgeschlossen klingt."
+    ],
+    "simplification": "Zwei Töne oder ein Rhythmus auf einem Ton.",
+    "extension": "Unterschiedliche Dynamik, Artikulation oder harmonische Unterlage ergänzen.",
+    "success_criteria": "Drei Antworten beziehen sich hörbar auf jeweiligen Impuls.",
+    "transfer": "Frage-Antwort-Struktur in Repertoire entdecken.",
+    "home_practice": "Zwei Motive aufnehmen oder notieren und am nächsten Tag darauf antworten.",
+    "materials_needed": [
+      "Zwei Instrumente oder Stimme"
+    ],
+    "source_ids": [
+      "CREATIVE",
+      "MM"
+    ],
+    "methods": [
+      "Dialog",
+      "Kontrastbildung"
+    ],
+    "pedagogical_note": "Improvisation ist Kommunikation, keine Prüfung auf richtige Einzeltöne.",
+    "accessibility_adaptation": "Lehrer kann auf Stimme oder Bodypercussion ausweichen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

@@ -107,5 +107,163 @@
     "accessibility_adaptation": "Wenn Singen unangenehm ist, innerlich hören oder summen; Fingerlage an Handgröße anpassen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-VIOLIN-0003",
+    "group": "violin",
+    "title": "Saitenwechsel als Bogenrampe",
+    "topics": [
+      "technique:bowing",
+      "technique:stringCrossing",
+      "technique:coordination"
+    ],
+    "instruments": [
+      "violin"
+    ],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Offene D- und A-Saite mit kurzen Strichen spielbar.",
+    "learning_goal": "Saite kontrolliert wechseln, ohne unbeabsichtigt Nachbarsaite anzustreichen.",
+    "steps": [
+      "Spiele zwei kurze Striche auf D und zwei auf A in der Bogenmitte.",
+      "Bereite die neue Bogenebene am Strichende vor; probiere den Wechsel zunächst mit Pause.",
+      "Spiele D–A–D–A in Vierteln und höre, ob beide Saiten ungewollt zusammenklingen.",
+      "Ergänze einen gegriffenen Ton erst nach sauberem Wechsel."
+    ],
+    "simplification": "Bogen auf neue Saite aufsetzen und erst dann streichen.",
+    "extension": "Gebundene Saitenwechsel oder gezielter Doppelklang als Kontrast.",
+    "success_criteria": "Vier klare Wechsel ohne unbeabsichtigte Doppelklänge.",
+    "transfer": "Saitenwechsel einer Melodie auf Leersaiten vorbereiten.",
+    "home_practice": "Je vier Wechsel im bequemen Bogenbereich.",
+    "materials_needed": [
+      "Violine und Bogen"
+    ],
+    "source_ids": [
+      "VIOLIN",
+      "MM"
+    ],
+    "methods": [
+      "Bewegungsvorbereitung",
+      "Hördiagnose"
+    ],
+    "pedagogical_note": "Arm und Handgelenk arbeiten zusammen; keine starre Armhöhe erzwingen.",
+    "accessibility_adaptation": "Bei Schulterermüdung kurze Striche, geeignete Auflage und Pausen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-VIOLIN-0004",
+    "group": "violin",
+    "title": "Lagenwechsel mit hörbarem Ziel",
+    "topics": [
+      "technique:shifting",
+      "technique:intonation",
+      "ear:melodicEar"
+    ],
+    "instruments": [
+      "violin"
+    ],
+    "minutes": 9,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Erste und dritte Lage bereits eingeführt.",
+    "learning_goal": "Vorgehörten Zielton in dritter Lage mit nachvollziehbarer Bewegung erreichen.",
+    "steps": [
+      "Spiele auf der A-Saite h' mit erstem Finger in erster Lage, höre d'' als Ziel vom Lehrer.",
+      "Spiele d'' mit erstem Finger in dritter Lage; prüfe gegen Referenz.",
+      "Gleite langsam zwischen h' und d'' mit reduziertem Fingerdruck, Daumen und Hand folgen bequem.",
+      "Spiele Wechsel in der Phrase mit angepasstem Tempo und bewerte Zielton."
+    ],
+    "simplification": "Lagen einzeln aufsetzen und Zielton finden.",
+    "extension": "Rückwechsel, andere Finger oder musikalisch gewünschtes Portamento.",
+    "success_criteria": "Drei Zieltonlandungen mit kleinem Korrekturbedarf ohne Klammern.",
+    "transfer": "Lagenwechsel zunächst mit einzelnem Zielton vorbereiten.",
+    "home_practice": "Drei Hin- und Rückwege mit kurzer Entlastung.",
+    "materials_needed": [
+      "Violine und Referenzton"
+    ],
+    "source_ids": [
+      "VIOLIN-INT",
+      "MM"
+    ],
+    "methods": [
+      "Zieltonvorstellung",
+      "Bewegungsvorbereitung"
+    ],
+    "pedagogical_note": "Lagenwechsel ist koordinierte Verschiebung, kein Ziehen am fixierten Daumen.",
+    "accessibility_adaptation": "Bei Beschwerden oder unpassender Instrumentengröße Bewegung individuell anpassen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-VIOLIN-0005",
+    "group": "violin",
+    "title": "Rhythmus auf einer Saite, Melodie danach",
+    "topics": [
+      "technique:bowing",
+      "technique:coordination",
+      "rhythm:values"
+    ],
+    "instruments": [
+      "violin"
+    ],
+    "minutes": 7,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einfache Melodie mit Vierteln und Achteln einzeln greifbar.",
+    "learning_goal": "Notierte Strich- und Rhythmusfolge beim Hinzufügen der linken Hand beibehalten.",
+    "steps": [
+      "Wähle zwei Takte mit unsicherer Strichfolge und klatsche den Rhythmus.",
+      "Spiele Rhythmus und geplante Striche auf passender Leersaite; höre auf Puls und Artikulation.",
+      "Spiele dieselben Griffe pizzicato oder mit einzelnen ruhigen Strichen, um die Tonfolge zu klären.",
+      "Verbinde beide Aufgaben langsam und kehre bei Problem zur betroffenen Schicht zurück."
+    ],
+    "simplification": "Ein Takt, nur zwei Tonwerte.",
+    "extension": "Gebundene Gruppen oder punktierte Rhythmen.",
+    "success_criteria": "Zwei Durchläufe mit passender Strichrichtung und stabilen Notenwerten.",
+    "transfer": "Rhythmisch schwierige Passage im aktuellen Stück zerlegen.",
+    "home_practice": "Einmal Rhythmus, einmal Töne, einmal zusammen.",
+    "materials_needed": [
+      "Violine und Noten"
+    ],
+    "source_ids": [
+      "VIOLIN",
+      "MM"
+    ],
+    "methods": [
+      "Entkopplung",
+      "Schichtenaufbau"
+    ],
+    "pedagogical_note": "Zerlegung dient der Diagnose und muss wieder in Musik münden.",
+    "accessibility_adaptation": "Bei motorischer Belastung einzelne Schicht mit Lehrerbegleitung.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

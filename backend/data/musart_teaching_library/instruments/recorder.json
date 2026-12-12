@@ -53,5 +53,163 @@
     "accessibility_adaptation": "Für kleine Hände geeignetes Instrument; keine erzwungene Lochabdeckung bei Reichweitenproblemen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-RECORDER-0002",
+    "group": "recorder",
+    "title": "Fingerdeckel im Zeitlupenwechsel",
+    "topics": [
+      "technique:fingerHoles",
+      "technique:fingering",
+      "technique:coordination"
+    ],
+    "instruments": [
+      "recorder"
+    ],
+    "minutes": 6,
+    "levels": [
+      "einstieg",
+      "grundlagen"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Zwei sichere Griffe mit mehreren wechselnden Fingern.",
+    "learning_goal": "Benötigte Löcher gleichzeitig schließen und unbeabsichtigte Zwischentöne vermeiden.",
+    "steps": [
+      "Wähle auf der Sopranblockflöte G–E oder ein vergleichbares Tonpaar.",
+      "Wechsle die Griffe ohne Blasen; Lehrer beobachtet Fingerkuppen und Lochabdeckung.",
+      "Spiele beide Töne in langen Vierteln gebunden; bei einem Zwischenton den Wechsel verlangsamen.",
+      "Füge einen dritten sicheren Ton hinzu und spiele G–E–G–A als eigenes Motiv."
+    ],
+    "simplification": "Nur G–A mit einem Fingerwechsel.",
+    "extension": "Mehrfingerwechsel in einem Achtelmuster bei stabiler Tonbildung.",
+    "success_criteria": "Vier klare Wechsel mit locker aufliegenden Fingern.",
+    "transfer": "Griffverbindung aktueller Melodie ohne und mit Luft üben.",
+    "home_practice": "Vier lautlose und vier klingende Wechsel mit Pause.",
+    "materials_needed": [
+      "Blockflöte, passende Grifftabelle"
+    ],
+    "source_ids": [
+      "REC",
+      "MM"
+    ],
+    "methods": [
+      "Taktile Rückmeldung",
+      "isolierter Wechsel"
+    ],
+    "pedagogical_note": "Grifftabelle passend zu Instrument und Griffsystem verwenden.",
+    "accessibility_adaptation": "Bei kleinen Händen gut erreichbare Töne oder geeignetes Instrument.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-RECORDER-0003",
+    "group": "recorder",
+    "title": "Gebunden, gesprochen, getanzt",
+    "topics": [
+      "technique:articulation",
+      "technique:tongue",
+      "rhythm:pulse"
+    ],
+    "instruments": [
+      "recorder"
+    ],
+    "minutes": 6,
+    "levels": [
+      "einstieg",
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "vorschul",
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Drei benachbarte sicher klingende Töne.",
+    "learning_goal": "Legato, sanft getrennte und kurze Töne bei gleichem Puls unterscheiden.",
+    "steps": [
+      "Spiele G–A–H–A auf der Sopranblockflöte zunächst gebunden nach einem Anfangsimpuls.",
+      "Spiele dieselbe Folge mit sanftem du-Anstoß je Ton und anschließend bewusst kürzer.",
+      "Lehrer spielt eine Variante vor; Schüler benennt und imitiert sie.",
+      "Schüler erfindet eine Artikulationsfolge und lässt den Lehrer diese nachspielen."
+    ],
+    "simplification": "Zwei Töne, nur gebunden und getrennt.",
+    "extension": "Artikulationsmuster über sechs Achtel oder passend zum Stil eines Tanzes variieren.",
+    "success_criteria": "Drei Varianten hörbar unterscheidbar ohne starke Tempo- oder Tonhöhenschwankung.",
+    "transfer": "Artikulationszeichen einer aktuellen Phrase ausprobieren.",
+    "home_practice": "Eine Tonfolge in zwei Klanggestalten spielen.",
+    "materials_needed": [
+      "Blockflöte"
+    ],
+    "source_ids": [
+      "REC",
+      "MM"
+    ],
+    "methods": [
+      "Artikulationsvergleich",
+      "Imitation"
+    ],
+    "pedagogical_note": "Kurze Töne bedeuten nicht kräftiger blasen; Silben sind flexible Hilfen.",
+    "accessibility_adaptation": "Bei sprachlichen Schwierigkeiten Klangvormachen statt Silbenbenennung.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-RECORDER-0004",
+    "group": "recorder",
+    "title": "Die kleine Registertür",
+    "topics": [
+      "technique:register",
+      "technique:fingerHoles",
+      "technique:breath"
+    ],
+    "instruments": [
+      "recorder"
+    ],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Tiefer und höherer Zielton laut Grifftabelle bekannt.",
+    "learning_goal": "Klaren höheren Registerton finden, ohne Luftdruck übermäßig zu steigern.",
+    "steps": [
+      "Lehrer wählt ein geeignetes Oktavpaar, z. B. tiefes und hohes E auf Sopranblockflöte.",
+      "Vergleiche die vorgesehenen Griffe einschließlich Daumenöffnung; spiele Töne einzeln.",
+      "Verändere die Daumenöffnung in kleinen Schritten bei komfortabler Luftführung und höre die Ansprache.",
+      "Verbinde beide Töne langsam; bei Quietschen zur einzeln sicheren Version zurückgehen."
+    ],
+    "simplification": "Hohen Ton nur einzeln mit Lehrerhilfe anspielen.",
+    "extension": "Kurzes Motiv mit Registerwechsel und abgestufter Dynamik.",
+    "success_criteria": "Drei klare Ansätze des höheren Tons ohne erzwungenes Blasen.",
+    "transfer": "Registerstelle in Zielton und Übergang zerlegen.",
+    "home_practice": "Je drei kurze Versuche, dazwischen normal atmen.",
+    "materials_needed": [
+      "Blockflöte, passende Grifftabelle"
+    ],
+    "source_ids": [
+      "REC",
+      "YAMAHA-REC"
+    ],
+    "methods": [
+      "Registerexploration",
+      "Hörkontrolle"
+    ],
+    "pedagogical_note": "Griffe und Daumenspalt hängen von Instrument und Ton ab.",
+    "accessibility_adaptation": "Bei Schwindel stoppen; kein langes Überblasexperiment.",
+    "language": "de",
+    "status": "pilot"
   }
 ]
