@@ -580,5 +580,158 @@
     "accessibility_adaptation": "Bei motorischer Belastung kleine Bewegungen und individuell passende Fingersätze.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0012",
+    "group": "piano",
+    "title": "Jazz-Voicings mit zwei Leitstimmen",
+    "topics": [
+      "harmony:cadences",
+      "harmony:inversions",
+      "technique:handIndependence"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 10,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Septakkorde und einfache Kadenz bekannt.",
+    "learning_goal": "Eine II–V–I-Verbindung mit sparsam bewegten Terzen und Septimen begleiten.",
+    "steps": [
+      "Spiele links D–G–C in bequemer Basslage, rechts zunächst f'–c'' für Dm7.",
+      "Wechsle rechts zu f'–h' für G7 und dann e'–h' für Cmaj7; höre die beiden Linien separat.",
+      "Spiele alle drei Harmonien mit linkem Grundton je zwei Schläge, danach mit variierter rechter Rhythmik.",
+      "Übertrage das Modell nach F-Dur: Gm7–C7–Fmaj7; leite die Leitstimmen gemeinsam ab."
+    ],
+    "simplification": "Lehrer spielt Bass; Schüler spielt nur eine Leitstimme.",
+    "extension": "Kurze Melodie oberhalb der Voicings ergänzen oder Grundtonspiel einem Bassisten überlassen.",
+    "success_criteria": "Zwei Kadenzen mit richtiger Terz und Septime und nachvollziehbarer Stimmführung gespielt.",
+    "transfer": "Eine Jazzbegleitung mit wenigen Tönen transparent gestalten.",
+    "home_practice": "Je eine Kadenz in C und F langsam spielen und Leitstimmen singen.",
+    "materials_needed": [
+      "Klavier"
+    ],
+    "source_ids": [
+      "JAZZ-OMT",
+      "MM"
+    ],
+    "methods": [
+      "Stimmführung",
+      "Klangvergleich"
+    ],
+    "pedagogical_note": "Cmaj7 enthält H; die Modellstimmführung ist nur eine mögliche Variante.",
+    "accessibility_adaptation": "Beide Leitstimmen auf Hände verteilen, Lehrer übernimmt Bass.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0013",
+    "group": "piano",
+    "title": "Barocke Stimmen als musikalische Partner",
+    "topics": [
+      "technique:handIndependence",
+      "ear:selective",
+      "repertoire:performance"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 9,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Zwei kurze selbstständige Stimmen einzeln sicher.",
+    "learning_goal": "Zwei Stimmen mit eigenen Phrasenenden spielen, ohne eine dauerhaft zu unterdrücken.",
+    "steps": [
+      "Wähle zwei Takte eines geeigneten zweistimmigen Satzes; singe jede Stimme mit ihrer Phrasenrichtung.",
+      "Lehrer spielt eine Stimme, Schüler die andere, danach tauschen; markiere die jeweiligen Enden.",
+      "Spiele beide Stimmen, betone zunächst den Einsatz der einen und im nächsten Durchlauf den der anderen.",
+      "Wähle eine ausgewogene Fassung und höre nach einer Pause, ob beide Linien nachvollziehbar bleiben."
+    ],
+    "simplification": "Nur eine Stimme spielen und die andere vom Lehrer hören.",
+    "extension": "Versetzte Einsätze in drei Stimmen oder längere kontrapunktische Passage untersuchen.",
+    "success_criteria": "Beide Stimmen bleiben in zwei Durchläufen nachvollziehbar und die Enden sind bewusst gestaltet.",
+    "transfer": "Eine Invention oder andere polyphone Stelle nach Stimmen statt bloß Händen erarbeiten.",
+    "home_practice": "Eine Stimme singen, andere spielen; anschließend beide verbinden.",
+    "materials_needed": [
+      "Klavier, zweistimmiger Satz"
+    ],
+    "source_ids": [
+      "MM",
+      "MM-PROG"
+    ],
+    "methods": [
+      "Polyphones Hören",
+      "Rollenwechsel"
+    ],
+    "pedagogical_note": "Barocke Artikulation nicht mit pauschalem Staccato gleichsetzen; Quellen und Stückcharakter berücksichtigen.",
+    "accessibility_adaptation": "Stimmen auf zwei Spieler verteilen oder weniger Takte wählen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0014",
+    "group": "piano",
+    "title": "Tempoinseln statt Dauerlauf",
+    "topics": [
+      "technique:coordination",
+      "technique:fingering",
+      "repertoire:review"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 8,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Passage langsam korrekt spielbar, schneller jedoch unsicher.",
+    "learning_goal": "Eine kleine schnelle Tongruppe mit kontrollierter Vorbereitung in die Passage integrieren.",
+    "steps": [
+      "Wähle vier bis fünf Töne mit festgelegtem Fingersatz und spiele sie im sicheren Tempo.",
+      "Spiele nur zwei bis drei Töne etwas schneller, lande auf einem bewusst gewählten Zielton und halte an; bei Spannung sofort verlangsamen.",
+      "Verschiebe die Gruppengrenze um einen Ton und übe den überlappenden Übergang, danach eine andere leichte Stelle spielen.",
+      "Verbinde die Gruppen wieder in moderatem Tempo und überprüfe am Ende den ersten Durchlauf ohne Vorübung."
+    ],
+    "simplification": "Zwei Töne, lange Pause und kein schnelles Tempo erzwingen.",
+    "extension": "Gruppen in verschiedenen Startpositionen und Tempi einsetzen.",
+    "success_criteria": "Zwei überlappende Gruppen gelingen mit korrektem Fingersatz und ruhigem Zielanschlag.",
+    "transfer": "Virtuose Passage in kurze zusammenhängende Bewegungsgruppen teilen.",
+    "home_practice": "Je drei kurze Gruppen mit Pausen, später einmal den Zusammenhang prüfen.",
+    "materials_needed": [
+      "Klavier und aktuelle Passage"
+    ],
+    "source_ids": [
+      "INTERLEAVE",
+      "MM-PROG"
+    ],
+    "methods": [
+      "Kurze Bewegungsgruppen",
+      "verzögerter Abruf"
+    ],
+    "pedagogical_note": "Schnelles Spiel erfordert angemessene Bewegungsorganisation, nicht nur mehr Wiederholung.",
+    "accessibility_adaptation": "Bei Schmerz, Ermüdung oder anhaltender Spannung abbrechen; Bewegung individuell prüfen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

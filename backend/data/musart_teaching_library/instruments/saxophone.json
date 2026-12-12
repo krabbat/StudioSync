@@ -584,5 +584,160 @@
     "accessibility_adaptation": "Tonart und Formlänge an Atemreserve und Griffkenntnis anpassen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0012",
+    "group": "saxophone",
+    "title": "Swing-Artikulation am Zweitakter",
+    "topics": [
+      "technique:articulation",
+      "rhythm:rhythmSense",
+      "ear:selective"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Achtel und einfache gebundene Tonwechsel sicher.",
+    "learning_goal": "Zwei kurze Achtelphrasen mit bewusst unterschiedlicher gerader und swingender Gestaltung spielen.",
+    "steps": [
+      "Spiele geschrieben g'–a'–h'–a' als vier Achtel über zwei Schläge zunächst gerade.",
+      "Lehrer demonstriert eine swingende Fassung bei mittlerem Tempo; Schüler imitiert zeitliche Gewichtung und leichte Artikulation.",
+      "Spiele zwei weitere Schläge mit eigenem Motiv; höre, welche Töne leicht angebunden und welche deutlich getrennt werden.",
+      "Vergleiche gerade und swingende Fassung bei gleichem Viertelpuls, orientiere dich an einem passenden Hörbeispiel."
+    ],
+    "simplification": "Nur ein Ton mit zwei Achteln und Lehrer als Modell.",
+    "extension": "Tempo verändern und unterschiedliche Swing-Verhältnisse hören; Offbeat-Phrasen ergänzen.",
+    "success_criteria": "Zwei Fassungen sind hörbar verschieden, Viertelpuls bleibt stabil.",
+    "transfer": "Jazzphrase eines aktuellen Stücks nach Gehör und Notation gestalten.",
+    "home_practice": "Zwei kurze Varianten mit jeweils normaler Atempause.",
+    "materials_needed": [
+      "Saxophon, Lehrer-Puls"
+    ],
+    "source_ids": [
+      "SAX-JAZZ",
+      "JAZZ-OMT"
+    ],
+    "methods": [
+      "Stilvergleich",
+      "Imitation"
+    ],
+    "pedagogical_note": "Swing ist kein starres Triolenverhältnis und Artikulation variiert nach Stil und Tempo.",
+    "accessibility_adaptation": "Bei Atem- oder Ansatzbelastung kürzere Phrasen, mittlere Dynamik.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0013",
+    "group": "saxophone",
+    "title": "Tonende mit kontrolliertem Fall-off",
+    "topics": [
+      "technique:expression",
+      "technique:sound",
+      "repertoire:performance"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 7,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Stabiler mittlerer Ton, chromatische Abwärtsfolge bekannt.",
+    "learning_goal": "Ein kurzes abwärts gerichtetes jazztypisches Tonende bewusst vom normalen Abschluss unterscheiden.",
+    "steps": [
+      "Spiele geschrieben a' zwei Schläge lang und beende den Ton klar.",
+      "Lehrer demonstriert einen kurzen abwärts gerichteten Fall-off in bequemer Lage; Schüler imitiert zunächst eine kleine klingende chromatische Abwärtsfolge.",
+      "Füge die Abwärtsbewegung am Ende des gehaltenen Tons hinzu, ohne den Kiefer abrupt zu öffnen oder zu pressen.",
+      "Spiele eine eigene Zweitaktphrase einmal mit und einmal ohne Fall-off; begründe, welche Stelle stilistisch passt."
+    ],
+    "simplification": "Zwei klar artikulierte absteigende Töne statt gleitender Verzierung.",
+    "extension": "Fall-off-Dauer und Platzierung in einer Jazzphrase variieren, andere Stilmittel getrennt erarbeiten.",
+    "success_criteria": "Zwei kontrollierte Enden sind unterscheidbar, der folgende Einsatz bleibt stabil.",
+    "transfer": "Ein ausgeschriebenes oder stilistisch geeignetes Jazz-Tonende untersuchen.",
+    "home_practice": "Je zwei kurze Varianten, keine extremen Tonhöhenverbiegungen.",
+    "materials_needed": [
+      "Saxophon"
+    ],
+    "source_ids": [
+      "JAZZ-SAX-TECH",
+      "SAX"
+    ],
+    "methods": [
+      "Stilmittel",
+      "Parametervergleich"
+    ],
+    "pedagogical_note": "Fall-offs können je nach Stil und Instrument verschieden ausgeführt werden; die chromatische Annäherung ist ein Einstiegsmodell.",
+    "accessibility_adaptation": "Bei Kieferbeschwerden nur normale und chromatisch getrennte Tonenden vergleichen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0014",
+    "group": "saxophone",
+    "title": "Voicing-Test mit sanften Obertönen",
+    "topics": [
+      "technique:register",
+      "technique:embouchure",
+      "ear:intervalEar"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 8,
+    "levels": [
+      "fortgeschritten",
+      "anspruchsvoll"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Tiefes geschriebenes B und obere Oktavlage bequem ansprechbar; Obertöne vom Lehrer eingeführt.",
+    "learning_goal": "Den ersten Oberton eines tiefen Griffs kontrolliert ansprechen und wieder zum Grundton zurückkehren.",
+    "steps": [
+      "Lehrer demonstriert mit tiefem geschriebenem b ohne Oktavklappe den Grundton und die Oktave; Schüler hört die Relation.",
+      "Spiele den Grundton bequem, höre die Oktave vor und probiere kurz die Ansprache mit sanfter Veränderung der inneren Mundraumform bei normalem Ansatz.",
+      "Vergleiche den gelungenen Oberton mit dem regulär gegriffenen b'; nutze die richtige Referenzoktave.",
+      "Kehre zum Grundton zurück; wenn der Oberton nur mit Kraft gelingt, beende den Versuch und arbeite am normalen Registerwechsel."
+    ],
+    "simplification": "Nur reguläre Oktavgriffe und inneres Hören.",
+    "extension": "Weitere Teiltöne erst bei stabiler Technik und unter Lehreraufsicht erkunden.",
+    "success_criteria": "Erster Oberton spricht in kurzen Versuchen ohne Kieferpressen an oder Schüler erkennt einen geeigneten nächsten Teilschritt.",
+    "transfer": "Klangvorstellung vor einem anspruchsvollen Registersprung nutzen.",
+    "home_practice": "Nur nach Einführung zwei bis drei kurze Versuche mit normaler Atemerholung.",
+    "materials_needed": [
+      "Saxophon, Referenzton"
+    ],
+    "source_ids": [
+      "SAX-VOICING",
+      "SAX"
+    ],
+    "methods": [
+      "Klangvorstellung",
+      "Obertonvergleich"
+    ],
+    "pedagogical_note": "Kein forcierter Luftdruck und keine Altissimo-Pflicht; Ziel ist differenzierte Voicing-Kontrolle.",
+    "accessibility_adaptation": "Bei Schwindel, Kiefer- oder Atembeschwerden sofort abbrechen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

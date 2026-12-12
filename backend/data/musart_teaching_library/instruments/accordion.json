@@ -584,5 +584,160 @@
     "accessibility_adaptation": "Bei Koordinationsproblemen Lehrer übernimmt zunächst eine Stimme auf anderem Instrument.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0012",
+    "group": "accordion",
+    "title": "Gegenbass als kurze Verbindung",
+    "topics": [
+      "technique:bassButtons",
+      "harmony:triads",
+      "harmony:harmonicUse"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 8,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "C- und F-Grundbass sowie Gegenbassreihe bekannt.",
+    "learning_goal": "Eine Bassverbindung C–E–F mit Gegenbass und abschließendem Halbtonschritt finden.",
+    "steps": [
+      "Finde C auf der Grundbassreihe und den dazugehörigen Gegenbass E anhand der eigenen Bassbelegung.",
+      "Spiele C–E–F zunächst ohne Akkorde, wähle eine bequeme Fingerfolge und höre den Schritt E–F.",
+      "Spiele zwei 4/4-Takte: C auf 1, C-Dur-Akkord auf 2, E auf 4; im nächsten Takt F auf 1 und F-Dur-Akkord auf 2.",
+      "Spiele eine rechte Melodie dazu oder lasse den Lehrer die Melodie übernehmen; überprüfe den Übergang."
+    ],
+    "simplification": "Nur C und E auf der bekannten Belegung.",
+    "extension": "Gegenbass in anderer Tonart und alternative Basslinien bei gleicher Harmonie.",
+    "success_criteria": "Drei C–E–F-Verbindungen im Puls ohne Suchgriff.",
+    "transfer": "Basslinie einer Begleitung zwischen zwei Harmonien schrittweise gestalten.",
+    "home_practice": "Drei kurze Routen mit Pausen und Blickkontrolle bei Bedarf.",
+    "materials_needed": [
+      "Standardbass-Akkordeon"
+    ],
+    "source_ids": [
+      "BASS",
+      "OMT"
+    ],
+    "methods": [
+      "Taktile Orientierung",
+      "Bassstimmführung"
+    ],
+    "pedagogical_note": "Standardbass-Oktavlage ist instrumentabhängig; Gegenbass liegt eine große Terz über dem zugehörigen Grundbass als Tonklasse.",
+    "accessibility_adaptation": "Bei geringer Reichweite weniger Knöpfe oder alternative Bassführung wählen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0013",
+    "group": "accordion",
+    "title": "Tango-Impulse im Balg und Bass",
+    "topics": [
+      "technique:bellows",
+      "technique:articulation",
+      "rhythm:syncopation"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 9,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Kurze Bassimpulse und kontrollierter Balg bekannt.",
+    "learning_goal": "Eine markante rhythmische Begleitfigur mit gezielter Artikulation und ohne unkontrolliertes Balgpumpen gestalten.",
+    "steps": [
+      "Spiele C-Bass und C-Dur-Akkord abwechselnd auf vier Vierteln; halte die Balgbewegung kontrolliert.",
+      "Spiele auf einem Diskantton Achtel mit Gruppierung 3+3+2 und höre die Akzente im gleichbleibenden 4/4-Takt.",
+      "Verbinde einen einfachen Basspuls mit der rechten Akzentfigur; bei Unsicherheit spielt Lehrer die rechte Stimme.",
+      "Vergleiche mit einer rechtmäßig zugänglichen Tangoaufnahme und entscheide, welche Artikulation zum gewählten Stück passt."
+    ],
+    "simplification": "Nur vier Viertel mit unterschiedlicher Artikulation.",
+    "extension": "Harmoniewechsel oder melodische Synkope ergänzen und mit anderem Tangorhythmus vergleichen.",
+    "success_criteria": "Zwei Takte mit stabiler Metrik und bewusst gewählten Akzenten.",
+    "transfer": "Tangoartige Repertoirestelle auf Klangcharakter und rhythmische Schichten untersuchen.",
+    "home_practice": "Zwei kurze Begleitvarianten ausprobieren, Balgreserve beachten.",
+    "materials_needed": [
+      "Akkordeon"
+    ],
+    "source_ids": [
+      "BALG",
+      "MM"
+    ],
+    "methods": [
+      "Stilskizze",
+      "Klangvergleich"
+    ],
+    "pedagogical_note": "3+3+2 ist eine mögliche rhythmische Figur, nicht der gesamte Tango-Stil.",
+    "accessibility_adaptation": "Kleine Balgbewegung, leichte Akzente und kurze Durchläufe.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0014",
+    "group": "accordion",
+    "title": "Rechter Fingersatz im Knopf- oder Tastenraster",
+    "topics": [
+      "technique:fingering",
+      "technique:coordination",
+      "reading:sight"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Eine kurze Diskantpassage mit wiederkehrendem Fingersatzproblem.",
+    "learning_goal": "Einen zum eigenen Diskantsystem passenden Fingersatz begründet wählen und nach einer Unterbrechung abrufen.",
+    "steps": [
+      "Wähle fünf bis acht Töne eines Abschnitts und spiele sie langsam; markiere den ersten unsicheren Übergang.",
+      "Lehrer zeigt zwei auf dem vorhandenen System tatsächlich spielbare Fingerfolgen; Schüler probiert beide einzeln.",
+      "Prüfe, welche Variante den folgenden Ton ohne hastigen Wechsel erreichbar macht, und notiere die gewählte Folge.",
+      "Spiele einen anderen Abschnitt, kehre dann zurück und beginne zwei Töne vor der Problemstelle."
+    ],
+    "simplification": "Nur drei Töne und eine gemeinsam gewählte Fingerfolge.",
+    "extension": "Wiederkehrende Figur in anderer Lage oder anderer Tonart mit angepasstem Fingersatz.",
+    "success_criteria": "Gewählter Fingersatz gelingt nach Unterbrechung zweimal ohne Suchbewegung.",
+    "transfer": "An einer neuen Passage Fingersatz vor dem Tempoaufbau planen.",
+    "home_practice": "Zweimal bewusst mit gewähltem Fingersatz, später einmal ohne Vorübung.",
+    "materials_needed": [
+      "Tasten- oder Knopfakkordeon, aktuelle Noten"
+    ],
+    "source_ids": [
+      "ACCORDION",
+      "MM-PROG"
+    ],
+    "methods": [
+      "Fingersatzvergleich",
+      "Abruftraining"
+    ],
+    "pedagogical_note": "C-Griff, B-Griff und Klaviatur unterscheiden sich; keine systemübergreifende Fingerfolge vorschreiben.",
+    "accessibility_adaptation": "Bei eingeschränkter Beweglichkeit Fingersatz und Tonumfang individuell ändern.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

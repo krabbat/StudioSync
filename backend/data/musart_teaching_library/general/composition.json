@@ -359,5 +359,105 @@
     "accessibility_adaptation": "Bei begrenztem Tonraum Rhythmus oder Klangfarbe als Hauptmerkmal wählen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-COMPOSITION-0008",
+    "group": "composition",
+    "title": "Kontrapunktische Miniatur mit versetzten Einsätzen",
+    "topics": [
+      "composition:writeMelody",
+      "composition:form",
+      "ear:selective"
+    ],
+    "instruments": [],
+    "minutes": 12,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Kurze eigene Melodie und einfache Intervalle bekannt.",
+    "learning_goal": "Zwei kurze selbstständige Stimmen mit versetztem Motiveinsatz gestalten und klanglich überprüfen.",
+    "steps": [
+      "Erfinde eine zweitaktige 2/4-Melodie aus vier Vierteln, etwa c'–d'–e'–g'.",
+      "Lasse eine zweite Stimme einen Takt später mit demselben Motiv in einer geeigneten Oktavlage einsetzen; erste Stimme endet mit Pause.",
+      "Spielt beide Stimmen und markiert unbeabsichtigt störende Zusammenklänge; ändere bei Bedarf einen Ton der ersten Stimme oder den Einsatzabstand.",
+      "Ergänze einen gemeinsamen Schlusstakt und notiere beide Stimmen nachvollziehbar."
+    ],
+    "simplification": "Zwei Spieler, Motiv aus zwei Tönen und Einsatz nach einem Schlag.",
+    "extension": "Freie motivische Imitation über vier Takte mit bewussten Dissonanzauflösungen.",
+    "success_criteria": "Zwei Einsätze klar erkennbar, beide Stimmen spielbar und gemeinsamer Schluss vorhanden.",
+    "transfer": "Imitation in einem polyphonen Stück mit eigener Komposition vergleichen.",
+    "home_practice": "Eine alternative Einsatzdistanz ausprobieren und notieren.",
+    "materials_needed": [
+      "Zwei Instrumente oder Klavier, Notenpapier"
+    ],
+    "source_ids": [
+      "OMT",
+      "CREATIVE"
+    ],
+    "methods": [
+      "Motivimitation",
+      "Stimmprüfung"
+    ],
+    "pedagogical_note": "Dies ist freie Imitation, kein vollständiger strenger Kontrapunktkurs.",
+    "accessibility_adaptation": "Lehrer spielt zweite Stimme oder nutzt selbst erstellte Aufnahme mit Zustimmung.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-COMPOSITION-0009",
+    "group": "composition",
+    "title": "Arrangement in drei Besetzungsstufen",
+    "topics": [
+      "composition:form",
+      "composition:notation",
+      "projects:projectPossibilities"
+    ],
+    "instruments": [],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Eigene spielbare viertaktige Melodie vorhanden.",
+    "learning_goal": "Ein eigenes Motiv in einfacher, mittlerer und erweiterter Besetzung arrangieren und eine passende Fassung auswählen.",
+    "steps": [
+      "Notiere die Melodie allein und spiele sie mit klarem Phrasenschluss.",
+      "Ergänze eine einfache Begleitung mit einem Grundton pro Takt oder rhythmischem Ostinato, Lehrer übernimmt bei Bedarf.",
+      "Erfinde eine dritte Fassung mit zweiter Stimme, Akkorden oder zusätzlichem Zwischenspiel; prüfe ihre Spielbarkeit.",
+      "Vergleiche alle Fassungen und wähle eine für einen konkreten Anlass oder ein Duettprojekt."
+    ],
+    "simplification": "Nur Melodie und ein Begleitton in zwei Takten.",
+    "extension": "Acht Takte mit wechselnder Besetzung und klarer Rollenverteilung.",
+    "success_criteria": "Drei nachvollziehbar unterschiedliche Fassungen oder zwei spielbare plus begründeter Entwurf.",
+    "transfer": "Ein eigenes Musikprojekt mit verfügbarer Besetzung realistisch planen.",
+    "home_practice": "Eine Begleitstimme für die gewählte Fassung ergänzen.",
+    "materials_needed": [
+      "Eigenes Motiv, Instrument, Papier"
+    ],
+    "source_ids": [
+      "MM",
+      "MF"
+    ],
+    "methods": [
+      "Arrangement",
+      "Reduktion"
+    ],
+    "pedagogical_note": "Arrangement dient musikalischer Wirkung und machbaren Anforderungen, nicht maximaler Komplexität.",
+    "accessibility_adaptation": "Stimmen an Reichweite und motorische Fähigkeiten anpassen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

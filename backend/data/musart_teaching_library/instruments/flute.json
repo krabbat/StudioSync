@@ -579,5 +579,160 @@
     "accessibility_adaptation": "Bei Ermüdung kurze Zweitongruppen und normale Atempausen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0012",
+    "group": "flute",
+    "title": "Obertonlupe für Ansatz und Luftstrahl",
+    "topics": [
+      "technique:register",
+      "technique:embouchure",
+      "technique:sound"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 8,
+    "levels": [
+      "fortgeschritten",
+      "anspruchsvoll"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Tiefes c' und c'' sicher; harmonische Teiltöne bereits eingeführt.",
+    "learning_goal": "Ersten Oberton mit gleichem tiefen Griff bequem erzeugen und Klang mit regulärem Oktavgriff vergleichen.",
+    "steps": [
+      "Spiele c' mit normalem tiefen Griff, dann regulär gegriffenes c''; höre die Oktave.",
+      "Greife erneut c' und probiere unter Lehrerbegleitung den Oktavoberton durch kleine Änderung von Luftstrahlrichtung und Geschwindigkeit.",
+      "Vergleiche Oberton und regulären c''-Griff bei bequemer Lautstärke; kehre zum tiefen c' zurück.",
+      "Wenn der Oberton nur mit starker Anspannung gelingt, bleibe bei regulären Oktaven und überprüfe den Ansatz in einer späteren Stunde."
+    ],
+    "simplification": "Reguläre Oktavgriffe ohne Obertonversuch.",
+    "extension": "Weiterer Teilton wie g'' erst nach sicherer erster Oktave und fachlicher Einführung.",
+    "success_criteria": "Zwei kurze kontrollierte Oktavobertöne oder klar identifizierter nächster technischer Teilschritt.",
+    "transfer": "Registerwechsel des Repertoires durch vorheriges Hören des Zieltons vorbereiten.",
+    "home_practice": "Zwei kurze beaufsichtigt eingeführte Versuche, danach normale Töne und Pause.",
+    "materials_needed": [
+      "Querflöte, Referenzton"
+    ],
+    "source_ids": [
+      "FLUTE-HARM",
+      "FLUTE"
+    ],
+    "methods": [
+      "Klangvergleich",
+      "Obertonexploration"
+    ],
+    "pedagogical_note": "Kein extremes Blasen oder Lippenpressen; Obertonübungen sind Ergänzung, keine Pflicht.",
+    "accessibility_adaptation": "Bei Schwindel oder Atembeschwerden sofort stoppen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0013",
+    "group": "flute",
+    "title": "Jazzphrase zwischen geraden und swingenden Achteln",
+    "topics": [
+      "technique:articulation",
+      "rhythm:rhythmSense",
+      "repertoire:performance"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Vier Achtel in bekanntem Tonraum sicher spielbar.",
+    "learning_goal": "Eine eigene Achtelphrase mit gerader und swingender Zeitgestaltung hörbar unterscheiden.",
+    "steps": [
+      "Spiele g'–a'–c''–a' als vier Achtel im geraden Puls.",
+      "Lehrer zeigt eine swingende Version mit leichter Betonung und geeigneten Bindungen; Schüler antwortet nach Gehör.",
+      "Spiele dieselbe Folge bei gleichbleibendem Viertelpuls und vergleiche die Phrasenlänge; vermeide überstarke Zungenimpulse.",
+      "Erfinde eine zweite kurze Phrase, die auf einer klaren Zählzeit endet, und entscheide über ihre Artikulation."
+    ],
+    "simplification": "Zwei Töne auf einem Schlag und Lehrer als rhythmisches Modell.",
+    "extension": "Verschiedene Tempi und Offbeat-Phrasen über einer einfachen Jazzbegleitung.",
+    "success_criteria": "Zwei Fassungen hörbar unterscheidbar ohne Änderung des Grundpulses.",
+    "transfer": "Jazz- oder Popstück anhand eines passenden Hörbeispiels stilistisch gestalten.",
+    "home_practice": "Je zwei kurze Phrasen mit normaler Atemerholung.",
+    "materials_needed": [
+      "Querflöte, Lehrerbegleitung"
+    ],
+    "source_ids": [
+      "JAZZ-OMT",
+      "MM"
+    ],
+    "methods": [
+      "Stilimitation",
+      "Klangvergleich"
+    ],
+    "pedagogical_note": "Swing ist abhängig von Tempo, Kontext und musikalischem Vorbild.",
+    "accessibility_adaptation": "Bei unsicherer Tonbildung auf einen sicheren Ton reduzieren.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0014",
+    "group": "flute",
+    "title": "Griffknoten mit rhythmischer Umkehrung",
+    "topics": [
+      "technique:fingering",
+      "technique:coordination",
+      "repertoire:review"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 8,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Vier schnelle Noten langsam korrekt spielbar.",
+    "learning_goal": "Eine festgefahrene schnelle Griffverbindung durch veränderte Rhythmusgruppen kontrollieren.",
+    "steps": [
+      "Wähle vier benachbarte Töne einer schwierigen Stelle; spiele sie langsam in gleichen Vierteln.",
+      "Spiele in zwei Paaren jeweils lang–kurz, danach kurz–lang, ohne die schnellen Übergänge zu erzwingen.",
+      "Verschiebe die Paargrenze durch Hinzufügen eines Vor- oder Nachtons und überprüfe die bisher untrainierte Verbindung.",
+      "Spiele einen anderen Abschnitt, kehre dann zur ursprünglichen gleichmäßigen Rhythmik zurück und prüfe den ersten Versuch."
+    ],
+    "simplification": "Nur ein Tonpaar mit langer Vorbereitung.",
+    "extension": "Überlappende Dreiergruppen oder Artikulationswechsel bei unveränderter Griffreihenfolge.",
+    "success_criteria": "Gleichmäßige Originalfigur gelingt zweimal in einem komfortablen Prüf-Tempo.",
+    "transfer": "Schnelle Passage nach Griffübergängen statt nur nach Taktgrenzen üben.",
+    "home_practice": "Zwei Rhythmusvarianten kurz spielen und danach Originalrhythmus prüfen.",
+    "materials_needed": [
+      "Querflöte und schwierige Passage"
+    ],
+    "source_ids": [
+      "MM-PROG",
+      "INTERLEAVE"
+    ],
+    "methods": [
+      "Rhythmusvariation",
+      "Transfer"
+    ],
+    "pedagogical_note": "Rhythmusvariation ist eine Übehilfe; Originalmetrum und musikalische Akzente wiederherstellen.",
+    "accessibility_adaptation": "Bei Finger- oder Atembelastung langsamer und kürzer üben; mechanische Probleme prüfen lassen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

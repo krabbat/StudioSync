@@ -506,5 +506,158 @@
     "accessibility_adaptation": "Grafische Vorstufe oder Lehrer als Schreibassistenz; später Standardnotation ergänzen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-READING-0011",
+    "group": "reading",
+    "title": "Akkordbilder lesen statt einzelne Punkte zählen",
+    "topics": [
+      "reading:sight",
+      "harmony:triads",
+      "harmony:inversions"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Dreiklänge und Grundstellung im Notensystem bekannt.",
+    "learning_goal": "Notierte Dreiklangslagen anhand vertikaler Intervalle erkennen und sicher benennen.",
+    "steps": [
+      "Notiere C–E–G in enger Lage; Schüler erkennt zwei übereinanderliegende Terzen und benennt den Basston.",
+      "Notiere E–G–C und G–C–E; vergleiche die sichtbare Terz-Quart- beziehungsweise Quart-Terz-Anordnung.",
+      "Zeige sechs kurze neue Beispiele in vertrauten Tonarten und lasse erst Lage, dann Tonnamen bestimmen.",
+      "Spiele eine neue Dreiklangsfolge auf dem Instrument oder gebrochen und prüfe die Zuordnung."
+    ],
+    "simplification": "Nur Grundstellung und erste Umkehrung in einer Tonart.",
+    "extension": "Offene Lage oder Septakkorde mit bewusster Bassbestimmung.",
+    "success_criteria": "Fünf von sechs Beispielen anhand Bass und Intervallmuster richtig erkannt.",
+    "transfer": "Akkordpassage beim Blattspiel in harmonische Einheiten gliedern.",
+    "home_practice": "Drei neue Dreiklangsbilder notieren und am nächsten Tag lesen.",
+    "materials_needed": [
+      "Eigene Akkordnotation, Akkordinstrument oder Stimme"
+    ],
+    "source_ids": [
+      "READING",
+      "MM"
+    ],
+    "methods": [
+      "Mustererkennung",
+      "Blattspiel"
+    ],
+    "pedagogical_note": "Mustererkennung ergänzt genaue Tonhöhe und Vorzeichenprüfung; offene Lagen sehen anders aus.",
+    "accessibility_adaptation": "Große vertikale Notengruppen oder einzelne Stimmen statt großer Griffe.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-READING-0012",
+    "group": "reading",
+    "title": "Orientierung an Wiederholungszeichen",
+    "topics": [
+      "reading:sight",
+      "composition:form",
+      "repertoire:performance"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Taktstriche und einfache Wiederholungszeichen bekannt.",
+    "learning_goal": "Eine kurze Form mit erster und zweiter Klammer ohne falschen Sprung lesen.",
+    "steps": [
+      "Notiere vier eigene Takte, davon Takte 1–2 als gemeinsamer Anfang, Takt 3 als erste und Takt 4 als zweite Klammer; setze Wiederholungszeichen am Ende von Takt 3.",
+      "Schüler zeigt den Weg mit dem Finger: 1–2–3–1–2–4 und benennt den Unterschied beider Endungen.",
+      "Klopfe die Form in gleichmäßigem Puls mit gesprochenen Taktzahlen, dann spiele die Tonfolge.",
+      "Zeige ein neues Beispiel mit anderer gemeinsamer Länge und lasse den Schüler den Ablauf selbst erklären."
+    ],
+    "simplification": "Nur zwei Takte mit einfacher Wiederholung.",
+    "extension": "Da capo, Dal segno oder Coda erst einzeln an eindeutig notierten Beispielen einführen.",
+    "success_criteria": "Zwei kurze Formen ohne falschen Sprung gelesen und gespielt.",
+    "transfer": "Wiederholungsstruktur eines aktuellen Stücks vor dem Durchspiel markieren.",
+    "home_practice": "Eine eigene kleine Wiederholungsform notieren und ihren Ablauf sprechen.",
+    "materials_needed": [
+      "Eigene Notenzeile mit Wiederholungszeichen"
+    ],
+    "source_ids": [
+      "MM",
+      "MM-PROG"
+    ],
+    "methods": [
+      "Formlesen",
+      "Navigation"
+    ],
+    "pedagogical_note": "Formzeichen steuern Ablauf, nicht Tonhöhe; Notation eindeutig setzen.",
+    "accessibility_adaptation": "Farbliche Klammermarkierung oder Ablaufkarten erlauben und später abbauen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-READING-0013",
+    "group": "reading",
+    "title": "Vorzeichnung zuerst, Finger danach",
+    "topics": [
+      "reading:accidentals",
+      "reading:sight",
+      "harmony:scales"
+    ],
+    "instruments": [],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Tonartvorzeichnungen bis zwei Vorzeichen bekannt.",
+    "learning_goal": "Vor einer unbekannten Zeile die gültigen Tonstufen erkennen und Griffentscheidungen vorbereiten.",
+    "steps": [
+      "Notiere eine einfache viertaktige Melodie in D-Dur mit fis' und cis'' und eine zweite in F-Dur mit b'; Vorzeichen stehen am Schlüssel.",
+      "Schüler nennt vor dem Spiel die veränderten Notennamen und sucht die entsprechenden Griffe oder Tasten.",
+      "Spiele die erste Zeile langsam und achte auf die vorher identifizierten Töne; prüfe einen Fehler als Lese- oder Griffproblem getrennt.",
+      "Spiele die zweite Zeile nach derselben kurzen Vorbereitung ohne zusätzliche Markierung im Notentext."
+    ],
+    "simplification": "Ein Vorzeichen und zwei Takte.",
+    "extension": "Molltonart mit zusätzlichem Versetzungszeichen oder Wechsel der Vorzeichnung.",
+    "success_criteria": "In zwei neuen Zeilen die vorgezeichneten Töne zuverlässig berücksichtigt.",
+    "transfer": "Vor dem Blattspiel eines Stücks eine kurze Tonartvorbereitung durchführen.",
+    "home_practice": "Zwei neue Zeilen mit unterschiedlicher Vorzeichnung zunächst stumm prüfen.",
+    "materials_needed": [
+      "Zwei eigene kurze Notenbeispiele"
+    ],
+    "source_ids": [
+      "OMT",
+      "MM"
+    ],
+    "methods": [
+      "Vorbereitung",
+      "Transfer"
+    ],
+    "pedagogical_note": "Vorzeichnung gilt für alle Oktaven der entsprechenden Tonklasse; Tonart zusätzlich am Verlauf prüfen.",
+    "accessibility_adaptation": "Schrift vergrößern und Tonvorrat an Instrument anpassen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

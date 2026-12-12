@@ -506,5 +506,154 @@
     "accessibility_adaptation": "Bei Melodieinstrumenten nur Bass oder Melodiestimme spielen, Lehrer harmonisiert.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-HARMONY-0011",
+    "group": "harmony",
+    "title": "Bluesform als harmonische Landkarte",
+    "topics": [
+      "harmony:harmonicUse",
+      "harmony:cadences",
+      "ear:harmonicEar"
+    ],
+    "instruments": [],
+    "minutes": 10,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "I, IV und V in C-Dur bekannt.",
+    "learning_goal": "Eine einfache zwölftaktige Bluesform erkennen und den Wechsel zur IV und V im Puls vorhersehen.",
+    "steps": [
+      "Notiere ein einfaches Modell in C: C7 C7 C7 C7 / F7 F7 C7 C7 / G7 F7 C7 G7, je ein Takt.",
+      "Lehrer spielt die Form im ruhigen Puls; Schüler zeigt Taktzahlen und markiert die Wechsel in Takt 5 und 9.",
+      "Spiele Grundtöne oder Akkorde mit Lehrer, singe an Wechselstellen den neuen Grundton vor dem Einsatz innerlich.",
+      "Spiele erneut ohne sichtbare Taktzahlen und vergleiche einen Schluss mit C7 statt G7."
+    ],
+    "simplification": "Nur drei Vier-Takt-Blöcke mit Lehreransage.",
+    "extension": "Quick change in Takt 2 oder Jazzblues mit II–V-Verbindungen.",
+    "success_criteria": "Zwölf Takte nachvollzogen und Wechsel in Takt 5 und 9 korrekt erreicht.",
+    "transfer": "Bluesstück nach Form und harmonischen Wendepunkten gliedern.",
+    "home_practice": "Form mit Grundtönen oder gesprochenen Funktionen einmal täglich durchgehen.",
+    "materials_needed": [
+      "Akkordinstrument oder Lehrerbegleitung, Papier"
+    ],
+    "source_ids": [
+      "BLUES-OMT",
+      "OMT"
+    ],
+    "methods": [
+      "Formhören",
+      "harmonische Orientierung"
+    ],
+    "pedagogical_note": "Blues hat viele Varianten; I7 und IV7 sind hier stiltypisch, nicht zwingend auflösungsbedürftige Dominanten.",
+    "accessibility_adaptation": "Melodieinstrumente spielen klingend passende Grundtöne oder Akkordtöne.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-HARMONY-0012",
+    "group": "harmony",
+    "title": "Sekundärdominante als kurzer Umweg",
+    "topics": [
+      "harmony:harmonicUse",
+      "harmony:cadences",
+      "harmony:triads"
+    ],
+    "instruments": [],
+    "minutes": 10,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Dominantseptakkord und diatonische Stufen bekannt.",
+    "learning_goal": "Eine Zwischendominante erkennen und ihre erwartete Auflösung im Kontext erklären.",
+    "steps": [
+      "Spiele C–Dm–G7–C und anschließend C–D7–G7–C; höre die zusätzliche Spannung im zweiten Akkord.",
+      "Vergleiche Dm mit D7, benenne F gegenüber Fis und C als Septime des D7.",
+      "Spiele Fis–G und C–H als mögliche Stimmführung zum G-Akkord; Lehrer übernimmt Bass.",
+      "Erfinde eine zweite Folge C–A7–Dm–G7–C und identifiziere die Zwischendominante zu Dm."
+    ],
+    "simplification": "Nur Dm gegenüber D7 und Fis–G hören.",
+    "extension": "Zwischendominanten in einer aktuellen Pop- oder Jazzharmonisierung analysieren.",
+    "success_criteria": "Zwei Zwischendominanten korrekt ihrem erwarteten Ziel zugeordnet.",
+    "transfer": "Chromatischen Akkord eines Stücks auf kurzfristige Tonikalisierung untersuchen.",
+    "home_practice": "Eine kurze Kadenz mit und ohne Zwischendominante spielen.",
+    "materials_needed": [
+      "Akkordinstrument, Papier"
+    ],
+    "source_ids": [
+      "JAZZ-OMT",
+      "OMT"
+    ],
+    "methods": [
+      "Funktionsvergleich",
+      "Stimmführung"
+    ],
+    "pedagogical_note": "Eine Tonikalisierung ist nicht automatisch eine dauerhafte Modulation.",
+    "accessibility_adaptation": "Bei Melodieinstrumenten nur eine Auflösungsstimme mit Begleitung spielen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-HARMONY-0013",
+    "group": "harmony",
+    "title": "Modaler Vergleich: Dorisch und natürliches Moll",
+    "topics": [
+      "harmony:scales",
+      "harmony:majorMinor",
+      "harmony:harmonicUse"
+    ],
+    "instruments": [],
+    "minutes": 9,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Natürliche Molltonleiter und Halbtonschritte bekannt.",
+    "learning_goal": "Dorisch vom natürlichen Moll anhand der großen gegenüber kleinen Sexte unterscheiden.",
+    "steps": [
+      "Spiele d–e–f–g–a–b–c–d als natürliches d-Moll und danach d–e–f–g–a–h–c–d als d-Dorisch.",
+      "Lehrer hält D und A; Schüler spielt kurze Motive mit B beziehungsweise H und beschreibt die Veränderung.",
+      "Vergleiche Gm und G-Dur als IV-Klang über dem jeweiligen Tonvorrat, ohne Tonartwechsel zu erzwingen.",
+      "Erfinde zwei gleich rhythmisierte kurze Motive, die sich nur in der sechsten Stufe unterscheiden."
+    ],
+    "simplification": "Nur B–H über D-Bordun hören und spielen.",
+    "extension": "Dorisch von melodischem Moll oder anderen Modi anhand mehrerer Stufen unterscheiden.",
+    "success_criteria": "Sechste Stufe korrekt benannt und zwei modal unterscheidbare Motive gespielt.",
+    "transfer": "Modale Klangfarbe in einem Jazz-, Folk- oder Popstück untersuchen.",
+    "home_practice": "Ein kurzes Motiv mit kleiner und großer Sexte über demselben Grundton vergleichen.",
+    "materials_needed": [
+      "Instrument, Bordun oder Akkordbegleitung"
+    ],
+    "source_ids": [
+      "OMT",
+      "JAZZ-OMT"
+    ],
+    "methods": [
+      "Stufenvergleich",
+      "Klangexperiment"
+    ],
+    "pedagogical_note": "Modus wird durch tonales Zentrum und Kontext hörbar, nicht nur durch Tonleiternamen.",
+    "accessibility_adaptation": "Passende Transposition und bequemer Tonraum; Lehrer übernimmt Bordun.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

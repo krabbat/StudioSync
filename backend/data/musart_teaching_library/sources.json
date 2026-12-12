@@ -471,5 +471,93 @@
     "access": "page",
     "checked_on": "2026-12-12",
     "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "JAZZ-OMT",
+    "title": "Open Music Theory – VI. Jazz",
+    "url": "https://viva.pressbooks.pub/openmusictheory/part/jazz/",
+    "type": "open_textbook",
+    "relevance": "Grundlagen zu Jazzharmonik, II–V–I, Rhythmik und Improvisation.",
+    "limitations": "Lehrbuchkapitel, keine kontrollierte Übungsstudie; nur Verlinkung, eigene Beispiele.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "BLUES-OMT",
+    "title": "Open Music Theory – Blues Harmony",
+    "url": "https://viva.pressbooks.pub/openmusictheorycopy/chapter/blues-harmony/",
+    "type": "open_textbook",
+    "relevance": "Zwölftaktige Bluesform, harmonische Varianten und typische Dominantseptakkordklänge.",
+    "limitations": "Theorielehrbuch; Bluestraditionen und Ausführungen sind vielfältig.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "MM-PROG",
+    "title": "Music Mark – Progression in Practice",
+    "url": "https://www.musicmark.org.uk/a-common-approach/application/practising/progression-in-practice/",
+    "type": "institutional_curriculum",
+    "relevance": "Eigenständige Übeplanung, musikalische Entscheidungen und progressive Lernziele.",
+    "limitations": "Curriculum, keine kontrollierte Wirksamkeitsstudie.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "TREM",
+    "title": "Bradford Werner – Beginner Tremolo Exercise for Classical Guitar",
+    "url": "https://www.thisisclassicalguitar.com/basic-tremelo-exercise/",
+    "type": "professional_practice",
+    "relevance": "Technische Grundlagen des klassischen Tremolos und bewusste Übestrategien.",
+    "limitations": "Praxisquelle; eigene Übungen, keine Übernahme von Noten oder Videos.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "SAX-JAZZ",
+    "title": "Adams & Horner – Introduction to Jazz Concepts",
+    "url": "https://academic.oup.com/book/46844/chapter-abstract/413529702",
+    "type": "professional_reference",
+    "relevance": "Jazzspezifische Tonbildung, Artikulation und Improvisationsansätze.",
+    "limitations": "Nur Abstract geprüft; keine konkrete Übung aus dem Buch übernommen.",
+    "access": "abstract",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "JAZZ-SAX-TECH",
+    "title": "Mike Titlebaum – Jazz Saxophone",
+    "url": "https://academic.oup.com/book/38725/chapter-abstract/336968769",
+    "type": "professional_reference",
+    "relevance": "Jazzspezifische Artikulation und Tonverzierungen einschließlich Fall-offs.",
+    "limitations": "Nur Abstract geprüft; genaue Ausführung im Unterricht individuell demonstrieren.",
+    "access": "abstract",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "SAX-VOICING",
+    "title": "Saxophone Methods and Pedagogical Materials: A Literature Review",
+    "url": "https://scholarship.miami.edu/esploro/outputs/doctoral/Saxophone-Methods-and-Pedagogical-Materials-A/991031686302302976",
+    "type": "research_review",
+    "relevance": "Literaturübersicht zu Ansatz, Artikulation und Voicing.",
+    "limitations": "Zusammenfassung im Suchindex geprüft; direkter Seitenabruf nicht möglich. Keine direkte Wirksamkeitsprüfung der einzelnen Übung.",
+    "access": "indexed_text",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "FLUTE-HARM",
+    "title": "Mastering the Flute with William Bennett",
+    "url": "https://www.jstor.org/stable/j.ctt1zxxz4r",
+    "type": "professional_reference",
+    "relevance": "Obertonarbeit und differenzierte Klangentwicklung.",
+    "limitations": "Öffentliche Kapitelvorschau geprüft; kein vollständiger Buchzugriff, keine Übernahme konkreter Übungen.",
+    "access": "preview",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
   }
 ]

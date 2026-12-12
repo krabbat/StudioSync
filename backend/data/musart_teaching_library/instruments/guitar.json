@@ -585,5 +585,160 @@
     "accessibility_adaptation": "Bei kleiner Hand Teilgriff nutzen; keine große Spreizung verlangen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0012",
+    "group": "guitar",
+    "title": "Tremolo mit gleichmäßiger Perlenkette",
+    "topics": [
+      "technique:picking",
+      "technique:coordination",
+      "technique:expression"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 8,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "p–a–m–i bekannt und einzeln bequem ausführbar.",
+    "learning_goal": "Eine kurze Tremolofolge gleichmäßig spielen und Bass sowie Melodietöne klanglich unterscheiden.",
+    "steps": [
+      "Spiele p auf leerer A-Saite und a–m–i auf hoher E-Saite in vier gleich langen langsamen Noten.",
+      "Höre auf Lücken und zu starke Akzente; beginne die Gruppe bei Bedarf einzeln mit a–m–i.",
+      "Spiele zwei Gruppen mit sanft hervorgehobener Melodiesaite und gleichmäßigem Bass, danach Pause.",
+      "Vergleiche bei unverändertem Tempo einen weiteren Versuch und wähle den entspanntesten Bewegungsablauf."
+    ],
+    "simplification": "Nur drei Melodieanschläge ohne Daumen.",
+    "extension": "Wechsel der Basstöne oder einfache gegriffene Melodie bei konstantem Rhythmus.",
+    "success_criteria": "Vier Gruppen ohne unbeabsichtigte Lücke oder starke Akzentspitze.",
+    "transfer": "Kurze Tremolostelle eines Stücks zunächst langsam als Klangschichten üben.",
+    "home_practice": "Drei kurze Vierergruppen mit Ruhepausen, kein Dauertremolo.",
+    "materials_needed": [
+      "Klassische Gitarre"
+    ],
+    "source_ids": [
+      "TREM",
+      "MM"
+    ],
+    "methods": [
+      "Akzentkontrolle",
+      "Schichtenaufbau"
+    ],
+    "pedagogical_note": "Tremoloillusion entsteht durch gleichmäßige Folge; keine maximale Geschwindigkeit als Lernziel.",
+    "accessibility_adaptation": "Bei Handbeschwerden Übung abbrechen und alternative Anschlagstechnik prüfen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0013",
+    "group": "guitar",
+    "title": "Flageolett als präziser Berührungspunkt",
+    "topics": [
+      "technique:fretting",
+      "technique:sound",
+      "ear:melodicEar"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 7,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Leersaiten sicher anschlagbar.",
+    "learning_goal": "Natürliche Flageoletts am zwölften Bund zuverlässig erzeugen und mit dem Grundton vergleichen.",
+    "steps": [
+      "Spiele leere G-Saite und berühre danach die Saite leicht direkt über dem zwölften Bundstäbchen ohne sie herunterzudrücken.",
+      "Schlage mit der anderen Hand an und löse den berührenden Finger sanft; höre die höhere Oktave.",
+      "Vergleiche den Klang mit dem gegriffenen Ton im zwölften Bund und wiederhole auf D und H.",
+      "Erfinde eine kurze Folge aus Leersaitenton und Flageolett mit bewussten Pausen."
+    ],
+    "simplification": "Nur eine Saite am zwölften Bund mit Lehrerhilfe.",
+    "extension": "Siebter und fünfter Bund mit ihren natürlichen Teiltönen erkunden.",
+    "success_criteria": "Drei klar klingende Oktavflageoletts auf zwei Saiten.",
+    "transfer": "Flageolett-Stelle eines Stücks anhand des Berührungspunkts vorbereiten.",
+    "home_practice": "Je zwei Flageoletts auf drei Saiten, Klang statt Druck vergleichen.",
+    "materials_needed": [
+      "Gitarre"
+    ],
+    "source_ids": [
+      "MM",
+      "GUITAR-ARP"
+    ],
+    "methods": [
+      "Klangexperiment",
+      "Bewegungsdosierung"
+    ],
+    "pedagogical_note": "Bundstäbchen statt Bundmitte als Berührungspunkt; natürliche Teiltöne nicht mit gedrückten Tönen verwechseln.",
+    "accessibility_adaptation": "Bei eingeschränkter Reichweite Instrumentposition ändern und nur erreichbare Saite wählen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0014",
+    "group": "guitar",
+    "title": "Bossa-Nova-Skizze mit unabhängigem Bass",
+    "topics": [
+      "technique:picking",
+      "rhythm:syncopation",
+      "harmony:harmonicUse"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 10,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Cmaj7 x32000 bequem greifbar oder vereinfachte Form; Achtelunterteilung bekannt.",
+    "learning_goal": "Eine einfache synkopierte Begleitskizze mit ruhigem Basspuls spielen.",
+    "steps": [
+      "Halte Cmaj7 und spiele Daumenbass C auf 1 und G auf 3 im 4/4-Takt.",
+      "Zupfe die oberen Akkordtöne getrennt davon auf 1-und und 2-und; klatsche den Rhythmus vorher.",
+      "Verbinde die Schichten zunächst langsam mit Lehrer-Puls und ergänze auf 4 einen kurzen Akkordimpuls.",
+      "Vergleiche die Skizze mit einer rechtmäßig gehörten Bossa-Nova-Aufnahme und benenne eine mögliche rhythmische Anpassung."
+    ],
+    "simplification": "Nur ein Bass pro Takt und ein Akkordanschlag auf 2-und.",
+    "extension": "Wechsel Cmaj7–Dm7 oder längere synkopierte Begleitung mit Bassvariation.",
+    "success_criteria": "Vier Takte stabiler Basspuls und deutlich platzierte Akkordeinsätze.",
+    "transfer": "Eine selbst gewählte Bossa-Nova-Melodie mit vereinfachter Begleitung erarbeiten.",
+    "home_practice": "Zwei Takte Bass allein, zwei mit Akkordimpulsen.",
+    "materials_needed": [
+      "Gitarre"
+    ],
+    "source_ids": [
+      "JAZZ-OMT",
+      "MM"
+    ],
+    "methods": [
+      "Stilskizze",
+      "Schichtenaufbau"
+    ],
+    "pedagogical_note": "Dies ist ein vereinfachtes Übungsmodell, kein verbindlicher authentischer Bossa-Nova-Rhythmus.",
+    "accessibility_adaptation": "Teilgriff oder Lehrer übernimmt Bass; bequemer Rhythmus ohne Kraftaufwand.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

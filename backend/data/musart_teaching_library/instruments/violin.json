@@ -580,5 +580,158 @@
     "accessibility_adaptation": "Bei Hörschwierigkeit kurze abwechselnde Referenztöne; keine großen Fingerstreckungen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-VIOLIN-0012",
+    "group": "violin",
+    "title": "Doppelgriff mit gemeinsamem Klanganker",
+    "topics": [
+      "technique:intonation",
+      "technique:bowing",
+      "ear:harmonicEar"
+    ],
+    "instruments": [
+      "violin"
+    ],
+    "minutes": 8,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einzelton E auf D-Saite und offene A-Saite sicher.",
+    "learning_goal": "Einen einfachen Doppelgriff mit stabiler Bogenebene und bewusst gehörter Tonbeziehung spielen.",
+    "steps": [
+      "Spiele E auf D-Saite einzeln, dann offene A-Saite; höre die Quarte und prüfe E bei Bedarf mit Referenz.",
+      "Setze den Bogen bequem auf beide Saiten und spiele einen sehr kurzen Doppelklang ohne zusätzlichen Druck.",
+      "Wechsle zwischen Einzeltönen und Doppelklang; korrigiere Tonhöhe und Bogenkontakt getrennt.",
+      "Spiele D–E auf D-Saite mit gelegentlichem A-Bordun und achte auf den gewünschten gemeinsamen Klang."
+    ],
+    "simplification": "Nur offene D- und A-Saite kurz gemeinsam streichen.",
+    "extension": "Weitere einfache Doppelgriffe mit einer offenen Saite, später zwei gegriffene Töne.",
+    "success_criteria": "Drei kurze klare Doppelklänge ohne Klammern und mit hörbarer Tonbeziehung.",
+    "transfer": "Doppelgriff im aktuellen Stück aus zwei Einzelstimmen zusammensetzen.",
+    "home_practice": "Je zwei Einzelton- und Doppelklangvergleiche mit Ruhepause.",
+    "materials_needed": [
+      "Violine und Bogen"
+    ],
+    "source_ids": [
+      "VIOLIN-INT",
+      "VIOLIN"
+    ],
+    "methods": [
+      "Schichtenvergleich",
+      "Bordun"
+    ],
+    "pedagogical_note": "Bogenebene und Intonation sind getrennte Diagnosebereiche; keine festen Cent-Werte erzwingen.",
+    "accessibility_adaptation": "Bei Beschwerden oder unpassender Instrumentengröße Doppelgriffe weglassen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-VIOLIN-0013",
+    "group": "violin",
+    "title": "Spiccato aus kurzer natürlicher Bewegung",
+    "topics": [
+      "technique:bowing",
+      "technique:articulation",
+      "technique:coordination"
+    ],
+    "instruments": [
+      "violin"
+    ],
+    "minutes": 8,
+    "levels": [
+      "fortgeschritten",
+      "anspruchsvoll"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Kurze détaché-Striche sicher; Spiccato vom Lehrer bereits demonstriert.",
+    "learning_goal": "Kurze abgehobene Striche in bequemer Bogenregion kontrollieren und zum gestrichenen Ton zurückkehren.",
+    "steps": [
+      "Spiele auf offener D-Saite vier kurze détaché-Achtel in der vom Lehrer gewählten Bogenregion.",
+      "Lehrer demonstriert eine kleine kontrollierte Spiccato-Bewegung; Schüler imitiert einzelne kurze Striche mit Pause.",
+      "Spiele eine Vierergruppe bei komfortablem Tempo und vergleiche die Klangklarheit mit détaché; keine Sprunghöhe erzwingen.",
+      "Wechsle zwischen einer Gruppe détaché und einer Gruppe Spiccato, bei Kontrollverlust sofort zur einfacheren Form zurückkehren."
+    ],
+    "simplification": "Nur kurze détaché-Striche mit entspanntem Richtungswechsel.",
+    "extension": "Kurzer Saitenwechsel im Spiccato bei stabiler Technik.",
+    "success_criteria": "Zwei kurze Gruppen mit kontrolliertem Strich und ruhigem Wechsel zurück zum détaché.",
+    "transfer": "Spiccato-Passage zunächst auf einer Leersaite vorbereiten.",
+    "home_practice": "Wenige kurze Gruppen erst nach fachlicher Einführung.",
+    "materials_needed": [
+      "Violine und Bogen"
+    ],
+    "source_ids": [
+      "VIOLIN",
+      "MM-PROG"
+    ],
+    "methods": [
+      "Strichvergleich",
+      "Bewegungsökonomie"
+    ],
+    "pedagogical_note": "Bogenreaktion hängt von Bogen, Tempo und Stelle ab; nicht durch starres Heben aus der Schulter erzwingen.",
+    "accessibility_adaptation": "Bei Schulter-, Hand- oder Armproblemen abgehobene Striche auslassen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-VIOLIN-0014",
+    "group": "violin",
+    "title": "Fiddle-Drone mit rhythmischem Akzent",
+    "topics": [
+      "technique:bowing",
+      "rhythm:syncopation",
+      "technique:intonation"
+    ],
+    "instruments": [
+      "violin"
+    ],
+    "minutes": 9,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einfache Doppelklänge auf D- und A-Saite sowie kurze Achtel bekannt.",
+    "learning_goal": "Ein eigenes rhythmisches Motiv mit gelegentlichem Leersaitenbordun musikalisch gestalten.",
+    "steps": [
+      "Spiele auf A-Saite a'–h'–cis''–h' als Achtel und danach a' als halbe Note.",
+      "Spiele dazu an ausgewählten Stellen die offene D-Saite als Bordun und höre die entstehenden Intervalle; Lehrer hilft bei der Bogenebene.",
+      "Vergleiche zwei Akzentvarianten, beispielsweise erste und dritte Achtel oder zweite und vierte Achtel.",
+      "Wähle eine Variante, die zu einem konkreten rechtmäßig gehörten Fiddle-Stilbeispiel passt, und spiele eine eigene Antwortphrase."
+    ],
+    "simplification": "Nur offene A-Saite mit einzelnen D-Bordunimpulsen.",
+    "extension": "Bordunwechsel oder stiltypische Strichgruppen anhand eines konkreten Vorbilds.",
+    "success_criteria": "Motiv bleibt im Puls, Bordun klingt nur an gewählten Stellen und Akzente sind bewusst.",
+    "transfer": "Eine traditionelle Tanzmelodie nach Stil und Begleitbordun untersuchen.",
+    "home_practice": "Zwei kurze eigene Akzentfassungen mit und ohne Bordun spielen.",
+    "materials_needed": [
+      "Violine und Bogen"
+    ],
+    "source_ids": [
+      "VIOLIN",
+      "MM"
+    ],
+    "methods": [
+      "Stilskizze",
+      "Bordun"
+    ],
+    "pedagogical_note": "Fiddle umfasst viele Traditionen; dieses Modell ist keine allgemeine Stilregel.",
+    "accessibility_adaptation": "Bei Doppelgriffbelastung Lehrer spielt Bordun, Schüler nur Melodie.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

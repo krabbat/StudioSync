@@ -363,5 +363,105 @@
     "accessibility_adaptation": "Bei geringer Frustrationstoleranz kleineren Schritt anbieten, bei erwachsenen Lernenden individuelle Ziele respektieren.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-INTERPRETATION-0008",
+    "group": "interpretation",
+    "title": "Stilvergleich mit gleicher Notengrundlage",
+    "topics": [
+      "repertoire:performance",
+      "technique:expression",
+      "ear:selective"
+    ],
+    "instruments": [],
+    "minutes": 10,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Kurze Phrase sicher spielbar; zwei musikalische Stilvorbilder bekannt.",
+    "learning_goal": "Zwei stilistisch begründete Fassungen unterscheiden und bewusst eine zum Stück passende wählen.",
+    "steps": [
+      "Wähle eine eigene viertaktige Melodie mit Achteln und spiele sie neutral in sicherem Tempo.",
+      "Lehrer und Schüler bestimmen zwei konkrete Gestaltungsmittel aus zwei passenden Hörvorbildern, etwa Artikulation und Akzentsetzung; keine fremde Melodie übernehmen.",
+      "Spiele die Phrase in beiden Klangfassungen und vergleiche, welche Merkmale tatsächlich hörbar sind.",
+      "Übertrage nur die passenden Mittel auf eine stilistisch passende Stelle des Repertoires und begründe die Auswahl."
+    ],
+    "simplification": "Nur ein Parameter wie Tondauer oder Dynamik verändern.",
+    "extension": "Weitere Stilvorbilder derselben Epoche vergleichen, Unterschiede innerhalb eines Genres diskutieren.",
+    "success_criteria": "Zwei Fassungen nachvollziehbar unterscheidbar und Wahl anhand konkreter Merkmale erklärt.",
+    "transfer": "Interpretationsentscheidungen eines aktuellen Stücks auf Stil und Notentext beziehen.",
+    "home_practice": "Eine kurze Phrase mit einem bewusst gewählten Stilmittel erproben.",
+    "materials_needed": [
+      "Eigene kurze Phrase oder geeigneter legaler Notentext"
+    ],
+    "source_ids": [
+      "MM",
+      "INTERPRET"
+    ],
+    "methods": [
+      "Stilanalyse",
+      "Klangvergleich"
+    ],
+    "pedagogical_note": "Stile sind vielfältig; keine vereinfachten Klischees als historische Regeln ausgeben.",
+    "accessibility_adaptation": "Bei technisch anspruchsvollem Vorbild Lehrer demonstriert, Schüler wählt erreichbare Mittel.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-INTERPRETATION-0009",
+    "group": "interpretation",
+    "title": "Drei Stellen im Wechsel statt endloser Wiederholung",
+    "topics": [
+      "repertoire:review",
+      "projects:projectInitiative",
+      "ear:memory"
+    ],
+    "instruments": [],
+    "minutes": 10,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Drei kurze Stellen mit unterschiedlichen klaren Zielen.",
+    "learning_goal": "Drei Übeaufgaben gezielt abwechseln und den Erfolg beim Wiedereinstieg beurteilen.",
+    "steps": [
+      "Wähle drei Stellen A, B und C, jeweils zwei bis vier Takte, und definiere je ein konkretes Ziel.",
+      "Übe A etwa eine Minute mit geeigneter Methode, dann B und C jeweils etwa eine Minute; keine Zeitvorgabe gegen Schmerzen oder Erschöpfung.",
+      "Kehre zu A zurück und spiele den ersten Versuch ohne zusätzliche Vorbereitung; notiere eine konkrete Beobachtung, dann ebenso B und C.",
+      "Vereinbare einen kurzen Abruf am Folgetag und entscheide, welche Stelle zunächst gezielte Einzelarbeit benötigt."
+    ],
+    "simplification": "Nur zwei kurze Stellen mit deutlichen Pausen.",
+    "extension": "Drei verschiedene Stücke oder wechselnde technische und interpretatorische Aufgaben vergleichen.",
+    "success_criteria": "Jeder Wiedereinstieg wird anhand seines Ziels beurteilt; ein sinnvoller nächster Übeschritt festgelegt.",
+    "transfer": "Bei seit Wochen stagnierenden Stellen den Übeplan versuchsweise verändern.",
+    "home_practice": "Zwei kurze Runden mit A–B–C und am nächsten Tag erster Durchlauf je Stelle.",
+    "materials_needed": [
+      "Aktuelle Stücke, Papier optional"
+    ],
+    "source_ids": [
+      "INTERLEAVE",
+      "MM-PROG"
+    ],
+    "methods": [
+      "Verschachteltes Üben",
+      "verzögerte Erfolgskontrolle"
+    ],
+    "pedagogical_note": "Interleaving kann kurzfristig schwerer wirken; kleine Studien zeigen mögliche Vorteile, nicht für alle Lernenden gesichert.",
+    "accessibility_adaptation": "Zeiten frei anpassen, bei Überlastung eine Aufgabe oder Pause wählen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

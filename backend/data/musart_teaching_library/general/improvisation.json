@@ -517,5 +517,156 @@
     "accessibility_adaptation": "Bei Doppelaufgaben Lehrer hält Form und Puls, Schüler übernimmt nur eine Rolle.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-IMPROVISATION-0011",
+    "group": "improvisation",
+    "title": "Blueschorus mit nur drei Tönen",
+    "topics": [
+      "improvisation:harmonicImpro",
+      "improvisation:motifs",
+      "harmony:harmonicUse"
+    ],
+    "instruments": [],
+    "minutes": 10,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Drei geeignete Töne sicher, einfache Bluesform eingeführt.",
+    "learning_goal": "Über einen vollständigen zwölftaktigen Blueschorus ein Motiv entwickeln und an Formgrenzen reagieren.",
+    "steps": [
+      "Lehrer spielt ein einfaches C-Bluesmodell, Schüler wählt klingend C, Es und F oder transponierte geschriebene Töne.",
+      "Erfinde in den ersten vier Takten ein kurzes Motiv mit Pausen und wiederhole es im zweiten Vier-Takt-Abschnitt mit kleiner Änderung.",
+      "Gestalte im letzten Abschnitt eine Antwort und plane den Schluss oder Übergang zum nächsten Chorus.",
+      "Spiele einen weiteren Chorus mit anderer Rhythmik; höre Spannungen wie Es über C7 bewusst statt sie als falschen Ton zu bewerten."
+    ],
+    "simplification": "Nur vier Takte über C7, Lehrer zeigt Formanfang.",
+    "extension": "Weitere Bluestonleiter-Töne oder Akkordzieltöne an ausgewählten Wechseln.",
+    "success_criteria": "Ein zwölftaktiger Chorus mit erkennbarer Motivbeziehung und sicherem Formende.",
+    "transfer": "Eigenes Zwischenspiel eines Bluesstücks vorbereiten.",
+    "home_practice": "Ein Motiv über dem ersten und zweiten Formblock ausprobieren.",
+    "materials_needed": [
+      "Instrument, Lehrerbegleitung"
+    ],
+    "source_ids": [
+      "BLUES-OMT",
+      "CREATIVE"
+    ],
+    "methods": [
+      "Formbewusstsein",
+      "Motivvariation"
+    ],
+    "pedagogical_note": "Blues-Praxis umfasst charakteristische flexible Tonhöhen und viele Stile; drei Töne sind nur ein Einstieg.",
+    "accessibility_adaptation": "Tonraum transponieren, kurze Phrasen und Atempausen bei Blasinstrumenten.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-IMPROVISATION-0012",
+    "group": "improvisation",
+    "title": "Leittonpfade über II–V–I",
+    "topics": [
+      "improvisation:harmonicImpro",
+      "harmony:cadences",
+      "ear:harmonicEar"
+    ],
+    "instruments": [],
+    "minutes": 10,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Septakkorde und II–V–I in C-Dur bekannt.",
+    "learning_goal": "Eine improvisierte Linie mit gezielt verbundenen Akkordterzen und Septimen entwickeln.",
+    "steps": [
+      "Lehrer begleitet je einen Takt Dm7–G7–Cmaj7; Schüler spielt als erste Linie c'–h–h oder in anderer passender Oktavlage.",
+      "Spiele zweite Linie f'–f'–e' und höre die beiden unterschiedlichen Auflösungswege.",
+      "Ergänze zwischen den Zieltönen eigene diatonische Achtel oder Pausen und behalte die Zielposition auf dem Taktbeginn.",
+      "Übertrage eine der Linien in eine zweite bekannte Tonart und improvisiere dort eine kurze Antwort."
+    ],
+    "simplification": "Nur Dm7–G7 mit zwei Zieltönen, Lehrer spielt Begleitung.",
+    "extension": "Chromatische Annäherungstöne und längere Kadenzen bei sicherem Formgefühl.",
+    "success_criteria": "Drei Zielpositionen pro Kadenz erreicht und mindestens eine eigene melodische Verbindung erfunden.",
+    "transfer": "Jazzstandard-Phrase auf harmonische Leitstimmen reduzieren.",
+    "home_practice": "Eine Kadenz mit zwei verschiedenen Zieltonlinien spielen.",
+    "materials_needed": [
+      "Instrument und Akkordbegleitung"
+    ],
+    "source_ids": [
+      "JAZZ-OMT",
+      "OMT"
+    ],
+    "methods": [
+      "Guide-Tones",
+      "melodische Planung"
+    ],
+    "pedagogical_note": "Guide-Tone-Linien sind Orientierung, keine vollständige Jazzimprovisationsregel.",
+    "accessibility_adaptation": "Begleitung transponieren, Melodie auf erreichbare Töne reduzieren.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-IMPROVISATION-0013",
+    "group": "improvisation",
+    "title": "Sequenz ohne musikalische Sackgasse",
+    "topics": [
+      "improvisation:melodicImpro",
+      "improvisation:motifs",
+      "composition:form"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Drei-Ton-Motiv in mehreren Lagen spielbar.",
+    "learning_goal": "Ein kurzes Motiv stufenweise versetzen und die Sequenz bewusst mit einer neuen Wendung beenden.",
+    "steps": [
+      "Spiele c'–d'–e' als zwei Achtel und ein Viertel; spiele danach d'–e'–f' im selben Rhythmus.",
+      "Setze ein drittes Glied e'–f'–g' fort und höre, wie sich die Richtung verstärkt.",
+      "Schüler entscheidet, an welcher Stelle die Sequenz endet, und erfindet eine kontrastierende Antwort mit Schluss auf C oder G.",
+      "Spiele die gesamte Folge in einem ruhigen Puls; variiere bei Bedarf die Zahl der Sequenzglieder."
+    ],
+    "simplification": "Zwei Sequenzglieder mit Lehrer als Antwortpartner.",
+    "extension": "Abwärtssequenz, echte Transposition statt diatonischer Versetzung oder harmonisch begleitete Sequenz.",
+    "success_criteria": "Zwei zusammenhängende Sequenzglieder und bewusst gewählter Schluss hörbar.",
+    "transfer": "Sequenz eines Stücks analysieren und eine eigene Fortsetzung erfinden.",
+    "home_practice": "Eine kurze Sequenz in zwei verschiedenen Längen spielen.",
+    "materials_needed": [
+      "Instrument, Lehrer-Puls"
+    ],
+    "source_ids": [
+      "CREATIVE",
+      "OMT"
+    ],
+    "methods": [
+      "Sequenzbildung",
+      "bewusster Ausstieg"
+    ],
+    "pedagogical_note": "Diatonische Sequenzen behalten Kontur, nicht zwingend exakte Halbtonabstände.",
+    "accessibility_adaptation": "Tonumfang reduzieren und Lehrer übernimmt hohe oder tiefe Fortsetzung.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

@@ -512,5 +512,156 @@
     "accessibility_adaptation": "Tonraum vereinfachen, bei Hörschwierigkeiten zusätzliche sichtbare Hilfen zulassen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-EAR-0011",
+    "group": "ear",
+    "title": "Basslinie aus dem Klang herauslösen",
+    "topics": [
+      "ear:harmonicEar",
+      "ear:selective",
+      "harmony:harmonicUse"
+    ],
+    "instruments": [],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Grundtöne einfacher Akkorde nachspielbar.",
+    "learning_goal": "Eine einfache tatsächlich klingende Basslinie von der Oberstimme unterscheiden und reproduzieren.",
+    "steps": [
+      "Lehrer spielt eine eigene Viertaktfolge mit Bass C–A–F–G und einer deutlich bewegten Oberstimme.",
+      "Schüler hört zuerst ohne Spiel, singt oder spielt danach nur den jeweils tiefsten Ton.",
+      "Lehrer spielt die Folge mit einer Umkehrung, etwa G/H statt G im letzten Takt; Schüler prüft den gehörten Basston statt automatisch den Grundton zu nennen.",
+      "Spiele die gehörte Basslinie zur Lehrer-Oberstimme und besprecht ihre harmonische Rolle."
+    ],
+    "simplification": "Zwei Akkorde mit klar getrenntem Bass.",
+    "extension": "Schrittweise Basslinie mit mehreren Tönen je Takt oder Umkehrungen.",
+    "success_criteria": "Drei von vier Basstönen richtig reproduziert und Bass von Akkordgrundton unterschieden.",
+    "transfer": "Begleitbass eines Wunschstücks nach Gehör untersuchen.",
+    "home_practice": "Kurze eigene Akkordfolge mit anderer Basslage hören und nachspielen.",
+    "materials_needed": [
+      "Lehrerinstrument oder eigenes kurzes Klangbeispiel"
+    ],
+    "source_ids": [
+      "GORDON",
+      "OMT"
+    ],
+    "methods": [
+      "Selektives Hören",
+      "Schichtenanalyse"
+    ],
+    "pedagogical_note": "Basston und Grundton sind bei Umkehrungen verschieden.",
+    "accessibility_adaptation": "Bei Hörschwierigkeiten Bass zunächst allein und später mit leiser Oberstimme zeigen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-EAR-0012",
+    "group": "ear",
+    "title": "Melodiediktat in musikalischen Bausteinen",
+    "topics": [
+      "ear:melodicEar",
+      "ear:memory",
+      "composition:notation"
+    ],
+    "instruments": [],
+    "minutes": 9,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Drei bis fünf Töne und Viertel/Achtel notierbar.",
+    "learning_goal": "Eine eigene gehörte Zweitaktmelodie über Kontur, Rhythmus und Tonbeziehungen rekonstruieren.",
+    "steps": [
+      "Lehrer etabliert C-Dur und spielt eine eigene 2/4-Figur: c' Viertel, d'–e' Achtel, dann g' Viertel und c' Viertel.",
+      "Schüler spricht den Rhythmus und beschreibt die Kontur; Lehrer spielt erneut, ohne einzelne Töne vorzugeben.",
+      "Notiere ausgehend vom bereitgestellten Anfangston zuerst sichere Noten und markiere unsichere Stellen.",
+      "Höre ein letztes Mal, korrigiere und spiele die eigene Notation; wiederhole mit einem neuen Beispiel."
+    ],
+    "simplification": "Nur ein Takt und drei bekannte Töne mit vorgegebenem Rhythmus.",
+    "extension": "Vier Takte, Tonartwechsel oder ein chromatischer Ton nach Einführung.",
+    "success_criteria": "Zwei neue kurze Beispiele in Rhythmus und Tonhöhe überwiegend richtig rekonstruiert.",
+    "transfer": "Kurzes eigenes Motiv nach Gehör notieren statt direkt im Instrument zu suchen.",
+    "home_practice": "Eigene Dreitonmelodie aufnehmen und am nächsten Tag notieren.",
+    "materials_needed": [
+      "Notenpapier, Lehrer- und Schülerinstrument"
+    ],
+    "source_ids": [
+      "GORDON",
+      "MM"
+    ],
+    "methods": [
+      "Gestufter Abruf",
+      "tonales Hören"
+    ],
+    "pedagogical_note": "Wiederhörfenster individuell anpassen; kein absolutes Gehör nötig.",
+    "accessibility_adaptation": "Bei Schreibschwierigkeiten Notenkarten oder Lehrer nach Diktat einsetzen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-EAR-0013",
+    "group": "ear",
+    "title": "Akkordqualität jenseits von Dur und Moll",
+    "topics": [
+      "ear:harmonicEar",
+      "harmony:triads",
+      "harmony:intervals"
+    ],
+    "instruments": [],
+    "minutes": 9,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Dur und Moll anhand der Terz hörbar unterscheidbar.",
+    "learning_goal": "Vier Dreiklangsqualitäten anhand ihrer Terzen und Quinten vergleichen.",
+    "steps": [
+      "Lehrer spielt auf C die vier Formen C–E–G, C–Es–G, C–Es–Ges und C–E–Gis im gleichen Register und Dynamikbereich.",
+      "Schüler vergleicht zunächst Dur mit übermäßig und Moll mit vermindert; singt oder spielt die jeweils veränderte Quinte.",
+      "Lehrer spielt kurze neue Beispiele auf einem anderen Grundton; Schüler benennt zunächst Terz, dann Quinte.",
+      "Spiele einen verminderten Dreiklang in passendem harmonischem Zusammenhang und höre dessen mögliche Auflösung."
+    ],
+    "simplification": "Nur Dur und übermäßig oder Moll und vermindert vergleichen.",
+    "extension": "Umkehrungen und kontextabhängige Auflösungen ergänzen.",
+    "success_criteria": "Vier von sechs Beispielen korrekt strukturell zugeordnet, mindestens zwei erklärt.",
+    "transfer": "Ungewohnten Akkord in einem Stück nach Klang und Intervallaufbau untersuchen.",
+    "home_practice": "Zwei Dreiklangsqualitäten auf anderem Startton konstruieren und hören.",
+    "materials_needed": [
+      "Akkordinstrument oder Lehrerinstrument"
+    ],
+    "source_ids": [
+      "OMT",
+      "JAZZ-OMT"
+    ],
+    "methods": [
+      "Klangkontrast",
+      "Strukturanalyse"
+    ],
+    "pedagogical_note": "Klangwirkung kontextabhängig; emotionale Etiketten allein sind unzuverlässig.",
+    "accessibility_adaptation": "Gebrochene statt gleichzeitige Klänge als Einstieg; Lehrer übernimmt Akkord.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

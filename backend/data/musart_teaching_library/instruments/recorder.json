@@ -529,5 +529,164 @@
     "accessibility_adaptation": "Bei Leseschwierigkeiten Motive zusätzlich farblich oder grafisch kennzeichnen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-RECORDER-0011",
+    "group": "recorder",
+    "title": "Barocke Verzierung als kleine Entscheidung",
+    "topics": [
+      "technique:articulation",
+      "technique:fingering",
+      "repertoire:performance"
+    ],
+    "instruments": [
+      "recorder"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Zwei Nachbartöne im gewählten Register sicher spielbar.",
+    "learning_goal": "Eine einfache Verzierung rhythmisch kontrolliert in eine Phrase einsetzen und stilistisch begründen.",
+    "steps": [
+      "Lehrer wählt eine geeignete lange Note mit oberem Nachbarton, etwa G–A auf Sopranblockflöte.",
+      "Spiele die unverzierte Phrase und anschließend eine langsam gezählte kurze Wechselgruppe G–A–G auf derselben Gesamtdauer.",
+      "Vergleiche mit einer vom Lehrer stilgerecht demonstrierten Variante, die gegebenenfalls auf dem oberen Nebenton beginnt.",
+      "Wähle die zum Stück passende Verzierung, notiere bei Bedarf die Ausführung und spiele die Phrase im Zusammenhang."
+    ],
+    "simplification": "Nur ein oberer Nebenton vor dem Zielton, ohne schnellen Wechsel.",
+    "extension": "Triller mit vorbereiteter Auflösung oder anderer Verzierungsdauer nach konkreter Stilquelle.",
+    "success_criteria": "Verzierte und unverzierte Phrase behalten Metrum und passenden Schluss.",
+    "transfer": "Ein Verzierungszeichen des aktuellen Barockstücks unter Berücksichtigung von Ausgabe und Epoche ausarbeiten.",
+    "home_practice": "Zwei langsame Verzierungsvarianten mit normaler Atempause vergleichen.",
+    "materials_needed": [
+      "Blockflöte, geeignete barocke Phrase"
+    ],
+    "source_ids": [
+      "MM",
+      "REC"
+    ],
+    "methods": [
+      "Stilbewusstes Hören",
+      "Verzierungsplanung"
+    ],
+    "pedagogical_note": "Historische Verzierungen haben unterschiedliche Konventionen; kein einheitlicher Beginn für alle Triller.",
+    "accessibility_adaptation": "Bei Fingerproblemen weniger Wechsel und langsamere Fassung.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-RECORDER-0012",
+    "group": "recorder",
+    "title": "Gabelgriff und Nachbarton im Vergleich",
+    "topics": [
+      "technique:fingering",
+      "technique:intonation",
+      "ear:melodicEar"
+    ],
+    "instruments": [
+      "recorder"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Barocke oder deutsche Griffweise geklärt; ein Gabelgriff eingeführt.",
+    "learning_goal": "Einen schwierig ansprechenden Gabelgriff mit den Nachbartönen vergleichen und eine mögliche Fehlerursache eingrenzen.",
+    "steps": [
+      "Lehrer wählt einen zum System passenden Gabelgriff, z. B. F bei barocker Sopranblockflöte; prüft die Tabelle.",
+      "Spiele E–F–G einzeln bei bequemer Luftführung; höre Tonqualität und Tonhöhe jedes Tons.",
+      "Spiele F aus beiden Nachbarrichtungen und überprüfe Lochabdeckung sowie Fingerwechsel getrennt von der Luftführung.",
+      "Wähle eine kleine Änderung an Griff oder Luft und prüfe sie im gleichen kurzen Motiv erneut."
+    ],
+    "simplification": "Nur F einzeln mit sicher vorbereiteten Fingern.",
+    "extension": "Weitere chromatische Gabelgriffe in einer kurzen Passage vergleichen.",
+    "success_criteria": "Schüler benennt eine plausible Ursache und findet mindestens zwei klare Übergänge.",
+    "transfer": "Unsaubere chromatische Stelle des Stücks auf Griffsystem und Klang prüfen.",
+    "home_practice": "Drei kurze Nachbartonfolgen mit Atempausen.",
+    "materials_needed": [
+      "Blockflöte, passende Grifftabelle und Referenzton"
+    ],
+    "source_ids": [
+      "REC-FINGER",
+      "REC"
+    ],
+    "methods": [
+      "Griffdiagnose",
+      "Klangkontrolle"
+    ],
+    "pedagogical_note": "Gabelgriffe sind instrument- und systemspezifisch; keine pauschalen Korrekturgriffe anwenden.",
+    "accessibility_adaptation": "Bei kleiner Hand bequemen Tonraum wählen, Instrumentengröße prüfen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-RECORDER-0013",
+    "group": "recorder",
+    "title": "Renaissance-Tanz mit klaren Silbengruppen",
+    "topics": [
+      "technique:articulation",
+      "rhythm:metres",
+      "repertoire:performance"
+    ],
+    "instruments": [
+      "recorder"
+    ],
+    "minutes": 8,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Vier bekannte Töne mit gleichmäßigen Achteln.",
+    "learning_goal": "Eine kurze Tanzphrase durch bewusst gruppierte Artikulation lebendig gestalten, ohne den Puls zu verlieren.",
+    "steps": [
+      "Spiele in 2/4 eine eigene Figur G–A–H–A in Achteln und im nächsten Takt G als halbe Note.",
+      "Spiele die Achtel einmal einzeln getrennt, einmal als zwei hörbare Gruppen mit sanfterem zweiten Ton.",
+      "Lehrer demonstriert eine passende historische Tanzphrase aus legal zugänglicher Ausgabe; Schüler vergleicht deren Gruppierung.",
+      "Übertrage die gewählte Artikulation auf eine neue eigene Zweitaktfigur und halte den Tanzpuls."
+    ],
+    "simplification": "Zwei Viertel und zwei Achtel mit sichtbarem Puls.",
+    "extension": "Tänze in 3/2 oder 6/8 mit unterschiedlichen metrischen Betonungen vergleichen.",
+    "success_criteria": "Gruppierung hörbar, Metrum stabil und Tonansprache angenehm.",
+    "transfer": "Renaissance-Tanzstück auf natürliche musikalische Gruppen untersuchen.",
+    "home_practice": "Zwei kurze Gruppierungsvarianten ohne Tempoänderung spielen.",
+    "materials_needed": [
+      "Blockflöte und eigene Tanzfigur"
+    ],
+    "source_ids": [
+      "MM",
+      "REC"
+    ],
+    "methods": [
+      "Gruppierung",
+      "Stilvergleich"
+    ],
+    "pedagogical_note": "Historische Tanzarten unterscheiden sich; eigene Figur ist keine historische Originalmelodie.",
+    "accessibility_adaptation": "Bei Atemproblemen kürzere Gruppen und häufige Pausen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]
