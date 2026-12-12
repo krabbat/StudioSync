@@ -3573,7 +3573,7 @@
     "piecePeriod": "{count, plural, one {# month} other {# months}}",
     "pieceDurationHint": "Bars: elapsed time since the first recorded start, not learning progress.",
     "pieceEarlier": "Started before the displayed period",
-    "overviewLinks": "Student details",
+    "overviewLinks": "More student data",
     "overviewInstrument": "Instrument for technique",
     "overviewScroll": "Scroll for more entries",
     "overviewProfileHint": "Tap topics to open full names and details.",

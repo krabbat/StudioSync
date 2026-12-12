@@ -3573,7 +3573,7 @@
     "piecePeriod": "{count, plural, one {# Monat} other {# Monate}}",
     "pieceDurationHint": "Balken: Zeitraum seit dem ersten dokumentierten Bearbeitungsbeginn, nicht Lernfortschritt.",
     "pieceEarlier": "Beginn vor dem dargestellten Zeitraum",
-    "overviewLinks": "Zu Schülerdaten",
+    "overviewLinks": "Weitere Schülerdaten",
     "overviewInstrument": "Instrument für Technik",
     "overviewScroll": "Weitere Einträge durch Scrollen",
     "overviewProfileHint": "Themen antippen für die vollständige Bezeichnung und Details.",
