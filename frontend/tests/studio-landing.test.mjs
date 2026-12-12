@@ -85,3 +85,11 @@ test('studio selects bundled normal or inverted artwork from the actual cover cr
     assert.match(studio, /new ResizeObserver\(updateLogoContrast\)/)
     assert.match(studio, /data-hero-cover="personal"/)
 })
+
+test('studio describes the appointment cancellation notice, not contract termination', () => {
+    const studio = read('app/dashboard/studios/page.tsx')
+    assert.match(studio, /t\('noticePeriod'\)/)
+    assert.match(studio, /cancellation_notice_period/)
+    assert.equal(JSON.parse(read('messages/de.json')).Studios.noticePeriod, 'Absagefrist')
+    assert.equal(JSON.parse(read('messages/en.json')).Studios.noticePeriod, 'Cancellation Notice')
+})
