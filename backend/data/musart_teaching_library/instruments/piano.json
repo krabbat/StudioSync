@@ -1050,5 +1050,364 @@
     "accessibility_adaptation": "Bei nicht erreichbarem Pedal Lehrer übernimmt es oder Übung ohne Pedal.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0021",
+    "group": "piano",
+    "title": "Dur-Fingersatzfamilien durch alle zwölf Tonarten",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro",
+      "technique:thumbUnder"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "C-Dur mit einer Hand bekannt.",
+    "learning_goal": "Durtonleitern in allen zwölf Tonarten mit geeigneter Fingersatzfolge und hörbarem Grundton erarbeiten.",
+    "steps": [
+      "C, G, D, A, E rechts eine Oktave mit 1–2–3–1–2–3–4–5, links aufwärts 5–4–3–2–1–3–2–1. F rechts 1–2–3–4–1–2–3–4; links wie C. Spiele je die Tonfolge und isoliere drei Töne am Daumenwechsel.",
+      "Fingersatzübersicht für je eine aufsteigende Oktave (RH/LH, abwärts umkehren):\nC, G, D, A, E: 12312345 / 54321321\nH: 12312345 / 43214321\nF: 12341234 / 54321321\nFis: 23412312 / 43213214\nDes: 23123412 / 32143213\nAs: 34123123 / 32143213\nEs: 31234123 / 32143213\nB: 41231234 / 32143213\nFingerfolgen sind gebräuchliche Ausgangsvorschläge; Endfinger für mehrere Oktaven anpassen. Übe je zwei bis drei Töne um die Wechselstellen.",
+      "Wähle pro Tonart eine Oktave; spiele einzeln auf- und abwärts, dann beidhändig, wenn beide Wege sicher sind. Übe 1–2–3–2–1, danach 1–3–2–4–3–5 usw. innerhalb der Skala.",
+      "Lehrer hält die jeweilige Tonika; improvisiere vier Takte mit wenigen Stufen und beende auf dem Grundton.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nDur (1–2–3–4–5–6–7–1; Halbtonabstände 2–2–1–2–2–2–1):\nC: C–D–E–F–G–A–H–C\nDes: Des–Es–F–Ges–As–B–C–Des\nD: D–E–Fis–G–A–H–Cis–D\nEs: Es–F–G–As–B–C–D–Es\nE: E–Fis–Gis–A–H–Cis–Dis–E\nF: F–G–A–B–C–D–E–F\nFis: Fis–Gis–Ais–H–Cis–Dis–Eis–Fis\nG: G–A–H–C–D–E–Fis–G\nAs: As–B–C–Des–Es–F–G–As\nA: A–H–Cis–D–E–Fis–Gis–A\nB: B–C–D–Es–F–G–A–B\nH: H–Cis–Dis–E–Fis–Gis–Ais–H",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Fünf-Finger-Tonraum C oder G, nur eine Hand.",
+    "extension": "Zwei Oktaven mit angepasstem Wendefinger, gebrochene Terzen und wechselnde Akzente.",
+    "success_criteria": "Pro gewählter Tonart korrekte Töne, wiederholbarer Fingersatz und ein eigener kurzer Schluss.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Dur-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Klavier, optional Notenpapier"
+    ],
+    "source_ids": [
+      "SCALE-PIANO",
+      "CHROM-PIANO",
+      "OMT"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "RH = rechte Hand, LH = linke Hand; 1 = Daumen bis 5 = kleiner Finger. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Hände getrennt, kleinere Gruppen und bequeme Lagen; keine erzwungene Spreizung oder Schmerzen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0022",
+    "group": "piano",
+    "title": "Moll-Fingersatz: drei Formen, zwölf Grundtöne",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro",
+      "technique:thumbUnder"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einfache Durtonleiter und a-Moll bekannt.",
+    "learning_goal": "Natürliches, harmonisches und melodisches Moll mit an die jeweilige Tastenlage angepassten Fingersätzen spielen.",
+    "steps": [
+      "a-Moll natürlich, harmonisch und melodisch aufwärts: RH 1–2–3–1–2–3–4–5, LH 5–4–3–2–1–3–2–1; abwärts klassische Form beachten. Vergleiche die veränderten Stufen 6 und 7.",
+      "Harmonisches Moll, Fingersatzbeispiele für eine aufsteigende Oktave (RH/LH; abwärts umkehren):\nA, E, D, G, C: 12312345 / 54321321\nH: 12312345 / 43214321\nF: 12341234 / 54321321\nFis: 34123123 / 43213214\nCis, Gis: 34123123 / 32143213\nEs: 31234123 / 21432132\nB: 21231234 / 21321432\nVergleiche bei natürlichem und melodischem Moll die Lage der Daumen neu. Nutze bei Bedarf die verlinkte Fingersatzübersicht; für Gis natürlich ist links 32132143 eine mögliche Variante. Alle Folgen mit Lehrer und Handbewegung prüfen.",
+      "Übertrage auf die restlichen Grundtöne anhand der Tonlisten und Fingertabelle; markiere pro Hand den Daumenwechsel. Nicht blind denselben Fingersatz auf alle Mollformen übertragen.",
+      "Spiele über einem Moll-Dreiklang eine Antwort mit natürlichem Moll, dann eine Kadenzphrase mit erhöhtem Leitton.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nNatürliches Moll (1–2–♭3–4–5–♭6–♭7):\nC: C–D–Es–F–G–As–B–C\nCis: Cis–Dis–E–Fis–Gis–A–H–Cis\nD: D–E–F–G–A–B–C–D\nEs: Es–F–Ges–As–B–Ces–Des–Es\nE: E–Fis–G–A–H–C–D–E\nF: F–G–As–B–C–Des–Es–F\nFis: Fis–Gis–A–H–Cis–D–E–Fis\nG: G–A–B–C–D–Es–F–G\nGis: Gis–Ais–H–Cis–Dis–E–Fis–Gis\nA: A–H–C–D–E–F–G–A\nB: B–C–Des–Es–F–Ges–As–B\nH: H–Cis–D–E–Fis–G–A–H\n\nHarmonisches Moll (erhöhte 7 gegenüber natürlichem Moll):\nC: C–D–Es–F–G–As–H–C\nCis: Cis–Dis–E–Fis–Gis–A–His–Cis\nD: D–E–F–G–A–B–Cis–D\nEs: Es–F–Ges–As–B–Ces–D–Es\nE: E–Fis–G–A–H–C–Dis–E\nF: F–G–As–B–C–Des–E–F\nFis: Fis–Gis–A–H–Cis–D–Eis–Fis\nG: G–A–B–C–D–Es–Fis–G\nGis: Gis–Ais–H–Cis–Dis–E–Fisis–Gis\nA: A–H–C–D–E–F–Gis–A\nB: B–C–Des–Es–F–Ges–A–B\nH: H–Cis–D–E–Fis–G–Ais–H\n\nMelodisches Moll aufwärts (erhöhte 6 und 7):\nC: C–D–Es–F–G–A–H–C\nCis: Cis–Dis–E–Fis–Gis–Ais–His–Cis\nD: D–E–F–G–A–H–Cis–D\nEs: Es–F–Ges–As–B–C–D–Es\nE: E–Fis–G–A–H–Cis–Dis–E\nF: F–G–As–B–C–D–E–F\nFis: Fis–Gis–A–H–Cis–Dis–Eis–Fis\nG: G–A–B–C–D–E–Fis–G\nGis: Gis–Ais–H–Cis–Dis–Eis–Fisis–Gis\nA: A–H–C–D–E–Fis–Gis–A\nB: B–C–Des–Es–F–G–A–B\nH: H–Cis–D–E–Fis–Gis–Ais–H\nKlassisch abwärts die natürliche Mollform, im Jazz häufig dieselbe erhöhte Form in beide Richtungen.",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "A–H–C–D–E mit einer Hand.",
+    "extension": "Zwei Oktaven, unterschiedliche Mollformen in wechselnder Reihenfolge und freie Kadenzantwort.",
+    "success_criteria": "Zwei gewählte Mollformen pro Tonart korrekt gespielt und veränderte Stufen gehört.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Moll-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Klavier, optional Notenpapier"
+    ],
+    "source_ids": [
+      "SCALE-PIANO",
+      "CHROM-PIANO",
+      "OMT",
+      "SCALE-PULSE"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "RH = rechte Hand, LH = linke Hand; 1 = Daumen bis 5 = kleiner Finger. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Hände getrennt, kleinere Gruppen und bequeme Lagen; keine erzwungene Spreizung oder Schmerzen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0023",
+    "group": "piano",
+    "title": "Chromatik mit drei Fingern und wechselnden Starts",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "reading:accidentals",
+      "improvisation:melodicImpro",
+      "technique:thumbUnder"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einzelne schwarze und weiße Tasten sicher auffindbar.",
+    "learning_goal": "Chromatische Halbtonfolgen aus allen zwölf Starttönen gleichmäßig und mit passendem Daumenwechsel ausführen.",
+    "steps": [
+      "Rechts aufwärts ab C: 1–3–1–3–1–2–3–1–3–1–3–1–2. Links aufwärts ab C: 1–3–1–3–2–1–3–1–3–1–3–2–1. Schwarz meist 3, weiße Nachbarpaare mit 1/2.",
+      "Übe E–F–Fis und H–C–Cis separat in beiden Händen. Prüfe bei neuem Startton den passenden Anfangsfinger; abwärts die Folge umkehren.",
+      "Spiele chromatische Vierergruppen mit versetztem Beginn, später über eine Oktave in gleichmäßigem Tempo.",
+      "Improvisiere chromatische Annäherungen aus einem Halbton unter oder über einem Akkordton, z. B. Cis–D über G7 oder Fis–G über C.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nChromatische Referenz: C–Cis–D–Dis–E–F–Fis–G–Gis–A–B–H–C. Beginne auf jeder der zwölf Tonklassen und gehe jeweils zwölf Halbtonschritte bis zur Oktave; abwärts umgekehrt. Bei begrenztem Umfang am höchsten sicheren Ton umkehren oder Teilgruppen in anderer Oktave zusammensetzen. Chromatik ist keine eigene Dur-/Molltonart.",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Vier benachbarte Tasten, eine Hand.",
+    "extension": "Zwei Oktaven und Hände gemeinsam oder gegenläufig; Zieltonakzente statt mechanischer Dauerlauf.",
+    "success_criteria": "Vier verschiedene Startpunkte in bequemer Lage und zwei bewusst aufgelöste chromatische Figuren.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Chromatik-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Klavier, optional Notenpapier"
+    ],
+    "source_ids": [
+      "SCALE-PIANO",
+      "CHROM-PIANO",
+      "OMT"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "RH = rechte Hand, LH = linke Hand; 1 = Daumen bis 5 = kleiner Finger. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Hände getrennt, kleinere Gruppen und bequeme Lagen; keine erzwungene Spreizung oder Schmerzen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0024",
+    "group": "piano",
+    "title": "Pentatonik-Fingersätze und freie Tastaturwege",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro",
+      "improvisation:motifs",
+      "technique:thumbUnder"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Eine einfache Fünf-Ton-Folge spielbar.",
+    "learning_goal": "Dur- und Mollpentatonik auf allen zwölf Grundtönen mit sinnvollen Fingergruppen als Improvisationsvorrat nutzen.",
+    "steps": [
+      "C-Dur-Pentatonik C–D–E–G–A rechts 1–2–3–4–5, links 5–4–3–2–1 in erreichbarer Lage; bei zu großer Spanne Hand bewegen. A-Moll A–C–D–E–G rechts z. B. 1–2–3–4–5 mit Bewegung statt Streckung.",
+      "Vergleiche Ges-Dur-Pentatonik Ges–As–B–Des–Es auf schwarzen Tasten. Wähle eine bequeme Fingergruppe und bereite einen Lagenwechsel vor; gleiche Klangtonart nicht mit gleichem Fingersatz verwechseln.",
+      "Spiele auf einem Grundton die Muster 1–2–3, 2–3–5, 3–5–6 (Durstufen) bzw. 1–♭3–4, ♭3–4–5, 4–5–♭7 (Mollstufen). Übertrage schrittweise auf alle Grundtöne.",
+      "Links spielt Lehrer oder Schüler einen einfachen Grundton-/Quintbordun; rechts kurze Frage und Antwort mit bewusstem Schluss statt Skalenlauf.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nDur-Pentatonik (1–2–3–5–6):\nC: C–D–E–G–A–C\nDes: Des–Es–F–As–B–Des\nD: D–E–Fis–A–H–D\nEs: Es–F–G–B–C–Es\nE: E–Fis–Gis–H–Cis–E\nF: F–G–A–C–D–F\nFis: Fis–Gis–Ais–Cis–Dis–Fis\nG: G–A–H–D–E–G\nAs: As–B–C–Es–F–As\nA: A–H–Cis–E–Fis–A\nB: B–C–D–F–G–B\nH: H–Cis–Dis–Fis–Gis–H\n\nMoll-Pentatonik (1–♭3–4–5–♭7):\nC: C–Es–F–G–B–C\nCis: Cis–E–Fis–Gis–H–Cis\nD: D–F–G–A–C–D\nEs: Es–Ges–As–B–Des–Es\nE: E–G–A–H–D–E\nF: F–As–B–C–Es–F\nFis: Fis–A–H–Cis–E–Fis\nG: G–B–C–D–F–G\nGis: Gis–H–Cis–Dis–Fis–Gis\nA: A–C–D–E–G–A\nB: B–Des–Es–F–As–B\nH: H–D–E–Fis–A–H",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Drei Töne und Lehrerbordun.",
+    "extension": "Zwei Lagen verbinden, RH und LH improvisieren abwechselnd; Dur-/Mollcharakter gleicher Tonmenge vergleichen.",
+    "success_criteria": "Gewählter Fünf-Ton-Vorrat stimmt, zwei Motive mit eigener Rhythmik und sicherem Zielton.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Pentatonik-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Klavier, optional Notenpapier"
+    ],
+    "source_ids": [
+      "SCALE-PIANO",
+      "CHROM-PIANO",
+      "OMT",
+      "SCALE-PULSE"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "RH = rechte Hand, LH = linke Hand; 1 = Daumen bis 5 = kleiner Finger. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Hände getrennt, kleinere Gruppen und bequeme Lagen; keine erzwungene Spreizung oder Schmerzen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0025",
+    "group": "piano",
+    "title": "Blues-Pentatonik mit gezielter Blue Note",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro",
+      "improvisation:motifs",
+      "technique:thumbUnder"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Mollpentatonik in einer Tonart sicher.",
+    "learning_goal": "Moll- und Dur-Blues-Skalen in allen zwölf Grundtönen erschließen und Zusatznoten musikalisch einsetzen.",
+    "steps": [
+      "C-Moll-Blues C–Es–F–Ges–G–B–C: rechts z. B. 1–2–3–4–1–2–3, mit Handtransport beim Wechsel. Isoliere F–Ges–G. Bei anderer Tonart neue Fingerfolge nach Tastenlage bestimmen.",
+      "C-Dur-Blues C–D–Es–E–G–A–C rechts z. B. 1–2–3–1–2–3–5. Vergleiche Es–E mit Ges–G aus Moll-Blues; spiele in kurzen Gruppen.",
+      "Wähle eine andere Grundtonlage und spiele den Tonvorrat langsam einzeln mit beiden Händen. Übe die Blue Note einmal als kurzen Durchgang, einmal als betonte Spannung mit Auflösung.",
+      "Lehrer begleitet ein einfaches Bluesmodell; improvisiere zwei Antworten, eine mit Dur-, eine mit Moll-Blues-Material, und höre die Terzspannung.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nMoll-Blues (1–♭3–4–♭5–5–♭7):\nC: C–Es–F–Ges–G–B–C\nCis: Cis–E–Fis–G–Gis–H–Cis\nD: D–F–G–As–A–C–D\nEs: Es–Ges–As–Heses–B–Des–Es\nE: E–G–A–B–H–D–E\nF: F–As–B–Ces–C–Es–F\nFis: Fis–A–H–C–Cis–E–Fis\nG: G–B–C–Des–D–F–G\nGis: Gis–H–Cis–D–Dis–Fis–Gis\nA: A–C–D–Es–E–G–A\nB: B–Des–Es–Fes–F–As–B\nH: H–D–E–F–Fis–A–H\n\nDur-Blues (1–2–♭3–3–5–6):\nC: C–D–Es–E–G–A–C\nDes: Des–Es–Fes–F–As–B–Des\nD: D–E–F–Fis–A–H–D\nEs: Es–F–Ges–G–B–C–Es\nE: E–Fis–G–Gis–H–Cis–E\nF: F–G–As–A–C–D–F\nFis: Fis–Gis–A–Ais–Cis–Dis–Fis\nG: G–A–B–H–D–E–G\nAs: As–B–Ces–C–Es–F–As\nA: A–H–C–Cis–E–Fis–A\nB: B–C–Des–D–F–G–B\nH: H–Cis–D–Dis–Fis–Gis–H\nDie chromatische Zusatznote kann je nach Stimmführung auch anders enharmonisch notiert werden.",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Nur drei Töne F–Ges–G mit Lehrerbordun.",
+    "extension": "Zwölf-Takt-Blues und Wechsel der Hände, Tonarten rotieren.",
+    "success_criteria": "Zwei passende Blue-Note-Auflösungen in gewählten Tonarten, ohne unkontrollierte Fingerwechsel.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Blues-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Klavier, optional Notenpapier"
+    ],
+    "source_ids": [
+      "SCALE-PIANO",
+      "CHROM-PIANO",
+      "SCALE-BLUES"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "RH = rechte Hand, LH = linke Hand; 1 = Daumen bis 5 = kleiner Finger. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Hände getrennt, kleinere Gruppen und bequeme Lagen; keine erzwungene Spreizung oder Schmerzen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-PIANO-0026",
+    "group": "piano",
+    "title": "Improvisation quer über zwei Oktaven",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro",
+      "improvisation:motifs",
+      "technique:thumbUnder"
+    ],
+    "instruments": [
+      "piano"
+    ],
+    "minutes": 10,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Dur- oder Mollpentatonik in einer Oktave bekannt.",
+    "learning_goal": "Ein Motiv in zwei Tastaturlagen und aus unterschiedlichen Skalenpositionen fortführen.",
+    "steps": [
+      "Wähle C-Dur oder A-Moll-Pentatonik. Spiele eine Dreitonfrage in mittlerer Lage und dieselbe Antwort eine Oktave höher; plane die Zielposition vorab.",
+      "Verbinde die Lagen mit einer kurzen Skalenfigur und markiere den geeigneten Fingerwechsel. Spiele dieselbe Figur einmal aufwärts, einmal abwärts.",
+      "Lehrer nennt während der Pause einen anderen Startton derselben Skala; antworte mit einem Dreitonmotiv und einem bewusst gewählten Zielton.",
+      "Spiele vier Takte über einem Bordun, benutze zwei Lagen, eine Pause und einen wiederkehrenden Rhythmus. Übertrage in eine weitere Tonart.",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Ein Tonpaar und Oktavwechsel mit Pause.",
+    "extension": "Chromatische Annäherung, Dur-/Moll- oder Blues-Vorrat und Begleitung der linken Hand.",
+    "success_criteria": "Zwei Lagen sicher verbunden, Motiv erkennbar, Tonart und Schluss klar.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Verbindung-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Klavier, optional Notenpapier"
+    ],
+    "source_ids": [
+      "SCALE-PIANO",
+      "CHROM-PIANO",
+      "OMT",
+      "SCALE-PULSE"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "RH = rechte Hand, LH = linke Hand; 1 = Daumen bis 5 = kleiner Finger. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Hände getrennt, kleinere Gruppen und bequeme Lagen; keine erzwungene Spreizung oder Schmerzen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

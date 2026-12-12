@@ -1053,5 +1053,370 @@
     "accessibility_adaptation": "Bei eingeschränkter Handkraft Lehrer oder geeignete Unterstützung einbeziehen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0021",
+    "group": "saxophone",
+    "title": "Durtonleitern durch den Oktavklappenbereich",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro",
+      "technique:register"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Geschriebene Töne im unteren und mittleren Register bekannt.",
+    "learning_goal": "Durtonleitern in allen zwölf geschriebenen Tonarten mit sicheren Registerverbindungen aufbauen.",
+    "steps": [
+      "Beginne G-Dur geschrieben g'–a'–h'–c''–d''–e''–fis''–g''. Isoliere h'–c''–d''–e'' und prüfe Griffwechsel sowie Oktavklappe.",
+      "Spiele je zwei bis vier Töne gebunden und getrennt. Wähle C, F, D und B als weitere Starttonarten; die übrigen schrittweise anhand der Tonliste und Grifftabelle ergänzen.",
+      "Spiele Stufenmuster 1–2–3–2, 2–3–4–3 usw.; beginne auch in anderer sicherer Lage. Wenn die vollständige Oktave außerhalb des verfügbaren Umfangs liegt, teile die Skala in Teilgruppen.",
+      "Lehrer begleitet in korrekter klingender Tonart. Erfinde ein viertaktiges Durmotiv mit gezieltem Start- und Schlusston.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nDur (1–2–3–4–5–6–7–1; Halbtonabstände 2–2–1–2–2–2–1):\nC: C–D–E–F–G–A–H–C\nDes: Des–Es–F–Ges–As–B–C–Des\nD: D–E–Fis–G–A–H–Cis–D\nEs: Es–F–G–As–B–C–D–Es\nE: E–Fis–Gis–A–H–Cis–Dis–E\nF: F–G–A–B–C–D–E–F\nFis: Fis–Gis–Ais–H–Cis–Dis–Eis–Fis\nG: G–A–H–C–D–E–Fis–G\nAs: As–B–C–Des–Es–F–G–As\nA: A–H–Cis–D–E–Fis–Gis–A\nB: B–C–D–Es–F–G–A–B\nH: H–Cis–Dis–E–Fis–Gis–Ais–H",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Drei bis fünf Töne ohne Registergrenze.",
+    "extension": "Zwei Oktaven, gebrochene Terzen und Tonartwechsel bei sicherem Umfang.",
+    "success_criteria": "Zwei Tonarten korrekt, Übergang c''–d'' klar und kurze freie Antwort.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Dur-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Saxophon und passende Grifftabelle, Lehrerbegleitung optional"
+    ],
+    "source_ids": [
+      "YAMAHA-SAX",
+      "SCALE-OCTAVE",
+      "SCALE-SAX-ACOUSTICS",
+      "OMT"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Alle Übungen in geschriebener Tonhöhe; für klingendes C spielt Es-Saxophon A, B-Saxophon D (Oktave passend wählen). Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Kurze Gruppen und normale Atempausen; hohe/tiefe Grenzen nicht erzwingen, bei Schwindel oder Schmerzen sofort stoppen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0022",
+    "group": "saxophone",
+    "title": "Mollformen über die Registergrenze",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro",
+      "technique:register"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Natürliches Moll und mehrere Registertöne bekannt.",
+    "learning_goal": "Alle zwölf geschriebenen Molltonarten natürlich, harmonisch und melodisch erschließen.",
+    "steps": [
+      "Spiele geschrieben d-Moll d'–e'–f'–g'–a'–b'–c''–d''. Vergleiche harmonisch cis'' und melodisch aufwärts h'–cis''. Prüfe c''/cis''–d'' separat.",
+      "Spiele a-Moll in sicherer Lage und höre den Wechsel g'–gis' beziehungsweise g''–gis''. Stelle Griffwege anhand der Grifftabelle zusammen.",
+      "Übertrage die drei Formen schrittweise in die übrigen Grundtöne, in kurzen gebundenen und getrennten Gruppen. Plane Atemstellen statt eine ganze lange Tonleiter erzwingen.",
+      "Lehrer spielt in passender klingender Tonart eine Mollharmonie und V7; improvisiere mit natürlichem Moll und erhöhtem Leitton im Schluss.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nNatürliches Moll (1–2–♭3–4–5–♭6–♭7):\nC: C–D–Es–F–G–As–B–C\nCis: Cis–Dis–E–Fis–Gis–A–H–Cis\nD: D–E–F–G–A–B–C–D\nEs: Es–F–Ges–As–B–Ces–Des–Es\nE: E–Fis–G–A–H–C–D–E\nF: F–G–As–B–C–Des–Es–F\nFis: Fis–Gis–A–H–Cis–D–E–Fis\nG: G–A–B–C–D–Es–F–G\nGis: Gis–Ais–H–Cis–Dis–E–Fis–Gis\nA: A–H–C–D–E–F–G–A\nB: B–C–Des–Es–F–Ges–As–B\nH: H–Cis–D–E–Fis–G–A–H\n\nHarmonisches Moll (erhöhte 7 gegenüber natürlichem Moll):\nC: C–D–Es–F–G–As–H–C\nCis: Cis–Dis–E–Fis–Gis–A–His–Cis\nD: D–E–F–G–A–B–Cis–D\nEs: Es–F–Ges–As–B–Ces–D–Es\nE: E–Fis–G–A–H–C–Dis–E\nF: F–G–As–B–C–Des–E–F\nFis: Fis–Gis–A–H–Cis–D–Eis–Fis\nG: G–A–B–C–D–Es–Fis–G\nGis: Gis–Ais–H–Cis–Dis–E–Fisis–Gis\nA: A–H–C–D–E–F–Gis–A\nB: B–C–Des–Es–F–Ges–A–B\nH: H–Cis–D–E–Fis–G–Ais–H\n\nMelodisches Moll aufwärts (erhöhte 6 und 7):\nC: C–D–Es–F–G–A–H–C\nCis: Cis–Dis–E–Fis–Gis–Ais–His–Cis\nD: D–E–F–G–A–H–Cis–D\nEs: Es–F–Ges–As–B–C–D–Es\nE: E–Fis–G–A–H–Cis–Dis–E\nF: F–G–As–B–C–D–E–F\nFis: Fis–Gis–A–H–Cis–Dis–Eis–Fis\nG: G–A–B–C–D–E–Fis–G\nGis: Gis–Ais–H–Cis–Dis–Eis–Fisis–Gis\nA: A–H–C–D–E–Fis–Gis–A\nB: B–C–Des–Es–F–G–A–B\nH: H–Cis–D–E–Fis–Gis–Ais–H\nKlassisch abwärts die natürliche Mollform, im Jazz häufig dieselbe erhöhte Form in beide Richtungen.",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Fünf Töne d-Moll und Lehrerreferenz.",
+    "extension": "Zwei Oktaven und melodische Mollform im Jazz in beiden Richtungen.",
+    "success_criteria": "Zwei Mollformen und ihre charakteristischen Stufen korrekt, Registerübergang bequem.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Moll-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Saxophon und passende Grifftabelle, Lehrerbegleitung optional"
+    ],
+    "source_ids": [
+      "YAMAHA-SAX",
+      "SCALE-OCTAVE",
+      "SCALE-SAX-ACOUSTICS",
+      "OMT",
+      "SCALE-PULSE"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Alle Übungen in geschriebener Tonhöhe; für klingendes C spielt Es-Saxophon A, B-Saxophon D (Oktave passend wählen). Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Kurze Gruppen und normale Atempausen; hohe/tiefe Grenzen nicht erzwingen, bei Schwindel oder Schmerzen sofort stoppen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0023",
+    "group": "saxophone",
+    "title": "Halbton-Knoten von H bis E über die Oktavklappe",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "reading:accidentals",
+      "improvisation:melodicImpro",
+      "technique:register"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Grundgriffe und Oktavklappe bekannt.",
+    "learning_goal": "Chromatische Tonfolgen aus allen zwölf Starttönen mit synchronen Klappenwechseln spielen.",
+    "steps": [
+      "Spiele geschrieben h'–c''–cis''–d''–es''–e'' zunächst langsam einzeln. Prüfe reguläre Griffe und rechtzeitige Oktavklappenbewegung nach Grifftabelle.",
+      "Isoliere cis''–d'' und c''–d''; spiele jeweils hin und zurück, erst langsam gebunden, dann sanft getrennt.",
+      "Spiele fis''–g''–gis''–a''–b''–h'' mit gedrückter Oktavklappe, soweit bekannt. Vergleiche den automatischen Registerlochwechsel gis''–a'' klanglich, nicht durch mechanische Eingriffe.",
+      "Beginne die chromatische Skala auf unterschiedlichen Tönen und nutze Teilgruppen bei begrenztem Umfang. Improvisiere eine Halbtonannäherung an einen Zielton.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nChromatische Referenz: C–Cis–D–Dis–E–F–Fis–G–Gis–A–B–H–C. Beginne auf jeder der zwölf Tonklassen und gehe jeweils zwölf Halbtonschritte bis zur Oktave; abwärts umgekehrt. Bei begrenztem Umfang am höchsten sicheren Ton umkehren oder Teilgruppen in anderer Oktave zusammensetzen. Chromatik ist keine eigene Dur-/Molltonart.",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Drei benachbarte sichere Töne ohne Registergrenze.",
+    "extension": "Alternative B-/Fis-Griffe im Kontext und längere Chromatik durch den sicheren Tonumfang.",
+    "success_criteria": "Drei kritische Halbtonübergänge ohne ungewollte Zwischentöne und vier Startpunkte korrekt.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Chromatik-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Saxophon und passende Grifftabelle, Lehrerbegleitung optional"
+    ],
+    "source_ids": [
+      "YAMAHA-SAX",
+      "SCALE-OCTAVE",
+      "SCALE-SAX-ACOUSTICS",
+      "OMT"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Alle Übungen in geschriebener Tonhöhe; für klingendes C spielt Es-Saxophon A, B-Saxophon D (Oktave passend wählen). Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Kurze Gruppen und normale Atempausen; hohe/tiefe Grenzen nicht erzwingen, bei Schwindel oder Schmerzen sofort stoppen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0024",
+    "group": "saxophone",
+    "title": "Pentatonik-Motive in zwölf geschriebenen Tonarten",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro",
+      "improvisation:motifs",
+      "technique:register"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Drei bis fünf sichere Töne.",
+    "learning_goal": "Dur- und Mollpentatonik in allen zwölf geschriebenen Tonarten als flexible melodische Grundlage verwenden.",
+    "steps": [
+      "Geschrieben G-Dur-Pentatonik G–A–H–D–E und E-Moll E–G–A–H–D in bequemen Oktaven spielen. Prüfe bei Bedarf h'–d'' als Registerübergang.",
+      "Spiele drei aufeinanderfolgende Töne des Fünf-Ton-Vorrats, starte dann auf dem nächsten Ton. Übe auch Sprünge von der 1 zur 5 und zurück.",
+      "Übertrage die Tonlisten auf alle zwölf Tonarten. Übe kurze Gruppen mit gleicher Griffreihenfolge zunächst gebunden, dann rhythmisch verändert; bei schwierigem Übergang zwei Töne isolieren.",
+      "Über passendem klingendem Bordun oder Mollgroove vier Takte improvisieren, mit einer wiederkehrenden Figur und eingeplanter Atempause.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nDur-Pentatonik (1–2–3–5–6):\nC: C–D–E–G–A–C\nDes: Des–Es–F–As–B–Des\nD: D–E–Fis–A–H–D\nEs: Es–F–G–B–C–Es\nE: E–Fis–Gis–H–Cis–E\nF: F–G–A–C–D–F\nFis: Fis–Gis–Ais–Cis–Dis–Fis\nG: G–A–H–D–E–G\nAs: As–B–C–Es–F–As\nA: A–H–Cis–E–Fis–A\nB: B–C–D–F–G–B\nH: H–Cis–Dis–Fis–Gis–H\n\nMoll-Pentatonik (1–♭3–4–5–♭7):\nC: C–Es–F–G–B–C\nCis: Cis–E–Fis–Gis–H–Cis\nD: D–F–G–A–C–D\nEs: Es–Ges–As–B–Des–Es\nE: E–G–A–H–D–E\nF: F–As–B–C–Es–F\nFis: Fis–A–H–Cis–E–Fis\nG: G–B–C–D–F–G\nGis: Gis–H–Cis–Dis–Fis–Gis\nA: A–C–D–E–G–A\nB: B–Des–Es–F–As–B\nH: H–D–E–Fis–A–H",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Nur drei Töne und ein Lehrerbordun.",
+    "extension": "Zwei Register, Tonartwechsel, natürliche Mollstufen 2 und ♭6 ergänzen.",
+    "success_criteria": "Zwei Pentatoniken sicher und ein eigenes Motiv mit klarer Tonika.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Pentatonik-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Saxophon und passende Grifftabelle, Lehrerbegleitung optional"
+    ],
+    "source_ids": [
+      "YAMAHA-SAX",
+      "SCALE-OCTAVE",
+      "SCALE-SAX-ACOUSTICS",
+      "OMT",
+      "SCALE-PULSE"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Alle Übungen in geschriebener Tonhöhe; für klingendes C spielt Es-Saxophon A, B-Saxophon D (Oktave passend wählen). Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Kurze Gruppen und normale Atempausen; hohe/tiefe Grenzen nicht erzwingen, bei Schwindel oder Schmerzen sofort stoppen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0025",
+    "group": "saxophone",
+    "title": "Blue Note als chromatische Griffverbindung",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro",
+      "improvisation:motifs",
+      "technique:register"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Mollpentatonik in einer Tonart bekannt.",
+    "learning_goal": "Dur- und Moll-Blues in allen zwölf geschriebenen Grundtönen lernen und Blue Notes klanglich auflösen.",
+    "steps": [
+      "Geschrieben G-Moll-Blues G–B–C–Des–D–F–G: c''–cis'' (Des)–d'' langsam, mit korrekt vorbereiteten Fingern und Oktavklappe.",
+      "G-Dur-Blues G–A–B–H–D–E; prüfe b'–h' mit passendem Alternativgriff. Vergleiche die beiden charakteristischen Spannungen über Lehrerbegleitung.",
+      "Wähle pro Einheit ein bis zwei weitere Grundtöne. Spiele die Blue Note als kurzen Nachbar- oder Durchgangston, danach bewusst mit Pause oder längerer Auflösung.",
+      "Improvisiere einen kurzen Chorus oder vier Takte über einem passend transponierten Bluesmodell; halte Form und Atempausen ein.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nMoll-Blues (1–♭3–4–♭5–5–♭7):\nC: C–Es–F–Ges–G–B–C\nCis: Cis–E–Fis–G–Gis–H–Cis\nD: D–F–G–As–A–C–D\nEs: Es–Ges–As–Heses–B–Des–Es\nE: E–G–A–B–H–D–E\nF: F–As–B–Ces–C–Es–F\nFis: Fis–A–H–C–Cis–E–Fis\nG: G–B–C–Des–D–F–G\nGis: Gis–H–Cis–D–Dis–Fis–Gis\nA: A–C–D–Es–E–G–A\nB: B–Des–Es–Fes–F–As–B\nH: H–D–E–F–Fis–A–H\n\nDur-Blues (1–2–♭3–3–5–6):\nC: C–D–Es–E–G–A–C\nDes: Des–Es–Fes–F–As–B–Des\nD: D–E–F–Fis–A–H–D\nEs: Es–F–Ges–G–B–C–Es\nE: E–Fis–G–Gis–H–Cis–E\nF: F–G–As–A–C–D–F\nFis: Fis–Gis–A–Ais–Cis–Dis–Fis\nG: G–A–B–H–D–E–G\nAs: As–B–Ces–C–Es–F–As\nA: A–H–C–Cis–E–Fis–A\nB: B–C–Des–D–F–G–B\nH: H–Cis–D–Dis–Fis–Gis–H\nDie chromatische Zusatznote kann je nach Stimmführung auch anders enharmonisch notiert werden.",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Nur C–Des–D in sicherer Lage.",
+    "extension": "Zwei Register und unterschiedliche Blues-Terzen nach Gehör vergleichen.",
+    "success_criteria": "Zwei sichere chromatische Blue-Note-Verbindungen und ein eigenes Motiv mit Zielton.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Blues-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Saxophon und passende Grifftabelle, Lehrerbegleitung optional"
+    ],
+    "source_ids": [
+      "YAMAHA-SAX",
+      "SCALE-OCTAVE",
+      "SCALE-SAX-ACOUSTICS",
+      "SCALE-BLUES"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Alle Übungen in geschriebener Tonhöhe; für klingendes C spielt Es-Saxophon A, B-Saxophon D (Oktave passend wählen). Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Kurze Gruppen und normale Atempausen; hohe/tiefe Grenzen nicht erzwingen, bei Schwindel oder Schmerzen sofort stoppen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-SAXOPHONE-0026",
+    "group": "saxophone",
+    "title": "Oktavbrücken: gleiche Griffe, neue Registerwege",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro",
+      "improvisation:motifs",
+      "technique:register"
+    ],
+    "instruments": [
+      "saxophone"
+    ],
+    "minutes": 10,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Oktavklappe und geschriebene g', a', h', d'' bekannt.",
+    "learning_goal": "Oktavsprünge und Skalenübergänge über beide Registermechanismen sicher verbinden.",
+    "steps": [
+      "Spiele g'–g''–g' und a'–a''–a' mit regulärem Griff und Oktavklappe. Höre Zielton vorher, ändere nicht mit Kraft den Kiefer.",
+      "Spiele h'–c''–d''–c''–h' und h'–cis''–d''–cis''–h'. Verknüpfe Finger und Daumen zeitlich; bei Störung zunächst einzelne Töne.",
+      "Übe g''–gis''–a''–gis''–g'' mit durchgehend gedrückter Oktavklappe, soweit sicher. Das automatische Registersystem wechselt in dieser Gegend; nicht an der Mechanik verstellen.",
+      "Erfinde ein Pentatonik- oder Durmotiv mit einem Oktavsprung und einem schrittweisen Rückweg, zuerst langsam, danach über Lehrerbegleitung. Übertrage auf passende Tonarten.",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Nur ein Oktavpaar mit normaler Atemerholung.",
+    "extension": "Skalen über zwei sichere Oktaven, unterschiedliche Starttöne und gebundene Sprünge.",
+    "success_criteria": "Zwei Oktavpaare und zwei Registergrenzverbindungen bequem wiederholbar; eigenes Motiv.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Verbindung-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Saxophon und passende Grifftabelle, Lehrerbegleitung optional"
+    ],
+    "source_ids": [
+      "YAMAHA-SAX",
+      "SCALE-OCTAVE",
+      "SCALE-SAX-ACOUSTICS",
+      "OMT",
+      "SCALE-PULSE"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Alle Übungen in geschriebener Tonhöhe; für klingendes C spielt Es-Saxophon A, B-Saxophon D (Oktave passend wählen). Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Kurze Gruppen und normale Atempausen; hohe/tiefe Grenzen nicht erzwingen, bei Schwindel oder Schmerzen sofort stoppen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

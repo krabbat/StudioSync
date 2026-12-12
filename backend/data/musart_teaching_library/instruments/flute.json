@@ -1048,5 +1048,358 @@
     "accessibility_adaptation": "Bei Atembelastung kürzere Begleittöne, Lehrer passt Dynamik an.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0021",
+    "group": "flute",
+    "title": "Durtonleitern über Klappen- und Registergruppen",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Fünf sichere Töne in mittlerer Lage.",
+    "learning_goal": "Durtonleitern in allen zwölf Tonarten durch kurze Griffgruppen und sichere Registerwege erschließen.",
+    "steps": [
+      "Spiele G-Dur g'–a'–h'–c''–d''–e''–fis''–g''. Isoliere c''–d'' und e''–fis'' gemäß Grifftabelle, zuerst einzeln, dann gebunden.",
+      "Vergleiche F- und D-Dur mit B- bzw. Fis/Cis-Griffen; geeignete Alternativgriffe nur mit Lehrer auswählen. Spiele Stufen 1–2–3–2, 2–3–4–3 usw.",
+      "Übertrage auf alle übrigen Tonarten, beginne in passender Oktave. Umfang bei Bedarf auf zwei kurze Gruppen teilen und Atempausen planen.",
+      "Lehrer hält passende Tonika oder einfache Kadenz. Erfinde eine kurze melodische Antwort aus der gewählten Durtonleiter.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nDur (1–2–3–4–5–6–7–1; Halbtonabstände 2–2–1–2–2–2–1):\nC: C–D–E–F–G–A–H–C\nDes: Des–Es–F–Ges–As–B–C–Des\nD: D–E–Fis–G–A–H–Cis–D\nEs: Es–F–G–As–B–C–D–Es\nE: E–Fis–Gis–A–H–Cis–Dis–E\nF: F–G–A–B–C–D–E–F\nFis: Fis–Gis–Ais–H–Cis–Dis–Eis–Fis\nG: G–A–H–C–D–E–Fis–G\nAs: As–B–C–Des–Es–F–G–As\nA: A–H–Cis–D–E–Fis–Gis–A\nB: B–C–D–Es–F–G–A–B\nH: H–Cis–Dis–E–Fis–Gis–Ais–H",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Fünf Töne in C oder G.",
+    "extension": "Zwei Oktaven, gebrochene Terzen und wechselnde Artikulation.",
+    "success_criteria": "Zwei Durtonarten korrekt und zwei kritische Klappenwechsel klar.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Dur-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Querflöte und passende Grifftabelle"
+    ],
+    "source_ids": [
+      "SCALE-FLUTE",
+      "FLUTE",
+      "OMT"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Alle Tonklassen in klingender Tonhöhe; reguläre Griffe und alternative Griffe anhand der eigenen Klappenmechanik prüfen. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Kurze Atemgruppen und nur bekannte, bequem ansprechbare Register; bei Schwindel, Luftnot oder Handbeschwerden pausieren.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0022",
+    "group": "flute",
+    "title": "Moll-Fingerwege und Leittonauflösung",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Durtonleiter und natürliche Mollform bekannt.",
+    "learning_goal": "Drei Mollformen in zwölf Tonarten mit kontrollierten chromatischen Klappenwechseln spielen.",
+    "steps": [
+      "Spiele d-Moll d'–e'–f'–g'–a'–b'–c''–d''; erhöhe C zu Cis für harmonisch und zusätzlich B zu H für melodisch aufwärts.",
+      "Isoliere b'–cis''–d'' sowie h'–cis''–d''. Vergleiche die Klappenbewegung und höre die unterschiedlichen melodischen Abstände.",
+      "Spiele die Tonlisten in weiteren Tonarten schrittweise. Griffwege nach Register und Instrument prüfen, in kurzen Gruppen gebunden und getrennt üben.",
+      "Spiele ein Mollmotiv über Tonika, anschließend einen Leittonschluss über Dominante; halte normale Atemreserve.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nNatürliches Moll (1–2–♭3–4–5–♭6–♭7):\nC: C–D–Es–F–G–As–B–C\nCis: Cis–Dis–E–Fis–Gis–A–H–Cis\nD: D–E–F–G–A–B–C–D\nEs: Es–F–Ges–As–B–Ces–Des–Es\nE: E–Fis–G–A–H–C–D–E\nF: F–G–As–B–C–Des–Es–F\nFis: Fis–Gis–A–H–Cis–D–E–Fis\nG: G–A–B–C–D–Es–F–G\nGis: Gis–Ais–H–Cis–Dis–E–Fis–Gis\nA: A–H–C–D–E–F–G–A\nB: B–C–Des–Es–F–Ges–As–B\nH: H–Cis–D–E–Fis–G–A–H\n\nHarmonisches Moll (erhöhte 7 gegenüber natürlichem Moll):\nC: C–D–Es–F–G–As–H–C\nCis: Cis–Dis–E–Fis–Gis–A–His–Cis\nD: D–E–F–G–A–B–Cis–D\nEs: Es–F–Ges–As–B–Ces–D–Es\nE: E–Fis–G–A–H–C–Dis–E\nF: F–G–As–B–C–Des–E–F\nFis: Fis–Gis–A–H–Cis–D–Eis–Fis\nG: G–A–B–C–D–Es–Fis–G\nGis: Gis–Ais–H–Cis–Dis–E–Fisis–Gis\nA: A–H–C–D–E–F–Gis–A\nB: B–C–Des–Es–F–Ges–A–B\nH: H–Cis–D–E–Fis–G–Ais–H\n\nMelodisches Moll aufwärts (erhöhte 6 und 7):\nC: C–D–Es–F–G–A–H–C\nCis: Cis–Dis–E–Fis–Gis–Ais–His–Cis\nD: D–E–F–G–A–H–Cis–D\nEs: Es–F–Ges–As–B–C–D–Es\nE: E–Fis–G–A–H–Cis–Dis–E\nF: F–G–As–B–C–D–E–F\nFis: Fis–Gis–A–H–Cis–Dis–Eis–Fis\nG: G–A–B–C–D–E–Fis–G\nGis: Gis–Ais–H–Cis–Dis–Eis–Fisis–Gis\nA: A–H–C–D–E–Fis–Gis–A\nB: B–C–Des–Es–F–G–A–B\nH: H–Cis–D–E–Fis–Gis–Ais–H\nKlassisch abwärts die natürliche Mollform, im Jazz häufig dieselbe erhöhte Form in beide Richtungen.",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Nur fünf Töne und Leitton/Zielton separat.",
+    "extension": "Zwei Oktaven und Mollformen aus verschiedenen Startpunkten.",
+    "success_criteria": "Zwei Formen korrekt unterschieden und zwei veränderte Stufen sauber angesprochen.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Moll-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Querflöte und passende Grifftabelle"
+    ],
+    "source_ids": [
+      "SCALE-FLUTE",
+      "FLUTE",
+      "OMT",
+      "SCALE-PULSE"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Alle Tonklassen in klingender Tonhöhe; reguläre Griffe und alternative Griffe anhand der eigenen Klappenmechanik prüfen. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Kurze Atemgruppen und nur bekannte, bequem ansprechbare Register; bei Schwindel, Luftnot oder Handbeschwerden pausieren.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0023",
+    "group": "flute",
+    "title": "Chromatik durch die Klappenübergänge",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "reading:accidentals",
+      "improvisation:melodicImpro"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Mehrere chromatische Griffe bereits bekannt.",
+    "learning_goal": "Chromatische Folgen von allen zwölf Starttönen über bequeme Registerwege koordinieren.",
+    "steps": [
+      "Beginne mit h'–c''–cis''–d''–es''–e''. Prüfe reguläre Griffe und isoliere besonders cis''–d''; keine Klappen mit Kraft schließen.",
+      "Spiele je drei Halbtöne hin und zurück, dann vier aufeinanderfolgende Töne mit kleiner Pause. Prüfe Gabel-/Alternativgriffe nur bei tatsächlichem Bedarf.",
+      "Spiele chromatisch aus wechselnden Starttönen über eine erreichbare Oktave; bei Übergang ins hohe Register die dort gültigen Griffe separat vorbereiten.",
+      "Erfinde eine kurze chromatische Annäherung auf einen Akkordton, etwa fis'–g' oder cis''–d'', gebunden und getrennt.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nChromatische Referenz: C–Cis–D–Dis–E–F–Fis–G–Gis–A–B–H–C. Beginne auf jeder der zwölf Tonklassen und gehe jeweils zwölf Halbtonschritte bis zur Oktave; abwärts umgekehrt. Bei begrenztem Umfang am höchsten sicheren Ton umkehren oder Teilgruppen in anderer Oktave zusammensetzen. Chromatik ist keine eigene Dur-/Molltonart.",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Drei sichere Halbtöne in einer Lage.",
+    "extension": "Chromatik über mehrere sichere Register, versetzte Dreiergruppen.",
+    "success_criteria": "Drei kritische Griffpaare sauber, vier verschiedene Starttöne korrekt.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Chromatik-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Querflöte und passende Grifftabelle"
+    ],
+    "source_ids": [
+      "SCALE-FLUTE",
+      "FLUTE",
+      "OMT"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Alle Tonklassen in klingender Tonhöhe; reguläre Griffe und alternative Griffe anhand der eigenen Klappenmechanik prüfen. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Kurze Atemgruppen und nur bekannte, bequem ansprechbare Register; bei Schwindel, Luftnot oder Handbeschwerden pausieren.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0024",
+    "group": "flute",
+    "title": "Pentatonische Linien mit freier Phrasenlänge",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro",
+      "improvisation:motifs"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Drei bis fünf sichere Töne im mittleren Register.",
+    "learning_goal": "Dur- und Mollpentatonik in allen zwölf Tonarten als improvisatorischen Tonvorrat erschließen.",
+    "steps": [
+      "Spiele G-Dur G–A–H–D–E und E-Moll E–G–A–H–D in geeigneter Oktave. Übe h'–d'' als gezielten Sprung, sofern sicher.",
+      "Spiele Dreiergruppen aus jeder Pentatonik aufwärts und abwärts, dann Sprungmotive und Pausen. Nicht mit gleichmäßigem Dauerlauf beginnen, sondern Zielklang hören.",
+      "Übertrage anhand der Tonlisten und Grifftabelle in andere Tonarten; schwierige Klappenpaare getrennt vorbereiten.",
+      "Improvisiere über passendem Bordun oder Lehrerbegleitung kurze Frage und Antwort mit eigener Atemstelle und bewusstem Schluss.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nDur-Pentatonik (1–2–3–5–6):\nC: C–D–E–G–A–C\nDes: Des–Es–F–As–B–Des\nD: D–E–Fis–A–H–D\nEs: Es–F–G–B–C–Es\nE: E–Fis–Gis–H–Cis–E\nF: F–G–A–C–D–F\nFis: Fis–Gis–Ais–Cis–Dis–Fis\nG: G–A–H–D–E–G\nAs: As–B–C–Es–F–As\nA: A–H–Cis–E–Fis–A\nB: B–C–D–F–G–B\nH: H–Cis–Dis–Fis–Gis–H\n\nMoll-Pentatonik (1–♭3–4–5–♭7):\nC: C–Es–F–G–B–C\nCis: Cis–E–Fis–Gis–H–Cis\nD: D–F–G–A–C–D\nEs: Es–Ges–As–B–Des–Es\nE: E–G–A–H–D–E\nF: F–As–B–C–Es–F\nFis: Fis–A–H–Cis–E–Fis\nG: G–B–C–D–F–G\nGis: Gis–H–Cis–Dis–Fis–Gis\nA: A–C–D–E–G–A\nB: B–Des–Es–F–As–B\nH: H–D–E–Fis–A–H",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Nur drei Töne ohne Registergrenze.",
+    "extension": "Zwei Lagen, unterschiedliche Artikulation und natürliche Mollstufen ergänzen.",
+    "success_criteria": "Zwei Pentatoniken korrekt, eigene Phrasen mit bequemer Atemplanung.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Pentatonik-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Querflöte und passende Grifftabelle"
+    ],
+    "source_ids": [
+      "SCALE-FLUTE",
+      "FLUTE",
+      "OMT",
+      "SCALE-PULSE"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Alle Tonklassen in klingender Tonhöhe; reguläre Griffe und alternative Griffe anhand der eigenen Klappenmechanik prüfen. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Kurze Atemgruppen und nur bekannte, bequem ansprechbare Register; bei Schwindel, Luftnot oder Handbeschwerden pausieren.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0025",
+    "group": "flute",
+    "title": "Blues-Tonvorrat und chromatischer Zielton",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro",
+      "improvisation:motifs"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Eine Mollpentatonik und chromatische Nachbartöne sicher.",
+    "learning_goal": "Moll- und Dur-Blues-Tonleitern in zwölf Tonarten als kurze melodische Figuren spielen.",
+    "steps": [
+      "Spiele G-Moll-Blues G–B–C–Des–D–F–G, prüfe c''–cis''–d'' mit passenden Griffen. Übe denselben chromatischen Weg in anderer sicherer Lage.",
+      "Vergleiche G-Dur-Blues G–A–B–H–D–E; b'–h' mit korrektem Griff vorbereiten. Höre die kleine und große Terz über G-Begleitung.",
+      "Übertrage auf weitere Tonarten aus den Listen. Spiele die Blue Note zuerst kurz zwischen zwei Tönen und dann als bewusst verzögerte Auflösung; normale Atempausen.",
+      "Lehrer spielt einen kurzen Blues oder Bordun. Improvisiere ein wiederkehrendes Motiv und eine Antwort, statt die Skala ausschließlich auf- und abzuspielen.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nMoll-Blues (1–♭3–4–♭5–5–♭7):\nC: C–Es–F–Ges–G–B–C\nCis: Cis–E–Fis–G–Gis–H–Cis\nD: D–F–G–As–A–C–D\nEs: Es–Ges–As–Heses–B–Des–Es\nE: E–G–A–B–H–D–E\nF: F–As–B–Ces–C–Es–F\nFis: Fis–A–H–C–Cis–E–Fis\nG: G–B–C–Des–D–F–G\nGis: Gis–H–Cis–D–Dis–Fis–Gis\nA: A–C–D–Es–E–G–A\nB: B–Des–Es–Fes–F–As–B\nH: H–D–E–F–Fis–A–H\n\nDur-Blues (1–2–♭3–3–5–6):\nC: C–D–Es–E–G–A–C\nDes: Des–Es–Fes–F–As–B–Des\nD: D–E–F–Fis–A–H–D\nEs: Es–F–Ges–G–B–C–Es\nE: E–Fis–G–Gis–H–Cis–E\nF: F–G–As–A–C–D–F\nFis: Fis–Gis–A–Ais–Cis–Dis–Fis\nG: G–A–B–H–D–E–G\nAs: As–B–Ces–C–Es–F–As\nA: A–H–C–Cis–E–Fis–A\nB: B–C–Des–D–F–G–B\nH: H–Cis–D–Dis–Fis–Gis–H\nDie chromatische Zusatznote kann je nach Stimmführung auch anders enharmonisch notiert werden.",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Nur drei chromatische Töne und sicherer Grundton.",
+    "extension": "Zwei Register, Swing-Artikulation und Blueschorus mit Formbewusstsein.",
+    "success_criteria": "Zwei Blue-Note-Wege sauber, eine selbst erfundene Antwort mit bewusstem Zielton.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Blues-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Querflöte und passende Grifftabelle"
+    ],
+    "source_ids": [
+      "SCALE-FLUTE",
+      "FLUTE",
+      "SCALE-BLUES"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Alle Tonklassen in klingender Tonhöhe; reguläre Griffe und alternative Griffe anhand der eigenen Klappenmechanik prüfen. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Kurze Atemgruppen und nur bekannte, bequem ansprechbare Register; bei Schwindel, Luftnot oder Handbeschwerden pausieren.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-FLUTE-0026",
+    "group": "flute",
+    "title": "Skalenbrücken zwischen tiefem, mittlerem und hohem Register",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro",
+      "improvisation:motifs"
+    ],
+    "instruments": [
+      "flute"
+    ],
+    "minutes": 10,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Reguläre Griffe in mindestens zwei Registern sicher.",
+    "learning_goal": "Skalenmotive über Registergrenzen führen und Griff- sowie Luftstrahländerungen koordinieren.",
+    "steps": [
+      "Spiele d'–d''–d' oder g'–g''–g' mit den regulären Griffen und normaler Atemreserve. Höre Zielton vor dem Wechsel; unterschiedliche Griffe nach Tabelle beachten.",
+      "Wähle ein Dur- oder Mollmotiv mit c''–d'' oder einer anderen bekannten Registerverbindung. Übe nur zwei Übergangstöne, dann Vor- und Nachton.",
+      "Spiele ein Pentatonikmotiv in zwei Lagen. Verbinde die Lagen mit einer kleinen Skalenfigur oder einem geplanten Oktavsprung, ohne Druck zu erhöhen.",
+      "Improvisiere vier Takte mit bewusstem Lagenwechsel, danach in einer weiteren geeigneten Tonart; hohe Töne nur verwenden, wenn sicher eingeführt.",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Ein bekanntes Oktavpaar, einzeln anspielen.",
+    "extension": "Drei Register in kurzen Gruppen, alternative Griffe und dynamische Gestaltung.",
+    "success_criteria": "Zwei Registerübergänge in eigener Phrase klar und bequem.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Verbindung-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Querflöte und passende Grifftabelle"
+    ],
+    "source_ids": [
+      "SCALE-FLUTE",
+      "FLUTE",
+      "OMT",
+      "SCALE-PULSE"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Alle Tonklassen in klingender Tonhöhe; reguläre Griffe und alternative Griffe anhand der eigenen Klappenmechanik prüfen. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Kurze Atemgruppen und nur bekannte, bequem ansprechbare Register; bei Schwindel, Luftnot oder Handbeschwerden pausieren.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

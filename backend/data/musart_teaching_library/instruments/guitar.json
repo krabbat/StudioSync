@@ -1053,5 +1053,362 @@
     "accessibility_adaptation": "Bei schwergängigem Kapodaster Lehrer bedienen lassen und sicheren Sitz prüfen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0021",
+    "group": "guitar",
+    "title": "Durtonleiter als verschiebbares Griffbrettmuster",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro",
+      "technique:fretting"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einzeltöne auf drei tiefen Saiten sicher greifbar.",
+    "learning_goal": "Alle zwölf Durtonarten mit einem verschiebbaren Ein-Oktaven-Muster und einem alternativen Saitenweg spielen.",
+    "steps": [
+      "G-Dur ab E6 Bund 3: E6 3–5–7, A5 3–5–7, D4 4–5. Töne G–A–H–C–D–E–Fis–G. Finger z. B. 1–2–4 mit kleinem Positionswechsel statt erzwungener Spreizung.",
+      "Spiele das Muster alternativ ab A5 Bund 10 (G): A5 10–12–14, D4 10–12–14, G3 11–12; prüfe gleiche Tonklassen. Verschiebe jeweils alle Bünde um denselben Halbtonabstand.",
+      "Wähle die übrigen elf Grundtöne über E6 oder A5, notiere den Startbund und finde einen erreichbaren Oktavweg. Übe Dreiersequenzen mit Wechselanschlag oder klassischem i–m.",
+      "Improvisiere über Tonika/Quinte mit nur einem Teil des Musters; lande bewusst auf der 1 oder 3.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nDur (1–2–3–4–5–6–7–1; Halbtonabstände 2–2–1–2–2–2–1):\nC: C–D–E–F–G–A–H–C\nDes: Des–Es–F–Ges–As–B–C–Des\nD: D–E–Fis–G–A–H–Cis–D\nEs: Es–F–G–As–B–C–D–Es\nE: E–Fis–Gis–A–H–Cis–Dis–E\nF: F–G–A–B–C–D–E–F\nFis: Fis–Gis–Ais–H–Cis–Dis–Eis–Fis\nG: G–A–H–C–D–E–Fis–G\nAs: As–B–C–Des–Es–F–G–As\nA: A–H–Cis–D–E–Fis–Gis–A\nB: B–C–D–Es–F–G–A–B\nH: H–Cis–Dis–E–Fis–Gis–Ais–H",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Erste drei Töne in einer Position.",
+    "extension": "Zwei Oktaven und weitere Saitenwege einschließlich G/H-Stimmungsversatz.",
+    "success_criteria": "Zwei Tonarten mit richtiger Tonfolge und klar geplantem Positionswechsel; alle zwölf als langfristiger Zyklus.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Dur-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Gitarre in Standardstimmung, optional Metronom"
+    ],
+    "source_ids": [
+      "SCALE-GUITAR",
+      "SCALE-PULSE",
+      "OMT"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Bundangaben für Standardstimmung E–A–D–G–H–E, tiefe zur hohen Saite; Greifhand 1–4, Leersaite 0. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Auf begrenzten, gut erreichbaren Bundbereich ausweichen; Handtransport statt großer Spreizung, keine Schmerzen erzwingen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0022",
+    "group": "guitar",
+    "title": "Mollmuster: Aeolisch, harmonisch und melodisch",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro",
+      "technique:fretting"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein Oktav-Durmuster und kleine Terz bekannt.",
+    "learning_goal": "Die drei Mollformen über alle zwölf Grundtöne in beweglichen Griffbrettlagen erschließen.",
+    "steps": [
+      "G natürlich Moll: E6 3–5–6, A5 3–5–6, D4 3–5 (G–A–B–C–D–Es–F–G). Greifhand z. B. 1–3–4, 1–3–4, 1–3.",
+      "Erhöhe für harmonisches Moll F zu Fis (D4 Bund 4 statt 3); für melodisch aufwärts Es zu E (A5 Bund 7 statt 6) und F zu Fis. Passe Handtransport und Fingersatz an.",
+      "Verschiebe die Bundfolge für jeden Grundton, nutze bei zu hohen Bünden einen anderen Saitenstart. Spiele 3–4-Ton-Gruppen und den Übergang 6–7–1 separat.",
+      "Erfinde über einem Mollbordun ein Motiv im natürlichen Moll und spiele eine Antwort über V7–i mit erhöhtem Leitton.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nNatürliches Moll (1–2–♭3–4–5–♭6–♭7):\nC: C–D–Es–F–G–As–B–C\nCis: Cis–Dis–E–Fis–Gis–A–H–Cis\nD: D–E–F–G–A–B–C–D\nEs: Es–F–Ges–As–B–Ces–Des–Es\nE: E–Fis–G–A–H–C–D–E\nF: F–G–As–B–C–Des–Es–F\nFis: Fis–Gis–A–H–Cis–D–E–Fis\nG: G–A–B–C–D–Es–F–G\nGis: Gis–Ais–H–Cis–Dis–E–Fis–Gis\nA: A–H–C–D–E–F–G–A\nB: B–C–Des–Es–F–Ges–As–B\nH: H–Cis–D–E–Fis–G–A–H\n\nHarmonisches Moll (erhöhte 7 gegenüber natürlichem Moll):\nC: C–D–Es–F–G–As–H–C\nCis: Cis–Dis–E–Fis–Gis–A–His–Cis\nD: D–E–F–G–A–B–Cis–D\nEs: Es–F–Ges–As–B–Ces–D–Es\nE: E–Fis–G–A–H–C–Dis–E\nF: F–G–As–B–C–Des–E–F\nFis: Fis–Gis–A–H–Cis–D–Eis–Fis\nG: G–A–B–C–D–Es–Fis–G\nGis: Gis–Ais–H–Cis–Dis–E–Fisis–Gis\nA: A–H–C–D–E–F–Gis–A\nB: B–C–Des–Es–F–Ges–A–B\nH: H–Cis–D–E–Fis–G–Ais–H\n\nMelodisches Moll aufwärts (erhöhte 6 und 7):\nC: C–D–Es–F–G–A–H–C\nCis: Cis–Dis–E–Fis–Gis–Ais–His–Cis\nD: D–E–F–G–A–H–Cis–D\nEs: Es–F–Ges–As–B–C–D–Es\nE: E–Fis–G–A–H–Cis–Dis–E\nF: F–G–As–B–C–D–E–F\nFis: Fis–Gis–A–H–Cis–Dis–Eis–Fis\nG: G–A–B–C–D–E–Fis–G\nGis: Gis–Ais–H–Cis–Dis–Eis–Fisis–Gis\nA: A–H–C–D–E–Fis–Gis–A\nB: B–C–Des–Es–F–G–A–B\nH: H–Cis–D–E–Fis–Gis–Ais–H\nKlassisch abwärts die natürliche Mollform, im Jazz häufig dieselbe erhöhte Form in beide Richtungen.",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Nur G–A–B–C.",
+    "extension": "Zwei Oktaven und andere Startsaite, klassische absteigende Mollform oder Jazz-Moll.",
+    "success_criteria": "Drei Mollformen auf gewähltem Grundton unterschieden, Fingerwechsel komfortabel.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Moll-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Gitarre in Standardstimmung, optional Metronom"
+    ],
+    "source_ids": [
+      "SCALE-GUITAR",
+      "SCALE-PULSE",
+      "OMT"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Bundangaben für Standardstimmung E–A–D–G–H–E, tiefe zur hohen Saite; Greifhand 1–4, Leersaite 0. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Auf begrenzten, gut erreichbaren Bundbereich ausweichen; Handtransport statt großer Spreizung, keine Schmerzen erzwingen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0023",
+    "group": "guitar",
+    "title": "Chromatische Griffbrettkoordination in vier Bünden",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "reading:accidentals",
+      "improvisation:melodicImpro",
+      "technique:fretting"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Vier benachbarte Bünde mit bequemer Handbewegung erreichbar.",
+    "learning_goal": "Halbtonschritte, Greifhandwechsel und Saitenübergänge in chromatischen Figuren kontrollieren.",
+    "steps": [
+      "Spiele auf E6 Bund 5–6–7–8 mit Fingern 1–2–3–4, danach A5 Bund 5–6–7–8. Dies ist eine Fingerübung mit Tonlücken, keine durchgehende chromatische Tonleiter.",
+      "Für echte Chromatik spiele auf E6 5–6–7–8–9, dann A5 5–6–7–8–9, dann D4 5–6–7; so entsteht A bis A über eine Oktave. Verschiebe die Hand für den fünften Bundabstand statt zu spreizen.",
+      "Prüfe beim Wechsel von G3 nach H2 die abweichende Stimmung: Abstand vier statt fünf Halbtöne. Spiele G3 5–6–7–8, dann H2 5–6 als fortlaufende Chromatik.",
+      "Beginne an allen zwölf Tonklassen, wähle erreichbare Saitenwege. Spiele in Wechselanschlag oder i–m; ende mit chromatischem Nachbarton auf einem Akkordton.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nChromatische Referenz: C–Cis–D–Dis–E–F–Fis–G–Gis–A–B–H–C. Beginne auf jeder der zwölf Tonklassen und gehe jeweils zwölf Halbtonschritte bis zur Oktave; abwärts umgekehrt. Bei begrenztem Umfang am höchsten sicheren Ton umkehren oder Teilgruppen in anderer Oktave zusammensetzen. Chromatik ist keine eigene Dur-/Molltonart.",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Vier Bünde auf einer Saite, langsamer Puls.",
+    "extension": "Rückwärtsfolgen 4–3–2–1, versetzte Fingergruppen und Saitenwechsel.",
+    "success_criteria": "Echte chromatische Folge ohne Tonauslassung, zwei kontrollierte Übergänge.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Chromatik-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Gitarre in Standardstimmung, optional Metronom"
+    ],
+    "source_ids": [
+      "SCALE-GUITAR",
+      "SCALE-PULSE",
+      "OMT"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Bundangaben für Standardstimmung E–A–D–G–H–E, tiefe zur hohen Saite; Greifhand 1–4, Leersaite 0. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Auf begrenzten, gut erreichbaren Bundbereich ausweichen; Handtransport statt großer Spreizung, keine Schmerzen erzwingen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0024",
+    "group": "guitar",
+    "title": "Fünf Pentatonik-Shapes in zwölf Tonarten",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro",
+      "improvisation:motifs",
+      "technique:fretting"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein einfaches Griffbrettmuster, Standardstimmung bekannt.",
+    "learning_goal": "Alle fünf verbundenen Pentatonik-Shapes mit markierten Grundtönen in Dur und Moll transponierbar nutzen.",
+    "steps": [
+      "Beginne mit Shape 1 für A-Moll und spiele je zwei Töne pro Saite. Wähle in Bund 5–7 meist 1–3, in 5–8 1–4, sofern bequem; verschiebe die Hand bei Bedarf.",
+      "Erarbeite jeweils eine weitere Box aus der folgenden eigenen Bundtabelle. Markiere A-Grundtöne und spiele dieselben Töne als C-Dur-Pentatonik mit C als Ziel.",
+      "Spiele jede Box nicht nur gerade auf/ab, sondern mit Dreiermotiven und Start auf unterschiedlichen Saiten. Transponiere nach dem angegebenen Halbtonversatz; wähle erreichbare Oktavlage.",
+      "Lehrer spielt A-Moll- oder C-Dur-Begleitung. Improvisiere in einer Box, dann in einer benachbarten; beende auf dem jeweils richtigen Grundton.",
+      "Standardstimmung E–A–D–G–H–E, von tief nach hoch. Fünf eigene Griffbilder für A-Moll-Pentatonik (Bundnummern, nicht Finger):\nShape 1: E6 5–8 (Grundtonbund 5); A5 5–7; D4 5–7 (Grundtonbund 7); G3 5–7; H2 5–8; E1 5–8 (Grundtonbund 5)\nShape 2: E6 8–10; A5 7–10; D4 7–10 (Grundtonbund 7); G3 7–9; H2 8–10 (Grundtonbund 10); E1 8–10\nShape 3: E6 10–12; A5 10–12 (Grundtonbund 12); D4 10–12; G3 9–12; H2 10–13 (Grundtonbund 10); E1 10–12\nShape 4: E6 12–15; A5 12–15 (Grundtonbund 12); D4 12–14; G3 12–14 (Grundtonbund 14); H2 13–15; E1 12–15\nShape 5: E6 15–17 (Grundtonbund 17); A5 15–17; D4 14–17; G3 14–17 (Grundtonbund 14); H2 15–17; E1 15–17 (Grundtonbund 17)\nTransposition relativ zu A: C: 3 Halbtöne; Cis: 4 Halbtöne; D: 5 Halbtöne; Es: 6 Halbtöne; E: 7 Halbtöne; F: 8 Halbtöne; Fis: 9 Halbtöne; G: 10 Halbtöne; Gis: 11 Halbtöne; A: 0 Halbtöne; B: 1 Halbtöne; H: 2 Halbtöne. Bei Bedarf das ganze Griffbild um 12 Bünde versetzen; nur vollständig erreichbare Bundlagen nutzen. Dur-Pentatonik: identische Tonmenge wie die Mollpentatonik auf der kleinen Terz unter dem Durgrundton; z. B. C-Dur = A-Moll. Grundtonmarkierungen entsprechend neu bestimmen. Formnummern sind hier lokal definiert.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nDur-Pentatonik (1–2–3–5–6):\nC: C–D–E–G–A–C\nDes: Des–Es–F–As–B–Des\nD: D–E–Fis–A–H–D\nEs: Es–F–G–B–C–Es\nE: E–Fis–Gis–H–Cis–E\nF: F–G–A–C–D–F\nFis: Fis–Gis–Ais–Cis–Dis–Fis\nG: G–A–H–D–E–G\nAs: As–B–C–Es–F–As\nA: A–H–Cis–E–Fis–A\nB: B–C–D–F–G–B\nH: H–Cis–Dis–Fis–Gis–H\n\nMoll-Pentatonik (1–♭3–4–5–♭7):\nC: C–Es–F–G–B–C\nCis: Cis–E–Fis–Gis–H–Cis\nD: D–F–G–A–C–D\nEs: Es–Ges–As–B–Des–Es\nE: E–G–A–H–D–E\nF: F–As–B–C–Es–F\nFis: Fis–A–H–Cis–E–Fis\nG: G–B–C–D–F–G\nGis: Gis–H–Cis–Dis–Fis–Gis\nA: A–C–D–E–G–A\nB: B–Des–Es–F–As–B\nH: H–D–E–Fis–A–H",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Nur zwei Saiten von Shape 1 und ein kurzer Bordun.",
+    "extension": "Alle fünf Boxen in unterschiedlichen Tonarten verbinden, Grundtonorte vorab benennen.",
+    "success_criteria": "Fünf Shapes im Verlauf mehrerer Stunden erschlossen, in mindestens zwei Tonarten beweglich angewendet.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Pentatonik-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Gitarre in Standardstimmung, optional Metronom"
+    ],
+    "source_ids": [
+      "SCALE-GUITAR",
+      "SCALE-PULSE",
+      "OMT"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Bundangaben für Standardstimmung E–A–D–G–H–E, tiefe zur hohen Saite; Greifhand 1–4, Leersaite 0. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Auf begrenzten, gut erreichbaren Bundbereich ausweichen; Handtransport statt großer Spreizung, keine Schmerzen erzwingen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0025",
+    "group": "guitar",
+    "title": "Blue Notes in den Pentatonik-Shapes",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro",
+      "improvisation:motifs",
+      "technique:fretting"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Mindestens eine Mollpentatonik-Box sicher.",
+    "learning_goal": "In beweglichen Pentatonik-Positionen die zusätzliche Blue Note finden und kontrolliert melodisch auflösen.",
+    "steps": [
+      "A-Moll-Blues: A–C–D–Es–E–G. In Shape 1 ergänze Es auf A5 Bund 6 (zwischen D 5 und E 7). Auf G3 liegen D in Bund 7, Es in 8, E in 9; für den Zielton die Hand bei Bedarf verschieben. Finde weitere Es-Töne über die Notennamen.",
+      "Finde in jedem Shape die Quarte D und Quinte E; dazwischen liegt Es. Prüfe über Notenkenntnis statt bloß optischem Muster und transponiere auf alle Grundtöne.",
+      "C-Dur-Blues hat dieselbe Tonmenge wie A-Moll-Blues: C–D–Es–E–G–A. Spiele eine Phrase mit Ziel C und eine mit Ziel A; höre den Kontext.",
+      "Improvisiere kurze Bluesantworten mit D–Es–E oder D–Es–D; setze Zusatzton nicht auf jeder Zählzeit ein.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nMoll-Blues (1–♭3–4–♭5–5–♭7):\nC: C–Es–F–Ges–G–B–C\nCis: Cis–E–Fis–G–Gis–H–Cis\nD: D–F–G–As–A–C–D\nEs: Es–Ges–As–Heses–B–Des–Es\nE: E–G–A–B–H–D–E\nF: F–As–B–Ces–C–Es–F\nFis: Fis–A–H–C–Cis–E–Fis\nG: G–B–C–Des–D–F–G\nGis: Gis–H–Cis–D–Dis–Fis–Gis\nA: A–C–D–Es–E–G–A\nB: B–Des–Es–Fes–F–As–B\nH: H–D–E–F–Fis–A–H\n\nDur-Blues (1–2–♭3–3–5–6):\nC: C–D–Es–E–G–A–C\nDes: Des–Es–Fes–F–As–B–Des\nD: D–E–F–Fis–A–H–D\nEs: Es–F–Ges–G–B–C–Es\nE: E–Fis–G–Gis–H–Cis–E\nF: F–G–As–A–C–D–F\nFis: Fis–Gis–A–Ais–Cis–Dis–Fis\nG: G–A–B–H–D–E–G\nAs: As–B–Ces–C–Es–F–As\nA: A–H–C–Cis–E–Fis–A\nB: B–C–Des–D–F–G–B\nH: H–Cis–D–Dis–Fis–Gis–H\nDie chromatische Zusatznote kann je nach Stimmführung auch anders enharmonisch notiert werden.",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Nur A5 5–6–7 und Grundton A.",
+    "extension": "Blue Notes in zwei bis fünf Shapes und zwölf Tonarten; Slides/Bends nur nach Einführung.",
+    "success_criteria": "Zwei Zusatztonpositionen richtig gefunden, zwei eigene Auflösungsfiguren im Puls.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Blues-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Gitarre in Standardstimmung, optional Metronom"
+    ],
+    "source_ids": [
+      "SCALE-GUITAR",
+      "SCALE-PULSE",
+      "SCALE-BLUES"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Bundangaben für Standardstimmung E–A–D–G–H–E, tiefe zur hohen Saite; Greifhand 1–4, Leersaite 0. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Auf begrenzten, gut erreichbaren Bundbereich ausweichen; Handtransport statt großer Spreizung, keine Schmerzen erzwingen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-GUITAR-0026",
+    "group": "guitar",
+    "title": "Pentatonik-Autobahn zwischen den fünf Shapes",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro",
+      "improvisation:motifs",
+      "technique:fretting"
+    ],
+    "instruments": [
+      "guitar"
+    ],
+    "minutes": 10,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Zwei benachbarte Pentatonik-Shapes sicher.",
+    "learning_goal": "Ein Motiv horizontal und diagonal über das Griffbrett bewegen, ohne am Boxrand zu stoppen.",
+    "steps": [
+      "Nutze A-Moll. Spiele auf G3 Bund 5–7 (C–D) und gehe mit vorbereiteter Handbewegung weiter zu 9–12 (E–G); beginne und ende auf einem gewählten Ton.",
+      "Verbinde Shape 1 und 2 über gemeinsame Töne, z. B. H2 Bund 8 (G) oder G3 Bund 7 (D); gehe danach zu H2 Bund 10 (A) in Shape 2. Spiele erst den gemeinsamen Übergangston, dann ein eigenes Dreitonmotiv.",
+      "Verbinde nacheinander Box 2–3, 3–4, 4–5 und 5–1 eine Oktave höher, soweit erreichbar. Bei jedem Übergang Grundton und Zielfinger vorab bestimmen.",
+      "Improvisiere über vier oder acht Takte mit mindestens einem Lagenwechsel; Lehrer gibt neuen Grundton vor, verschiebe die gewählte Verbindung entsprechend.",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Ein Übergang auf einer Saite mit Pause.",
+    "extension": "Dur- und Moll-Blues-Zusatzton sowie diatonische Töne zwischen Boxen ergänzen.",
+    "success_criteria": "Zwei selbst gewählte Boxübergänge im Puls, Grundton in der Zielposition sicher.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Verbindung-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Gitarre in Standardstimmung, optional Metronom"
+    ],
+    "source_ids": [
+      "SCALE-GUITAR",
+      "SCALE-PULSE",
+      "OMT"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Bundangaben für Standardstimmung E–A–D–G–H–E, tiefe zur hohen Saite; Greifhand 1–4, Leersaite 0. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Auf begrenzten, gut erreichbaren Bundbereich ausweichen; Handtransport statt großer Spreizung, keine Schmerzen erzwingen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]

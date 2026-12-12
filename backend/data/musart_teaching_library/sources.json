@@ -724,5 +724,137 @@
     "access": "page",
     "checked_on": "2026-12-12",
     "reuse": "Verlinkung und eigenständige methodische Ableitung; keine Übernahme fremder Texte, Noten oder Medien."
+  },
+  {
+    "id": "SCALE-PIANO",
+    "title": "Canton Music Academy – Piano Scale Fingering",
+    "url": "https://www.cantonmusicacademy.com/piano-scale-fingering/",
+    "type": "professional_practice",
+    "relevance": "Fingersatzfamilien für Dur und Moll; Vergleich von Daumenwechseln.",
+    "limitations": "Fingersatzvarianten individuell prüfen; nicht jede vorgeschlagene Tabelle ist für jede Hand optimal.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige Übung; keine fremden Noten, Texte oder Videos übernommen."
+  },
+  {
+    "id": "CHROM-PIANO",
+    "title": "LibreTexts – Lessons for the Piano Lab: The Chromatic Scale",
+    "url": "https://human.libretexts.org/Bookshelves/Music/Music_Performance/Lessons_for_the_Piano_Lab/01:_Patterns_and_Note_Reading/1.01:_The_Chromatic_Scale",
+    "type": "open_textbook",
+    "relevance": "Grundfingersatz 1–3 und Halbtonschritte auf dem Klavier.",
+    "limitations": "Einführung für Einsteiger, keine universelle Fingersatzvorschrift.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige Übung; keine fremden Noten, Texte oder Videos übernommen."
+  },
+  {
+    "id": "SCALE-GUITAR",
+    "title": "Berklee Online – Classic Rock Guitar",
+    "url": "https://online.berklee.edu/courses/classic-rock-guitar",
+    "type": "institutional_curriculum",
+    "relevance": "Pentatonik in fünf Griffbrettpositionen, Blues und modale Improvisation.",
+    "limitations": "Öffentliche Kursbeschreibung; kein Zugriff auf den vollständigen Kurs. Griffbilder hier selbst berechnet.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige Übung; keine fremden Noten, Texte oder Videos übernommen."
+  },
+  {
+    "id": "SCALE-ACCORDION",
+    "title": "George Whitfield – Accordion Bass Scales",
+    "url": "https://georgewhitfield.co.uk/accordion-bass-scales/",
+    "type": "professional_practice",
+    "relevance": "Transponierbare Muster von Grund- und Gegenbass in Standardbasssystemen.",
+    "limitations": "Praxisquelle; Knopfanzahl, System, Lage und Fingersatz individuell prüfen.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige Übung; keine fremden Noten, Texte oder Videos übernommen."
+  },
+  {
+    "id": "SCALE-CBA",
+    "title": "Schott – The Chromatic Button Accordion",
+    "url": "https://www.schott-music.com/en/the-chromatic-button-accordion-no570193.html",
+    "type": "professional_reference",
+    "relevance": "Systemabhängige Fingersätze für chromatische Knopfakkordeons.",
+    "limitations": "Nur Suchindex der Produktbeschreibung, direkter Abruf nicht gelungen; keine Buchübungen übernommen.",
+    "access": "indexed_text",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige Übung; keine fremden Noten, Texte oder Videos übernommen."
+  },
+  {
+    "id": "SCALE-OCTAVE",
+    "title": "Adams & Horner – The Octave Key, Playing & Teaching the Saxophone (2023)",
+    "url": "https://academic.oup.com/book/46844/chapter-abstract/413525171",
+    "type": "professional_reference",
+    "relevance": "Registerübergänge und Oktavklappe als eigenständige technische Lernaufgaben.",
+    "limitations": "Abstract und Kapitelüberschriften, kein Volltextzugriff.",
+    "access": "abstract",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige Übung; keine fremden Noten, Texte oder Videos übernommen."
+  },
+  {
+    "id": "SCALE-SAX-ACOUSTICS",
+    "title": "UNSW – Introduction to saxophone acoustics",
+    "url": "https://newt.phys.unsw.edu.au/jw/saxacoustics.html",
+    "type": "university_reference",
+    "relevance": "Automatische Umschaltung der Oktavöffnungen bei geschriebenem Gis–A im zweiten Register.",
+    "limitations": "Akustische Grundlagen, kein Reparaturleitfaden oder Wirksamkeitsnachweis.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige Übung; keine fremden Noten, Texte oder Videos übernommen."
+  },
+  {
+    "id": "SCALE-REC",
+    "title": "American Recorder Society – Fingering Charts",
+    "url": "https://americanrecorder.org/recorder_fingering_charts.php",
+    "type": "professional_reference",
+    "relevance": "Grifftabellen für C-/F-Flöten, unterschiedliche Griffsysteme und chromatische Griffe.",
+    "limitations": "Verzeichnis; zum tatsächlichen Instrument passende Tabelle auswählen.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige Übung; keine fremden Noten, Texte oder Videos übernommen."
+  },
+  {
+    "id": "SCALE-FLUTE",
+    "title": "Yamaha – Fingering diagrams for the flute",
+    "url": "https://www.yamaha.com/en/musical_instrument_guide/flute/play/play002.html",
+    "type": "manufacturer_reference",
+    "relevance": "Reguläre und alternative Griffe in mehreren Registern.",
+    "limitations": "Herstellerreferenz; einzelne Griffe am Instrument prüfen.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige Übung; keine fremden Noten, Texte oder Videos übernommen."
+  },
+  {
+    "id": "SCALE-VIOLIN",
+    "title": "String Pedagogy – Scale Studies",
+    "url": "https://www.stringpedagogy.com/members/volumes/vol_2/link_scale_studies.htm",
+    "type": "professional_practice",
+    "relevance": "Tonleiterarbeit über eine bis drei Oktaven, Strichvarianten und Lagenwechsel.",
+    "limitations": "Pädagogische Praxisquelle; Videos nicht vollständig geprüft, eigene Übungen.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige Übung; keine fremden Noten, Texte oder Videos übernommen."
+  },
+  {
+    "id": "SCALE-PULSE",
+    "title": "Berklee PULSE – Improvisation: From Minor Pentatonic Scale to Aeolian Mode",
+    "url": "https://pulse.berklee.edu/?id=4&lesson=4",
+    "type": "institutional_curriculum",
+    "relevance": "Verbindung von Mollpentatonik, natürlichem Moll und freier melodischer Gestaltung, Transposition für B-/Es-Instrumente.",
+    "limitations": "Unterrichtsvorschlag, keine kontrollierte Studie; verlinkte Medien nicht kopiert.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige Übung; keine fremden Noten, Texte oder Videos übernommen."
+  },
+  {
+    "id": "SCALE-BLUES",
+    "title": "Open Music Theory – Blues Melodies and the Blues Scale",
+    "url": "https://viva.pressbooks.pub/openmusictheorycopy/chapter/blues-melodies-and-the-blues-scale/",
+    "type": "open_textbook",
+    "relevance": "Moll- und Dur-Blues-Tonvorräte und charakteristische Spannungen.",
+    "limitations": "Theoretisches Modell, keine vollständige Abbildung variabler Bluesintonation.",
+    "access": "page",
+    "checked_on": "2026-12-12",
+    "reuse": "Verlinkung und eigenständige Übung; keine fremden Noten, Texte oder Videos übernommen."
   }
 ]

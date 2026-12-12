@@ -1056,5 +1056,364 @@
     "accessibility_adaptation": "Nur vorhandene und bequeme Knopfrouten nutzen; Konverter ausschließlich nach Einweisung bedienen.",
     "language": "de",
     "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0021",
+    "group": "accordion",
+    "title": "Durtonleitern für Diskant und Standardbass",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Diskant-Grundtöne und Grund-/Gegenbass erklärt.",
+    "learning_goal": "Durtonleitern in zwölf Tonarten mit systemgerechtem Fingersatz und passender Bassroute üben.",
+    "steps": [
+      "Tastenakkordeon: C-Dur rechts 1–2–3–1–2–3–4–5; F rechts 1–2–3–4–1–2–3–4. Knopfakkordeon: passende C- oder B-Griff-Tonleiter mit Lehrer auswählen und die Reihenwechsel markieren.",
+      "Standardbass: C, D, F, G, C auf der Grundbassreihe; E als Gegenbass zu C, A zu F, H zu G. Spiele C–D–E–F–G–A–H–C. Als mögliche Fingerfolge 4–2–4–5–3–5–3–4 nach Erreichbarkeit prüfen.",
+      "Transponiere die Grund-/Gegenbassroute entlang der Quintordnung und prüfe, ob alle benötigten Knöpfe vorhanden sind. Beim Melodiebass die tatsächliche Oktave und passende Griffe kontrollieren.",
+      "Spiele rechts ein kleines Durmotiv, links nur Grundton und Quinte oder Lehrerbegleitung, dann Tonart wechseln.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nDur (1–2–3–4–5–6–7–1; Halbtonabstände 2–2–1–2–2–2–1):\nC: C–D–E–F–G–A–H–C\nDes: Des–Es–F–Ges–As–B–C–Des\nD: D–E–Fis–G–A–H–Cis–D\nEs: Es–F–G–As–B–C–D–Es\nE: E–Fis–Gis–A–H–Cis–Dis–E\nF: F–G–A–B–C–D–E–F\nFis: Fis–Gis–Ais–H–Cis–Dis–Eis–Fis\nG: G–A–H–C–D–E–Fis–G\nAs: As–B–C–Des–Es–F–G–As\nA: A–H–Cis–D–E–Fis–Gis–A\nB: B–C–D–Es–F–G–A–B\nH: H–Cis–Dis–E–Fis–Gis–Ais–H",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Drei Diskanttöne oder C–D–E im Bass einzeln.",
+    "extension": "Mehrere Oktaven im Diskant/Melodiebass, Standardbass in Grund-/Gegenbassvarianten.",
+    "success_criteria": "Zwei Diskanttonarten mit passender Fingerfolge und eine sichere Bassroute.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Dur-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Akkordeon, Grifftabelle des eigenen Systems"
+    ],
+    "source_ids": [
+      "SCALE-ACCORDION",
+      "SCALE-CBA",
+      "SCALE-PIANO",
+      "OMT"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Klaviatur, C-/B-Griff, Grund-/Gegenbass und Melodiebass getrennt behandeln; nicht jedes Instrument hat alle Systeme. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Kleine Balgwege und erreichbare Knöpfe; bei reinem Standardbass keine durchgehende klingende Bassoktave verlangen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0022",
+    "group": "accordion",
+    "title": "Molltonleitern auf Tasten, Knöpfen und Bass",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Durtonleiter und eine Mollbegleitung bekannt.",
+    "learning_goal": "Drei Mollformen über zwölf Grundtöne für das eigene Akkordeonsystem übertragen.",
+    "steps": [
+      "Tasten: a-Moll natürlich, harmonisch und melodisch aufwärts rechts 1–2–3–1–2–3–4–5 als Beispiel. Knöpfe: dieselben Tonklassen mit den geeigneten Reihen und Fingern des eigenen Systems.",
+      "Spiele 5–♭6–♭7–1 und 5–♭6–7–1; im melodischen Moll 5–6–7–1. Balgreserve und gleichmäßige Ansprache beachten.",
+      "Standardbass: A, H, C, D, E, F, G, A als Tonklassen suchen; z. B. H als Gegenbass zu G, E zu C oder Grundbass. Für erhöhte Stufen und andere Tonarten passende Grund-/Gegenbassroute mit Lehrer planen.",
+      "Improvisiere rechts ein kurzes Mollmotiv über i und V7; links einfache Akkorde oder Lehrerbegleitung.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nNatürliches Moll (1–2–♭3–4–5–♭6–♭7):\nC: C–D–Es–F–G–As–B–C\nCis: Cis–Dis–E–Fis–Gis–A–H–Cis\nD: D–E–F–G–A–B–C–D\nEs: Es–F–Ges–As–B–Ces–Des–Es\nE: E–Fis–G–A–H–C–D–E\nF: F–G–As–B–C–Des–Es–F\nFis: Fis–Gis–A–H–Cis–D–E–Fis\nG: G–A–B–C–D–Es–F–G\nGis: Gis–Ais–H–Cis–Dis–E–Fis–Gis\nA: A–H–C–D–E–F–G–A\nB: B–C–Des–Es–F–Ges–As–B\nH: H–Cis–D–E–Fis–G–A–H\n\nHarmonisches Moll (erhöhte 7 gegenüber natürlichem Moll):\nC: C–D–Es–F–G–As–H–C\nCis: Cis–Dis–E–Fis–Gis–A–His–Cis\nD: D–E–F–G–A–B–Cis–D\nEs: Es–F–Ges–As–B–Ces–D–Es\nE: E–Fis–G–A–H–C–Dis–E\nF: F–G–As–B–C–Des–E–F\nFis: Fis–Gis–A–H–Cis–D–Eis–Fis\nG: G–A–B–C–D–Es–Fis–G\nGis: Gis–Ais–H–Cis–Dis–E–Fisis–Gis\nA: A–H–C–D–E–F–Gis–A\nB: B–C–Des–Es–F–Ges–A–B\nH: H–Cis–D–E–Fis–G–Ais–H\n\nMelodisches Moll aufwärts (erhöhte 6 und 7):\nC: C–D–Es–F–G–A–H–C\nCis: Cis–Dis–E–Fis–Gis–Ais–His–Cis\nD: D–E–F–G–A–H–Cis–D\nEs: Es–F–Ges–As–B–C–D–Es\nE: E–Fis–G–A–H–Cis–Dis–E\nF: F–G–As–B–C–D–E–F\nFis: Fis–Gis–A–H–Cis–Dis–Eis–Fis\nG: G–A–B–C–D–E–Fis–G\nGis: Gis–Ais–H–Cis–Dis–Eis–Fisis–Gis\nA: A–H–C–D–E–Fis–Gis–A\nB: B–C–Des–Es–F–G–A–B\nH: H–Cis–D–E–Fis–Gis–Ais–H\nKlassisch abwärts die natürliche Mollform, im Jazz häufig dieselbe erhöhte Form in beide Richtungen.",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Fünf Töne in a-Moll, nur Diskant.",
+    "extension": "Melodiebass-Gegenstimme und harmonische Mollformen in mehreren Tonarten.",
+    "success_criteria": "Zwei Mollformen richtig gespielt, Fingersatz bzw. Bassroute erklärt und Leitton gehört.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Moll-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Akkordeon, Grifftabelle des eigenen Systems"
+    ],
+    "source_ids": [
+      "SCALE-ACCORDION",
+      "SCALE-CBA",
+      "SCALE-PIANO",
+      "OMT",
+      "SCALE-PULSE"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Klaviatur, C-/B-Griff, Grund-/Gegenbass und Melodiebass getrennt behandeln; nicht jedes Instrument hat alle Systeme. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Kleine Balgwege und erreichbare Knöpfe; bei reinem Standardbass keine durchgehende klingende Bassoktave verlangen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0023",
+    "group": "accordion",
+    "title": "Chromatische Wege auf Diskant und Bass",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "reading:accidentals",
+      "improvisation:melodicImpro"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Einzelne Halbtonschritte erreichbar.",
+    "learning_goal": "Chromatik mit sicheren Griffwechseln auf dem vorhandenen Akkordeonsystem erschließen.",
+    "steps": [
+      "Tastenakkordeon rechts aufwärts C–Cis–D–Dis–E–F–Fis–G–Gis–A–B–H–C mit 1–3–1–3–1–2–3–1–3–1–3–1–2; Handbewegung frei halten.",
+      "Knopfakkordeon: chromatische Folge auf dem eigenen C-/B-Griffsystem mit Grifftabelle suchen; Reihenfolge in Vierergruppen üben und nur passende Finger notieren.",
+      "Standardbass: alle zwölf Tonklassen zunächst einzeln über Grund- und Gegenbass lokalisieren. Suche kurze bequeme Halbtonrouten, z. B. C–Cis–D über C-Grundbass, Cis als Gegenbass zu A, D-Grundbass; fehlende oder zu weit entfernte Knöpfe auslassen.",
+      "Spiele chromatische Annäherung zu einem Zielton im Diskant bei gleichmäßigem Balg; übertrage auf weitere Starttöne.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nChromatische Referenz: C–Cis–D–Dis–E–F–Fis–G–Gis–A–B–H–C. Beginne auf jeder der zwölf Tonklassen und gehe jeweils zwölf Halbtonschritte bis zur Oktave; abwärts umgekehrt. Bei begrenztem Umfang am höchsten sicheren Ton umkehren oder Teilgruppen in anderer Oktave zusammensetzen. Chromatik ist keine eigene Dur-/Molltonart.",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Drei Halbtonschritte in einer Hand.",
+    "extension": "Mehrere Oktaven im Diskant oder Melodiebass; Standardbass nur als Tonklassenfolge.",
+    "success_criteria": "Vier Startpunkte, korrekte Halbtonschritte und kontrollierter Balg.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Chromatik-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Akkordeon, Grifftabelle des eigenen Systems"
+    ],
+    "source_ids": [
+      "SCALE-ACCORDION",
+      "SCALE-CBA",
+      "SCALE-PIANO",
+      "OMT"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Klaviatur, C-/B-Griff, Grund-/Gegenbass und Melodiebass getrennt behandeln; nicht jedes Instrument hat alle Systeme. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Kleine Balgwege und erreichbare Knöpfe; bei reinem Standardbass keine durchgehende klingende Bassoktave verlangen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0024",
+    "group": "accordion",
+    "title": "Pentatonische Diskantmotive mit Bassanker",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro",
+      "improvisation:motifs"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Drei Diskanttöne und ein Bassknopf bekannt.",
+    "learning_goal": "Dur- und Mollpentatonik in allen zwölf Tonarten auf dem eigenen Diskantgriffsystem nutzen.",
+    "steps": [
+      "Spiele C-Dur C–D–E–G–A und A-Moll A–C–D–E–G. Tasten: z. B. 1–2–3–4–5 in einer bequemen bewegten Lage. Knöpfe: fünf Tonpositionen und Grundtonfinger markieren.",
+      "Spiele Dreitonmuster aus der Pentatonik, erst gleichmäßig, dann mit Pausen. Verschiebe das Muster in andere Tonarten; bei C-/B-Griff die tatsächlich verwendete Reihenstruktur prüfen.",
+      "Links C- oder A-Grundbass bzw. passende Quinte als sparsame Impulse auf 1 und 3; bei Schwierigkeiten Lehrer übernimmt Begleitung.",
+      "Erfinde vier Takte mit wiederkehrendem Motiv und klarer Rückkehr zur Tonika; weitere Grundtöne im Wochenzyklus.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nDur-Pentatonik (1–2–3–5–6):\nC: C–D–E–G–A–C\nDes: Des–Es–F–As–B–Des\nD: D–E–Fis–A–H–D\nEs: Es–F–G–B–C–Es\nE: E–Fis–Gis–H–Cis–E\nF: F–G–A–C–D–F\nFis: Fis–Gis–Ais–Cis–Dis–Fis\nG: G–A–H–D–E–G\nAs: As–B–C–Es–F–As\nA: A–H–Cis–E–Fis–A\nB: B–C–D–F–G–B\nH: H–Cis–Dis–Fis–Gis–H\n\nMoll-Pentatonik (1–♭3–4–5–♭7):\nC: C–Es–F–G–B–C\nCis: Cis–E–Fis–Gis–H–Cis\nD: D–F–G–A–C–D\nEs: Es–Ges–As–B–Des–Es\nE: E–G–A–H–D–E\nF: F–As–B–C–Es–F\nFis: Fis–A–H–Cis–E–Fis\nG: G–B–C–D–F–G\nGis: Gis–H–Cis–Dis–Fis–Gis\nA: A–C–D–E–G–A\nB: B–Des–Es–F–As–B\nH: H–D–E–Fis–A–H",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Nur drei Diskanttöne, Lehrer spielt Bass.",
+    "extension": "Wechsel zwischen zwei Diskantlagen und einfache Bassbegleitung unabhängig gestalten.",
+    "success_criteria": "Zwei Pentatonik-Tonvorräte korrekt und ein eigenes Motiv über passendem Bass.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Pentatonik-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Akkordeon, Grifftabelle des eigenen Systems"
+    ],
+    "source_ids": [
+      "SCALE-ACCORDION",
+      "SCALE-CBA",
+      "SCALE-PIANO",
+      "OMT",
+      "SCALE-PULSE"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Klaviatur, C-/B-Griff, Grund-/Gegenbass und Melodiebass getrennt behandeln; nicht jedes Instrument hat alle Systeme. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Kleine Balgwege und erreichbare Knöpfe; bei reinem Standardbass keine durchgehende klingende Bassoktave verlangen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0025",
+    "group": "accordion",
+    "title": "Blues-Skala über einfache Stradella-Begleitung",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro",
+      "improvisation:motifs"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 12,
+    "levels": [
+      "grundlagen",
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Eine Pentatonik und einfacher Bass/Akkordwechsel sicher.",
+    "learning_goal": "Dur- und Moll-Blues in zwölf Grundtönen nutzen, Blue Note kontrolliert in den Diskant integrieren.",
+    "steps": [
+      "C-Moll-Blues C–Es–F–Ges–G–B–C: auf Tasten z. B. 1–2–3–4–1–2–3; auf Knöpfen mit passendem Systemfingersatz. Übe F–Ges–G langsam bei gleichmäßigem Balg.",
+      "C-Dur-Blues C–D–Es–E–G–A–C, vergleiche Es–E als andere Blue-Note-Bewegung. Übertrage beide Tonvorräte auf alle zwölf Grundtöne, pro Stunde höchstens zwei.",
+      "Lehrer oder Schüler links spielt C7/F7/G7, falls am Instrument vorhanden; sonst einfache Grundbässe. Spiele rechts eine kurze Frage mit Blue Note und eine Antwort auf einem Akkordton.",
+      "Achte auf Balgplanung und lasse Platz zwischen Phrasen, statt die Tonleiter fortlaufend abzuspulen.",
+      "Tonvorräte zur Auswahl (jede Zeile beginnt und endet auf dem Grundton; keine Pflicht, alle in einer Stunde zu spielen):\nMoll-Blues (1–♭3–4–♭5–5–♭7):\nC: C–Es–F–Ges–G–B–C\nCis: Cis–E–Fis–G–Gis–H–Cis\nD: D–F–G–As–A–C–D\nEs: Es–Ges–As–Heses–B–Des–Es\nE: E–G–A–B–H–D–E\nF: F–As–B–Ces–C–Es–F\nFis: Fis–A–H–C–Cis–E–Fis\nG: G–B–C–Des–D–F–G\nGis: Gis–H–Cis–D–Dis–Fis–Gis\nA: A–C–D–Es–E–G–A\nB: B–Des–Es–Fes–F–As–B\nH: H–D–E–F–Fis–A–H\n\nDur-Blues (1–2–♭3–3–5–6):\nC: C–D–Es–E–G–A–C\nDes: Des–Es–Fes–F–As–B–Des\nD: D–E–F–Fis–A–H–D\nEs: Es–F–Ges–G–B–C–Es\nE: E–Fis–G–Gis–H–Cis–E\nF: F–G–As–A–C–D–F\nFis: Fis–Gis–A–Ais–Cis–Dis–Fis\nG: G–A–B–H–D–E–G\nAs: As–B–Ces–C–Es–F–As\nA: A–H–C–Cis–E–Fis–A\nB: B–C–Des–D–F–G–B\nH: H–Cis–D–Dis–Fis–Gis–H\nDie chromatische Zusatznote kann je nach Stimmführung auch anders enharmonisch notiert werden.",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Nur F–Ges–G über C-Bass.",
+    "extension": "Zwölftaktblues mit eigenständigem Bass/Akkordrhythmus, andere Tonart.",
+    "success_criteria": "Zwei Blue-Note-Motive und eine passende Auflösung bei kontrolliertem Balg.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Blues-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Akkordeon, Grifftabelle des eigenen Systems"
+    ],
+    "source_ids": [
+      "SCALE-ACCORDION",
+      "SCALE-CBA",
+      "SCALE-PIANO",
+      "SCALE-BLUES"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Klaviatur, C-/B-Griff, Grund-/Gegenbass und Melodiebass getrennt behandeln; nicht jedes Instrument hat alle Systeme. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Kleine Balgwege und erreichbare Knöpfe; bei reinem Standardbass keine durchgehende klingende Bassoktave verlangen.",
+    "language": "de",
+    "status": "pilot"
+  },
+  {
+    "id": "MUSART-ACCORDION-0026",
+    "group": "accordion",
+    "title": "Tonleitermotive über Register und Reihen verbinden",
+    "topics": [
+      "harmony:scales",
+      "technique:fingering",
+      "technique:coordination",
+      "improvisation:melodicImpro",
+      "improvisation:motifs"
+    ],
+    "instruments": [
+      "accordion"
+    ],
+    "minutes": 10,
+    "levels": [
+      "mittelstufe",
+      "fortgeschritten"
+    ],
+    "age_groups": [
+      "schulkind",
+      "jugend",
+      "erwachsen",
+      "senior"
+    ],
+    "prerequisites": "Ein Pentatonik- oder Durmotiv im Diskant bekannt.",
+    "learning_goal": "Ein Motiv zwischen zwei Lagen des Diskants mit geplanter Balg- und Fingerbewegung fortführen.",
+    "steps": [
+      "Wähle C-Dur oder a-Moll-Pentatonik und spiele ein Motiv in mittlerer Lage. Suche dieselben Tonklassen eine Oktave höher auf dem eigenen Diskantsystem.",
+      "Spiele beide Motive mit Pause; plane den Startfinger und bei Knopfakkordeon die Zielreihe, bei Tastenakkordeon die Handverschiebung.",
+      "Verbinde die Lagen durch drei bis vier Skalentöne oder einen bewusst gestalteten Oktavsprung. Prüfe Balgreserve unabhängig vom Lagenwechsel.",
+      "Improvisiere über einem einfachen Grundbass in zwei Lagen; Lehrer gibt einen neuen Grundton vor, den du zuerst lokalisierst.",
+      "Übezyklus über mehrere Stunden: C – G – D – A – E – H – Fis/Ges – Des/Cis – As/Gis – Es/Dis – B/Ais – F; pro Einheit nur ein bis zwei geeignete Grundtöne. Deutsche Tonnamen: B = erniedrigtes H; H = unalteriertes H. Wiederhole einen vertrauten Grundton, ergänze einen neuen und prüfe am nächsten Tag zuerst ohne Vorübung."
+    ],
+    "simplification": "Zwei getrennte Lagen mit Lehrerhilfe.",
+    "extension": "Melodiebass als Antwortstimme oder unterschiedliche Registerfarben bewusst einsetzen.",
+    "success_criteria": "Zwei Lagenwechsel gelingen im Puls, Motiv und harmonisches Zentrum bleiben erkennbar.",
+    "transfer": "Bei einem aktuellen Stück oder einer freien Improvisation gezielt den passenden Verbindung-Tonvorrat und die schwierige instrumentale Verbindung verwenden; bei unbekannter Tonart erst Grundton und Begleitung klären.",
+    "home_practice": "Einen vertrauten und einen neuen Grundton kurz üben: Tonvorrat, schwierige Zweier-/Dreiergruppe, dann zwei eigene Motive mit Pause. Beim nächsten Üben zuerst einen Durchlauf ohne Vorübung prüfen.",
+    "materials_needed": [
+      "Akkordeon, Grifftabelle des eigenen Systems"
+    ],
+    "source_ids": [
+      "SCALE-ACCORDION",
+      "SCALE-CBA",
+      "SCALE-PIANO",
+      "OMT",
+      "SCALE-PULSE"
+    ],
+    "methods": [
+      "Tonvorrat und Fingerkoordination",
+      "Motivisches Üben",
+      "Transfer in freie Improvisation"
+    ],
+    "pedagogical_note": "Klaviatur, C-/B-Griff, Grund-/Gegenbass und Melodiebass getrennt behandeln; nicht jedes Instrument hat alle Systeme. Die Tonlisten sind eigenständig aus Intervallformeln berechnet. Fingersätze sind Vorschläge, keine für jede Hand, jedes Instrument oder jede Lage zwingenden Regeln. Alle zwölf Grundtöne sind ein langfristiges Repertoireziel, kein Test unter Zeitdruck.",
+    "accessibility_adaptation": "Kleine Balgwege und erreichbare Knöpfe; bei reinem Standardbass keine durchgehende klingende Bassoktave verlangen.",
+    "language": "de",
+    "status": "pilot"
   }
 ]
