@@ -445,7 +445,7 @@ recorder · 7 Min. · grundlagen, mittelstufe, fortgeschritten
 **Voraussetzungen:** Vier benachbarte Töne in Achteln bequem spielbar.
 
 1. Spiele G–A–H–A als vier Achtel in 2/4 und lasse danach einen ganzen Takt Pause.
-2. Spiele im zweiten Takt H–A–G–A als weitere vier Achtel; lege eine kurze Atempause an geeigneter Stelle durch Verkürzen des ersten Gruppenendes fest.
+2. Spiele danach einen neuen Durchlauf mit zwei unmittelbar aufeinanderfolgenden 2/4-Takten: G–A–H–A und H–A–G–A in Achteln. Bei Bedarf kürze die letzte Achtel der ersten Gruppe für eine kurze Atempause.
 3. Vergleiche einmal gebundene Zweiergruppen und einmal sanft getrennte Achtel bei gleicher Gesamtdauer der musikalischen Phrase.
 4. Wähle die leichter ansprechende Fassung und spiele sie mit Lehrer-Puls; bei knapper Luft Gruppen verkürzen.
 
