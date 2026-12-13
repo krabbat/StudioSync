@@ -1,6 +1,6 @@
 'use client'
 
-import {useEffect,useId,useLayoutEffect,useMemo,useRef,useState,type ReactNode} from 'react'
+import {useEffect,useId,useLayoutEffect,useMemo,useRef,useState,type ReactNode,type Ref} from 'react'
 import {useLocale,useTranslations} from 'next-intl'
 import Link from 'next/link'
 import {BookOpen,Check,ChevronDown,ChevronRight,FileText,Link2,Pencil,Plus,Trash2,X} from 'lucide-react'
@@ -82,6 +82,13 @@ function GrowingEditorTextarea({value,onChange,rows}:{value:string;onChange:(val
  return <textarea ref={ref} className={editorField+' mt-1 resize-y leading-6'} rows={rows} maxLength={16000} value={value} onChange={e=>onChange(e.target.value)}/>
 }
 
+// A single label/control layout for native selects and the multi-select.
+function EditorChoiceField({label,id,children,rootRef,instruments=false}:{label:string;id:string;children:ReactNode;rootRef?:Ref<HTMLDivElement>;instruments?:boolean}){
+ return <div ref={rootRef} data-block-instrument-dropdown={instruments?true:undefined} className="grid min-w-0 self-start gap-1 text-sm font-medium text-secondary-foreground">
+  <label id={id+'-label'} htmlFor={id} className="block">{label}</label>
+  <div className="relative min-w-0">{children}</div>
+ </div>
+}
 function BlockInstrumentDropdown({selected,onToggle,onGeneral}:{selected:string[];onToggle:(id:string)=>void;onGeneral:()=>void}){
  const t=useTranslations('BlockLibrary'),id=useId(),root=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null)
  const [open,setOpen]=useState(false)
@@ -94,10 +101,8 @@ function BlockInstrumentDropdown({selected,onToggle,onGeneral}:{selected:string[
   return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape)}
  },[open])
  const summary=selected.length?selected.map(key=>instrumentLabel(t,key)).join(', '):t('general')
- return <div ref={root} className={editorLabel+' self-start'} data-block-instrument-dropdown>
-  <label id={id+'-label'} htmlFor={id+'-trigger'} className="block">{t('instrumentLabel')}</label>
-  <div className="relative min-w-0">
-  <button ref={trigger} id={id+'-trigger'} type="button" aria-labelledby={id+'-label '+id+'-value'} aria-expanded={open} aria-controls={id+'-options'} className={editorChoice.replace('block','flex')+' items-center justify-between gap-2 text-left'} onClick={()=>setOpen(value=>!value)}>
+ return <EditorChoiceField rootRef={root} instruments label={t('instrumentLabel')} id={id}>
+  <button ref={trigger} id={id} type="button" aria-labelledby={id+'-label '+id+'-value'} aria-expanded={open} aria-controls={id+'-options'} className={editorChoice.replace('block','flex')+' items-center justify-between gap-2 text-left'} onClick={()=>setOpen(value=>!value)}>
    <span id={id+'-value'} className="min-w-0 flex-1 truncate" title={summary}>{summary}</span><ChevronDown size={16} className={'shrink-0 '+(open?'rotate-180':'')}/>
   </button>
   {open&&<div id={id+'-options'} role="group" aria-labelledby={id+'-label'} className="workspace-panel absolute z-20 top-full inset-x-0 mt-1 min-w-0 max-h-[min(26rem,60dvh)] flex flex-col shadow-design-raised p-2">
@@ -107,12 +112,12 @@ function BlockInstrumentDropdown({selected,onToggle,onGeneral}:{selected:string[
    </div>
    <div className="flex shrink-0 justify-end pt-1"><Button type="button" size="sm" variant="ghost" onClick={()=>{setOpen(false);trigger.current?.focus()}}>{t('done')}</Button></div>
   </div>}
-  </div>
- </div>
+ </EditorChoiceField>
 }
 
 function BlockEditor({block,category,filter,studentId,onClose,onSaved}:{block?:Block;category:string;filter:string;studentId:string;onClose:()=>void;onSaved:(block:Block)=>void}){
  const t=useTranslations('BlockLibrary'),c=useTranslations('TeachingConcept'),locale=useLocale()
+ const choiceId=useId()
  const [draft,setDraft]=useState(()=>initialDraft(block,category,filter))
  const [domain,setDomain]=useState<Domain|''>(()=>catalogTopics.find(x=>x.id===block?.topics[0])?.domain??domains.find(d=>category===d||category.startsWith(d+':'))??'')
  const [options,setOptions]=useState<ReferenceOptions>({materials:[],library_links:[]}),[optionsStatus,setOptionsStatus]=useState<'loading'|'ready'|'error'>('loading'),[retry,setRetry]=useState(0)
@@ -160,13 +165,13 @@ function BlockEditor({block,category,filter,studentId,onClose,onSaved}:{block?:B
   <form className="p-6 sm:p-8 space-y-8" onSubmit={e=>{e.preventDefault();void save()}}>
    <section className={editorGroup}>
    <label className={editorLabel}>{c('blockTitle')}<input className={editorField+' mt-1'} maxLength={200} required value={draft.title} onChange={e=>field('title',e.target.value)}/></label>
-   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 min-w-0">
+   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 min-w-0 items-start">
     <div className="min-w-0 space-y-2">
      <div className="grid grid-cols-1 gap-2 min-w-0 xl:grid-cols-2">
-      <label className={editorLabel}>{t('theme')}<span className="relative block"><select className={editorChoice+' appearance-none pr-10'} value={domain} onChange={e=>setDomain(e.target.value as Domain|'')}><option value="">{t('chooseTheme')}</option>{domains.map(d=><option key={d} value={d}>{c(d)}</option>)}</select><ChevronDown size={16} aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-foreground"/></span></label>
-      <label className={editorLabel}>{t('subtopic')}<span className="relative block"><select className={editorChoice+' appearance-none pr-10'} value="" disabled={!domain||draft.topics.length>=30} onChange={e=>addTopic(e.target.value)}><option value="">{t('chooseSubtopic')}</option>{catalogTopics.filter(x=>x.domain===domain&&!draft.topics.includes(x.id)).map(x=><option key={x.id} value={x.id}>{c('topic.'+x.labelKey)}</option>)}</select><ChevronDown size={16} aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-foreground"/></span></label>
+      <EditorChoiceField label={t('theme')} id={choiceId+'-theme'}><select id={choiceId+'-theme'} className={editorChoice+' appearance-none pr-10'} value={domain} onChange={e=>setDomain(e.target.value as Domain|'')}><option value="">{t('chooseTheme')}</option>{domains.map(d=><option key={d} value={d}>{c(d)}</option>)}</select><ChevronDown size={16} aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-foreground"/></EditorChoiceField>
+      <EditorChoiceField label={t('subtopic')} id={choiceId+'-subtopic'}><select id={choiceId+'-subtopic'} className={editorChoice+' appearance-none pr-10'} value="" disabled={!domain||draft.topics.length>=30} onChange={e=>addTopic(e.target.value)}><option value="">{t('chooseSubtopic')}</option>{catalogTopics.filter(x=>x.domain===domain&&!draft.topics.includes(x.id)).map(x=><option key={x.id} value={x.id}>{c('topic.'+x.labelKey)}</option>)}</select><ChevronDown size={16} aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-foreground"/></EditorChoiceField>
      </div>
-     <div className="flex flex-wrap gap-1">{draft.topics.map(id=><button type="button" key={id} className="inline-flex max-w-full min-h-8 items-center gap-1 rounded-design-control border border-border px-2 text-xs hover:bg-muted" aria-label={t('removeReference')+' · '+topicLabel(c,id)} onClick={()=>field('topics',draft.topics.filter(x=>x!==id))}><span className="min-w-0 truncate">{topicLabel(c,id)}</span><X size={13} className="shrink-0"/></button>)}</div>
+     <div data-block-topic-tags className="flex min-w-0 max-w-full flex-nowrap gap-1 overflow-x-auto overscroll-x-contain">{draft.topics.map(id=><button type="button" key={id} className="inline-flex shrink-0 whitespace-nowrap min-h-8 items-center gap-1 rounded-design-control border border-border px-2 text-xs hover:bg-muted" aria-label={t('removeReference')+' · '+topicLabel(c,id)} onClick={()=>field('topics',draft.topics.filter(x=>x!==id))}><span className="whitespace-nowrap">{topicLabel(c,id)}</span><X size={13} className="shrink-0"/></button>)}</div>
     </div>
     <BlockInstrumentDropdown selected={draft.instruments} onToggle={toggleInstrument} onGeneral={()=>field('instruments',[])}/>
    </div>
