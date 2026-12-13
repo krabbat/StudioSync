@@ -144,3 +144,11 @@ test('unused preview space is placed above the list without sacrificing a fittin
  assert.deepEqual(simulate([20,25,30,20],89),[3,10])
  assert.match(practice,/ref=\{list\} style=\{\{paddingTop:listOffset\}\}/)
 })
+
+test('board dropdown releases touch and mouse focus after selecting a page without removing keyboard focus',()=>{
+ const tabs=read('components/ResponsiveProfileTabs.tsx')
+ assert.match(tabs,/onPointerDown=\{separateCompact\?\(\)=>\{pointerSelection.current=true\}/)
+ assert.match(tabs,/onKeyDown=\{separateCompact\?\(\)=>\{pointerSelection.current=false\}/)
+ assert.match(tabs,/if\(separateCompact&&pointerSelection.current\)select.blur\(\)/)
+ assert.match(tabs,/separateCompact\?" focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring/)
+})
