@@ -19,6 +19,7 @@ const control='workspace-control block w-full min-w-0 max-w-full'
 const editorGroup='min-w-0 rounded-design-control border border-border bg-muted p-6 space-y-4'
 const editorField='block w-full min-w-0 max-w-full box-border rounded-design-control border border-border bg-card px-4 py-3 text-foreground'
 const editorLabel='block min-w-0 space-y-1 text-sm font-medium text-secondary-foreground'
+const editorChoice=editorField.replace('py-3','py-0')+' h-10 min-h-10 text-sm leading-5 font-normal'
 const navRow='flex min-h-9 w-full min-w-0 items-center gap-2 rounded-design-control px-2 py-1 text-left text-sm focus-visible:outline focus-visible:outline-ring'
 const activeClass=(active:boolean)=>active?'bg-accent text-accent-foreground':'hover:bg-muted/50'
 const matchesInstrument=(block:Block,filter:string)=>!filter||(filter==='general'?!(block.instruments??[]).length:!(block.instruments??[]).length||block.instruments!.includes(filter))
@@ -93,16 +94,20 @@ function BlockInstrumentDropdown({selected,onToggle,onGeneral}:{selected:string[
   return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape)}
  },[open])
  const summary=selected.length?selected.map(key=>instrumentLabel(t,key)).join(', '):t('general')
- return <div ref={root} className="relative min-w-0" data-block-instrument-dropdown>
-  <div id={id+'-label'} className="text-sm font-medium text-secondary-foreground">{t('instrumentLabel')}</div>
-  <button ref={trigger} id={id+'-trigger'} type="button" aria-labelledby={id+'-label '+id+'-value'} aria-expanded={open} aria-controls={id+'-options'} className={editorField+' mt-1 min-h-12 leading-6 flex items-center justify-between gap-2 text-left font-normal'} onClick={()=>setOpen(value=>!value)}>
+ return <div ref={root} className={editorLabel+' self-start'} data-block-instrument-dropdown>
+  <label id={id+'-label'} htmlFor={id+'-trigger'} className="block">{t('instrumentLabel')}</label>
+  <div className="relative min-w-0">
+  <button ref={trigger} id={id+'-trigger'} type="button" aria-labelledby={id+'-label '+id+'-value'} aria-expanded={open} aria-controls={id+'-options'} className={editorChoice.replace('block','flex')+' items-center justify-between gap-2 text-left'} onClick={()=>setOpen(value=>!value)}>
    <span id={id+'-value'} className="min-w-0 flex-1 truncate" title={summary}>{summary}</span><ChevronDown size={16} className={'shrink-0 '+(open?'rotate-180':'')}/>
   </button>
-  {open&&<div id={id+'-options'} role="group" aria-labelledby={id+'-label'} className="workspace-panel absolute z-20 top-full inset-x-0 mt-1 min-w-0 max-h-60 overflow-y-auto overscroll-contain shadow-design-raised p-2">
+  {open&&<div id={id+'-options'} role="group" aria-labelledby={id+'-label'} className="workspace-panel absolute z-20 top-full inset-x-0 mt-1 min-w-0 max-h-[min(26rem,60dvh)] flex flex-col shadow-design-raised p-2">
+   <div className="min-h-0 overflow-y-auto overscroll-contain">
    <label className="flex items-center gap-2 px-2 py-1.5 rounded-design-control hover:bg-muted/40 text-sm font-normal cursor-pointer"><input type="checkbox" className="h-4 w-4 shrink-0 accent-primary" checked={!selected.length} onChange={()=>onGeneral()}/><span className="min-w-0 flex-1 break-words">{t('general')}</span></label>
    {instrumentKeys.map(key=><label key={key} className="flex items-center gap-2 px-2 py-1.5 rounded-design-control hover:bg-muted/40 text-sm font-normal cursor-pointer"><input type="checkbox" className="h-4 w-4 shrink-0 accent-primary" checked={selected.includes(key)} onChange={()=>onToggle(key)}/><span className="min-w-0 flex-1 break-words">{instrumentLabel(t,key)}</span></label>)}
-   <div className="flex justify-end pt-1"><Button type="button" size="sm" variant="ghost" onClick={()=>{setOpen(false);trigger.current?.focus()}}>{t('done')}</Button></div>
+   </div>
+   <div className="flex shrink-0 justify-end pt-1"><Button type="button" size="sm" variant="ghost" onClick={()=>{setOpen(false);trigger.current?.focus()}}>{t('done')}</Button></div>
   </div>}
+  </div>
  </div>
 }
 
@@ -158,8 +163,8 @@ function BlockEditor({block,category,filter,studentId,onClose,onSaved}:{block?:B
    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 min-w-0">
     <div className="min-w-0 space-y-2">
      <div className="grid grid-cols-1 gap-2 min-w-0 xl:grid-cols-2">
-      <label className={editorLabel}>{t('theme')}<select className={editorField+' mt-1 min-h-12 leading-6'} value={domain} onChange={e=>setDomain(e.target.value as Domain|'')}><option value="">{t('chooseTheme')}</option>{domains.map(d=><option key={d} value={d}>{c(d)}</option>)}</select></label>
-      <label className={editorLabel}>{t('subtopic')}<select className={editorField+' mt-1 min-h-12 leading-6'} value="" disabled={!domain||draft.topics.length>=30} onChange={e=>addTopic(e.target.value)}><option value="">{t('chooseSubtopic')}</option>{catalogTopics.filter(x=>x.domain===domain&&!draft.topics.includes(x.id)).map(x=><option key={x.id} value={x.id}>{c('topic.'+x.labelKey)}</option>)}</select></label>
+      <label className={editorLabel}>{t('theme')}<span className="relative block"><select className={editorChoice+' appearance-none pr-10'} value={domain} onChange={e=>setDomain(e.target.value as Domain|'')}><option value="">{t('chooseTheme')}</option>{domains.map(d=><option key={d} value={d}>{c(d)}</option>)}</select><ChevronDown size={16} aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-foreground"/></span></label>
+      <label className={editorLabel}>{t('subtopic')}<span className="relative block"><select className={editorChoice+' appearance-none pr-10'} value="" disabled={!domain||draft.topics.length>=30} onChange={e=>addTopic(e.target.value)}><option value="">{t('chooseSubtopic')}</option>{catalogTopics.filter(x=>x.domain===domain&&!draft.topics.includes(x.id)).map(x=><option key={x.id} value={x.id}>{c('topic.'+x.labelKey)}</option>)}</select><ChevronDown size={16} aria-hidden className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-foreground"/></span></label>
      </div>
      <div className="flex flex-wrap gap-1">{draft.topics.map(id=><button type="button" key={id} className="inline-flex max-w-full min-h-8 items-center gap-1 rounded-design-control border border-border px-2 text-xs hover:bg-muted" aria-label={t('removeReference')+' · '+topicLabel(c,id)} onClick={()=>field('topics',draft.topics.filter(x=>x!==id))}><span className="min-w-0 truncate">{topicLabel(c,id)}</span><X size={13} className="shrink-0"/></button>)}</div>
     </div>
