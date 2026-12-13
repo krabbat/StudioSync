@@ -119,3 +119,8 @@ test('assigned topic tags remain on one horizontally scrollable row',()=>{
  assert.match(row,/className="whitespace-nowrap">\{topicLabel\(c,id\)\}/)
  assert.doesNotMatch(row,/flex-wrap|truncate/)
 })
+
+test('assigned topics span the entire form group below both selection columns',()=>{
+ const library=read('app/dashboard/teaching-concept/BlockLibrary.tsx')
+ assert.match(library,/<BlockInstrumentDropdown selected=\{draft.instruments\} onToggle=\{toggleInstrument\} onGeneral=\{\(\)=>field\('instruments',\[\]\)\}\/>\s*<\/div>\s*<div data-block-topic-tags className="flex w-full min-w-0 max-w-full flex-nowrap gap-1 overflow-x-auto overscroll-x-contain"/)
+})
