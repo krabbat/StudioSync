@@ -14,6 +14,7 @@ import {
   useStudios,
 } from "@/hooks/useDashboardData";
 import api from "@/services/api";
+import { allDayRange, allDayOn, weekAllDayStrips } from "@/lib/externalCalendarDays.mjs";
 import LessonDeleteDialog, { type LessonDeleteScope, type LessonDeleteTarget, type LessonCancellationKind } from "@/components/LessonDeleteDialog";
 import LessonBookingDialog, { type LessonBookingData } from "@/components/LessonBookingDialog";
 import { toast } from "react-hot-toast";
@@ -359,12 +360,15 @@ export default function SchedulePage() {
     if (isOvernight && hour <= businessEnd) targetDate = addDays(targetDate, 1);
     return externalEvents.filter((evt) => {
       const start = parseISO(evt.start_dt);
-      return isSameDay(start, targetDate) && getHours(start) === hour;
+      return !allDayRange(evt) && isSameDay(start, targetDate) && getHours(start) === hour;
     });
   };
 
   const getExternalEventsForDay = (targetDate: Date) =>
-    externalEvents.filter((evt) => isSameDay(parseISO(evt.start_dt), targetDate));
+    externalEvents.filter((evt) => !allDayRange(evt) && isSameDay(parseISO(evt.start_dt), targetDate));
+
+  const allDayStrips = weekAllDayStrips(externalEvents, format(weekStart, "yyyy-MM-dd"));
+  const getAllDayEventsForDay = (day: Date) => externalEvents.filter(evt => allDayOn(evt, format(day, "yyyy-MM-dd")));
 
   // Check if a lesson conflicts with any enabled external event
   const hasExternalConflict = (lesson: any) => {
@@ -373,7 +377,7 @@ export default function SchedulePage() {
     return externalEvents.some((evt) => {
       const eStart = parseISO(evt.start_dt).getTime();
       const eEnd = parseISO(evt.end_dt).getTime();
-      return eStart < lEnd && eEnd > lStart;
+      return !allDayRange(evt) && eStart < lEnd && eEnd > lStart;
     });
   };
 
@@ -1014,6 +1018,22 @@ export default function SchedulePage() {
                     </th>
                   ))}
                 </tr>
+                {allDayStrips.length > 0 && (
+                  <tr data-all-day-strip>
+                    <td className="p-0 border-r border-b border-input/60" />
+                    <td colSpan={7} className="p-0 border-b border-input/60">
+                      <div className="grid grid-cols-7 auto-rows-[20px] gap-y-px py-px">
+                        {allDayStrips.map(({event: evt, start, end, lane}) => (
+                          <div key={evt.id} title={`${evt.feed_name}: ${evt.title}`}
+                            className="mx-px min-w-0 px-1 rounded-design-control border-l-2 truncate text-design-10 leading-[20px] font-medium text-foreground"
+                            style={{gridColumn: `${start + 1} / ${end + 1}`, gridRow: lane + 1, borderColor: evt.feed_color, backgroundColor: `color-mix(in srgb, ${evt.feed_color} 14%, hsl(var(--card)))`}}>
+                            {evt.title || evt.feed_name}
+                          </div>
+                        ))}
+                      </div>
+                    </td>
+                  </tr>
+                )}
               </thead>
               <tbody>
                 {timeSlots.map((hour) => (
@@ -1198,6 +1218,13 @@ export default function SchedulePage() {
                         </span>
                       </div>
                       <div className="schedule-month-events flex-1 min-h-0 min-w-0 overflow-x-hidden overflow-y-auto space-y-1 schedule-scroll-area">
+                        {getAllDayEventsForDay(day).map(evt => (
+                          <div key={evt.id} title={`${evt.feed_name}: ${evt.title}`}
+                            className="schedule-month-event px-1.5 py-0.5 rounded w-full truncate border-l-2 text-design-9 sm:text-design-10 text-foreground"
+                            style={{borderColor: evt.feed_color, backgroundColor: `color-mix(in srgb, ${evt.feed_color} 14%, hsl(var(--card)))`}}>
+                            {evt.title || evt.feed_name}
+                          </div>
+                        ))}
                         {dayLessons.map((lesson: any) => (
                           <div
                             key={lesson.id}
