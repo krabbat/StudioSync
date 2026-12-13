@@ -949,3 +949,23 @@ button {
 /* Clearable search controls provide a consistent accessible X, independent of browser-native controls. */
 .studio-search-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
 .studio-search-input::-ms-clear { display: none; }
+
+/* Teaching blocks: the catalogue alone fills the remaining dashboard viewport.
+   Details and editor deliberately retain ordinary document scrolling. */
+[data-teaching-concept-workspace]:has([data-block-library-list]) {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+}
+[data-teaching-concept-workspace]:has([data-block-library-list]) > :not([data-concept-view]) {
+  flex-shrink: 0;
+}
+[data-teaching-concept-workspace]:has([data-block-library-list]) > [data-concept-view] {
+  flex: 1 1 0%;
+  min-height: 0;
+}
+[data-block-library-list] > .workspace-panel {
+  min-height: 0;
+}

@@ -15,6 +15,10 @@ import {endpoint} from './useConceptPersistence'
 const instrumentKeys=Object.keys(techniqueExtras)
 const header='teaching-panel-header teaching-panel-header-top flex h-14 shrink-0 items-center gap-2 px-3 py-1'
 const control='workspace-control block w-full min-w-0 max-w-full'
+// Match StudentPersonalFields referenceForm: grouped muted surfaces, card fields, template radii.
+const editorGroup='min-w-0 rounded-design-control border border-border bg-muted p-6 space-y-4'
+const editorField='block w-full min-w-0 max-w-full box-border rounded-design-control border border-border bg-card px-4 py-3 text-foreground'
+const editorLabel='block min-w-0 space-y-1 text-sm font-medium text-secondary-foreground'
 const navRow='flex min-h-9 w-full min-w-0 items-center gap-2 rounded-design-control px-2 py-1 text-left text-sm focus-visible:outline focus-visible:outline-ring'
 const activeClass=(active:boolean)=>active?'bg-accent text-accent-foreground':'hover:bg-muted/50'
 const matchesInstrument=(block:Block,filter:string)=>!filter||(filter==='general'?!(block.instruments??[]).length:!(block.instruments??[]).length||block.instruments!.includes(filter))
@@ -41,6 +45,9 @@ function initialDraft(block:Block|undefined,category:string,filter:string):Draft
 }
 function Section({title,action,children}:{title:string;action?:ReactNode;children:ReactNode}){
  return <section className="min-w-0 space-y-2"><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-bold">{title}</h3>{action}</div>{children}</section>
+}
+function EditorSection({title,action,children}:{title:string;action?:ReactNode;children:ReactNode}){
+ return <section className={editorGroup}><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-lg font-bold text-foreground">{title}</h3>{action}</div>{children}</section>
 }
 function ReferenceList({items,kind,onRemove}:{items:BlockReference[];kind:ReferenceKind;onRemove?:(id:string)=>void}){
  const t=useTranslations('BlockLibrary')
@@ -97,13 +104,14 @@ function BlockEditor({block,category,filter,studentId,onClose,onSaved}:{block?:B
  }
  return <WorkspacePanel className="min-w-0 overflow-hidden" data-block-editor>
   <div className={header}><BackButton iconOnly aria-label={c('cancel')} disabled={busy} onClick={onClose}/><h2 className="min-w-0 flex-1 truncate text-base font-bold">{block?t('editBlock'):c('newBlock')}</h2></div>
-  <form className="p-3 sm:p-4 space-y-4" onSubmit={e=>{e.preventDefault();void save()}}>
-   <label className="block text-sm font-medium">{c('blockTitle')}<input className={control+' mt-1'} maxLength={200} required value={draft.title} onChange={e=>field('title',e.target.value)}/></label>
+  <form className="p-6 sm:p-8 space-y-8" onSubmit={e=>{e.preventDefault();void save()}}>
+   <section className={editorGroup}>
+   <label className={editorLabel}>{c('blockTitle')}<input className={editorField+' mt-1'} maxLength={200} required value={draft.title} onChange={e=>field('title',e.target.value)}/></label>
    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 min-w-0">
     <Section title={t('topics')}>
      <div className="grid grid-cols-1 gap-2 min-w-0 xl:grid-cols-2">
-      <label className="block min-w-0 text-sm">{t('theme')}<select className={control+' mt-1'} value={domain} onChange={e=>setDomain(e.target.value as Domain|'')}><option value="">{t('chooseTheme')}</option>{domains.map(d=><option key={d} value={d}>{c(d)}</option>)}</select></label>
-      <label className="block min-w-0 text-sm">{t('subtopic')}<select className={control+' mt-1'} value="" disabled={!domain||draft.topics.length>=30} onChange={e=>addTopic(e.target.value)}><option value="">{t('chooseSubtopic')}</option>{catalogTopics.filter(x=>x.domain===domain&&!draft.topics.includes(x.id)).map(x=><option key={x.id} value={x.id}>{c('topic.'+x.labelKey)}</option>)}</select></label>
+      <label className={editorLabel}>{t('theme')}<select className={editorField+' mt-1'} value={domain} onChange={e=>setDomain(e.target.value as Domain|'')}><option value="">{t('chooseTheme')}</option>{domains.map(d=><option key={d} value={d}>{c(d)}</option>)}</select></label>
+      <label className={editorLabel}>{t('subtopic')}<select className={editorField+' mt-1'} value="" disabled={!domain||draft.topics.length>=30} onChange={e=>addTopic(e.target.value)}><option value="">{t('chooseSubtopic')}</option>{catalogTopics.filter(x=>x.domain===domain&&!draft.topics.includes(x.id)).map(x=><option key={x.id} value={x.id}>{c('topic.'+x.labelKey)}</option>)}</select></label>
      </div>
      <div className="flex flex-wrap gap-1">{draft.topics.map(id=><button type="button" key={id} className="inline-flex max-w-full min-h-8 items-center gap-1 rounded-design-control border border-border px-2 text-xs hover:bg-muted" aria-label={t('removeReference')+' · '+topicLabel(c,id)} onClick={()=>field('topics',draft.topics.filter(x=>x!==id))}><span className="min-w-0 truncate">{topicLabel(c,id)}</span><X size={13} className="shrink-0"/></button>)}</div>
     </Section>
@@ -114,21 +122,24 @@ function BlockEditor({block,category,filter,studentId,onClose,onSaved}:{block?:B
      </div>
     </Section>
    </div>
-   <div className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_8rem] items-start"><label className="block text-sm font-medium">{t('learningGoal')}<textarea className={control+' mt-1'} rows={2} maxLength={16000} value={draft.learning_goal} onChange={e=>field('learning_goal',e.target.value)}/></label><label className="block text-sm font-medium">{c('duration')}<input type="number" min={0} max={240} className={control+' mt-1'} value={draft.minutes} onChange={e=>field('minutes',Math.max(0,Math.min(240,Number(e.target.value)||0)))}/></label></div>
-   <label className="block text-sm font-medium">{t('instructions')}<textarea className={control+' mt-1'} rows={5} maxLength={16000} value={draft.instructions} onChange={e=>field('instructions',e.target.value)}/></label>
-   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0">
-    <Section title={t('materials')} action={<Button type="button" size="sm" variant="outline" aria-expanded={picker==='materials'} onClick={()=>togglePicker('materials')}><Plus size={15}/>{t('chooseMaterial')}</Button>}>
+   </section>
+   <section className={editorGroup}>
+   <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_8rem] items-start"><label className={editorLabel}>{t('learningGoal')}<textarea className={editorField+' mt-1'} rows={2} maxLength={16000} value={draft.learning_goal} onChange={e=>field('learning_goal',e.target.value)}/></label><label className={editorLabel}>{c('duration')}<input type="number" min={0} max={240} className={editorField+' mt-1'} value={draft.minutes} onChange={e=>field('minutes',Math.max(0,Math.min(240,Number(e.target.value)||0)))}/></label></div>
+   <label className={editorLabel}>{t('instructions')}<textarea className={editorField+' mt-1'} rows={5} maxLength={16000} value={draft.instructions} onChange={e=>field('instructions',e.target.value)}/></label>
+   </section>
+   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0 items-start">
+    <EditorSection title={t('materials')} action={<Button type="button" size="sm" variant="outline" aria-expanded={picker==='materials'} onClick={()=>togglePicker('materials')}><Plus size={15}/>{t('chooseMaterial')}</Button>}>
      <ReferenceList items={draft.materials} kind="materials" onRemove={id=>field('materials',draft.materials.filter(x=>x.id!==id))}/>{referencePicker('materials')}
-    </Section>
-    <Section title={t('libraryLinks')} action={<Button type="button" size="sm" variant="outline" aria-expanded={picker==='library_links'} onClick={()=>togglePicker('library_links')}><Plus size={15}/>{t('chooseLink')}</Button>}>
+    </EditorSection>
+    <EditorSection title={t('libraryLinks')} action={<Button type="button" size="sm" variant="outline" aria-expanded={picker==='library_links'} onClick={()=>togglePicker('library_links')}><Plus size={15}/>{t('chooseLink')}</Button>}>
      <ReferenceList items={draft.library_links} kind="library_links" onRemove={id=>field('library_links',draft.library_links.filter(x=>x.id!==id))}/>{referencePicker('library_links')}
-    </Section>
+    </EditorSection>
    </div>
-   <Section title={t('externalLinks')}>
+   <EditorSection title={t('externalLinks')}>
     {draft.external_links.map((row,i)=><div key={row.url+i} className="flex items-center min-w-0 gap-2 text-sm"><Link2 size={16} className="shrink-0 text-muted-foreground"/><a href={row.url} target="_blank" rel="noopener noreferrer" className="min-w-0 flex-1 truncate text-primary-text hover:underline" title={row.url}>{row.title||row.url}</a><Button type="button" variant="ghost" size="list-icon" aria-label={t('removeReference')+' · '+(row.title||row.url)} onClick={()=>field('external_links',draft.external_links.filter((_,index)=>index!==i))}><X size={15}/></Button></div>)}
-    <div className="flex flex-wrap items-end gap-2"><label className="min-w-[8rem] flex-1 text-sm">{t('linkTitle')}<input className={control+' mt-1'} maxLength={300} value={linkTitle} onChange={e=>setLinkTitle(e.target.value)}/></label><label className="min-w-[10rem] flex-[2] text-sm">{t('linkUrl')}<input className={control+' mt-1'} inputMode="url" maxLength={2048} value={linkUrl} onChange={e=>{setLinkUrl(e.target.value);setLinkError(false)}}/></label><Button type="button" variant="outline" disabled={!linkUrl.trim()||draft.external_links.length>=50} onClick={addExternal}><Plus size={16}/>{t('addLink')}</Button></div>
+    <div className="flex flex-wrap items-end gap-2"><label className={editorLabel+' min-w-[8rem] flex-1'}>{t('linkTitle')}<input className={editorField+' mt-1'} maxLength={300} value={linkTitle} onChange={e=>setLinkTitle(e.target.value)}/></label><label className={editorLabel+' min-w-[10rem] flex-[2]'}>{t('linkUrl')}<input className={editorField+' mt-1'} inputMode="url" maxLength={2048} value={linkUrl} onChange={e=>{setLinkUrl(e.target.value);setLinkError(false)}}/></label><Button type="button" variant="outline" disabled={!linkUrl.trim()||draft.external_links.length>=50} onClick={addExternal}><Plus size={16}/>{t('addLink')}</Button></div>
     {linkError&&<p role="alert" className="text-sm text-error">{t(safeUrl(linkUrl.trim())?'addLinkBeforeSave':'invalidLink')}</p>}
-   </Section>
+   </EditorSection>
    {error&&<p role="alert" className="text-sm text-error">{c('blockSaveError')}</p>}
    <div className="flex flex-wrap items-center justify-end gap-2"><Button type="button" variant="outline" disabled={busy} onClick={onClose}>{c('cancel')}</Button><Button type="submit" disabled={busy||!draft.title.trim()||!draft.topics.length}>{c(busy?'save_saving':'save')}</Button></div>
   </form>
@@ -166,10 +177,10 @@ export default function BlockLibrary({initialBlockId,studentId,studentName,stude
  const compatible=!assigned.length||eligible.length>0
  const planned=!!selected&&plan.some(row=>!row.done&&row.blockId===selected.id&&row.topics.length===scope.length&&row.topics.every(id=>scope.includes(id)))
  const hasTechnique=selected?.topics.some(id=>id.startsWith('technique:'))
- return <div data-block-library className="grid min-w-0 grid-cols-1 items-stretch gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+ return <div data-block-library data-block-library-list={!selected?true:undefined} className={'grid min-w-0 grid-cols-1 items-stretch gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]'+(!selected?' min-h-0 h-full grid-rows-[minmax(0,1fr)_minmax(0,2fr)] sm:grid-rows-[minmax(0,1fr)]':'')}>
   <WorkspacePanel className="min-w-0 flex flex-col overflow-hidden">
    <div className={header}><h2 className="min-w-0 flex-1 truncate text-sm font-bold">{t('topics')}</h2></div>
-   <nav aria-label={t('topics')} className="min-h-0 min-w-0 max-h-[60dvh] overflow-y-auto overscroll-contain p-2 space-y-0.5">
+   <nav aria-label={t('topics')} className={'min-h-0 min-w-0 overflow-y-auto overscroll-contain p-2 space-y-0.5 '+(selected?'max-h-[60dvh]':'flex-1')}>
     <button type="button" aria-pressed={!category} className={navRow+' '+activeClass(!category)} onClick={()=>choose('')}><BookOpen size={16} className="shrink-0"/><span className="min-w-0 flex-1 truncate">{t('allBlocks')}</span><span className="shrink-0 text-xs tabular-nums">{count('')}</span></button>
     {domains.map(domain=>{const open=expanded.includes(domain);return <div key={domain}>
      <div className={'flex min-w-0 items-center rounded-design-control '+activeClass(category===domain)}>
@@ -202,11 +213,11 @@ export default function BlockLibrary({initialBlockId,studentId,studentName,stude
     </div>
     <div className="flex flex-wrap items-center justify-end gap-2">{deleteError&&<span role="alert" className="text-sm text-error">{t('deleteError')}</span>}<Button type="button" size="sm" variant="ghost" className="text-error" disabled={deleting} onClick={()=>void remove(selected)}><Trash2 size={16}/>{t('delete')}</Button></div>
    </div>:<>
-    <div className="flex flex-wrap items-center gap-2 p-2 min-w-0">
+    <div className="flex shrink-0 flex-wrap items-center gap-2 p-2 min-w-0">
      <label className="min-w-[9rem] flex-1 text-xs text-muted-foreground">{t('instrumentLabel')}<select className={control+' mt-1 text-sm'} value={filter} onChange={e=>{setFilter(e.target.value);setFocus(null)}}><option value="">{t('allInstruments')}</option><option value="general">{t('general')}</option>{instrumentKeys.map(id=><option key={id} value={id}>{instrumentLabel(t,id)}</option>)}</select></label>
      <label className="min-w-[9rem] flex-[2] text-xs text-muted-foreground">{t('searchLabel')}<ClearableSearchInput type="search" className={control+' mt-1 text-sm'} placeholder={t('searchLabel')} aria-label={t('searchLabel')} value={query} onChange={e=>setQuery(e.target.value)} onClear={()=>setQuery('')}/></label>
     </div>
-    <div role="list" className="min-w-0 min-h-36 max-h-[55dvh] overflow-y-auto overscroll-contain px-2 pb-2 space-y-0.5">
+    <div role="list" className="min-w-0 min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 pb-2 space-y-0.5">
      {visible.length?visible.map(block=><button type="button" key={block.id} className="flex min-w-0 w-full items-center gap-2 rounded-design-control px-2 py-2 text-left hover:bg-muted/50 focus-visible:outline focus-visible:outline-ring" onClick={()=>openBlock(block)}>
       <div className="min-w-0 flex-1"><div className="truncate text-sm font-semibold" title={block.title}>{block.title}</div>{(block.learning_goal||block.instructions)&&<p className="truncate text-xs text-muted-foreground">{block.learning_goal||block.instructions}</p>}<p className="truncate text-xs text-muted-foreground">{(block.instruments??[]).length?block.instruments!.map(id=>instrumentLabel(t,id)).join(', '):t('general')}{block.minutes?' · '+t('minutes',{count:block.minutes}):''}</p></div>
       <ChevronRight size={16} className="shrink-0 text-muted-foreground"/>

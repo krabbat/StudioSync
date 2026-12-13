@@ -35,3 +35,33 @@ test('teaching board renders one exclusive keyed content region, not the route s
  assert.match(page,/if\(view==='blocks'\)navigate\(\);else void afterNoteSave\(navigate\)/)
  assert.match(library,/if\(!editing&&!deleting\)return;onPending\(true\)/)
 })
+
+
+test('only the library overview fills the remaining viewport and scrolls inside its panels',()=>{
+ const library=read('app/dashboard/teaching-concept/BlockLibrary.tsx')
+ const page=read('app/dashboard/teaching-concept/ConceptWorkspace.tsx')
+ const css=read('app/globals.css')
+ assert.match(page,/<section data-teaching-concept-workspace /)
+ assert.match(library,/data-block-library-list=\{!selected\?true:undefined\}/)
+ assert.match(library,/if\(editor\)return <BlockEditor/)
+ assert.match(library,/min-w-0 min-h-0 flex-1 overflow-y-auto overscroll-contain px-2/)
+ assert.match(library,/selected\?'max-h-\[60dvh\]':'flex-1'/)
+ assert.doesNotMatch(library,/max-h-\[55dvh\]/)
+ assert.match(css,/\[data-teaching-concept-workspace\]:has\(\[data-block-library-list\]\) \{\s*display: flex;\s*flex-direction: column;\s*height: 100%;/)
+ assert.match(css,/\[data-teaching-concept-workspace\]:has\(\[data-block-library-list\]\) > \[data-concept-view\] \{\s*flex: 1 1 0%;\s*min-height: 0;/)
+ assert.match(library,/selected\?<div className="p-3 sm:p-4 space-y-4 min-w-0">/)
+})
+test('block editor follows the student personal reference form groups and fields',()=>{
+ const library=read('app/dashboard/teaching-concept/BlockLibrary.tsx')
+ const reference=read('components/StudentPersonalFields.tsx')
+ const group='rounded-design-control border border-border bg-muted p-6 space-y-4'
+ assert.ok(reference.includes(group))
+ assert.ok(library.includes(group))
+ assert.match(library,/const editorField='[^']*rounded-design-control border border-border bg-card px-4 py-3 text-foreground'/)
+ assert.match(library,/const editorLabel='block min-w-0 space-y-1 text-sm font-medium text-secondary-foreground'/)
+ assert.match(library,/<form className="p-6 sm:p-8 space-y-8"/)
+ assert.equal((library.match(/<section className=\{editorGroup\}>/g)||[]).length,3)
+ for(const key of ['materials','libraryLinks','externalLinks'])assert.ok(library.includes("<EditorSection title={t('"+key+"')}"))
+ assert.match(library,/value=\{draft.instructions\}/)
+ assert.match(library,/api.patch<Block>/)
+})
