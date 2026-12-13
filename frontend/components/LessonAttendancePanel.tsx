@@ -10,7 +10,7 @@ type Evidence = {
     attendance_seconds?: number; arrival?: string | null; departure?: string | null
     total_seconds?: number; total_arrival?: string | null; total_departure?: string | null
     statistics_day?: string; error?: string; review_required?: boolean; absence_review_required?: boolean
-    absence_resolution?: {reason:'student_cancelled'|'teacher_cancelled'|'tracking_error'|'other';comment?:string;credited:boolean}
+    absence_resolution?: {reason:'student_cancelled'|'teacher_cancelled'|'non_teaching_day'|'tracking_error'|'other';comment?:string;credited:boolean}
 }
 type Detail = { status: string; ha_attendance?: Evidence; ha_manual_override?: boolean; ha_finalized_at?: string | null; scheduled_start?: string }
 

@@ -172,6 +172,7 @@ class Lesson(models.Model):
     CANCELLATION_KIND_CHOICES = [
         ("student_cancelled", "Student cancellation – credited"),
         ("teacher_cancelled", "Teacher cancellation – not credited"),
+        ("non_teaching_day", "Holiday – not credited"),
     ]
     cancellation_kind = models.CharField(
         max_length=20, choices=CANCELLATION_KIND_CHOICES, blank=True, default=""
@@ -198,6 +199,15 @@ class Lesson(models.Model):
             else (self.band.name if self.band else (self.guest_name or "Unknown"))
         )
         return f"{subject} - {self.scheduled_start.strftime('%Y-%m-%d %H:%M')}"
+
+    @property
+    def is_non_teaching_day(self):
+        if self.status not in ("cancelled", "no_show"):
+            return False
+        if self.cancellation_kind:
+            return self.cancellation_kind == "non_teaching_day"
+        resolution = (self.ha_attendance or {}).get("absence_resolution") or {}
+        return self.status == "no_show" and resolution.get("reason") == "non_teaching_day"
 
     @property
     def duration_minutes(self):

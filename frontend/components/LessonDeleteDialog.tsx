@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader } from '@/components/ui/dialog'
 
 export type LessonDeleteScope = 'this' | 'future' | 'permanent'
-export type LessonCancellationKind = 'student_cancelled' | 'teacher_cancelled'
+export type LessonCancellationKind = 'student_cancelled' | 'teacher_cancelled' | 'non_teaching_day'
 
 export interface LessonDeleteTarget {
   id: string
@@ -71,10 +71,11 @@ export default function LessonDeleteDialog({
                 <option value="">{t('chooseCancellationKind')}</option>
                 <option value="student_cancelled">{t('studentCancelledCredited')}</option>
                 <option value="teacher_cancelled">{t('teacherCancelledNotCredited')}</option>
+                <option value="non_teaching_day">{t('nonTeachingDay')}</option>
               </select>
               {cancellationKind && (
                 <p className="text-xs text-secondary-foreground">
-                  {t(cancellationKind === 'teacher_cancelled'
+                  {t(cancellationKind === 'non_teaching_day' ? 'nonTeachingDayQuotaNote' : cancellationKind === 'teacher_cancelled'
                     ? 'teacherCancellationQuotaNote' : 'studentCancellationQuotaNote')}
                 </p>
               )}

@@ -13,7 +13,7 @@ from .models import Lesson
 
 class AbsenceReviewInput(serializers.Serializer):
     lesson_id = serializers.UUIDField()
-    reason = serializers.ChoiceField(choices=("student_cancelled", "teacher_cancelled", "tracking_error", "other"))
+    reason = serializers.ChoiceField(choices=("student_cancelled", "teacher_cancelled", "non_teaching_day", "tracking_error", "other"))
     comment = serializers.CharField(max_length=1000, allow_blank=True, required=False, default="")
     credited = serializers.BooleanField(required=False)
 
@@ -80,6 +80,8 @@ def resolve(student, actor, data):
         # The reviewed credit is read by the existing tuition accounting.
         lesson.status = "no_show"
         lesson.cancellation_reason = comment
+        if reason == "non_teaching_day":
+            lesson.cancellation_kind = "non_teaching_day"
     lesson.save(update_fields=["ha_attendance", "ha_manual_override", "ha_watch_active",
         "status", "cancellation_kind", "cancellation_reason", "cancelled_at", "cancelled_by", "updated_at"])
     from .ha_diagnostics import event

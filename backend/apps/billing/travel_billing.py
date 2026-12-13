@@ -79,7 +79,7 @@ def duplicate_payers(student, moment):
 
 
 def lesson_state(lesson, participants):
-    if lesson.is_online or lesson.room_id:
+    if lesson.is_non_teaching_day or lesson.is_online or lesson.room_id:
         return "none"
     if lesson.status == "completed" or any(p.status == "completed" for p in participants):
         return "occurred"

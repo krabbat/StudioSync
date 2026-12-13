@@ -167,7 +167,7 @@ def profile_data(student):
         "next_appointment": {"id": next_appointment.pk, "date": next_date, "status": next_appointment.status} if next_appointment else None,
         "lessons": [{"id": lesson.pk, "date": lesson.scheduled_start, "end": lesson.scheduled_end,
                      "appointment_status": lesson.status,
-                     "status": participant_status.get(lesson.pk) if participant_status.get(lesson.pk) not in (None, "inherit") else lesson.status,
+                     "status": "non_teaching_day" if lesson.is_non_teaching_day else participant_status.get(lesson.pk) if participant_status.get(lesson.pk) not in (None, "inherit") else lesson.status,
                      "summary": lesson.summary} for lesson in past],
         "materials": [{"id": m.pk, "title": m.title, "resource_type": m.resource_type, "file_extension": material_file_extension(m.file)} for m in materials[:100]],
         "board": board,

@@ -31,7 +31,7 @@ export interface LessonBookingData {
   status: string;
   statusTouched?: boolean;
   cancellation_reason: string;
-  cancellation_kind: "" | "student_cancelled" | "teacher_cancelled";
+  cancellation_kind: "" | "student_cancelled" | "teacher_cancelled" | "non_teaching_day";
   summary: string;
   guest_name: string;
   guest_address: string;
@@ -556,10 +556,11 @@ export default function LessonBookingDialog({
                             <option value="">{tr('chooseCancellationKind')}</option>
                             <option value="student_cancelled">{tr('studentCancelledCredited')}</option>
                             <option value="teacher_cancelled">{tr('teacherCancelledNotCredited')}</option>
+                            <option value="non_teaching_day">{tr('nonTeachingDay')}</option>
                           </select>
                           {newBooking.cancellation_kind && (
                             <p className="text-xs text-secondary-foreground">
-                              {tr(newBooking.cancellation_kind === 'teacher_cancelled'
+                              {tr(newBooking.cancellation_kind === 'non_teaching_day' ? 'nonTeachingDayQuotaNote' : newBooking.cancellation_kind === 'teacher_cancelled'
                                 ? 'teacherCancellationQuotaNote' : 'studentCancellationQuotaNote')}
                             </p>
                           )}

@@ -44,7 +44,7 @@ interface Lesson {
     duration_minutes?: number
     online_meeting_url?: string
     cancellation_reason?: string
-    cancellation_kind?: "student_cancelled" | "teacher_cancelled" | ""
+    cancellation_kind?: "student_cancelled" | "teacher_cancelled" | "non_teaching_day" | ""
     student_name: string
     teacher_name: string
     student_instrument: string
@@ -249,7 +249,7 @@ export default function LessonsPage() {
     const statusLabels: Record<string, string> = {
         all: tr('all'), scheduled: tr('statusScheduled'),
         in_progress: tr('statusInProgress'), completed: tr('statusCompleted'),
-        cancelled: tr('statusCancelled'), no_show: tr('statusNoShow')
+        cancelled: tr('statusCancelled'), no_show: tr('statusNoShow'), non_teaching_day: tr('nonTeachingDay')
     }
     const typeLabels: Record<string, string> = {
         private: tr('typePrivate'), group: tr('typeGroup'),
@@ -262,6 +262,7 @@ export default function LessonsPage() {
             in_progress: 'bg-category-violet-soft text-category-violet border-category-violet/30',
             completed: 'bg-success-soft text-success border-success/30',
             cancelled: 'bg-error-soft text-error border-error/30',
+            non_teaching_day: 'bg-muted text-secondary-foreground border-border',
             no_show: 'bg-error-soft text-error border-error/30',
         }
 
@@ -474,7 +475,7 @@ export default function LessonsPage() {
                                                 {getTypeBadge(lesson.lesson_type)}
                                             </td>
                                             <td className="px-6 py-6">
-                                                {getStatusBadge(lesson.status)}
+                                                {getStatusBadge((lesson.status === 'cancelled' || lesson.status === 'no_show') && lesson.cancellation_kind === 'non_teaching_day' ? 'non_teaching_day' : lesson.status)}
                                             </td>
                                             <td className="px-6 py-6 text-right">
                                                 <div className="flex justify-end gap-2">
@@ -536,7 +537,7 @@ export default function LessonsPage() {
                                             </div>
                                         </div>
                                         <div className="flex flex-col items-end gap-1">
-                                            {getStatusBadge(lesson.status)}
+                                            {getStatusBadge((lesson.status === 'cancelled' || lesson.status === 'no_show') && lesson.cancellation_kind === 'non_teaching_day' ? 'non_teaching_day' : lesson.status)}
                                             {getTypeBadge(lesson.lesson_type)}
                                         </div>
                                     </div>

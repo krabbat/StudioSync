@@ -6,7 +6,7 @@ import api from '@/services/api'
 import {endpoint} from './useConceptPersistence'
 
 type Pending={id:string;start:string;end:string;attendance_seconds:number|null}
-type Reason='student_cancelled'|'teacher_cancelled'|'tracking_error'|'other'
+type Reason='student_cancelled'|'teacher_cancelled'|'non_teaching_day'|'tracking_error'|'other'
 type Result={id:string;status:'no_show'|'completed';pending:Pending[]}
 
 export default function AbsenceReview({studentId,view,onResolved}:{studentId:string;view:string;onResolved:(id:string,status:Result['status'])=>void}){
@@ -51,11 +51,11 @@ export default function AbsenceReview({studentId,view,onResolved}:{studentId:str
    <p className="text-sm font-semibold tabular-nums">{day.format(new Date(current.start))} · {time.format(new Date(current.start))}–{time.format(new Date(current.end))}{queue.length>1&&' · '+t('absenceReviewCount',{count:queue.length})}</p>
    <p className="text-sm text-muted-foreground">{t('absenceReviewHint')}</p>
    <fieldset className="space-y-2" disabled={busy}>
-    {(['student_cancelled','teacher_cancelled','tracking_error','other'] as const).map(item=><label key={item} className="flex items-center gap-2 text-sm"><input type="radio" name="absence-reason" className="size-4 accent-primary" checked={reason===item} onChange={()=>{setReason(item);setCredit(null)}} required/>{t('absenceReason_'+item)}</label>)}
+    {(['student_cancelled','teacher_cancelled','non_teaching_day','tracking_error','other'] as const).map(item=><label key={item} className="flex items-center gap-2 text-sm"><input type="radio" name="absence-reason" className="size-4 accent-primary" checked={reason===item} onChange={()=>{setReason(item);setCredit(null)}} required/>{t('absenceReason_'+item)}</label>)}
    </fieldset>
    {reason==='other'&&<fieldset className="space-y-2" disabled={busy}><legend className="text-sm font-semibold">{t('absenceOtherCredit')}</legend>{[true,false].map(value=><label key={String(value)} className="flex gap-2 items-center text-sm"><input type="radio" name="absence-credit" checked={credit===value} onChange={()=>setCredit(value)} className="size-4 accent-primary" required/>{t(value?'absenceCreditYes':'absenceCreditNo')}</label>)}</fieldset>}
    <label className="block space-y-1 text-sm">{t('absenceComment')}<textarea className="workspace-control block w-full min-w-0" rows={2} maxLength={1000} value={comment} disabled={busy} required={reason==='other'} onChange={e=>setComment(e.target.value)}/></label>
-   <p className="text-sm font-medium">{t(reason==='tracking_error'?'absenceCreditTaught':reason==='teacher_cancelled'||(reason==='other'&&credit===false)?'absenceCreditNo':reason==='student_cancelled'||(reason==='other'&&credit===true)?'absenceCreditYes':'absenceProvisional')}</p>
+   <p className="text-sm font-medium">{t(reason==='tracking_error'?'absenceCreditTaught':reason==='teacher_cancelled'||reason==='non_teaching_day'||(reason==='other'&&credit===false)?'absenceCreditNo':reason==='student_cancelled'||(reason==='other'&&credit===true)?'absenceCreditYes':'absenceProvisional')}</p>
    <Button type="submit" disabled={busy||!reason||(reason==='other'&&(credit===null||!comment.trim()))}>{t(busy?'save_saving':'absenceSave')}</Button>
   </form>}
   {error&&<div role="alert" className="mt-3 flex flex-wrap items-center gap-2 text-sm text-error"><span>{t('absenceReviewError')}</span><Button variant="outline" type="button" disabled={busy} onClick={()=>setRetry(x=>x+1)}>{t('retry')}</Button></div>}

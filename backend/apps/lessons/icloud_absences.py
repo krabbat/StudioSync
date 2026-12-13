@@ -56,6 +56,10 @@ def marker_uid(studio_id, lesson_id):
     return f"studiosync-absence-{studio_id}-{lesson_id}@musart.de"
 
 
+def original_marker_title(event, fallback=""):
+    return _raw(event.get("X-STUDIOSYNC-ORIGINAL-SUMMARY", event.get("SUMMARY", fallback)))
+
+
 def marker_content(studio_id, lesson, title=None):
     cal, event, _ = _master_and_overrides(_ical_for_lesson(lesson))
     _set_property(event, "UID", marker_uid(studio_id, lesson.pk))
@@ -64,6 +68,11 @@ def marker_content(studio_id, lesson, title=None):
     _set_property(event, "STATUS", "CONFIRMED")
     if title:
         _set_property(event, "SUMMARY", title)
+    if lesson.is_non_teaching_day:
+        original = _raw(event.get("SUMMARY", ""))
+        _set_property(event, "X-STUDIOSYNC-ORIGINAL-SUMMARY", original)
+        _set_property(event, "X-STUDIOSYNC-ABSENCE-KIND", "non_teaching_day")
+        _set_property(event, "SUMMARY", "Feiertag · " + original)
     return cal.to_ical().decode("utf-8")
 
 
@@ -72,7 +81,8 @@ def marker_fields(event):
         _key(event[key].dt) if key in ("DTSTART", "DTEND") and event.get(key) else
         _raw(event.get(key, "CONFIRMED" if key == "STATUS" else ""))
         for key in ("UID", "X-STUDIOSYNC-ABSENCE-ID", "DTSTART", "DTEND",
-                    "SUMMARY", "LOCATION", "DESCRIPTION", "STATUS")
+                    "SUMMARY", "LOCATION", "DESCRIPTION", "STATUS",
+                    "X-STUDIOSYNC-ABSENCE-KIND", "X-STUDIOSYNC-ORIGINAL-SUMMARY")
     )
 
 
@@ -146,7 +156,7 @@ class AbsenceCalendar:
             _, current, _ = _master_and_overrides(item.data)
             self.verify_owner(current, key)
             if not title:
-                title = _raw(current.get("SUMMARY", ""))
+                title = original_marker_title(current)
         content = marker_content(self.studio.pk, lesson, title)
         _, expected, _ = _master_and_overrides(content)
         if item is not None:
@@ -317,7 +327,7 @@ class AbsenceCalendar:
                 _set_property(target, key, source.decoded(key) if key in ("DTSTART", "DTEND") else _raw(source[key]))
             elif key in target:
                 del target[key]
-        _set_property(target, "SUMMARY", _raw(old.get("SUMMARY", source.get("SUMMARY", ""))))
+        _set_property(target, "SUMMARY", original_marker_title(old, source.get("SUMMARY", "")))
         _set_property(target, "STATUS", "CONFIRMED")
         _set_property(target, "DTSTAMP", timezone.now())
 

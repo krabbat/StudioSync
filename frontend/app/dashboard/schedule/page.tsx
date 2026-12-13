@@ -1073,7 +1073,7 @@ export default function SchedulePage() {
                                     ${(colorMode === "status" || lesson.status === "scheduled" || lesson.status === "cancelled" || lesson.status === "completed" || lesson.status === "in_progress" || lesson.status === "no_show") ? (
                                       lesson.status === "scheduled" ? "bg-information-soft border-information/30 text-information cursor-pointer hover:bg-information-soft" :
                                         lesson.status === "completed" ? "bg-success-soft border-success" :
-                                          lesson.status === "in_progress" ? "bg-accent border-highlight text-accent-foreground" : lesson.status === "no_show" ? "bg-error-soft border-error text-error" : lesson.status === "cancelled" ? "bg-error-soft border-error" : ""
+                                          lesson.status === "in_progress" ? "bg-accent border-highlight text-accent-foreground" : ((lesson.status === "cancelled" || lesson.status === "no_show") && lesson.cancellation_kind === "non_teaching_day") ? "bg-muted border-border text-secondary-foreground" : lesson.status === "no_show" ? "bg-error-soft border-error text-error" : lesson.status === "cancelled" ? "bg-error-soft border-error" : ""
                                     ) : ""}
                                   `}
                                 >
@@ -1082,6 +1082,7 @@ export default function SchedulePage() {
                                       className={`font-bold text-design-10 sm:text-xs truncate leading-tight ${colorMode !== "status" ? "" : "text-foreground"}`}
                                       style={colorMode !== "status" ? { color: "var(--dynamic-text-dark)" } : {}}
                                     >
+                                      {((lesson.status === "cancelled" || lesson.status === "no_show") && lesson.cancellation_kind === "non_teaching_day") && `${tr("nonTeachingDay")} · `}
                                       {lesson.band_name ||
                                         lesson.student_name ||
                                         (lesson.lesson_type
@@ -1212,7 +1213,7 @@ export default function SchedulePage() {
                               ${(colorMode === "status" || lesson.status === "scheduled" || lesson.status === "cancelled" || lesson.status === "completed" || lesson.status === "in_progress" || lesson.status === "no_show") ? (
                                 lesson.status === "scheduled" ? "bg-information-soft border-information/30 text-information" :
                                   lesson.status === "completed" ? "bg-success-soft border-success text-success" :
-                                    lesson.status === "in_progress" ? "bg-accent border-highlight text-accent-foreground" : lesson.status === "no_show" ? "bg-error-soft border-error text-error" : lesson.status === "cancelled" ? "bg-error-soft border-error text-error" : ""
+                                    lesson.status === "in_progress" ? "bg-accent border-highlight text-accent-foreground" : ((lesson.status === "cancelled" || lesson.status === "no_show") && lesson.cancellation_kind === "non_teaching_day") ? "bg-muted border-border text-secondary-foreground" : lesson.status === "no_show" ? "bg-error-soft border-error text-error" : lesson.status === "cancelled" ? "bg-error-soft border-error text-error" : ""
                               ) : ""}
                             `}
                           >
@@ -1229,7 +1230,7 @@ export default function SchedulePage() {
                               className={`text-design-9 sm:text-design-10 font-medium ml-1 ${colorMode !== "status" ? "" : ""}`}
                               style={colorMode !== "status" ? { color: "var(--dynamic-text)" } : {}}
                             >
-                              {lesson.band_name || lesson.student_name || (lesson.lesson_type ? lesson.lesson_type.charAt(0).toUpperCase() + lesson.lesson_type.slice(1) : "Event")}
+                              {((lesson.status === "cancelled" || lesson.status === "no_show") && lesson.cancellation_kind === "non_teaching_day") && `${tr("nonTeachingDay")} · `}{lesson.band_name || lesson.student_name || (lesson.lesson_type ? lesson.lesson_type.charAt(0).toUpperCase() + lesson.lesson_type.slice(1) : "Event")}
                             </span>
                             {participantNames(lesson)&&<div className="text-design-9 sm:text-design-10 truncate" title={[participantNames(lesson),lesson.student_instrument].filter(Boolean).join(" · ")}>{[participantNames(lesson),lesson.student_instrument].filter(Boolean).join(" · ")}</div>}
                           </div>

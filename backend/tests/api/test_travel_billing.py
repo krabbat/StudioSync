@@ -95,3 +95,17 @@ def test_final_inactive_student_and_historical_tariff(studio, student, teacher):
     assert invoices[0].total_amount == Decimal("-4.80")
     assert ledger_balance(student, date(2025, 2, 1))["balance"] == Decimal("0.00")
     assert not due_settlements(studio.pk, date(2025, 2, 2))[0]
+
+
+@pytest.mark.django_db
+def test_non_teaching_day_excludes_trip_without_manual_review(studio, student, teacher):
+    configure(student)
+    cutoff = date(2025, 1, 31)
+    visit(studio, student, teacher, date(2025, 1, 15), status="no_show")
+    sync_journeys(studio.pk, cutoff)
+    assert TravelJourney.objects.get(student=student).state == "review"
+    Lesson.objects.filter(studio=studio, student=student).update(cancellation_kind="non_teaching_day")
+    sync_journeys(studio.pk, cutoff)
+    assert TravelJourney.objects.get(student=student).state == "none"
+    assert ledger_balance(student, cutoff)["actual"] == Decimal("0.00")
+    assert ledger_balance(student, cutoff)["unresolved"] == 0

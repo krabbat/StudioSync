@@ -21,6 +21,8 @@ class GroupLessonReadMixin(serializers.Serializer):
 
     def get_status(self, obj):
         request = self.context.get('request')
+        if request and request.user.role == 'student' and obj.is_non_teaching_day:
+            return 'cancelled'
         if request and request.user.role == 'student' and (obj.teaching_family_id or obj.teaching_group_id):
             p = obj.participants.filter(student__user=request.user).first()
             if p and p.status != 'inherit':

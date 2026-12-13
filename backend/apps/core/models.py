@@ -605,6 +605,7 @@ class TeachingLessonClassification(models.Model):
     KIND_CHOICES = [
         ("student_cancelled", "Schülerabsage – angerechnet"),
         ("teacher_cancelled", "Lehrerausfall – nicht angerechnet"),
+        ("non_teaching_day", "Feiertag – nicht angerechnet"),
         ("makeup_credited", "Nachholstunde – angerechnet"),
         ("makeup_not_credited", "Nachholstunde – bereits angerechnet"),
     ]
@@ -655,6 +656,7 @@ class TeachingManualAbsence(models.Model):
     KIND_CHOICES = [
         ("student_cancelled", "Schülerabsage – angerechnet"),
         ("teacher_cancelled", "Lehrerausfall – nicht angerechnet"),
+        ("non_teaching_day", "Feiertag – nicht angerechnet"),
     ]
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)

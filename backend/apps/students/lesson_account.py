@@ -85,7 +85,7 @@ def lesson_account_response(student, requested_year=None):
     ).first()
     quota = _effective_quota(contract, account, year_start.year)
 
-    delivered = credited = student_cancelled = teacher_cancelled = makeups = unknown = 0
+    delivered = credited = student_cancelled = teacher_cancelled = makeups = unknown = non_teaching_days = 0
     entries = []
     for lesson in _entries_for(student, year_start, year_end):
         classification = getattr(lesson, "tuition_classification", None)
@@ -100,6 +100,8 @@ def lesson_account_response(student, requested_year=None):
             lesson.cancellation_kind if lesson.status == "cancelled" and lesson.cancellation_kind
             else classification.kind if classification else ""
         )
+        if lesson.is_non_teaching_day:
+            kind = "non_teaching_day"
         resolution = (lesson.ha_attendance or {}).get("absence_resolution")
         if (lesson.status == "no_show" and lesson.lesson_type == "private" and not kind
                 and isinstance(resolution, dict) and type(resolution.get("credited")) is bool):
@@ -130,6 +132,8 @@ def lesson_account_response(student, requested_year=None):
             impact = 1
         elif kind == "teacher_cancelled":
             teacher_cancelled += 1
+        elif kind == "non_teaching_day":
+            non_teaching_days += 1
         else:
             unknown += 1  # ambiguous cancellation: do not auto-charge
         credited += impact
@@ -154,7 +158,9 @@ def lesson_account_response(student, requested_year=None):
     ).select_related("lesson").order_by("lesson__scheduled_start"):
         lesson = participation.lesson
         effective = participation.status
-        if effective == "inherit":
+        if lesson.is_non_teaching_day:
+            effective = "non_teaching_day"
+        elif effective == "inherit":
             if lesson.status == "completed":
                 effective = "completed"
             elif lesson.status == "cancelled":
@@ -169,13 +175,14 @@ def lesson_account_response(student, requested_year=None):
         credited += impact
         student_cancelled += int(effective in ("student_cancelled", "no_show"))
         teacher_cancelled += int(effective == "teacher_cancelled")
+        non_teaching_days += int(effective == "non_teaching_day")
         unknown += int(effective == "unknown")
         entries.append({
             "id":str(lesson.pk),
             "date":timezone.localtime(lesson.scheduled_start).date().isoformat(),
             "status":"completed" if is_delivered else "no_show" if effective=="no_show" else "cancelled",
             "lesson_type":"group",
-            "kind":"student_cancelled" if effective=="no_show" else effective if effective.endswith("_cancelled") else "",
+            "kind":"student_cancelled" if effective=="no_show" else effective if effective.endswith("_cancelled") or effective == "non_teaching_day" else "",
             "delivered":is_delivered, "credited":impact, "reason":"",
         })
     entries.sort(key=lambda entry: entry["date"])
@@ -201,7 +208,8 @@ def lesson_account_response(student, requested_year=None):
         for absence in account.manual_absences.all():
             is_student = absence.kind == "student_cancelled"
             student_cancelled += int(is_student)
-            teacher_cancelled += int(not is_student)
+            teacher_cancelled += int(absence.kind == "teacher_cancelled")
+            non_teaching_days += int(absence.kind == "non_teaching_day")
             credited += int(is_student)
             manual_absences.append({
                 "id": str(absence.id),
@@ -225,6 +233,7 @@ def lesson_account_response(student, requested_year=None):
             "delivered": delivered, "credited": credited, "remaining": quota - credited,
             "student_cancelled": student_cancelled,
             "teacher_cancelled": teacher_cancelled,
+            "non_teaching_days": non_teaching_days,
             "makeups": makeups,
             "unclassified": unknown,
         },
@@ -261,7 +270,7 @@ class ManualAbsenceSerializer(serializers.Serializer):
     action = serializers.ChoiceField(choices=["add_absence", "update_absence"])
     absence_id = serializers.UUIDField(required=False)
     date = serializers.DateField()
-    kind = serializers.ChoiceField(choices=["student_cancelled", "teacher_cancelled"])
+    kind = serializers.ChoiceField(choices=["student_cancelled", "teacher_cancelled", "non_teaching_day"])
     comment = serializers.CharField(
         required=False, allow_blank=True, default="", max_length=1000, trim_whitespace=True
     )
@@ -283,7 +292,7 @@ class ClassificationSerializer(serializers.Serializer):
     action = serializers.ChoiceField(choices=["classify"])
     lesson_id = serializers.UUIDField()
     kind = serializers.ChoiceField(choices=[
-        "student_cancelled", "teacher_cancelled",
+        "student_cancelled", "teacher_cancelled", "non_teaching_day",
         "makeup_credited", "makeup_not_credited",
     ])
     reason = serializers.CharField(
@@ -388,7 +397,7 @@ def apply_lesson_account_change(student, actor, data):
             reason=content["reason"], created_by=actor,
         )
     else:
-        if content["kind"] in ("student_cancelled", "teacher_cancelled"):
+        if content["kind"] in ("student_cancelled", "teacher_cancelled", "non_teaching_day"):
             # Keep manual student-account corrections and the calendar's
             # visible cancellation criterion synchronized.
             Lesson.objects.filter(pk=lesson.pk).update(

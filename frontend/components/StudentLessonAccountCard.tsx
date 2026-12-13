@@ -7,7 +7,7 @@ import api from '@/services/api'
 import ReferenceFormGroup from '@/components/ReferenceFormGroup'
 import { fromGermanDate, toGermanDate } from '@/components/StudentPersonalFields'
 
-type Classification = 'student_cancelled' | 'teacher_cancelled' | 'makeup_credited' | 'makeup_not_credited'
+type Classification = 'student_cancelled' | 'teacher_cancelled' | 'non_teaching_day' | 'makeup_credited' | 'makeup_not_credited'
 type LessonEvent = {
     id: string
     date: string
@@ -21,7 +21,7 @@ type LessonEvent = {
 type ManualAbsence = {
     id: string
     date: string
-    kind: 'student_cancelled' | 'teacher_cancelled'
+    kind: 'student_cancelled' | 'teacher_cancelled' | 'non_teaching_day'
     comment: string
 }
 type Adjustment = {
@@ -46,6 +46,7 @@ type Account = {
         remaining: number
         student_cancelled: number
         teacher_cancelled: number
+        non_teaching_days: number
         makeups: number
         unclassified: number
     }
@@ -69,7 +70,7 @@ function ClassificationEditor({
     const isMakeup = entry.lesson_type === 'makeup' && entry.status === 'completed'
     const options: Classification[] = isMakeup
         ? ['makeup_credited', 'makeup_not_credited']
-        : ['student_cancelled', 'teacher_cancelled']
+        : ['student_cancelled', 'teacher_cancelled', 'non_teaching_day']
 
     return (
         <form onSubmit={event => {
@@ -138,6 +139,7 @@ function ManualAbsenceEditor({
                     onChange={event => setKind(event.target.value as ManualAbsence['kind'])}>
                     <option value="student_cancelled">{t('student_cancelled')}</option>
                     <option value="teacher_cancelled">{t('teacher_cancelled')}</option>
+                    <option value="non_teaching_day">{t('non_teaching_day')}</option>
                 </select>
             </label>
             <label className="block text-xs space-y-1">
@@ -283,6 +285,7 @@ export default function StudentLessonAccountCard({ studentId, readOnly, referenc
         { key: 'remaining' as const, value: account.summary.remaining },
         { key: 'studentCancelled' as const, value: account.summary.student_cancelled },
         { key: 'teacherCancelled' as const, value: account.summary.teacher_cancelled },
+        { key: 'nonTeachingDays' as const, value: account.summary.non_teaching_days },
         { key: 'makeups' as const, value: account.summary.makeups },
     ] : []
 
@@ -381,6 +384,7 @@ export default function StudentLessonAccountCard({ studentId, readOnly, referenc
                                             onChange={event => setAbsenceKind(event.target.value as ManualAbsence['kind'])}>
                                             <option value="student_cancelled">{t('student_cancelled')}</option>
                                             <option value="teacher_cancelled">{t('teacher_cancelled')}</option>
+                    <option value="non_teaching_day">{t('non_teaching_day')}</option>
                                         </select>
                                     </label>
                                     <label className="block text-sm space-y-1">

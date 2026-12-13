@@ -292,7 +292,7 @@ class LessonViewSet(viewsets.ModelViewSet):
         # resource is deleted (EXDATE for recurrence) only after this state
         # has been recorded; never remove a local Lesson object.
         kind = request.query_params.get("cancellation_kind")
-        if kind is not None and kind not in ("student_cancelled", "teacher_cancelled"):
+        if kind is not None and kind not in ("student_cancelled", "teacher_cancelled", "non_teaching_day"):
             return Response(
                 {"cancellation_kind": ["Invalid cancellation category."]},
                 status=status.HTTP_400_BAD_REQUEST,
