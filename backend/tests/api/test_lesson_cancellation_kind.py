@@ -157,7 +157,7 @@ def test_non_teaching_day_is_neutral(authenticated_client, quota_lesson, method)
     assert lesson_state(lesson, []) == "none"
     assert TeachingContract.objects.get(student=student).monthly_amount == 135
     event = Calendar.from_ical(marker_content(lesson.studio_id, lesson, "Original name")).walk("VEVENT")[0]
-    assert str(event["SUMMARY"]) == "Feiertag · Original name"
+    assert str(event["SUMMARY"]) == "Original name"
     assert str(event["X-STUDIOSYNC-ABSENCE-KIND"]) == "non_teaching_day"
     assert original_marker_title(event) == "Original name"
     revived = authenticated_client.patch(f"/api/lessons/{lesson.pk}/", {"status": "scheduled"}, format="json")

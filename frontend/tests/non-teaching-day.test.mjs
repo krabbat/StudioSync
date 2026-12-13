@@ -23,3 +23,9 @@ test('German and English labels are present for neutral cancellations',()=>{
   assert.ok(d.LessonAccount.nonTeachingDays)
  }
 })
+
+test('holiday appointments use yellow in both calendar views without changing their title',()=>{
+ const calendar=read('app/dashboard/schedule/page.tsx')
+ assert.equal((calendar.match(/non_teaching_day"\) \? "bg-yellow-300 border-yellow-500 text-yellow-950"/g)||[]).length,2)
+ assert.ok(!calendar.includes('tr("nonTeachingDay")} · '))
+})

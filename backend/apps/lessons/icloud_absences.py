@@ -72,7 +72,6 @@ def marker_content(studio_id, lesson, title=None):
         original = _raw(event.get("SUMMARY", ""))
         _set_property(event, "X-STUDIOSYNC-ORIGINAL-SUMMARY", original)
         _set_property(event, "X-STUDIOSYNC-ABSENCE-KIND", "non_teaching_day")
-        _set_property(event, "SUMMARY", "Feiertag · " + original)
     return cal.to_ical().decode("utf-8")
 
 
