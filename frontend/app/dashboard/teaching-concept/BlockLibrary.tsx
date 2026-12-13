@@ -1,6 +1,6 @@
 'use client'
 
-import {useEffect,useMemo,useState,type ReactNode} from 'react'
+import {useEffect,useId,useLayoutEffect,useMemo,useRef,useState,type ReactNode} from 'react'
 import {useLocale,useTranslations} from 'next-intl'
 import Link from 'next/link'
 import {BookOpen,Check,ChevronDown,ChevronRight,FileText,Link2,Pencil,Plus,Trash2,X} from 'lucide-react'
@@ -58,6 +58,54 @@ function ReferenceList({items,kind,onRemove}:{items:BlockReference[];kind:Refere
  </div>)}</div>
 }
 
+// Fit the content even on devices without a native textarea resize handle.
+function GrowingEditorTextarea({value,onChange,rows}:{value:string;onChange:(value:string)=>void;rows:number}){
+ const ref=useRef<HTMLTextAreaElement>(null)
+ useLayoutEffect(()=>{
+  const el=ref.current
+  if(!el)return
+  let width=el.clientWidth
+  const fit=()=>{
+   el.style.height='auto'
+   const css=getComputedStyle(el)
+   const border=(parseFloat(css.borderTopWidth)||0)+(parseFloat(css.borderBottomWidth)||0)
+   el.style.height=Math.ceil(el.scrollHeight+border)+'px'
+  }
+  fit()
+  const observer=new ResizeObserver(()=>{
+   if(el.clientWidth!==width){width=el.clientWidth;fit()}
+  })
+  observer.observe(el)
+  return()=>observer.disconnect()
+ },[value,rows])
+ return <textarea ref={ref} className={editorField+' mt-1 resize-y leading-6'} rows={rows} maxLength={16000} value={value} onChange={e=>onChange(e.target.value)}/>
+}
+
+function BlockInstrumentDropdown({selected,onToggle,onGeneral}:{selected:string[];onToggle:(id:string)=>void;onGeneral:()=>void}){
+ const t=useTranslations('BlockLibrary'),id=useId(),root=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null)
+ const [open,setOpen]=useState(false)
+ useEffect(()=>{
+  if(!open)return
+  const outside=(event:PointerEvent)=>{if(root.current&&!root.current.contains(event.target as Node))setOpen(false)}
+  const escape=(event:KeyboardEvent)=>{if(event.key==='Escape'){setOpen(false);trigger.current?.focus()}}
+  document.addEventListener('pointerdown',outside)
+  document.addEventListener('keydown',escape)
+  return()=>{document.removeEventListener('pointerdown',outside);document.removeEventListener('keydown',escape)}
+ },[open])
+ const summary=selected.length?selected.map(key=>instrumentLabel(t,key)).join(', '):t('general')
+ return <div ref={root} className="relative min-w-0" data-block-instrument-dropdown>
+  <div id={id+'-label'} className="text-sm font-medium text-secondary-foreground">{t('instrumentLabel')}</div>
+  <button ref={trigger} id={id+'-trigger'} type="button" aria-labelledby={id+'-label '+id+'-value'} aria-expanded={open} aria-controls={id+'-options'} className={editorField+' mt-1 min-h-12 leading-6 flex items-center justify-between gap-2 text-left font-normal'} onClick={()=>setOpen(value=>!value)}>
+   <span id={id+'-value'} className="min-w-0 flex-1 truncate" title={summary}>{summary}</span><ChevronDown size={16} className={'shrink-0 '+(open?'rotate-180':'')}/>
+  </button>
+  {open&&<div id={id+'-options'} role="group" aria-labelledby={id+'-label'} className="workspace-panel absolute z-20 top-full inset-x-0 mt-1 min-w-0 max-h-60 overflow-y-auto overscroll-contain shadow-design-raised p-2">
+   <label className="flex items-center gap-2 px-2 py-1.5 rounded-design-control hover:bg-muted/40 text-sm font-normal cursor-pointer"><input type="checkbox" className="h-4 w-4 shrink-0 accent-primary" checked={!selected.length} onChange={()=>onGeneral()}/><span className="min-w-0 flex-1 break-words">{t('general')}</span></label>
+   {instrumentKeys.map(key=><label key={key} className="flex items-center gap-2 px-2 py-1.5 rounded-design-control hover:bg-muted/40 text-sm font-normal cursor-pointer"><input type="checkbox" className="h-4 w-4 shrink-0 accent-primary" checked={selected.includes(key)} onChange={()=>onToggle(key)}/><span className="min-w-0 flex-1 break-words">{instrumentLabel(t,key)}</span></label>)}
+   <div className="flex justify-end pt-1"><Button type="button" size="sm" variant="ghost" onClick={()=>{setOpen(false);trigger.current?.focus()}}>{t('done')}</Button></div>
+  </div>}
+ </div>
+}
+
 function BlockEditor({block,category,filter,studentId,onClose,onSaved}:{block?:Block;category:string;filter:string;studentId:string;onClose:()=>void;onSaved:(block:Block)=>void}){
  const t=useTranslations('BlockLibrary'),c=useTranslations('TeachingConcept'),locale=useLocale()
  const [draft,setDraft]=useState(()=>initialDraft(block,category,filter))
@@ -108,24 +156,19 @@ function BlockEditor({block,category,filter,studentId,onClose,onSaved}:{block?:B
    <section className={editorGroup}>
    <label className={editorLabel}>{c('blockTitle')}<input className={editorField+' mt-1'} maxLength={200} required value={draft.title} onChange={e=>field('title',e.target.value)}/></label>
    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 min-w-0">
-    <Section title={t('topics')}>
+    <div className="min-w-0 space-y-2">
      <div className="grid grid-cols-1 gap-2 min-w-0 xl:grid-cols-2">
-      <label className={editorLabel}>{t('theme')}<select className={editorField+' mt-1'} value={domain} onChange={e=>setDomain(e.target.value as Domain|'')}><option value="">{t('chooseTheme')}</option>{domains.map(d=><option key={d} value={d}>{c(d)}</option>)}</select></label>
-      <label className={editorLabel}>{t('subtopic')}<select className={editorField+' mt-1'} value="" disabled={!domain||draft.topics.length>=30} onChange={e=>addTopic(e.target.value)}><option value="">{t('chooseSubtopic')}</option>{catalogTopics.filter(x=>x.domain===domain&&!draft.topics.includes(x.id)).map(x=><option key={x.id} value={x.id}>{c('topic.'+x.labelKey)}</option>)}</select></label>
+      <label className={editorLabel}>{t('theme')}<select className={editorField+' mt-1 min-h-12 leading-6'} value={domain} onChange={e=>setDomain(e.target.value as Domain|'')}><option value="">{t('chooseTheme')}</option>{domains.map(d=><option key={d} value={d}>{c(d)}</option>)}</select></label>
+      <label className={editorLabel}>{t('subtopic')}<select className={editorField+' mt-1 min-h-12 leading-6'} value="" disabled={!domain||draft.topics.length>=30} onChange={e=>addTopic(e.target.value)}><option value="">{t('chooseSubtopic')}</option>{catalogTopics.filter(x=>x.domain===domain&&!draft.topics.includes(x.id)).map(x=><option key={x.id} value={x.id}>{c('topic.'+x.labelKey)}</option>)}</select></label>
      </div>
      <div className="flex flex-wrap gap-1">{draft.topics.map(id=><button type="button" key={id} className="inline-flex max-w-full min-h-8 items-center gap-1 rounded-design-control border border-border px-2 text-xs hover:bg-muted" aria-label={t('removeReference')+' · '+topicLabel(c,id)} onClick={()=>field('topics',draft.topics.filter(x=>x!==id))}><span className="min-w-0 truncate">{topicLabel(c,id)}</span><X size={13} className="shrink-0"/></button>)}</div>
-    </Section>
-    <Section title={t('instrumentLabel')}>
-     <div className="flex flex-wrap gap-1.5">
-      <Button type="button" size="sm" variant="outline" aria-pressed={!draft.instruments.length} className={!draft.instruments.length?'bg-accent text-accent-foreground':''} onClick={()=>field('instruments',[])}>{t('general')}</Button>
-      {instrumentKeys.map(id=><Button type="button" key={id} size="sm" variant="outline" aria-pressed={draft.instruments.includes(id)} className={draft.instruments.includes(id)?'bg-accent text-accent-foreground':''} onClick={()=>toggleInstrument(id)}>{instrumentLabel(t,id)}</Button>)}
-     </div>
-    </Section>
+    </div>
+    <BlockInstrumentDropdown selected={draft.instruments} onToggle={toggleInstrument} onGeneral={()=>field('instruments',[])}/>
    </div>
    </section>
    <section className={editorGroup}>
-   <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_8rem] items-start"><label className={editorLabel}>{t('learningGoal')}<textarea className={editorField+' mt-1'} rows={2} maxLength={16000} value={draft.learning_goal} onChange={e=>field('learning_goal',e.target.value)}/></label><label className={editorLabel}>{c('duration')}<input type="number" min={0} max={240} className={editorField+' mt-1'} value={draft.minutes} onChange={e=>field('minutes',Math.max(0,Math.min(240,Number(e.target.value)||0)))}/></label></div>
-   <label className={editorLabel}>{t('instructions')}<textarea className={editorField+' mt-1'} rows={5} maxLength={16000} value={draft.instructions} onChange={e=>field('instructions',e.target.value)}/></label>
+   <div className="grid grid-cols-1 gap-4 sm:grid-cols-[minmax(0,1fr)_8rem] items-stretch"><label className={editorLabel}>{t('learningGoal')}<GrowingEditorTextarea rows={1} value={draft.learning_goal} onChange={value=>field('learning_goal',value)}/></label><label className={editorLabel+' flex flex-col'}>{c('duration')}<input type="number" min={0} max={240} className={editorField+' mt-1 leading-6 flex-1'} value={draft.minutes} onChange={e=>field('minutes',Math.max(0,Math.min(240,Number(e.target.value)||0)))}/></label></div>
+   <label className={editorLabel}>{t('instructions')}<GrowingEditorTextarea rows={10} value={draft.instructions} onChange={value=>field('instructions',value)}/></label>
    </section>
    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-w-0 items-start">
     <EditorSection title={t('materials')} action={<Button type="button" size="sm" variant="outline" aria-expanded={picker==='materials'} onClick={()=>togglePicker('materials')}><Plus size={15}/>{t('chooseMaterial')}</Button>}>
