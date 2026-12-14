@@ -28,7 +28,7 @@ from .contract_document_pdf import contract_pdf, withdrawal_pdf, signature_boxes
 LOG = logging.getLogger(__name__)
 PDF_LIMIT = 3 * 1024 * 1024
 SIGNATURE_LIMIT = 450_000
-TEMPLATE_VERSION = "2026-12-14.2"
+TEMPLATE_VERSION = "2026-12-14.3"
 SALT = "studiosync.teaching-contract-document.v1"
 PDF_FIELDS = {"contract": "contract_pdf", "withdrawal": "withdrawal_pdf", "terms": "terms_pdf"}
 PDF_NAMES = {"contract": "Unterrichtsvertrag.pdf", "withdrawal": "Widerrufsbelehrung.pdf", "terms": "AGB.pdf"}

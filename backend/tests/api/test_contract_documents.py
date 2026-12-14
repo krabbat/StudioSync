@@ -147,3 +147,14 @@ def test_contract_letterhead_uses_invoice_sender_settings(authenticated_client, 
     assert doc.snapshot["provider_street"] == "Briefkopfweg 5"
     assert doc.snapshot["provider_postal_code"] == "12345"
     assert doc.snapshot["provider_city"] == "Berlin"
+
+
+def test_signature_boxes_are_side_by_side_and_fit_signature_validation():
+    boxes = signature_boxes()
+    teacher, customer = boxes["teacher"], boxes["customer"]
+    assert teacher["top"] == customer["top"]
+    assert teacher["left"] + teacher["width"] < customer["left"]
+    assert customer["left"] + customer["width"] < 100
+    for box in boxes.values():
+        height = round(1000 * box["height"] / box["width"] * (841.89 / 595.28))
+        assert 30 <= height <= 600

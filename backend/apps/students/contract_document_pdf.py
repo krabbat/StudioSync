@@ -6,26 +6,27 @@ from xml.sax.saxutils import escape
 
 from django.conf import settings
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_RIGHT
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.units import mm
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
-from reportlab.platypus import Paragraph, Image, Table, TableStyle
+from reportlab.platypus import Paragraph, Table, TableStyle
 
 WIDTH, HEIGHT = A4
-# Match the existing invoice's 23 mm page margin and 6 pt frame padding.
-MARGIN = 23 * mm + 6
+# Contract letterhead based on the MUSart invoice palette and logo.
+MARGIN = 44
 BODY_WIDTH = WIDTH - 2 * MARGIN
 INK = colors.HexColor("#172237")
 SECONDARY = colors.HexColor("#657083")
 LINE = colors.HexColor("#DDE4ED")
+PALE = colors.HexColor("#F3F6FA")
+ACCENT = colors.HexColor("#C60000")
+BOX_WIDTH = (BODY_WIDTH - 18) / 2
 # Coordinates in PDF points, from bottom left. The client overlays these exact
 # rectangles on the last rendered page, using percentages of the A4 dimensions.
 SIGNATURES = {
-    "customer": (MARGIN, 283, BODY_WIDTH, 94),
-    "teacher": (MARGIN, 137, BODY_WIDTH, 94),
+    "teacher": (MARGIN, 104, BOX_WIDTH, 90),
+    "customer": (MARGIN + BOX_WIDTH + 18, 104, BOX_WIDTH, 90),
 }
 
 
@@ -61,52 +62,79 @@ class Document:
             self.footer()
             self.c.showPage()
         self.number += 1
-        # Same logo, typography, sender block and rule as invoice_pdf.py.
-        body = ParagraphStyle("letterhead", fontName="Helvetica", fontSize=9.4,
-                              leading=14, textColor=INK, alignment=TA_RIGHT)
-        small = ParagraphStyle("letterhead-small", parent=body, fontSize=8,
-                               leading=11, textColor=SECONDARY)
-        heading = ParagraphStyle("letterhead-brand", parent=body,
-                                 fontName="Helvetica-Bold", fontSize=15,
-                                 leading=19, alignment=0)
+        c = self.c
         logo = Path(settings.BASE_DIR) / "assets" / "branding" / "musart-logo.png"
-        brand = (Image(str(logo), width=66 * mm, height=18 * mm, kind="proportional")
-                 if logo.is_file() else Paragraph("MUSart", heading))
-        snap = self.snapshot
-        street = snap.get("provider_street", "")
-        city = " ".join(filter(None, [snap.get("provider_postal_code", ""), snap.get("provider_city", "")]))
-        address_lines = [street, city] if street and city else [snap["provider_address"]]
-        values = [(snap["provider_name"], body), (snap["studio_name"], small)]
-        values += [(value, small) for value in address_lines + [snap["provider_email"]]]
-        right = [Paragraph(escape(str(value)), style) for value, style in values if value]
-        header = Table([[brand, right]], colWidths=[84 * mm, BODY_WIDTH - 84 * mm], hAlign="LEFT")
-        header.setStyle(TableStyle([
-            ("VALIGN", (0, 0), (-1, -1), "TOP"),
-            ("LEFTPADDING", (0, 0), (-1, -1), 0),
-            ("RIGHTPADDING", (0, 0), (-1, -1), 0),
-        ]))
-        _, h = header.wrap(BODY_WIDTH, HEIGHT)
-        top = HEIGHT - 19 * mm - 6
-        header.drawOn(self.c, MARGIN, top - h)
-        rule_y = top - h - 15 * mm
-        self.c.setStrokeColor(LINE)
-        self.c.setLineWidth(1)
-        self.c.line(MARGIN, rule_y, WIDTH - MARGIN, rule_y)
-        self.c.setFillColor(INK)
-        self.c.setFont("Helvetica-Bold", 15)
-        self.c.drawString(MARGIN, rule_y - 9 * mm - 15, (title or self.title).upper())
-        self.y = rule_y - 9 * mm - 31
+        c.setFillColor(INK)
+        c.rect(23, HEIGHT - 26, WIDTH - 46, 5, fill=1, stroke=0)
+        c.setFillColor(ACCENT)
+        c.rect(23, HEIGHT - 34, WIDTH - 46, 3, fill=1, stroke=0)
+        first = self.number == 1
+        bottom = HEIGHT - (156 if first else 105)
+        c.setFillColor(INK)
+        c.rect(23, bottom, WIDTH - 46, HEIGHT - 34 - bottom, fill=1, stroke=0)
+
+        def brand(x, y, w, h):
+            c.setFillColor(colors.white)
+            c.roundRect(x, y, w, h, 3, fill=1, stroke=0)
+            if logo.is_file():
+                c.drawImage(str(logo), x + 7, y + 5, w - 14, h - 10,
+                            preserveAspectRatio=True, anchor="c", mask="auto")
+            else:
+                c.setFillColor(INK)
+                c.setFont("Helvetica-Bold", 18)
+                c.drawCentredString(x + w / 2, y + h / 2 - 6, "MUSart")
+
+        if first:
+            brand(WIDTH - MARGIN - 205, HEIGHT - 125, 205, 64)
+            c.setFillColor(colors.white)
+            if self.title == "Unterrichtsvertrag":
+                c.setFont("Helvetica", 20)
+                c.drawString(MARGIN, HEIGHT - 79, "Vertrag über")
+                c.setFont("Helvetica-Bold", 24)
+                c.drawString(MARGIN, HEIGHT - 107, "Musikunterricht")
+                c.setFont("Helvetica", 10)
+                c.drawString(MARGIN, HEIGHT - 130, "Regelmäßiger Unterricht")
+            else:
+                c.setFont("Helvetica-Bold", 20)
+                c.drawString(MARGIN, HEIGHT - 94, self.title)
+            contact = " · ".join(filter(None, [self.snapshot["provider_email"], self.snapshot["provider_phone"], self.snapshot.get("website")]))
+            style = ParagraphStyle("contact", fontName="Helvetica", fontSize=9, leading=12, textColor=INK)
+            para = Paragraph(escape(contact), style)
+            _, h = para.wrap(BODY_WIDTH, HEIGHT)
+            para.drawOn(c, MARGIN, bottom - 12 - h)
+            rule_y = bottom - 21 - h
+            c.setStrokeColor(LINE)
+            c.line(MARGIN, rule_y, WIDTH - MARGIN, rule_y)
+            self.y = rule_y - 19
+        else:
+            brand(MARGIN, HEIGHT - 88, 151, 38)
+            c.setFillColor(colors.white)
+            c.setFont("Helvetica-Bold", 16)
+            short_title = title or self.title
+            if short_title.endswith(" – Fortsetzung"):
+                short_title = self.title
+            c.drawRightString(WIDTH - MARGIN, HEIGHT - 67, short_title)
+            c.setFont("Helvetica", 9)
+            c.drawRightString(WIDTH - MARGIN, HEIGHT - 84, "MUSart – Musikunterricht Sartori")
+            self.y = bottom - 24
 
     def footer(self):
-        self.c.setStrokeColor(LINE)
-        self.c.setLineWidth(.5)
-        self.c.line(23 * mm, 20 * mm, WIDTH - 23 * mm, 20 * mm)
-        self.c.setFont("Helvetica", 8)
-        self.c.setFillColor(SECONDARY)
-        self.c.drawString(23 * mm, 14 * mm,
-                          self.snapshot["provider_name"] + " · " + self.snapshot["provider_address"])
-        self.c.drawRightString(WIDTH - 23 * mm, 14 * mm, "Seite " + str(self.number))
-        self.c.drawString(23 * mm, 10 * mm, "Dokument " + self.snapshot["document_id"][:12])
+        c = self.c
+        c.setStrokeColor(LINE)
+        c.setLineWidth(.5)
+        c.line(MARGIN, 49, WIDTH - MARGIN, 49)
+        style = ParagraphStyle("footer", fontName="Helvetica", fontSize=8, leading=10, textColor=SECONDARY)
+        para = Paragraph(escape(self.snapshot["provider_name"] + " · " + self.snapshot["provider_address"]), style)
+        _, h = para.wrap(BODY_WIDTH - 60, 30)
+        para.drawOn(c, MARGIN, 43 - h)
+        c.setFont("Helvetica", 8)
+        c.setFillColor(SECONDARY)
+        c.drawRightString(WIDTH - MARGIN, 33, "Seite " + str(self.number))
+        c.drawString(MARGIN, 19, "Dokument " + self.snapshot["document_id"][:12])
+        c.setFillColor(ACCENT)
+        c.rect(23, 9, (WIDTH - 46) * .68, 4, fill=1, stroke=0)
+        c.setFillColor(INK)
+        c.rect(23 + (WIDTH - 46) * .68, 9, (WIDTH - 46) * .32, 4, fill=1, stroke=0)
 
     def add(self, text, *, size=9.4, bold=False, gap=5, markup=False):
         style = ParagraphStyle("contract", fontName="Helvetica-Bold" if bold else "Helvetica",
@@ -128,14 +156,52 @@ class Document:
             self.page(self.title + " – Fortsetzung")
 
     def section(self, text):
-        if self.y < 130:
+        if self.y < 145:
             self.page(self.title + " – Fortsetzung")
-        self.y -= 4
-        self.add(text, size=10.5, bold=True, gap=5)
+        self.y -= 10
+        prefix, separator, label = text.partition(". ")
+        numbered = bool(separator and prefix.isdigit())
+        self.c.setFillColor(ACCENT)
+        self.c.roundRect(MARGIN, self.y - 17, 20, 20, 3, fill=1, stroke=0)
+        self.c.setFillColor(colors.white)
+        self.c.setFont("Helvetica-Bold", 10)
+        self.c.drawCentredString(MARGIN + 10, self.y - 10, prefix if numbered else "›")
+        style = ParagraphStyle("section", fontName="Helvetica-Bold", fontSize=12, leading=15, textColor=INK)
+        para = Paragraph(escape(label if numbered else text), style)
+        _, h = para.wrap(BODY_WIDTH - 30, HEIGHT)
+        para.drawOn(self.c, MARGIN + 30, self.y - h)
+        self.c.setStrokeColor(LINE)
+        self.c.line(MARGIN + 30, self.y - h - 4, WIDTH - MARGIN, self.y - h - 4)
+        self.y -= max(20, h + 4) + 7
 
     def row(self, label, value):
-        self.add("<b>" + escape(label) + ":</b> " + escape(str(value or "–")).replace("\n", "<br/>"),
-                 markup=True, gap=4)
+        body = ParagraphStyle("table-value", fontName="Helvetica", fontSize=9.4, leading=13, textColor=INK, splitLongWords=True)
+        bold = ParagraphStyle("table-label", parent=body, fontName="Helvetica-Bold")
+        table = Table([[Paragraph(escape(label), bold),
+                        Paragraph(escape(str(value or "–")).replace("\n", "<br/>"), body)]],
+                      colWidths=[155, BODY_WIDTH - 155])
+        table.setStyle(TableStyle([
+            ("BACKGROUND", (0, 0), (0, 0), PALE),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+            ("BOX", (0, 0), (-1, -1), .55, LINE),
+            ("INNERGRID", (0, 0), (-1, -1), .45, LINE),
+            ("LEFTPADDING", (0, 0), (-1, -1), 8),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+            ("TOPPADDING", (0, 0), (-1, -1), 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ]))
+        _, h = table.wrap(BODY_WIDTH, HEIGHT)
+        if h > self.y - 66:
+            self.page(self.title + " – Fortsetzung")
+        if h > self.y - 66:
+            self.add(label + ": " + str(value or "–"))
+            return
+        table.drawOn(self.c, MARGIN, self.y - h)
+        self.y -= h
+
+    def paragraph_height(self, text):
+        style = ParagraphStyle("measure", fontName="Helvetica", fontSize=9.4, leading=14)
+        return Paragraph(escape(text), style).wrap(BODY_WIDTH, HEIGHT)[1] + 5
 
     def finish(self):
         self.footer()
@@ -149,9 +215,11 @@ def contract_pdf(s, signatures=None):
              "amendment": "Schriftliche Anpassung eines bestehenden Vertrags"}
     doc.add(modes[s["mode"]], bold=True, size=11)
     doc.section("1. Vertragspartner")
-    doc.row("Musiklehrer", s["provider_name"] + " · " + s["provider_address"])
+    doc.row("Musiklehrer", s["provider_name"] + " · " + s["studio_name"])
+    doc.row("Geschäftsanschrift", s["provider_address"])
     doc.row("Kontakt", " · ".join(filter(None, [s["provider_phone"], s["provider_email"]])))
-    doc.row("Vertragspartner", s["signer"]["name"] + " · " + s["signer"]["address"])
+    doc.row("Vertragspartner", s["signer"]["name"])
+    doc.row("Anschrift", s["signer"]["address"])
     if s["signer"]["email"] or s["signer"]["phone"]:
         doc.row("Kontakt des Vertragspartners", " · ".join(filter(None, [s["signer"]["email"], s["signer"]["phone"]])))
     doc.row("Schüler", s["student_name"])
@@ -172,7 +240,10 @@ def contract_pdf(s, signatures=None):
         doc.row("Datum der Vertragsanpassung", german_date(s["adjustment"]))
     if s["end"]:
         doc.row("Hinterlegtes Vertragsende", german_date(s["end"]))
-    doc.add("44 Unterrichtseinheiten pro vollständigem Kalenderjahr; bei unterjährigem Beginn oder Ende anteiliger Anspruch gemäß den vereinbarten AGB. Die schriftliche Dokumentation verändert den ursprünglichen Beginn nicht.")
+    doc.row("Jahreskontingent", "44 Unterrichtseinheiten pro vollständigem Kalenderjahr")
+    doc.y -= 7
+    doc.add("Bei unterjährigem Beginn oder Ende anteiliger Anspruch gemäß den vereinbarten AGB. Die schriftliche Dokumentation verändert den ursprünglichen Beginn nicht.")
+    doc.page()
     doc.section("3. Vergütung und Zahlung")
     doc.row("Monatliches Unterrichtsentgelt", euro(s["monthly"]))
     doc.row("Monatliche Fahrtkostenpauschale", euro(s["travel_monthly"]))
@@ -181,6 +252,7 @@ def contract_pdf(s, signatures=None):
         doc.add("Die Fahrtkosten werden nach den vereinbarten AGB bzw. individuellen Vereinbarungen abgerechnet und abgeglichen.")
     doc.row("Monatlicher Gesamtbetrag", euro(s["total"]))
     doc.row("Zahlungsweise", s["payment"])
+    doc.y -= 7
     doc.add("Monatsbeiträge im Voraus bis zum 7. Kalendertag, sofern individuell nichts Abweichendes vereinbart ist.")
     doc.section("4. Laufzeit, Kündigung und individuelle Vereinbarungen")
     doc.add("Unbefristeter Vertrag ohne Mindestvertragslaufzeit, ordentliche Kündigung gemäß den vereinbarten AGB mit einer Frist von drei Monaten zum Kalendermonatsende. Gesetzliche Kündigungsrechte bleiben unberührt.")
@@ -194,31 +266,40 @@ def contract_pdf(s, signatures=None):
         doc.row("AGB online", s["agb_url"])
     if s["website"]:
         doc.row("Datenschutzinformationen", s["website"].rstrip("/") + "/datenschutz")
+    doc.y -= 7
     if s["mode"] == "documentation":
         doc.add("Die beigefügte AGB-Fassung wird nur insoweit als Vertragsgrundlage bestätigt, wie sie bereits wirksam vereinbart wurde. Neue Bedingungen werden durch die bloße schriftliche Dokumentation nicht rückwirkend eingeführt.")
     else:
         doc.add("Die bezeichnete AGB-Fassung ist Bestandteil dieser Vereinbarung.")
     doc.add("Individuelle Vereinbarungen haben Vorrang. Die Widerrufsunterlagen sind gesondert beigefügt. Anliegen und Beschwerden können an die oben angegebenen Kontaktdaten gerichtet werden.")
-    # Dedicated signature page: identical preview/final rectangles even for a
-    # long individual agreement or differently sized address lines.
-    doc.page("Vertragsabschluss")
-    doc.add("Die Parteien bestätigen die vorstehenden Angaben und Vereinbarungen. Die Vertragsunterlagen, die bezeichneten AGB sowie die erforderlichen Verbraucher- und Widerrufsinformationen wurden vor der Unterzeichnung zur Verfügung gestellt.")
+    confirmations = ["Die Parteien bestätigen die vorstehenden Angaben und Vereinbarungen. Die Vertragsunterlagen, die bezeichneten AGB sowie die erforderlichen Verbraucher- und Widerrufsinformationen wurden vor der Unterzeichnung zur Verfügung gestellt."]
     if s["mode"] == "documentation":
-        doc.add("Diese Urkunde dokumentiert den bestehenden Vertrag. Sie begründet allein durch die schriftliche Bestätigung keinen neuen Vertragsbeginn und verkürzt keine bestehenden Rechte.")
+        confirmations.append("Diese Urkunde dokumentiert den bestehenden Vertrag. Sie begründet allein durch die schriftliche Bestätigung keinen neuen Vertragsbeginn und verkürzt keine bestehenden Rechte.")
     if s["early_start"]:
-        doc.add("Ausdrückliches Verlangen des Verbrauchers: Ich verlange, dass der Musikunterricht vor Ablauf der Widerrufsfrist beginnt. Mir ist bekannt, dass bei einem Widerruf unter den gesetzlichen Voraussetzungen Wertersatz für bereits erbrachte Leistungen anfallen kann und das Widerrufsrecht bei vollständiger Vertragserfüllung unter den gesetzlichen Voraussetzungen erlischt.")
-    doc.add("Der Vertragspartner " + ("stimmt der Bereitstellung der Vertragsausfertigung und ihrer Anlagen auf einem dauerhaften elektronischen Datenträger zu." if s["digital"] else "erhält die Vertragsausfertigung und ihre Anlagen auf Papier."))
-    doc.row("Ort und Datum der Unterzeichnung", s["place"] + ", " + german_date(s["signature_date"]))
-    if doc.y < 398:
+        confirmations.append("Ausdrückliches Verlangen des Verbrauchers: Ich verlange, dass der Musikunterricht vor Ablauf der Widerrufsfrist beginnt. Mir ist bekannt, dass bei einem Widerruf unter den gesetzlichen Voraussetzungen Wertersatz für bereits erbrachte Leistungen anfallen kann und das Widerrufsrecht bei vollständiger Vertragserfüllung unter den gesetzlichen Voraussetzungen erlischt.")
+    confirmations.append("Der Vertragspartner " + ("stimmt der Bereitstellung der Vertragsausfertigung und ihrer Anlagen auf einem dauerhaften elektronischen Datenträger zu." if s["digital"] else "erhält die Vertragsausfertigung und ihre Anlagen auf Papier."))
+    date_line = "Ort und Datum der Unterzeichnung: " + s["place"] + ", " + german_date(s["signature_date"])
+    needed = sum(doc.paragraph_height(text) for text in confirmations + [date_line]) + 55
+    if doc.y < 220 + needed:
+        doc.page()
+    doc.section("6. Vertragsabschluss")
+    for text in confirmations:
+        doc.add(text)
+    doc.add(date_line, bold=True)
+    if doc.y < 216:
         raise ValueError("Unterschriftsseite zu lang")
-    for role, name in (("customer", s["signer"]["name"]), ("teacher", s["teacher_name"])):
+    for role, name in (("teacher", s["teacher_name"]), ("customer", s["signer"]["name"])):
         x, y, w, h = SIGNATURES[role]
         doc.c.setFillColor(INK)
         doc.c.setFont("Helvetica-Bold", 10)
         label = "Vertragspartner" if role == "customer" else "Musiklehrer"
-        doc.c.drawString(x, y + h + 13, label + ": " + name[:80])
+        doc.c.drawString(x, y + h + 9, label)
         doc.c.setStrokeColor(LINE)
-        doc.c.rect(x, y, w, h)
+        doc.c.roundRect(x, y, w, h, 3)
+        name_style = ParagraphStyle("signer-name", fontName="Helvetica", fontSize=9, leading=11, textColor=SECONDARY)
+        name_paragraph = Paragraph(escape(name), name_style)
+        _, nh = name_paragraph.wrap(w, 45)
+        name_paragraph.drawOn(doc.c, x, y - nh - 5)
         if signatures:
             doc.c.drawImage(ImageReader(BytesIO(signatures[role])), x + 1, y + 1, w - 2, h - 2,
                             preserveAspectRatio=True, anchor="c", mask="auto")
