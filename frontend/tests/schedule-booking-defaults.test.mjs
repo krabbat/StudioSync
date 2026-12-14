@@ -143,7 +143,14 @@ test('shared booking date controls are constrained to their grid cells for WebKi
 })
 
 
-test('native booking dropdowns do not animate on receiving focus', () => {
-    assert.doesNotMatch(editor, /transition-all appearance-none/)
-    assert.equal((editor.match(/transition-none appearance-none/g) || []).length, 7)
+test('only status and cancellation type explicitly open the native picker on the first mouse click', () => {
+    assert.equal((editor.match(/onPointerDown=\{openBookingSelectOnFirstClick\}/g) || []).length, 2)
+    assert.match(editor, /onPointerDown=\{openBookingSelectOnFirstClick\}\s+value=\{newBooking.status\}/)
+    assert.match(editor, /id="lesson-cancellation-kind"\s+onPointerDown=\{openBookingSelectOnFirstClick\}/)
+    assert.match(editor, /select\.focus\(\{ preventScroll: true \}\)/)
+    assert.match(editor, /select\.showPicker\(\)/)
+    assert.match(editor, /event.pointerType !== "mouse"/)
+    assert.equal((editor.match(/transition-none appearance-none/g) || []).length, 1)
+    assert.match(editor, /editingLessonId && \(\s*<div className="pt-4 border-t border-border">/)
+    assert.match(editor, /newBooking.status === "cancelled" && \(\s*<div className="space-y-2">/)
 })

@@ -1,6 +1,6 @@
 "use client";
 
-import { type Dispatch, type FormEvent, type SetStateAction, useEffect, useRef, useState } from "react";
+import { type Dispatch, type FormEvent, type PointerEvent, type SetStateAction, useEffect, useRef, useState } from "react";
 import { format } from "date-fns";
 import { useTranslations } from "next-intl";
 import { useUser } from "@/contexts/UserContext";
@@ -58,6 +58,22 @@ interface LessonBookingDialogProps {
   bands: any[];
   preferredTeacherId: string;
   use24Hour?: boolean;
+}
+
+// Keep the native picker, but explicitly open it on the first desktop mouse
+// interaction without letting focus scroll the dialog and dismiss the popup.
+function openBookingSelectOnFirstClick(event: PointerEvent<HTMLSelectElement>) {
+  const select = event.currentTarget;
+  if (event.pointerType !== "mouse" || event.button !== 0 || !event.isPrimary
+    || select.disabled || select.ownerDocument.activeElement === select
+    || typeof select.showPicker !== "function") return;
+  try {
+    select.focus({ preventScroll: true });
+    select.showPicker();
+    event.preventDefault();
+  } catch {
+    // Browsers without a usable native picker retain normal select behavior.
+  }
 }
 
 // Shared, canonical booking form for Schedule and Unterricht & Planung.
@@ -204,7 +220,7 @@ export default function LessonBookingDialog({
                        teacherManuallyChanged.current = true;
                        setNewBooking({ ...newBooking, teacher: e.target.value });
                      }}
-                      className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-none appearance-none"
+                      className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
                     >
                       <option value="">
                         {teachers.length === 0 ? tr("noInstructors") : tr("selectInstructor")}
@@ -280,7 +296,7 @@ export default function LessonBookingDialog({
                              summary: keepNotes ? newBooking.summary : nextStudent?.instrument || "",
                            });
                          }}
-                        className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-none appearance-none"
+                        className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
                       >
                         <option value="">{tr('selectStudent')}</option>
                         {students.map((s: any) => (
@@ -303,7 +319,7 @@ export default function LessonBookingDialog({
                             setNewBooking({ ...newBooking, band: val, student: "" });
                           }
                         }}
-                        className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-none appearance-none"
+                        className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
                       >
                         <option value="">{groupT('noSpecificStudent')}</option>
                         <optgroup label={groupT('students')}>
@@ -336,7 +352,7 @@ export default function LessonBookingDialog({
                        teacherManuallyChanged.current = true;
                        setNewBooking({ ...newBooking, teacher: e.target.value });
                      }}
-                    className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-none appearance-none"
+                    className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
                   >
                     <option value="">
                       {teachers.length === 0 ? tr("noInstructors") : tr("selectInstructor")}
@@ -414,7 +430,7 @@ export default function LessonBookingDialog({
                     required
                     value={newBooking.time}
                     onChange={(e) => setNewBooking({ ...newBooking, time: e.target.value })}
-                    className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-none appearance-none"
+                    className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
                   >
                     {editingLessonId && newBooking.time && !timeOptions.includes(newBooking.time) && (
                       <option value={newBooking.time}>{formatTime(newBooking.time)}</option>
@@ -456,7 +472,7 @@ export default function LessonBookingDialog({
                   value={newBooking.lesson_type}
                   disabled={bookingMode==="band"}
                   onChange={(e) => setNewBooking({ ...newBooking, lesson_type: e.target.value })}
-                  className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary-dark rounded-design-control font-bold text-secondary-foreground outline-none transition-none appearance-none"
+                  className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary-dark rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
                 >
                   <option value="private">{tr('privateLesson')}</option>
                   {bookingMode==="band"&&<option value="group">{groupT('groupLesson')}</option>}
@@ -509,13 +525,14 @@ export default function LessonBookingDialog({
             )}
 
             {editingLessonId && (
-              <div className="pt-4 border-t border-border animate-in fade-in slide-in-from-top-2 duration-300">
+              <div className="pt-4 border-t border-border">
                 <div className="space-y-4">
                   <div className="min-w-0 space-y-2">
                     <label className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                       {tr('status')}
                     </label>
                     <select
+                      onPointerDown={openBookingSelectOnFirstClick}
                       value={newBooking.status}
                       onChange={(e) => setNewBooking({ ...newBooking, status: e.target.value, statusTouched: true })}
                       className={`w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 rounded-design-control font-bold outline-none transition-none appearance-none ${newBooking.status === 'cancelled' ? 'text-error focus:border-error' : 'text-secondary-foreground focus:border-primary'
@@ -537,7 +554,7 @@ export default function LessonBookingDialog({
                   {open && currentUser?.role === "admin" && editingLessonId && <LessonAttendancePanel key={editingLessonId} lessonId={editingLessonId} />}
 
                   {newBooking.status === "cancelled" && (
-                    <div className="space-y-2 animate-in fade-in slide-in-from-top-2 duration-300">
+                    <div className="space-y-2">
                       {(bookingMode === "individual" || (bookingMode==="band"&&newBooking.group_id)) && (
                         <>
                           <label htmlFor="lesson-cancellation-kind" className="text-xs font-black text-error uppercase tracking-widest">
@@ -545,6 +562,7 @@ export default function LessonBookingDialog({
                           </label>
                           <select
                             id="lesson-cancellation-kind"
+                            onPointerDown={openBookingSelectOnFirstClick}
                             required
                             value={newBooking.cancellation_kind}
                             onChange={e => setNewBooking({
