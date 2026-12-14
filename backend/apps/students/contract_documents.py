@@ -28,7 +28,7 @@ from .contract_document_pdf import contract_pdf, withdrawal_pdf, signature_boxes
 LOG = logging.getLogger(__name__)
 PDF_LIMIT = 3 * 1024 * 1024
 SIGNATURE_LIMIT = 450_000
-TEMPLATE_VERSION = "2026-12-14.1"
+TEMPLATE_VERSION = "2026-12-14.2"
 SALT = "studiosync.teaching-contract-document.v1"
 PDF_FIELDS = {"contract": "contract_pdf", "withdrawal": "withdrawal_pdf", "terms": "terms_pdf"}
 PDF_NAMES = {"contract": "Unterrichtsvertrag.pdf", "withdrawal": "Widerrufsbelehrung.pdf", "terms": "AGB.pdf"}
@@ -230,6 +230,9 @@ def build_snapshot(student, contract, terms, actor, inputs, document_id):
         "student_id": str(student.pk), "actor_id": str(actor.pk),
         "studio_name": studio.name, "provider_name": provider_name,
         "provider_address": provider_address, "provider_email": provider_email, "provider_phone": provider_phone,
+        "provider_street": clean(settings.get("billing_sender_street") or studio.address_line1),
+        "provider_postal_code": clean(settings.get("billing_sender_postal_code") or studio.postal_code),
+        "provider_city": clean(settings.get("billing_sender_city") or studio.city),
         "teacher_name": provider_name,
         "student_name": student.user.get_full_name(), "student_address": student_address,
         "birth_date": student.birth_date.isoformat() if student.birth_date else "",

@@ -1,21 +1,26 @@
 """A4 tuition documents. Signatures are drawn into the same reviewed PDF layout."""
 from io import BytesIO
 from decimal import Decimal
+from pathlib import Path
 from xml.sax.saxutils import escape
 
+from django.conf import settings
 from reportlab.lib import colors
+from reportlab.lib.enums import TA_RIGHT
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.units import mm
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfgen import canvas
-from reportlab.platypus import Paragraph
+from reportlab.platypus import Paragraph, Image, Table, TableStyle
 
 WIDTH, HEIGHT = A4
-MARGIN = 44
+# Match the existing invoice's 23 mm page margin and 6 pt frame padding.
+MARGIN = 23 * mm + 6
 BODY_WIDTH = WIDTH - 2 * MARGIN
-INK = colors.HexColor("#243447")
-SECONDARY = colors.HexColor("#506171")
-LINE = colors.HexColor("#bbc4ce")
+INK = colors.HexColor("#172237")
+SECONDARY = colors.HexColor("#657083")
+LINE = colors.HexColor("#DDE4ED")
 # Coordinates in PDF points, from bottom left. The client overlays these exact
 # rectangles on the last rendered page, using percentages of the A4 dimensions.
 SIGNATURES = {
@@ -37,7 +42,7 @@ def german_date(value):
 
 
 def euro(value):
-    return f"{Decimal(value):.2f}".replace(".", ",") + " EUR"
+    return f"{Decimal(value):.2f}".replace(".", ",") + " €"
 
 
 class Document:
@@ -56,26 +61,56 @@ class Document:
             self.footer()
             self.c.showPage()
         self.number += 1
-        self.c.setFillColor(INK)
-        self.c.setFont("Helvetica-Bold", 13)
-        self.c.drawString(MARGIN, HEIGHT - 45, self.snapshot["studio_name"][:75])
+        # Same logo, typography, sender block and rule as invoice_pdf.py.
+        body = ParagraphStyle("letterhead", fontName="Helvetica", fontSize=9.4,
+                              leading=14, textColor=INK, alignment=TA_RIGHT)
+        small = ParagraphStyle("letterhead-small", parent=body, fontSize=8,
+                               leading=11, textColor=SECONDARY)
+        heading = ParagraphStyle("letterhead-brand", parent=body,
+                                 fontName="Helvetica-Bold", fontSize=15,
+                                 leading=19, alignment=0)
+        logo = Path(settings.BASE_DIR) / "assets" / "branding" / "musart-logo.png"
+        brand = (Image(str(logo), width=66 * mm, height=18 * mm, kind="proportional")
+                 if logo.is_file() else Paragraph("MUSart", heading))
+        snap = self.snapshot
+        street = snap.get("provider_street", "")
+        city = " ".join(filter(None, [snap.get("provider_postal_code", ""), snap.get("provider_city", "")]))
+        address_lines = [street, city] if street and city else [snap["provider_address"]]
+        values = [(snap["provider_name"], body), (snap["studio_name"], small)]
+        values += [(value, small) for value in address_lines + [snap["provider_email"]]]
+        right = [Paragraph(escape(str(value)), style) for value, style in values if value]
+        header = Table([[brand, right]], colWidths=[84 * mm, BODY_WIDTH - 84 * mm], hAlign="LEFT")
+        header.setStyle(TableStyle([
+            ("VALIGN", (0, 0), (-1, -1), "TOP"),
+            ("LEFTPADDING", (0, 0), (-1, -1), 0),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+        ]))
+        _, h = header.wrap(BODY_WIDTH, HEIGHT)
+        top = HEIGHT - 19 * mm - 6
+        header.drawOn(self.c, MARGIN, top - h)
+        rule_y = top - h - 15 * mm
         self.c.setStrokeColor(LINE)
-        self.c.line(MARGIN, HEIGHT - 57, WIDTH - MARGIN, HEIGHT - 57)
-        self.c.setFont("Helvetica-Bold", 19)
-        self.c.drawString(MARGIN, HEIGHT - 85, title or self.title)
-        self.y = HEIGHT - 107
+        self.c.setLineWidth(1)
+        self.c.line(MARGIN, rule_y, WIDTH - MARGIN, rule_y)
+        self.c.setFillColor(INK)
+        self.c.setFont("Helvetica-Bold", 15)
+        self.c.drawString(MARGIN, rule_y - 9 * mm - 15, (title or self.title).upper())
+        self.y = rule_y - 9 * mm - 31
 
     def footer(self):
         self.c.setStrokeColor(LINE)
-        self.c.line(MARGIN, 47, WIDTH - MARGIN, 47)
+        self.c.setLineWidth(.5)
+        self.c.line(23 * mm, 20 * mm, WIDTH - 23 * mm, 20 * mm)
         self.c.setFont("Helvetica", 8)
         self.c.setFillColor(SECONDARY)
-        self.c.drawString(MARGIN, 33, "Dokument " + self.snapshot["document_id"][:12])
-        self.c.drawRightString(WIDTH - MARGIN, 33, "Seite " + str(self.number))
+        self.c.drawString(23 * mm, 14 * mm,
+                          self.snapshot["provider_name"] + " · " + self.snapshot["provider_address"])
+        self.c.drawRightString(WIDTH - 23 * mm, 14 * mm, "Seite " + str(self.number))
+        self.c.drawString(23 * mm, 10 * mm, "Dokument " + self.snapshot["document_id"][:12])
 
-    def add(self, text, *, size=10.5, bold=False, gap=7, markup=False):
+    def add(self, text, *, size=9.4, bold=False, gap=5, markup=False):
         style = ParagraphStyle("contract", fontName="Helvetica-Bold" if bold else "Helvetica",
-                               fontSize=size, leading=size * 1.38, textColor=INK,
+                               fontSize=size, leading=14 if size == 9.4 else size * 1.33, textColor=INK,
                                splitLongWords=True)
         value = str(text or "–")
         p = Paragraph(value if markup else escape(value).replace("\n", "<br/>"), style)
@@ -96,7 +131,7 @@ class Document:
         if self.y < 130:
             self.page(self.title + " – Fortsetzung")
         self.y -= 4
-        self.add(text, size=12, bold=True, gap=5)
+        self.add(text, size=10.5, bold=True, gap=5)
 
     def row(self, label, value):
         self.add("<b>" + escape(label) + ":</b> " + escape(str(value or "–")).replace("\n", "<br/>"),

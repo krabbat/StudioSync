@@ -127,3 +127,23 @@ def test_minor_must_use_existing_guardian(authenticated_client, written_contract
     assert result.status_code == 400
     result = authenticated_client.post(url, {**payload, "action": "preview", "signer": options[0]["key"]}, format="json")
     assert result.status_code == 200, result.data
+
+
+@pytest.mark.django_db
+def test_contract_letterhead_uses_invoice_sender_settings(authenticated_client, written_contract):
+    student, contract, root, url, terms, payload = written_contract
+    studio = student.studio
+    studio.settings = {**(studio.settings or {}), "billing_sender_name": "Absender Test",
+                       "billing_sender_street": "Briefkopfweg 5", "billing_sender_postal_code": "12345",
+                       "billing_sender_city": "Berlin"}
+    studio.save(update_fields=["settings"])
+    preview = authenticated_client.post(url, {**payload, "action": "preview"}, format="json")
+    assert preview.status_code == 200, preview.data
+    result = authenticated_client.post(url, {**payload, "action": "sign", "received": True,
+        "token": preview.data["token"], "teacher": signature(), "customer": signature()}, format="json")
+    assert result.status_code == 201, result.data
+    doc = TeachingContractDocument.objects.get(student=student)
+    assert doc.snapshot["provider_name"] == "Absender Test"
+    assert doc.snapshot["provider_street"] == "Briefkopfweg 5"
+    assert doc.snapshot["provider_postal_code"] == "12345"
+    assert doc.snapshot["provider_city"] == "Berlin"
