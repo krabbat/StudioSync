@@ -29,8 +29,10 @@ const kinds: Kind[] = ['contract', 'withdrawal', 'terms']
 const blankSignatures: Signatures = {customer: '', teacher: ''}
 const fieldClass = 'block w-full min-w-0 box-border rounded-design-control border border-input bg-card px-4 py-3 text-foreground focus:border-primary focus:outline-none'
 
-function errorText(error: unknown, fallback: string) {
+function errorText(error: unknown, fallback: string, layoutFallback?: string) {
     const data = (error as {response?: {data?: unknown}})?.response?.data
+    if (layoutFallback && data && typeof data === 'object' && 'code' in data &&
+        String(data.code) === 'contract_layout_too_long') return layoutFallback
     if (typeof data === 'string') return data
     if (Array.isArray(data)) return data.filter(x => typeof x === 'string').join(' ') || fallback
     if (data && typeof data === 'object') {
@@ -168,7 +170,7 @@ export default function ContractDocumentsCard({studentId, disabled, contractVers
             setContractReady(false)
             setScreen('preview')
         } catch (error) {
-            setMessage(error instanceof Error && error.message === t('changed') ? t('changed') : errorText(error, t('failed')))
+            setMessage(error instanceof Error && error.message === t('changed') ? t('changed') : errorText(error, t('failed'), t('layoutTooLong')))
         } finally {
             setBusy(false)
         }
@@ -219,7 +221,7 @@ export default function ContractDocumentsCard({studentId, disabled, contractVers
             await load()
             setFiles(await getArchivedFiles(data))
         } catch (error) {
-            setMessage(errorText(error, t('failed')))
+            setMessage(errorText(error, t('failed'), t('layoutTooLong')))
         } finally {
             setBusy(false)
         }

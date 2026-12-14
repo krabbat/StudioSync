@@ -3145,6 +3145,8 @@
     "customer": "Vertragspartner",
     "teacher": "Musiklehrer",
     "clearSignature": "Unterschrift löschen: {role}",
+    "undoSignature": "Letzten Strich rückgängig machen ({role})",
+    "layoutTooLong": "Die Vertragsangaben passen nicht vollständig auf zwei A4-Seiten. Bitte sehr lange Angaben bzw. individuelle Vereinbarungen prüfen. Es wurde nichts gekürzt.",
     "received": "Die Vertragsunterlagen einschließlich AGB und erforderlicher Verbraucher- und Widerrufsinformationen wurden dem Vertragspartner vor der Unterzeichnung in der erforderlichen Form zur Verfügung gestellt.",
     "saveSigned": "Unterzeichneten Vertrag speichern",
     "signed": "Unterzeichneter Vertrag archiviert.",

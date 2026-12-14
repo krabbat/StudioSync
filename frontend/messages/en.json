@@ -3145,6 +3145,8 @@
     "customer": "Contracting party",
     "teacher": "Music teacher",
     "clearSignature": "Clear signature: {role}",
+    "undoSignature": "Undo last stroke ({role})",
+    "layoutTooLong": "The contract details do not fit on two A4 pages. Please review very long entries or individual agreements. Nothing has been shortened.",
     "received": "The contract documents, terms and required consumer and withdrawal information were provided to the contracting party in the required form before signing.",
     "saveSigned": "Save signed contract",
     "signed": "Signed contract archived.",

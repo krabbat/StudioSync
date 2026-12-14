@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { loadMaterialPdf } from '@/app/dashboard/resources/materialMedia'
 import type { RenderTask } from 'pdfjs-dist'
 import { useTranslations } from 'next-intl'
-import { RotateCcw } from 'lucide-react'
+import { RotateCcw, Undo2 } from 'lucide-react'
 
 export type SignatureRole = 'customer' | 'teacher'
 export type SignatureBox = { left: number; top: number; width: number; height: number }
@@ -70,6 +70,8 @@ async function renderPages(file: File, signal: AbortSignal, scale = 1.65) {
     }
 }
 
+type StrokeSnapshot = {pixels: ImageData; value: string}
+
 function SignaturePad({box, value, onChange, label, disabled}: {
     box: SignatureBox
     value: string
@@ -79,39 +81,84 @@ function SignaturePad({box, value, onChange, label, disabled}: {
 }) {
     const canvas = useRef<HTMLCanvasElement>(null)
     const active = useRef<number | null>(null)
+    const activeType = useRef('')
+    const penUsed = useRef(false)
+    const pending = useRef<StrokeSnapshot | null>(null)
+    const history = useRef<StrokeSnapshot[]>([])
+    const [undoCount, setUndoCount] = useState(0)
     const lastEmitted = useRef<string | null>(null)
+    const ready = useRef(!value)
     const t = useTranslations('ContractDocuments')
     const width = 1000, height = Math.round(width * box.height / box.width * (841.89 / 595.28))
 
     useEffect(() => {
         const c = canvas.current
         const context = c?.getContext('2d')
-        if (!c || !context || active.current !== null) return
-        if (lastEmitted.current === value) return
+        if (!c || !context || active.current !== null || lastEmitted.current === value) return
+        ready.current = !value
         context.clearRect(0, 0, c.width, c.height)
         let current = true
         if (value) {
             const image = new Image()
             image.onload = () => {
-                if (current && active.current === null) context.drawImage(image, 0, 0, c.width, c.height)
+                if (current && active.current === null) {
+                    context.drawImage(image, 0, 0, c.width, c.height)
+                    ready.current = true
+                }
             }
+            image.onerror = () => { if (current) ready.current = true }
             image.src = value
         }
         return () => { current = false }
     }, [value])
 
-    function point(event: PointerEvent<HTMLCanvasElement>) {
-        const rect = event.currentTarget.getBoundingClientRect()
+    useEffect(() => {
+        const c = canvas.current
+        if (!c) return
+        // Safari's native touch/selection gestures must never compete with ink.
+        // The rest of the PDF remains scrollable.
+        const prevent = (event: TouchEvent) => { if (event.cancelable) event.preventDefault() }
+        c.addEventListener('touchstart', prevent, {passive: false})
+        c.addEventListener('touchmove', prevent, {passive: false})
+        return () => {
+            c.removeEventListener('touchstart', prevent)
+            c.removeEventListener('touchmove', prevent)
+        }
+    }, [])
+
+    function emit(data: string) {
+        lastEmitted.current = data
+        onChange(data)
+    }
+
+    function point(c: HTMLCanvasElement, event: {clientX: number; clientY: number}) {
+        const rect = c.getBoundingClientRect()
         return {x: (event.clientX - rect.left) / rect.width * width, y: (event.clientY - rect.top) / rect.height * height}
     }
+
     function down(event: PointerEvent<HTMLCanvasElement>) {
-        if (disabled || !event.isPrimary || event.button !== 0 || active.current !== null) return
         event.preventDefault()
+        event.stopPropagation()
+        if (disabled || !ready.current || (event.pointerType === 'mouse' && event.button !== 0)) return
+        if (event.pointerType === 'touch' && penUsed.current) return
         const c = event.currentTarget, ctx = c.getContext('2d')
         if (!ctx) return
-        const p = point(event)
+        // A Pencil can start while a palm/finger pointer is already down.
+        // Give the pen precedence, without committing accidental palm ink.
+        if (active.current !== null) {
+            if (event.pointerType !== 'pen' || activeType.current !== 'touch') return
+            const previous = active.current
+            active.current = null
+            if (pending.current) ctx.putImageData(pending.current.pixels, 0, 0)
+            pending.current = null
+            if (c.hasPointerCapture(previous)) c.releasePointerCapture(previous)
+        }
+        if (event.pointerType === 'pen') penUsed.current = true
+        pending.current = {pixels: ctx.getImageData(0, 0, width, height), value: lastEmitted.current ?? value}
         active.current = event.pointerId
-        c.setPointerCapture(event.pointerId)
+        activeType.current = event.pointerType
+        try { c.setPointerCapture(event.pointerId) } catch { /* pointer may already have ended */ }
+        const p = point(c, event)
         ctx.strokeStyle = '#172332'
         ctx.lineWidth = 4
         ctx.lineCap = 'round'
@@ -120,35 +167,81 @@ function SignaturePad({box, value, onChange, label, disabled}: {
         ctx.moveTo(p.x, p.y)
         ctx.lineTo(p.x + .01, p.y + .01)
         ctx.stroke()
+        ctx.beginPath()
+        ctx.moveTo(p.x, p.y)
     }
-    function move(event: PointerEvent<HTMLCanvasElement>) {
-        if (active.current !== event.pointerId) return
-        event.preventDefault()
-        const ctx = event.currentTarget.getContext('2d')
+
+    function draw(c: HTMLCanvasElement, event: {clientX: number; clientY: number}) {
+        const ctx = c.getContext('2d')
         if (!ctx) return
-        const p = point(event)
+        const p = point(c, event)
         ctx.lineTo(p.x, p.y)
         ctx.stroke()
         ctx.beginPath()
         ctx.moveTo(p.x, p.y)
     }
-    function finish(event: PointerEvent<HTMLCanvasElement>) {
+
+    function move(event: PointerEvent<HTMLCanvasElement>) {
+        event.preventDefault()
+        event.stopPropagation()
         if (active.current !== event.pointerId) return
-        active.current = null
-        const data = event.currentTarget.toDataURL('image/png')
-        lastEmitted.current = data
-        onChange(data)
-        if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId)
+        const samples = event.nativeEvent.getCoalescedEvents?.()
+        for (const sample of samples?.length ? samples : [event]) draw(event.currentTarget, sample)
     }
 
-    return <div className="absolute" style={{left: box.left + '%', top: box.top + '%', width: box.width + '%', height: box.height + '%'}}>
+    function finish(event: PointerEvent<HTMLCanvasElement>, finalPoint = false) {
+        if (active.current !== event.pointerId) return
+        event.preventDefault()
+        event.stopPropagation()
+        const c = event.currentTarget
+        if (finalPoint) draw(c, event)
+        active.current = null
+        if (pending.current) {
+            history.current.push(pending.current)
+            if (history.current.length > 32) history.current.shift()
+            pending.current = null
+            setUndoCount(history.current.length)
+        }
+        emit(c.toDataURL('image/png'))
+        if (c.hasPointerCapture(event.pointerId)) c.releasePointerCapture(event.pointerId)
+    }
+
+    function undo() {
+        if (disabled || active.current !== null) return
+        const previous = history.current.pop()
+        const ctx = canvas.current?.getContext('2d')
+        if (!previous || !ctx) return
+        ctx.putImageData(previous.pixels, 0, 0)
+        setUndoCount(history.current.length)
+        emit(previous.value)
+    }
+
+    function clear() {
+        if (disabled || active.current !== null) return
+        canvas.current?.getContext('2d')?.clearRect(0, 0, width, height)
+        history.current = []
+        penUsed.current = false
+        setUndoCount(0)
+        emit('')
+    }
+
+    return <div className="absolute select-none" style={{left: box.left + '%', top: box.top + '%', width: box.width + '%', height: box.height + '%', WebkitUserSelect: 'none', WebkitTouchCallout: 'none'}}>
         {!value && <span className="pointer-events-none absolute inset-x-1 top-1/2 -translate-y-1/2 text-center text-xs text-[#77818c]">{t('signHere')}</span>}
         <canvas ref={canvas} aria-label={label} width={width} height={height}
-            className="absolute inset-0 w-full h-full touch-none cursor-crosshair"
-            onPointerDown={down} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} />
-        {value && !disabled && <button type="button" className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-design-control border border-[#dde4ed] bg-white text-[#172237]"
-            aria-label={t('clearSignature', {role: label})} title={t('clearSignature', {role: label})}
-            onClick={() => {lastEmitted.current = null; onChange('')}}><RotateCcw size={16} /></button>}
+            className="absolute inset-0 w-full h-full select-none touch-none cursor-crosshair"
+            style={{touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none', WebkitTouchCallout: 'none'}}
+            onContextMenu={event => event.preventDefault()} onDragStart={event => event.preventDefault()}
+            onPointerDown={down} onPointerMove={move} onPointerUp={event => finish(event, true)}
+            onPointerCancel={event => finish(event)} onLostPointerCapture={event => finish(event)}
+            onPointerLeave={event => {if (!event.currentTarget.hasPointerCapture(event.pointerId)) finish(event)}} />
+        {!disabled && <div className="absolute bottom-full right-0 mb-1 flex gap-1">
+            <button type="button" className="flex h-8 w-8 items-center justify-center rounded-design-control border border-[#dde4ed] bg-white text-[#172237] disabled:opacity-40"
+                disabled={!undoCount} aria-label={t('undoSignature', {role: label})} title={t('undoSignature', {role: label})}
+                onClick={undo}><Undo2 size={16} /></button>
+            <button type="button" className="flex h-8 w-8 items-center justify-center rounded-design-control border border-[#dde4ed] bg-white text-[#172237] disabled:opacity-40"
+                disabled={!value} aria-label={t('clearSignature', {role: label})} title={t('clearSignature', {role: label})}
+                onClick={clear}><RotateCcw size={16} /></button>
+        </div>}
     </div>
 }
 

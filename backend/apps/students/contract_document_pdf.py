@@ -50,8 +50,12 @@ def euro(value):
     return f"{Decimal(value):.2f}".replace(".", ",") + " €"
 
 
+class ContractLayoutOverflow(ValueError):
+    """The full contract cannot fit on two A4 pages without truncation."""
+
+
 class Document:
-    def __init__(self, snapshot, title):
+    def __init__(self, snapshot, title, *, metrics=(9.4, 12, 2.5), spacing=(0, 0)):
         self.snapshot = snapshot
         self.buffer = BytesIO()
         self.c = canvas.Canvas(self.buffer, pagesize=A4, pageCompression=1)
@@ -60,7 +64,18 @@ class Document:
         self.title = title
         self.compact = title == "Unterrichtsvertrag"
         self.number = 0
+        self.body_size, self.body_leading, self.row_padding = metrics
+        self.spacing = spacing
         self.page()
+
+    @property
+    def extra(self):
+        return self.spacing[self.number - 1] if self.compact else 0
+
+    def flow_page(self):
+        if self.compact:
+            raise ContractLayoutOverflow()
+        self.page(self.title + " – Fortsetzung")
 
     def page(self, title=None):
         if self.number:
@@ -142,8 +157,11 @@ class Document:
         c.rect(23 + (WIDTH - 46) * .68, 9, (WIDTH - 46) * .32, 4, fill=1, stroke=0)
 
     def add(self, text, *, size=9.4, bold=False, gap=5, markup=False):
+        leading = (self.body_leading if self.compact else 14) if size == 9.4 else size * 1.33
+        if self.compact and size == 9.4:
+            size = self.body_size
         style = ParagraphStyle("contract", fontName="Helvetica-Bold" if bold else "Helvetica",
-                               fontSize=size, leading=(12 if self.compact else 14) if size == 9.4 else size * 1.33, textColor=INK,
+                               fontSize=size, leading=leading, textColor=INK,
                                splitLongWords=True)
         value = str(text or "–")
         p = Paragraph(value if markup else escape(value).replace("\n", "<br/>"), style)
@@ -151,19 +169,21 @@ class Document:
             _, h = p.wrap(BODY_WIDTH, max(0, self.y - 66))
             if h <= self.y - 66:
                 p.drawOn(self.c, MARGIN, self.y - h)
-                self.y -= h + gap
+                self.y -= h + gap + self.extra
                 return
+            if self.compact:
+                raise ContractLayoutOverflow()
             parts = p.split(BODY_WIDTH, max(0, self.y - 66))
             if len(parts) > 1:
                 first, p = parts[0], parts[1]
                 _, h = first.wrap(BODY_WIDTH, self.y - 66)
                 first.drawOn(self.c, MARGIN, self.y - h)
-            self.page(self.title + " – Fortsetzung")
+            self.flow_page()
 
     def section(self, text):
         if self.y < 145:
-            self.page(self.title + " – Fortsetzung")
-        self.y -= 5 if self.compact else 10
+            self.flow_page()
+        self.y -= (5 + self.extra / 2) if self.compact else 10
         prefix, separator, label = text.partition(". ")
         numbered = bool(separator and prefix.isdigit())
         self.c.setFillColor(ACCENT)
@@ -177,10 +197,11 @@ class Document:
         para.drawOn(self.c, MARGIN + 30, self.y - h)
         self.c.setStrokeColor(LINE)
         self.c.line(MARGIN + 30, self.y - h - 4, WIDTH - MARGIN, self.y - h - 4)
-        self.y -= max(20, h + 4) + (4 if self.compact else 7)
+        self.y -= max(20, h + 4) + (4 + self.extra / 2 if self.compact else 7)
 
     def row_table(self, label, value):
-        body = ParagraphStyle("table-value", fontName="Helvetica", fontSize=9.4, leading=11.5 if self.compact else 13, textColor=INK, splitLongWords=True)
+        body = ParagraphStyle("table-value", fontName="Helvetica", fontSize=self.body_size if self.compact else 9.4,
+                              leading=self.body_leading if self.compact else 13, textColor=INK, splitLongWords=True)
         bold = ParagraphStyle("table-label", parent=body, fontName="Helvetica-Bold")
         table = Table([[Paragraph(escape(label), bold),
                         Paragraph(escape(str(value or "–")).replace("\n", "<br/>"), body)]],
@@ -192,8 +213,8 @@ class Document:
             ("INNERGRID", (0, 0), (-1, -1), .45, LINE),
             ("LEFTPADDING", (0, 0), (-1, -1), 8),
             ("RIGHTPADDING", (0, 0), (-1, -1), 8),
-            ("TOPPADDING", (0, 0), (-1, -1), 2.5 if self.compact else 4),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5 if self.compact else 4),
+            ("TOPPADDING", (0, 0), (-1, -1), self.row_padding + self.extra / 2 if self.compact else 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), self.row_padding + self.extra / 2 if self.compact else 4),
         ]))
         return table
 
@@ -201,7 +222,7 @@ class Document:
         table = self.row_table(label, value)
         _, h = table.wrap(BODY_WIDTH, HEIGHT)
         if h > self.y - 66:
-            self.page(self.title + " – Fortsetzung")
+            self.flow_page()
         if h > self.y - 66:
             self.add(label + ": " + str(value or "–"))
             return
@@ -218,8 +239,15 @@ class Document:
         return self.buffer.getvalue()
 
 
-def contract_pdf(s, signatures=None, *, include_boxes=False):
-    doc = Document(s, "Unterrichtsvertrag")
+def _render_contract_pdf(s, signatures=None, *, metrics, spacing, payment_on_second):
+    doc = Document(s, "Unterrichtsvertrag", metrics=metrics, spacing=spacing)
+
+    def next_sheet():
+        if doc.number != 1 or doc.y < 65:
+            raise ContractLayoutOverflow()
+        bottom = doc.y
+        doc.page()
+        return bottom
     modes = {"new": "Neuabschluss", "documentation": "Schriftliche Dokumentation eines bestehenden Vertrags",
              "amendment": "Schriftliche Anpassung eines bestehenden Vertrags"}
     doc.add(modes[s["mode"]], bold=True, size=11)
@@ -263,20 +291,17 @@ def contract_pdf(s, signatures=None, *, include_boxes=False):
     if s["travel_enabled"]:
         payment_notes.append("Die Fahrtkosten werden nach den vereinbarten AGB bzw. individuellen Vereinbarungen abgerechnet und abgeglichen.")
     payment_notes.append("Monatsbeiträge im Voraus bis zum 7. Kalendertag, sofern individuell nichts Abweichendes vereinbart ist.")
-    payment_height = (29 + 7 + sum(doc.row_table(label, value).wrap(BODY_WIDTH, HEIGHT)[1] for label, value in payment_rows)
-                      + sum(doc.paragraph_height(text) for text in payment_notes))
-    # Fill the first page with the complete payment block when it fits.
-    # Otherwise start page two with it, without splitting the short table.
-    if doc.y < 66 + payment_height or doc.y < 145:
-        doc.page()
+    # Keep whole sections on a sheet; ordinarily compensation starts page two.
+    # A payment block on page one is an alternative for unusually long section 4–6.
+    page1_bottom = next_sheet() if payment_on_second else None
     doc.section("3. Vergütung und Zahlung")
     for label, value in payment_rows:
         doc.row(label, value)
     doc.y -= 7
     for text in payment_notes:
         doc.add(text)
-    if doc.number == 1:
-        doc.page()
+    if not payment_on_second:
+        page1_bottom = next_sheet()
     doc.section("4. Laufzeit, Kündigung und individuelle Vereinbarungen")
     doc.add("Unbefristeter Vertrag ohne Mindestvertragslaufzeit, ordentliche Kündigung gemäß den vereinbarten AGB mit einer Frist von drei Monaten zum Kalendermonatsende. Gesetzliche Kündigungsrechte bleiben unberührt.")
     if s["special"]:
@@ -307,18 +332,14 @@ def contract_pdf(s, signatures=None, *, include_boxes=False):
     name_style = ParagraphStyle("signer-name", fontName="Helvetica", fontSize=9, leading=11, textColor=SECONDARY)
     name_height = max(Paragraph(escape(name), name_style).wrap(BOX_WIDTH, HEIGHT)[1]
                       for name in (s["teacher_name"], s["signer"]["name"]))
-    needed = (sum(doc.paragraph_height(text) for text in confirmations)
-              + doc.paragraph_height(date_line, bold=True) + 29
-              + 27 + SIGNATURE_HEIGHT + name_height + 5 + 65)
-    if doc.y < needed:
-        doc.page()
     doc.section("6. Vertragsabschluss")
     for text in confirmations:
         doc.add(text)
     doc.add(date_line, bold=True)
     rectangles = signature_rectangles(doc.y - 27 - SIGNATURE_HEIGHT)
-    if rectangles["teacher"][1] - name_height - 5 < 65:
-        raise ValueError("Unterschriftsseite zu lang")
+    page2_bottom = rectangles["teacher"][1] - name_height - 5
+    if doc.number != 2 or page2_bottom < 65:
+        raise ContractLayoutOverflow()
     for role, name in (("teacher", s["teacher_name"]), ("customer", s["signer"]["name"])):
         x, y, w, h = rectangles[role]
         doc.c.setFillColor(INK)
@@ -334,7 +355,45 @@ def contract_pdf(s, signatures=None, *, include_boxes=False):
             doc.c.drawImage(ImageReader(BytesIO(signatures[role])), x + 1, y + 1, w - 2, h - 2,
                             preserveAspectRatio=True, anchor="c", mask="auto")
     result = doc.finish()
-    return (result, signature_boxes(rectangles)) if include_boxes else result
+    return result, signature_boxes(rectangles), (page1_bottom, page2_bottom)
+
+
+def contract_pdf(s, signatures=None, *, include_boxes=False):
+    """Use exactly two pages, preserving all text and the reviewed signature coordinates.
+
+    Start with readable typography and whole sections. Fit the whitespace on
+    each page independently, not by stretching text or reserving a blank block.
+    The same deterministic layout is used for preview and the signed original.
+    """
+    for metrics in ((10.5, 14, 4), (10.2, 13.4, 3.5), (9.8, 12.7, 3), (9.4, 12, 2.5)):
+        for payment_on_second in (True, False):
+            spacing = [0.0, 0.0]
+            options = {"metrics": metrics, "payment_on_second": payment_on_second}
+            try:
+                _render_contract_pdf(s, spacing=spacing, **options)
+            except ContractLayoutOverflow:
+                continue
+            # Distribute the available vertical space among paragraphs,
+            # section headings and table padding, independently on both pages.
+            for page in range(2):
+                low, high = 0.0, 9.0
+                for _ in range(7):
+                    middle = (low + high) / 2
+                    trial = spacing.copy()
+                    trial[page] = middle
+                    try:
+                        _, _, bottoms = _render_contract_pdf(s, spacing=trial, **options)
+                        fits = bottoms[page] >= 82
+                    except ContractLayoutOverflow:
+                        fits = False
+                    if fits:
+                        low = middle
+                    else:
+                        high = middle
+                spacing[page] = low
+            result, boxes, _ = _render_contract_pdf(s, signatures, spacing=spacing, **options)
+            return (result, boxes) if include_boxes else result
+    raise ContractLayoutOverflow()
 
 
 def withdrawal_pdf(s):

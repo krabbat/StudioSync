@@ -23,7 +23,7 @@ from apps.core.models import Student, Studio, StudioContractTerms, TeachingContr
 from apps.lessons.models import Lesson
 from apps.students.contract_dates import today
 from apps.students.travel_contract import travel_contract_data
-from .contract_document_pdf import contract_pdf, withdrawal_pdf
+from .contract_document_pdf import ContractLayoutOverflow, contract_pdf, withdrawal_pdf
 
 LOG = logging.getLogger(__name__)
 PDF_LIMIT = 3 * 1024 * 1024
@@ -291,7 +291,10 @@ def preview(request, student):
     document_id = uuid.uuid4()
     snapshot = build_snapshot(student, contract, terms, request.user, request.data, document_id)
     token = signing.dumps({"id": str(document_id), "hash": fingerprint(snapshot), "student": str(student.pk), "actor": str(request.user.pk)}, salt=SALT)
-    pdf, boxes = contract_pdf(snapshot, include_boxes=True)
+    try:
+        pdf, boxes = contract_pdf(snapshot, include_boxes=True)
+    except ContractLayoutOverflow:
+        raise ValidationError({"code": "contract_layout_too_long"})
     return Response({
         "token": token, "contract_pdf": encode_pdf(pdf),
         "withdrawal_pdf": encode_pdf(withdrawal_pdf(snapshot)),
@@ -323,7 +326,10 @@ def finalize(request, student):
         if fingerprint(snapshot) != token["hash"]:
             return Response({"detail": "Vertragsdaten oder AGB wurden geändert. Bitte eine neue Vorschau erstellen."}, status=409)
         signatures = {role: validate_signature(request.data.get(role)) for role in ("customer", "teacher")}
-        signed = contract_pdf(snapshot, signatures)
+        try:
+            signed = contract_pdf(snapshot, signatures)
+        except ContractLayoutOverflow:
+            raise ValidationError({"code": "contract_layout_too_long"})
         withdrawal = withdrawal_pdf(snapshot)
         agb = bytes(terms.pdf)
         if digest(agb) != terms.sha256:

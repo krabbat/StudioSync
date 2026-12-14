@@ -162,3 +162,22 @@ def test_signature_boxes_are_side_by_side_and_fit_signature_validation():
     for box in boxes.values():
         height = round(1000 * box["height"] / box["width"] * (841.89 / 595.28))
         assert 30 <= height <= 600
+
+
+
+@pytest.mark.django_db
+def test_contract_two_pages_with_full_signature_block(authenticated_client, written_contract):
+    import base64
+    import re
+    student, contract, root, url, terms, payload = written_contract
+    for mode in ("new", "documentation", "amendment"):
+        preview = authenticated_client.post(url, {
+            **payload, "mode": mode, "action": "preview", "early_start": mode != "documentation",
+        }, format="json")
+        assert preview.status_code == 200, preview.data
+        pdf = base64.b64decode(preview.data["contract_pdf"])
+        assert len(re.findall(rb"/Type\s*/Page\b", pdf)) == 2
+        for box in preview.data["signature_boxes"].values():
+            # The signatures are on page two, above the footer.
+            assert 0 < box["top"] < 100
+            assert box["top"] + box["height"] < 93

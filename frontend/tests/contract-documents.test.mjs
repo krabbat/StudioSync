@@ -54,3 +54,17 @@ test('full screen uses one compact toolbar and signature-local reset controls', 
     assert.match(pdf, /t\('clearSignature', \{role: label\}\)/)
     assert.doesNotMatch(docs, /clearSignature/)
 })
+
+
+
+test('signature ink captures Pencil and suppresses native gestures locally', () => {
+    assert.match(pdf, /event\.pointerType === 'pen'/)
+    assert.doesNotMatch(pdf, /!event\.isPrimary/)
+    assert.match(pdf, /getCoalescedEvents\?\./)
+    assert.match(pdf, /touchstart', prevent, \{passive: false\}/)
+    assert.match(pdf, /WebkitTouchCallout: 'none'/)
+    assert.match(pdf, /history\.current\.pop\(\)/)
+    assert.match(pdf, /putImageData\(previous\.pixels, 0, 0\)/)
+    assert.match(pdf, /t\('undoSignature', \{role: label\}\)/)
+    assert.match(pdf, /bottom-full right-0/)
+})
