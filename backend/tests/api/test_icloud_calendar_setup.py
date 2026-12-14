@@ -104,3 +104,21 @@ def test_read_write_test_creates_reads_and_deletes_event(authenticated_client, a
     remote_calendar.save_event.assert_called_once()
     created.load.assert_called_once()
     created.delete.assert_called_once()
+
+
+@pytest.mark.django_db
+def test_icloud_sync_busy_is_retryable_and_not_a_setup_failure(authenticated_client, admin_user, studio):
+    from apps.lessons.icloud_sync import ICloudSyncBusy
+
+    with patch("apps.core.views.icloud_sync.sync_icloud_user", side_effect=ICloudSyncBusy("busy")):
+        response = authenticated_client.post("/api/core/calendar/icloud/sync/", {})
+    assert response.status_code == 409
+    assert response.data["code"] == "icloud_sync_busy"
+
+
+@pytest.mark.django_db
+def test_icloud_sync_rejects_queued_request_from_another_login(authenticated_client, admin_user, studio):
+    with patch("apps.core.views.icloud_sync.sync_icloud_user") as sync:
+        response = authenticated_client.post("/api/core/calendar/icloud/sync/", {"expected_user": "another-user"})
+    assert response.status_code == 403
+    sync.assert_not_called()

@@ -813,6 +813,10 @@ def _push_changes(series, remote, stats):
         stats["exported"] += 1
 
 
+class ICloudSyncBusy(ICloudSetupError):
+    """The account is locked by another sync or series operation."""
+
+
 @contextmanager
 def _icloud_lock(user):
     """One lock shared by sync jobs and series edits."""
@@ -827,7 +831,7 @@ def _icloud_lock(user):
         cursor.execute("SELECT pg_try_advisory_lock(%s)", [lock_id])
         acquired = cursor.fetchone()[0]
     if not acquired:
-        raise ICloudSetupError("Der iCloud-Abgleich läuft bereits. Bitte erneut versuchen.")
+        raise ICloudSyncBusy("Der iCloud-Abgleich läuft bereits. Bitte erneut versuchen.")
     try:
         yield
     finally:

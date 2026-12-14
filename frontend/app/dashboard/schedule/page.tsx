@@ -14,6 +14,7 @@ import {
   useStudios,
 } from "@/hooks/useDashboardData";
 import api from "@/services/api";
+import { requestICloudSync } from "@/services/icloudSync";
 import { allDayRange, allDayOn, weekAllDayStrips } from "@/lib/externalCalendarDays.mjs";
 import LessonDeleteDialog, { type LessonDeleteScope, type LessonDeleteTarget, type LessonCancellationKind } from "@/components/LessonDeleteDialog";
 import LessonBookingDialog, { type LessonBookingData } from "@/components/LessonBookingDialog";
@@ -586,7 +587,8 @@ export default function SchedulePage() {
   const syncAppleNow = async () => {
     setIcloudBusy(true);
     try {
-      const { data } = await api.post('/core/calendar/icloud/sync/');
+      if (!currentUser) return;
+      const { data } = await requestICloudSync(currentUser.id);
       refetchLessons();
       setIcloudIssues((data.series || [])
         .filter((row: any) => Boolean(row.error) && row.error !== 'Schüler zuordnen')
@@ -753,8 +755,8 @@ export default function SchedulePage() {
       resetBooking();
       refetchLessons();
       if (currentUser?.role === 'admin' && currentUser?.preferences?.technical?.icloud_calendar_url) {
-        void api.post('/core/calendar/icloud/sync/').then(() => refetchLessons()).catch(() => {
-          toast.error(tr('icloudAutoSyncFailed'));
+        void requestICloudSync(currentUser.id).then(() => refetchLessons()).catch(() => {
+          toast.error(tr('icloudAutoSyncFailed'), { id: 'icloud-auto-sync-failed' });
         });
       }
     } catch (error: any) {

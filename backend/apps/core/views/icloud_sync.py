@@ -11,7 +11,7 @@ from apps.core.models import Student, Teacher, TeachingContract
 from apps.core.views.icloud_calendar import _AdminICloudView, ICloudSetupError
 from apps.lessons.icloud_sync import (
     LOCAL_TZ, _default_teacher, _raw, _hash, _lesson_signature,
-    create_icloud_series, sync_icloud_user,
+    create_icloud_series, sync_icloud_user, ICloudSyncBusy,
 )
 from apps.core.views.icloud_calendar import _credentials, _connect, _discover, _allowed_calendar_url
 from apps.lessons.models import ICloudCalendarSeries
@@ -88,8 +88,17 @@ class ICloudSeriesNoticeView(_AdminICloudView):
 
 class ICloudSyncView(_AdminICloudView):
     def post(self, request):
+        # A queued browser request must never run for a different login.
+        expected_user = request.data.get("expected_user")
+        if expected_user is not None and str(expected_user) != str(request.user.pk):
+            return Response({"detail": "Sitzung geändert."}, status=status.HTTP_403_FORBIDDEN)
         try:
             stats = sync_icloud_user(request.user)
+        except ICloudSyncBusy as exc:
+            return Response(
+                {"detail": str(exc), "code": "icloud_sync_busy"},
+                status=status.HTTP_409_CONFLICT,
+            )
         except ICloudSetupError as exc:
             return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
         except Exception:

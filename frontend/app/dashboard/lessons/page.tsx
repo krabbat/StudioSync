@@ -13,6 +13,7 @@ import { useStudents, useTeachers, useStudios, useBands } from '@/hooks/useDashb
 import LessonDeleteDialog, { type LessonDeleteTarget, type LessonDeleteScope, type LessonCancellationKind } from '@/components/LessonDeleteDialog'
 import LessonBookingDialog, { type LessonBookingData, type LessonBookingMode } from '@/components/LessonBookingDialog'
 import api from '@/services/api'
+import { requestICloudSync } from '@/services/icloudSync'
 import { toast } from 'react-hot-toast'
 import {
     Search,
@@ -234,9 +235,9 @@ export default function LessonsPage() {
             setEditingLessonId(null)
             await refetchLessons()
             if (currentUser?.role === 'admin' && currentUser?.preferences?.technical?.icloud_calendar_url) {
-                void api.post('/core/calendar/icloud/sync/')
+                void requestICloudSync(currentUser.id)
                     .then(() => refetchLessons())
-                    .catch(() => toast.error(tr('icloudFollowUpFailed')))
+                    .catch(() => toast.error(tr('icloudFollowUpFailed'), { id: 'icloud-auto-sync-failed' }))
             }
         } catch (error: any) {
             const detail = error?.response?.data?.detail || Object.values(error?.response?.data || {})[0]
