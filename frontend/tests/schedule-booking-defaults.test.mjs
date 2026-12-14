@@ -143,14 +143,14 @@ test('shared booking date controls are constrained to their grid cells for WebKi
 })
 
 
-test('only status and cancellation type explicitly open the native picker on the first mouse click', () => {
-    assert.equal((editor.match(/onPointerDown=\{openBookingSelectOnFirstClick\}/g) || []).length, 2)
-    assert.match(editor, /onPointerDown=\{openBookingSelectOnFirstClick\}\s+value=\{newBooking.status\}/)
-    assert.match(editor, /id="lesson-cancellation-kind"\s+onPointerDown=\{openBookingSelectOnFirstClick\}/)
-    assert.match(editor, /select\.focus\(\{ preventScroll: true \}\)/)
-    assert.match(editor, /select\.showPicker\(\)/)
-    assert.match(editor, /event.pointerType !== "mouse"/)
-    assert.equal((editor.match(/transition-none appearance-none/g) || []).length, 1)
-    assert.match(editor, /editingLessonId && \(\s*<div className="pt-4 border-t border-border">/)
-    assert.match(editor, /newBooking.status === "cancelled" && \(\s*<div className="space-y-2">/)
+test('only status and cancellation type use a desktop listbox while keeping the native touch picker', () => {
+    assert.equal((editor.match(/<BookingEditSelect\s/g) || []).length, 2)
+    assert.match(editor, /id="lesson-booking-status"\s+value=\{newBooking.status\}/)
+    assert.match(editor, /id="lesson-cancellation-kind"\s+required\s+nativeArrow\s+value=\{newBooking.cancellation_kind\}/)
+    assert.match(editor, /if \(!desktop\) \{\s*return <select/)
+    assert.match(editor, /media.matches && !ipad/)
+    assert.match(editor, /<Listbox value=\{value\} onChange=\{onValueChange\}>/)
+    assert.match(editor, /<ListboxOptions anchor=\{\{to: "bottom start", gap: 4, padding: 8\}\} modal=\{false\}/)
+    assert.match(editor, /statusTouched: true/)
+    assert.doesNotMatch(editor, /showPicker\(/)
 })

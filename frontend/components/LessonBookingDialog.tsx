@@ -1,12 +1,13 @@
 "use client";
 
-import { type Dispatch, type FormEvent, type PointerEvent, type SetStateAction, useEffect, useRef, useState } from "react";
+import { Children, isValidElement, type Dispatch, type FormEvent, type ReactNode, type SetStateAction, useEffect, useRef, useState } from "react";
+import { Listbox, ListboxButton, ListboxOption, ListboxOptions } from "@headlessui/react";
 import { format } from "date-fns";
 import { useTranslations } from "next-intl";
 import { useUser } from "@/contexts/UserContext";
 import api from "@/services/api";
 import LessonAttendancePanel from "@/components/LessonAttendancePanel";
-import { Clock, Loader2, Trash2 } from "lucide-react";
+import { ChevronDown, Clock, Loader2, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogFooter, DialogHeader } from "@/components/ui/dialog";
 
@@ -60,20 +61,58 @@ interface LessonBookingDialogProps {
   use24Hour?: boolean;
 }
 
-// Keep the native picker, but explicitly open it on the first desktop mouse
-// interaction without letting focus scroll the dialog and dismiss the popup.
-function openBookingSelectOnFirstClick(event: PointerEvent<HTMLSelectElement>) {
-  const select = event.currentTarget;
-  if (event.pointerType !== "mouse" || event.button !== 0 || !event.isPrimary
-    || select.disabled || select.ownerDocument.activeElement === select
-    || typeof select.showPicker !== "function") return;
-  try {
-    select.focus({ preventScroll: true });
-    select.showPicker();
-    event.preventDefault();
-  } catch {
-    // Browsers without a usable native picker retain normal select behavior.
+// Only the two problematic edit fields use a browser-independent listbox on
+// desktop. Keep the existing native select and its touch picker on iPad.
+function useDesktopBookingPicker() {
+  const [desktop, setDesktop] = useState(false);
+  useEffect(() => {
+    const media = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const ipad = /iPad/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    const update = () => setDesktop(media.matches && !ipad);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+  return desktop;
+}
+
+function BookingEditSelect({desktop, id, value, onValueChange, className, required, nativeArrow, children}: {
+  desktop: boolean;
+  id: string;
+  value: string;
+  onValueChange: (value: string) => void;
+  className: string;
+  required?: boolean;
+  nativeArrow?: boolean;
+  children: ReactNode;
+}) {
+  if (!desktop) {
+    return <select id={id} value={value} required={required} onChange={e => onValueChange(e.target.value)} className={className}>{children}</select>;
   }
+  const options = Children.toArray(children).flatMap(child =>
+    isValidElement<{value: string; children: ReactNode}>(child)
+      ? [{value: child.props.value, label: child.props.children}] : []);
+  const selected = options.find(option => option.value === value);
+  return (
+    <Listbox value={value} onChange={onValueChange}>
+      <ListboxButton id={id} type="button" aria-labelledby={id + "-label " + id + "-value"}
+        aria-required={required}
+        className={className.replace("transition-all", "transition-none") + " flex items-center justify-between gap-2 text-left"}>
+        <span id={id + "-value"} className="min-w-0 flex-1 truncate">{selected?.label ?? value}</span>
+        {nativeArrow && <ChevronDown aria-hidden="true" className="w-4 h-4 shrink-0" />}
+      </ListboxButton>
+      <ListboxOptions anchor={{to: "bottom start", gap: 4, padding: 8}} modal={false}
+        className="workspace-popup z-[60] w-[var(--button-width)] max-h-60 overflow-y-auto overscroll-contain rounded-design-control border border-border bg-popover p-1 text-popover-foreground shadow-design-raised outline-none">
+        {options.map(option => (
+          <ListboxOption key={option.value} value={option.value}
+            className="cursor-pointer rounded-design-control px-3 py-2 text-sm data-[focus]:bg-accent data-[focus]:text-accent-foreground data-[selected]:font-semibold">
+            {option.label}
+          </ListboxOption>
+        ))}
+      </ListboxOptions>
+    </Listbox>
+  );
 }
 
 // Shared, canonical booking form for Schedule and Unterricht & Planung.
@@ -86,6 +125,7 @@ export default function LessonBookingDialog({
   const { currentUser } = useUser();
   const tr = useTranslations("Schedule");
   const groupT = useTranslations("TeachingGroups");
+  const desktopEditPicker = useDesktopBookingPicker();
   const [groupChoices,setGroupChoices]=useState<{id:string;name:string;members:{id:string;name:string;first_name?:string;instrument?:string;is_active?:boolean}[];address?:string}[]>([]);
   const [groupLoading,setGroupLoading]=useState(false);
   const [groupError,setGroupError]=useState(false);
@@ -525,17 +565,18 @@ export default function LessonBookingDialog({
             )}
 
             {editingLessonId && (
-              <div className="pt-4 border-t border-border">
+              <div className="pt-4 border-t border-border animate-in fade-in slide-in-from-top-2 duration-300">
                 <div className="space-y-4">
                   <div className="min-w-0 space-y-2">
-                    <label className="text-xs font-black text-muted-foreground uppercase tracking-widest">
+                    <label id="lesson-booking-status-label" htmlFor="lesson-booking-status" className="text-xs font-black text-muted-foreground uppercase tracking-widest">
                       {tr('status')}
                     </label>
-                    <select
-                      onPointerDown={openBookingSelectOnFirstClick}
+                    <BookingEditSelect
+                      desktop={desktopEditPicker}
+                      id="lesson-booking-status"
                       value={newBooking.status}
-                      onChange={(e) => setNewBooking({ ...newBooking, status: e.target.value, statusTouched: true })}
-                      className={`w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 rounded-design-control font-bold outline-none transition-none appearance-none ${newBooking.status === 'cancelled' ? 'text-error focus:border-error' : 'text-secondary-foreground focus:border-primary'
+                      onValueChange={status => setNewBooking(prev => ({ ...prev, status, statusTouched: true }))}
+                      className={`w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 rounded-design-control font-bold outline-none transition-all appearance-none ${newBooking.status === 'cancelled' ? 'text-error focus:border-error' : 'text-secondary-foreground focus:border-primary'
                         }`}
                     >
                       <option value="scheduled">{tr('scheduled')}</option>
@@ -543,7 +584,7 @@ export default function LessonBookingDialog({
                       <option value="completed">{tr('completed')}</option>
                       <option value="cancelled">{tr('cancelled')}</option>
                       <option value="no_show">{tr('noShow')}</option>
-                    </select>
+                    </BookingEditSelect>
                   </div>
 
                   {bookingMode==="band"&&newBooking.group_id&&<div className="min-w-0 space-y-2"><h4 className="text-sm font-semibold">{groupT('individualAttendance')}</h4>
@@ -554,28 +595,29 @@ export default function LessonBookingDialog({
                   {open && currentUser?.role === "admin" && editingLessonId && <LessonAttendancePanel key={editingLessonId} lessonId={editingLessonId} />}
 
                   {newBooking.status === "cancelled" && (
-                    <div className="space-y-2">
+                    <div className="space-y-2 animate-in fade-in slide-in-from-top-2 duration-300">
                       {(bookingMode === "individual" || (bookingMode==="band"&&newBooking.group_id)) && (
                         <>
-                          <label htmlFor="lesson-cancellation-kind" className="text-xs font-black text-error uppercase tracking-widest">
+                          <label id="lesson-cancellation-kind-label" htmlFor="lesson-cancellation-kind" className="text-xs font-black text-error uppercase tracking-widest">
                             {tr('cancellationKind')}
                           </label>
-                          <select
+                          <BookingEditSelect
+                            desktop={desktopEditPicker}
                             id="lesson-cancellation-kind"
-                            onPointerDown={openBookingSelectOnFirstClick}
                             required
+                            nativeArrow
                             value={newBooking.cancellation_kind}
-                            onChange={e => setNewBooking({
-                              ...newBooking,
-                              cancellation_kind: e.target.value as LessonBookingData["cancellation_kind"],
-                            })}
+                            onValueChange={value => setNewBooking(prev => ({
+                              ...prev,
+                              cancellation_kind: value as LessonBookingData["cancellation_kind"],
+                            }))}
                             className="w-full min-w-0 max-w-full box-border rounded-design-control border border-error/30 bg-error-soft/50 px-3 py-2.5 font-semibold text-foreground"
                           >
                             <option value="">{tr('chooseCancellationKind')}</option>
                             <option value="student_cancelled">{tr('studentCancelledCredited')}</option>
                             <option value="teacher_cancelled">{tr('teacherCancelledNotCredited')}</option>
                             <option value="non_teaching_day">{tr('nonTeachingDay')}</option>
-                          </select>
+                          </BookingEditSelect>
                           {newBooking.cancellation_kind && (
                             <p className="text-xs text-secondary-foreground">
                               {tr(newBooking.cancellation_kind === 'non_teaching_day' ? 'nonTeachingDayQuotaNote' : newBooking.cancellation_kind === 'teacher_cancelled'
