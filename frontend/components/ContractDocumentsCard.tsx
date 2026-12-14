@@ -64,6 +64,13 @@ export default function ContractDocumentsCard({studentId, disabled, contractVers
     const pdfScroll = useRef<HTMLDivElement>(null)
     const [toolbarMenu, setToolbarMenu] = useState<'share' | 'info' | null>(null)
     const toolbarRef = useRef<HTMLDivElement>(null)
+    const [menuLeft, setMenuLeft] = useState(8)
+    function toggleToolbarMenu(menu: 'share' | 'info', button: HTMLButtonElement) {
+        const toolbar = toolbarRef.current?.getBoundingClientRect()
+        const anchor = button.getBoundingClientRect()
+        if (toolbar) setMenuLeft(Math.max(8, anchor.left - toolbar.left))
+        setToolbarMenu(previous => previous === menu ? null : menu)
+    }
     const fullscreen = screen === 'preview' || screen === 'archive'
     const [inputs, setInputs] = useState<Inputs>({mode: 'new', signer: '', place: '', authority: false, early_start: false, digital: false})
     const [preview, setPreview] = useState<Preview | null>(null)
@@ -421,23 +428,23 @@ export default function ContractDocumentsCard({studentId, disabled, contractVers
                                 title={t('download')} aria-label={t('download')} onClick={() => {if (files) downloadContractFile(files[selected])}}><Download size={19} /></Button>
                             <Button type="button" size="icon" variant={toolbarMenu === 'share' ? 'default' : 'ghost'} className="h-9 w-9 shrink-0" disabled={!files}
                                 title={t('share')} aria-label={t('share')} aria-expanded={toolbarMenu === 'share'}
-                                onClick={() => setToolbarMenu(previous => previous === 'share' ? null : 'share')}><Share2 size={19} /></Button>
+                                onClick={event => toggleToolbarMenu('share', event.currentTarget)}><Share2 size={19} /></Button>
                             <Button type="button" size="icon" variant="ghost" className="h-9 w-9 shrink-0" disabled={!files}
                                 title={t('print')} aria-label={t('print')} onClick={print}><Printer size={19} /></Button>
                             {previewMode && <Button type="button" size="icon" variant={toolbarMenu === 'info' ? 'default' : 'ghost'} className="h-9 w-9 shrink-0"
                                 title={t('previewHint')} aria-label={t('previewHint')} aria-expanded={toolbarMenu === 'info'}
-                                onClick={() => setToolbarMenu(previous => previous === 'info' ? null : 'info')}><Info size={19} /></Button>}
+                                onClick={event => toggleToolbarMenu('info', event.currentTarget)}><Info size={19} /></Button>}
                             <span className="flex-1" />
                             {previewMode && <Button type="button" size="sm" className="h-9 shrink-0 gap-1.5"
                                 title={t('saveSigned')} aria-label={t('saveSigned')}
                                 disabled={busy || !received || !contractReady || !signatures.customer || !signatures.teacher}
                                 onClick={() => {setToolbarMenu(null); void sign()}}><Check size={19} /><span>{busy ? t('saving') : common('save')}</span></Button>}
                         </div>
-                        {toolbarMenu === 'share' && <div className="absolute right-3 top-full z-20 mt-1 w-56 workspace-panel bg-card text-card-foreground p-2 shadow-design-raised">
+                        {toolbarMenu === 'share' && <div className="absolute top-full z-20 mt-1 w-56 workspace-panel bg-card text-card-foreground p-2 shadow-design-raised" style={{left: `clamp(8px, ${menuLeft}px, calc(100% - 232px))`}}>
                             <button type="button" className="flex min-h-10 w-full items-center gap-2 rounded-design-control px-2 text-sm hover:bg-muted" onClick={() => {setToolbarMenu(null); void share()}}><Share2 size={16} />{t('share')}</button>
                             <button type="button" className="flex min-h-10 w-full items-center gap-2 rounded-design-control px-2 text-sm hover:bg-muted" onClick={() => {setToolbarMenu(null); void share(true)}}><Share2 size={16} />{t('shareAll')}</button>
                         </div>}
-                        {toolbarMenu === 'info' && <div className="absolute right-3 top-full z-20 mt-1 max-w-[min(90vw,420px)] workspace-panel bg-card text-card-foreground p-3 text-sm shadow-design-raised">{t('previewHint')}</div>}
+                        {toolbarMenu === 'info' && <div className="absolute top-full z-20 mt-1 w-[min(90vw,420px)] workspace-panel bg-card text-card-foreground p-3 text-sm shadow-design-raised" style={{left: `clamp(8px, ${menuLeft}px, calc(100% - min(90vw, 420px) - 8px))`}}>{t('previewHint')}</div>}
                     </div>
                     <div ref={pdfScroll} className="min-w-0 min-h-0 flex-1 overflow-y-auto overscroll-contain bg-muted px-2 py-3 sm:px-4">
                         {files && <>
