@@ -237,9 +237,9 @@ export default function TeachingContractCard({ studentId, readOnly, referenceFor
                         </label>
 
                         {!datesOnly && <>
-                        <label className="block space-y-1 text-sm font-medium text-card-foreground">
+                        <label className="block space-y-1 text-sm font-medium text-card-foreground sm:col-span-2">
                             {t('contractAdjustmentDate')}
-                            <input className={inputClass} type="text" inputMode="numeric"
+                            <input className={inputClass + ' max-w-[12rem]'} type="text" inputMode="numeric"
                                 placeholder={personalT('birthDateHint')} pattern="[0-9]{2}\\.[0-9]{2}\\.[0-9]{4}"
                                 readOnly={readOnly} value={form.contract_adjustment_date}
                                 onChange={event => setForm(prev => ({...prev, contract_adjustment_date: event.target.value}))}

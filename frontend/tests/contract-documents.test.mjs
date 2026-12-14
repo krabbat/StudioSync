@@ -9,6 +9,7 @@ const pdf = read('components/ContractDocumentPreview.tsx')
 
 test('contract adaptation date belongs to the existing saved contract form', () => {
     assert.match(card, /value=\{form\.contract_adjustment_date\}/)
+    assert.match(card, /sm:col-span-2">\s*\{t\('contractAdjustmentDate'\)\}/)
     assert.match(card, /contract_adjustment_date: adjustment \|\| null/)
     assert.match(card, /<ContractDocumentsCard[\s\S]*?JSON\.stringify\(form\) !== JSON\.stringify\(toEditor\(contract, savedEnd\)\)/)
     assert.match(card, /!readOnly && !loading && !error && <ContractDocumentsCard/)
