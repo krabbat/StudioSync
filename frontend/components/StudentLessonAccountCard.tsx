@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { useTranslations } from 'next-intl'
 import { toast } from 'react-hot-toast'
+import { Info } from 'lucide-react'
 import api from '@/services/api'
 import ReferenceFormGroup from '@/components/ReferenceFormGroup'
 import { fromGermanDate, toGermanDate } from '@/components/StudentPersonalFields'
@@ -332,9 +333,9 @@ export default function StudentLessonAccountCard({ studentId, readOnly, referenc
                         )}
                         </ReferenceFormGroup>
                         {!readOnly && (
-                            <div className={referenceForm?"rounded-design-control border border-border bg-muted p-6 grid grid-cols-1 lg:grid-cols-2 gap-4 items-start":"grid grid-cols-1 lg:grid-cols-2 gap-4"}>
-                                <form onSubmit={saveQuota} className={referenceForm?"space-y-3":"rounded-design-control border border-border p-4 space-y-3"}>
-                                    <h3 className="font-semibold">{t('editQuota')}</h3>
+                            <div className={referenceForm?"rounded-design-control border border-border bg-muted p-6 grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch":"grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch"}>
+                                <form onSubmit={saveQuota} className={referenceForm?"flex min-w-0 flex-col gap-3":"rounded-design-control border border-border p-4 flex min-w-0 flex-col gap-3"}>
+                                    <h3 className="flex min-h-6 items-center font-semibold">{t('editQuota')}</h3>
                                     <label className="block text-sm space-y-1">
                                         {t('quota')}
                                         <input className={inputClass} type="number" min={1} max={999}
@@ -347,20 +348,30 @@ export default function StudentLessonAccountCard({ studentId, readOnly, referenc
                                             required />
                                     </label>
                                     <button type="submit" disabled={busy}
-                                        className="rounded-design-control bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">
+                                        className="mt-auto self-start rounded-design-control bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">
                                         {t('saveQuota')}
                                     </button>
                                 </form>
-                                <form onSubmit={saveTaughtTotal} className={referenceForm?"space-y-3":"rounded-design-control border border-border p-4 space-y-3"}>
-                                    <h3 className="font-semibold">{t('editTaughtTotal')}</h3>
-                                    <p className="text-xs text-muted-foreground">{t('taughtTotalHint')}</p>
+                                <form onSubmit={saveTaughtTotal} className={referenceForm?"flex min-w-0 flex-col gap-3":"rounded-design-control border border-border p-4 flex min-w-0 flex-col gap-3"}>
+                                    <div className="flex min-h-6 items-center gap-2">
+                                        <h3 className="font-semibold">{t('editTaughtTotal')}</h3>
+                                        <details className="relative shrink-0">
+                                            <summary className="flex h-6 w-6 cursor-pointer list-none items-center justify-center rounded-design-control text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden"
+                                                aria-label={t('taughtTotalHint')}>
+                                                <Info size={17} aria-hidden="true" />
+                                            </summary>
+                                            <div className="absolute right-0 top-full z-10 mt-1 w-64 max-w-[70vw] rounded-design-control border border-border bg-card p-3 text-xs text-card-foreground shadow-design">
+                                                {t('taughtTotalHint')}
+                                            </div>
+                                        </details>
+                                    </div>
                                     <label className="block text-sm space-y-1">
                                         {t('delivered')}
                                         <input className={inputClass} type="number" min={0} max={9999}
                                             value={taughtTotal} onChange={event => setTaughtTotal(event.target.value)} required />
                                     </label>
                                     <button type="submit" disabled={busy}
-                                        className="rounded-design-control bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">
+                                        className="mt-auto self-start rounded-design-control bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground disabled:opacity-50">
                                         {t('saveTaughtTotal')}
                                     </button>
                                 </form>

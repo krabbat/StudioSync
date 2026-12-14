@@ -369,10 +369,11 @@ def send_document(request, student, document):
     locale = request.data.get("locale", "de")
     if locale not in ("de", "en"):
         raise ValidationError({"code": "contract_mail_invalid_locale"})
+    recipient_name = clean(document.snapshot["signer"]["name"])
     subject, body = {
         "de": (
             "Vertragsunterlagen für den Musikunterricht",
-            "Guten Tag,\n\n"
+            f"Guten Tag {recipient_name},\n\n"
             "anbei erhalten Sie die vollständigen Vertragsunterlagen für den Musikunterricht:\n\n"
             "• den unterzeichneten Unterrichtsvertrag\n"
             "• die Widerrufsbelehrung einschließlich Muster-Widerrufsformular\n"
@@ -382,7 +383,7 @@ def send_document(request, student, document):
         ),
         "en": (
             "Contract documents for music lessons",
-            "Hello,\n\n"
+            f"Hello {recipient_name},\n\n"
             "Please find attached the complete contract documents for your music lessons:\n\n"
             "• the signed tuition contract\n"
             "• the withdrawal information including the model withdrawal form\n"

@@ -238,6 +238,7 @@ def test_contract_mail_uses_current_recipient_and_archived_pdfs_in_sent(
         message = connection.send_messages.call_args.args[0][0]
         assert message.to == [student.contact_email]
         assert message.subject == "Vertragsunterlagen für den Musikunterricht"
+        assert message.body.startswith(f"Guten Tag {doc.snapshot['signer']['name']},\n\n")
         expected = {
             "Unterrichtsvertrag.pdf": bytes(doc.contract_pdf),
             "Widerrufsbelehrung.pdf": bytes(doc.withdrawal_pdf),
@@ -262,4 +263,6 @@ def test_contract_mail_uses_current_recipient_and_archived_pdfs_in_sent(
         assert failed_copy.status_code == 200
         assert failed_copy.data == {"sent": True, "copies_failed": 1}
         assert connection.send_messages.call_count == 2
-        assert connection.send_messages.call_args.args[0][0].subject == "Contract documents for music lessons"
+        english = connection.send_messages.call_args.args[0][0]
+        assert english.subject == "Contract documents for music lessons"
+        assert english.body.startswith(f"Hello {doc.snapshot['signer']['name']},\n\n")

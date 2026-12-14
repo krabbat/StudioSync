@@ -11,7 +11,7 @@ from apps.core.models import (
     TeachingLessonClassification, TeachingManualAbsence,
 )
 from apps.lessons.models import Lesson, LessonParticipant
-from .contract_dates import today
+from .contract_dates import LOCAL_TZ, today
 from .travel_contract import ANNUAL_QUOTA, calendar_year_quota
 
 
@@ -26,15 +26,29 @@ def _year_limits(contract, requested):
         raise serializers.ValidationError({
             "year_start": "Ein bestehendes Unterrichtskonto hat keinen Kalenderjahresbeginn."
         })
-    first = min({date(contract.contract_year_start.year, 1, 1)} | calendar_rows)
-    last_year = today().year
+    bookkeeping_start = date(contract.contract_year_start.year, 1, 1)
+    contract_start = date(contract.contract_start_date.year, 1, 1)
+    # A newly recorded contract beginning in its creation year or later
+    # must include its actual first (possibly partial) calendar year.
+    # A future bookkeeping anchor must not skip this entitlement.
+    # For older imported contracts retain the explicitly selected opening
+    # year, and always preserve existing account rows and corrections.
+    creation_year = timezone.localtime(contract.created_at, LOCAL_TZ).year
+    first_year = contract_start if contract_start.year >= creation_year else bookkeeping_start
+    first = min({first_year} | calendar_rows)
+    last_year = max(today().year, contract_start.year)
     end_date = contract.student.contract_end_date
     if end_date:
         last_year = min(last_year, end_date.year)
     current = date(max(first.year, last_year), 1, 1)
-    available = sorted(calendar_rows | {
+    years = calendar_rows | {
         date(year, 1, 1) for year in range(first.year, current.year + 1)
-    })
+    }
+    # Keep a deliberately configured future bookkeeping year selectable,
+    # without using it as the default instead of the real first year.
+    if bookkeeping_start > current and (not end_date or bookkeeping_start <= end_date):
+        years.add(bookkeeping_start)
+    available = sorted(years)
     if requested:
         try:
             selected = date.fromisoformat(requested)

@@ -75,3 +75,78 @@ def test_new_contract_anchor_normalized():
     from apps.students.serializers import TeachingContractSerializer
     serializer = TeachingContractSerializer()
     assert serializer.validate_contract_year_start(date(2027, 7, 1)) == date(2027, 1, 1)
+
+
+@pytest.mark.django_db
+def test_new_contract_first_year_is_not_skipped_by_future_bookkeeping_anchor(student, monkeypatch):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from apps.core.models import TeachingYearAccount
+    from apps.students.lesson_account import lesson_account_response
+
+    contract = TeachingContract.objects.create(
+        student=student, contract_start_date=date(2026, 12, 14),
+        contract_year_start=date(2027, 1, 1), lesson_minutes=45,
+        monthly_amount=Decimal("135.00"),
+    )
+    TeachingContract.objects.filter(pk=contract.pk).update(
+        created_at=datetime(2026, 12, 14, 9, tzinfo=ZoneInfo("Europe/Berlin"))
+    )
+    monkeypatch.setattr("apps.students.lesson_account.today", lambda: date(2026, 12, 14))
+    result = lesson_account_response(student)
+    assert result["year_start"] == "2026-01-01"
+    assert result["quota"] == 2
+    assert result["summary"]["remaining"] == 2
+    assert result["available_years"] == ["2026-01-01", "2027-01-01"]
+    assert lesson_account_response(student, "2027-01-01")["quota"] == 44
+    assert not TeachingYearAccount.objects.filter(student=student).exists()
+
+    # Next January the normal entitlement is 44, and the partial first year
+    # remains accessible even if no manual account row has been created.
+    monkeypatch.setattr("apps.students.lesson_account.today", lambda: date(2027, 1, 1))
+    result = lesson_account_response(student)
+    assert result["year_start"] == "2027-01-01"
+    assert result["quota"] == 44
+    assert lesson_account_response(student, "2026-01-01")["quota"] == 2
+
+
+@pytest.mark.django_db
+def test_future_midyear_contract_opens_actual_start_year(student, monkeypatch):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from apps.students.lesson_account import lesson_account_response
+
+    contract = TeachingContract.objects.create(
+        student=student, contract_start_date=date(2027, 7, 1),
+        contract_year_start=date(2026, 1, 1), lesson_minutes=45,
+        monthly_amount=Decimal("135.00"),
+    )
+    TeachingContract.objects.filter(pk=contract.pk).update(
+        created_at=datetime(2026, 12, 14, 9, tzinfo=ZoneInfo("Europe/Berlin"))
+    )
+    monkeypatch.setattr("apps.students.lesson_account.today", lambda: date(2026, 12, 14))
+    result = lesson_account_response(student)
+    assert result["year_start"] == "2027-01-01"
+    assert result["quota"] == 22
+    assert result["summary"]["remaining"] == 22
+
+
+@pytest.mark.django_db
+def test_historical_contract_keeps_selected_bookkeeping_year(student, monkeypatch):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    from apps.students.lesson_account import lesson_account_response
+
+    contract = TeachingContract.objects.create(
+        student=student, contract_start_date=date(2018, 7, 1),
+        contract_year_start=date(2027, 1, 1), lesson_minutes=45,
+        monthly_amount=Decimal("135.00"),
+    )
+    TeachingContract.objects.filter(pk=contract.pk).update(
+        created_at=datetime(2026, 12, 14, 9, tzinfo=ZoneInfo("Europe/Berlin"))
+    )
+    monkeypatch.setattr("apps.students.lesson_account.today", lambda: date(2026, 12, 14))
+    result = lesson_account_response(student)
+    assert result["year_start"] == "2027-01-01"
+    assert result["quota"] == 44
+    assert result["available_years"] == ["2027-01-01"]
