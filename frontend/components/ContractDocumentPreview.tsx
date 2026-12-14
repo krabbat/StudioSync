@@ -250,7 +250,7 @@ function SignaturePad({box, value, onChange, label, disabled}: {
                 <Trash2 size={17} strokeWidth={2} className="shrink-0" aria-hidden="true" />
                 <span className="hidden text-xs min-[1000px]:inline">{t('clearSignatureShort')}</span>
             </Button>
-        </div>
+        </div>}
     </div>
 }
 

@@ -91,3 +91,8 @@ test('signature controls use matching theme foreground and background with disti
     assert.match(pdf, /t\('clearSignatureShort'\)/)
     assert.doesNotMatch(pdf, /bg-white text-\[#172237\]/)
 })
+
+
+test('signature button conditional closes before the outer pad', () => {
+    assert.match(pdf, /\{!disabled && <div className="absolute bottom-full[\s\S]*?<\/Button>\s*<\/div>\}\s*<\/div>\s*\}/)
+})
