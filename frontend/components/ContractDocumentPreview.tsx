@@ -188,7 +188,7 @@ export default function ContractDocumentPreview({file, boxes, signatures, onSign
     if (failed) return <p role="alert" className="text-sm text-error">{t('previewFailed')}</p>
     if (!pages.length) return <p className="text-sm text-muted-foreground">{t('loading')}</p>
     return <div className="space-y-3">
-        {pages.map((page, index) => <div key={page.url} className="relative mx-auto w-full max-w-[740px] bg-white shadow-design" style={{aspectRatio: page.ratio}}>
+        {pages.map((page, index) => <div key={page.url} className="relative mx-auto w-full max-w-[1100px] bg-white shadow-design" style={{aspectRatio: page.ratio}}>
             <img src={page.url} alt={t('pdfPage', {page: index + 1})} draggable={false} className="block h-full w-full select-none pointer-events-none" />
             {boxes && signatures && onSignature && index === pages.length - 1 &&
                 (['customer', 'teacher'] as const).map(role => <SignaturePad key={role} box={boxes[role]} label={t(role)} value={signatures[role]}

@@ -1,8 +1,9 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useLocale, useTranslations } from 'next-intl'
-import { Download, Eye, FilePlus2, FileText, Mail, Printer, RotateCcw, Share2, Upload } from 'lucide-react'
+import { Download, Eye, FilePlus2, FileText, Mail, Minimize2, Printer, RotateCcw, Share2, Upload } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import api from '@/services/api'
 import { Button } from '@/components/ui/button'
@@ -58,6 +59,9 @@ export default function ContractDocumentsCard({studentId, disabled, contractVers
     const uploadInput = useRef<HTMLInputElement>(null)
     const [uploading, setUploading] = useState(false)
     const [screen, setScreen] = useState<'prepare' | 'preview' | 'archive' | null>(null)
+    const fullRoot = useRef<HTMLDialogElement>(null)
+    const pdfScroll = useRef<HTMLDivElement>(null)
+    const fullscreen = screen === 'preview' || screen === 'archive'
     const [inputs, setInputs] = useState<Inputs>({mode: 'new', signer: '', place: '', authority: false, early_start: false, digital: false})
     const [preview, setPreview] = useState<Preview | null>(null)
     const [archive, setArchive] = useState<Archived | null>(null)
@@ -254,6 +258,28 @@ export default function ContractDocumentsCard({studentId, disabled, contractVers
         setMessage('')
     }
 
+    useLayoutEffect(() => {
+        if (!fullscreen) return
+        const dialog = fullRoot.current
+        if (!dialog) return
+        const roots = [document.documentElement, document.body]
+        const saved = roots.map(root => ({overflow: root.style.overflow, overscroll: root.style.overscrollBehavior}))
+        if (!dialog.open) dialog.showModal()
+        roots.forEach(root => {root.style.overflow = 'hidden'; root.style.overscrollBehavior = 'none'})
+        dialog.querySelector<HTMLElement>('button:not([disabled])')?.focus({preventScroll: true})
+        return () => {
+            if (dialog.open) dialog.close()
+            roots.forEach((root, index) => {
+                root.style.overflow = saved[index].overflow
+                root.style.overscrollBehavior = saved[index].overscroll
+            })
+        }
+    }, [fullscreen])
+
+    useLayoutEffect(() => {
+        if (fullscreen && pdfScroll.current) pdfScroll.current.scrollTop = 0
+    }, [fullscreen, selected, screen])
+
     const candidate = meta?.signers.find(s => s.key === inputs.signer)
     const canGenerate = Boolean(meta?.terms && inputs.signer && inputs.place.trim() && inputs.authority && (inputs.mode !== 'amendment' || meta.adjustment))
     const previewMode = screen === 'preview' && preview !== null
@@ -306,8 +332,8 @@ export default function ContractDocumentsCard({studentId, disabled, contractVers
                     </div>)}
                 </div>}
         </>}
-        <Dialog open={screen !== null} onOpenChange={open => {if (!open) close()}} size="xl" closeOnBackdrop={false} closeOnEsc={!busy && !sending}>
-            <DialogHeader title={screen === 'prepare' ? t('create') : signedMode ? t('signedDocument') : t('review')} showClose={!busy && !sending} />
+        {screen === 'prepare' && <Dialog open={true} onOpenChange={open => {if (!open) close()}} size="xl" closeOnBackdrop={false} closeOnEsc={!busy && !sending}>
+            <DialogHeader title={t('create')} showClose={!busy && !sending} />
             <DialogContent className="space-y-4">
                 {screen === 'prepare' && meta && <>
                     <label className="block space-y-1 text-sm font-medium">{t('documentType')}
@@ -346,13 +372,35 @@ export default function ContractDocumentsCard({studentId, disabled, contractVers
                         onChange={e => update('early_start', e.target.checked)} />{t('earlyStart')}</label>}
                     <p className="text-xs text-muted-foreground">{t('legalHint')}</p>
                 </>}
-                {(previewMode || signedMode) && <>
-                    {files && <>
-                        <div className="flex flex-wrap gap-2">
+                {message && <p role="alert" className="text-sm text-error whitespace-pre-wrap">{message}</p>}
+            </DialogContent>
+            <DialogFooter>
+                <Button type="button" variant="outline" disabled={busy || sending} onClick={close}>{t('close')}</Button>
+                {screen === 'prepare' && <Button type="button" disabled={busy || !canGenerate} onClick={() => void generate()}>{busy ? t('loading') : t('generate')}</Button>}
+            </DialogFooter>
+        </Dialog>}
+        {fullscreen && createPortal(
+            <dialog ref={fullRoot} aria-label={signedMode ? t('signedDocument') : t('review')}
+                className="fixed inset-0 m-0 h-[100dvh] max-h-none w-full min-w-0 max-w-none overflow-hidden overscroll-none border-0 p-0 bg-card text-card-foreground backdrop:bg-card [--design-utility-density:var(--design-density,1)] [--design-utility-type-scale:var(--design-type-scale,1)]"
+                onCancel={event => {event.preventDefault(); close()}}>
+                <div className="flex h-full w-full min-w-0 min-h-0 flex-col overflow-hidden">
+                    <div className="relative shrink-0 bg-card text-card-foreground border-b border-border">
+                        <div className="flex min-h-11 items-center gap-3 px-3 flex-wrap">
+                            <Button type="button" size="icon" variant="ghost" className="h-9 w-9 shrink-0"
+                                aria-label={t('close')} title={t('close')} disabled={busy || sending} onClick={close}>
+                                <Minimize2 size={19} />
+                            </Button>
+                            <h2 className="font-semibold">{signedMode ? t('signedDocument') : t('review')}</h2>
+                            <div className="ml-auto flex items-center gap-2 flex-wrap">{previewMode && <><Button type="button" variant="outline" disabled={busy} onClick={() => {setScreen('prepare'); setFiles(null); setPreview(null); setSignatures(blankSignatures); setReceived(false); setMessage('')}}>{t('back')}</Button>
+                    <Button type="button" disabled={busy || !received || !contractReady || !signatures.customer || !signatures.teacher} onClick={() => void sign()}>
+                        {busy ? t('saving') : t('saveSigned')}</Button></>}</div>
+                        </div>
+                        {files && <div className="flex min-h-11 items-center gap-3 px-3 py-1 flex-wrap">
+                        <div className="flex items-center flex-wrap gap-2">
                             {kinds.map(kind => <Button type="button" size="sm" key={kind} variant={selected === kind ? 'default' : 'outline'}
                                 onClick={() => setSelected(kind)}>{t(kind)}</Button>)}
                         </div>
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex items-center flex-wrap gap-2">
                             <Button type="button" size="sm" variant="outline" onClick={() => downloadContractFile(files[selected])}>
                                 <Download className="w-4 h-4 mr-2" />{t('download')}</Button>
                             <Button type="button" size="sm" variant="outline" onClick={() => void share()}><Share2 className="w-4 h-4 mr-2" />{t('share')}</Button>
@@ -360,14 +408,19 @@ export default function ContractDocumentsCard({studentId, disabled, contractVers
                             <Button type="button" size="sm" variant="outline" onClick={print}><Printer className="w-4 h-4 mr-2" />{t('print')}</Button>
                         </div>
                         {previewMode && <>
-                            <p className="text-sm text-secondary-foreground">{t('previewHint')}</p>
-                            {selected === 'contract' && <div className="flex flex-wrap gap-2">
+                            {selected === 'contract' && <div className="flex items-center flex-wrap gap-2">
                                 {(['customer', 'teacher'] as SignatureRole[]).map(role => <Button type="button" key={role} size="sm" variant="ghost"
                                     disabled={busy || !signatures[role]} onClick={() => setSignatures(previous => ({...previous, [role]: ''}))}>
                                     <RotateCcw className="w-4 h-4 mr-2" />{t('clearSignature', {role: t(role)})}
                                 </Button>)}
                             </div>}
                         </>}
+
+                        </div>}
+                    </div>
+                    <div ref={pdfScroll} className="min-w-0 min-h-0 flex-1 overflow-y-auto overscroll-contain bg-muted px-2 py-3 sm:px-4">
+                        {previewMode && <p className="mx-auto mb-3 max-w-[1100px] text-sm text-secondary-foreground">{t('previewHint')}</p>}
+                        {files && <>
                         <ContractDocumentPreview key={selected} file={files[selected]}
                             boxes={previewMode && selected === 'contract' ? preview.signature_boxes : undefined}
                             signatures={previewMode && selected === 'contract' ? signatures : undefined}
@@ -389,16 +442,10 @@ export default function ContractDocumentsCard({studentId, disabled, contractVers
                     </>}
                     {busy && !files && <p className="text-sm text-muted-foreground">{t('loading')}</p>}
                     {signedMode && !files && !busy && <Button type="button" variant="outline" onClick={() => void openArchived(archive)}>{t('retry')}</Button>}
-                </>}
-                {message && <p role="alert" className="text-sm text-error whitespace-pre-wrap">{message}</p>}
-            </DialogContent>
-            <DialogFooter>
-                <Button type="button" variant="outline" disabled={busy || sending} onClick={close}>{t('close')}</Button>
-                {screen === 'prepare' && <Button type="button" disabled={busy || !canGenerate} onClick={() => void generate()}>{busy ? t('loading') : t('generate')}</Button>}
-                {previewMode && <><Button type="button" variant="outline" disabled={busy} onClick={() => {setScreen('prepare'); setFiles(null); setPreview(null); setSignatures(blankSignatures); setReceived(false); setMessage('')}}>{t('back')}</Button>
-                    <Button type="button" disabled={busy || !received || !contractReady || !signatures.customer || !signatures.teacher} onClick={() => void sign()}>
-                        {busy ? t('saving') : t('saveSigned')}</Button></>}
-            </DialogFooter>
-        </Dialog>
+
+                        {message && <p role="alert" className="mx-auto max-w-[1100px] text-sm text-error whitespace-pre-wrap">{message}</p>}
+                    </div>
+                </div>
+            </dialog>, document.body)}
     </section>
 }

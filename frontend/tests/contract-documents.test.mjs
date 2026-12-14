@@ -33,3 +33,15 @@ test('both interface languages include all contract document labels', () => {
         assert.ok(messages.TeachingContract.contractAdjustmentHint)
     }
 })
+
+
+test('contract preview and archive occupy the native full-screen top layer like DrawingPad', () => {
+    assert.match(docs, /fullscreen = screen === 'preview' \|\| screen === 'archive'/)
+    assert.match(docs, /dialog\.showModal\(\)/)
+    assert.match(docs, /<dialog ref=\{fullRoot\}/)
+    assert.match(docs, /fixed inset-0 m-0 h-\[100dvh\] max-h-none w-full/)
+    assert.match(docs, /screen === 'prepare' && <Dialog open=\{true\}/)
+    assert.match(docs, /<div ref=\{pdfScroll\}/)
+    assert.match(pdf, /style=\{\{aspectRatio: page\.ratio\}\}/)
+    assert.doesNotMatch(pdf, /max-w-\[740px\]/)
+})
