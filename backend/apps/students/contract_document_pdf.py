@@ -179,7 +179,7 @@ class Document:
         self.c.line(MARGIN + 30, self.y - h - 4, WIDTH - MARGIN, self.y - h - 4)
         self.y -= max(20, h + 4) + (4 if self.compact else 7)
 
-    def row(self, label, value):
+    def row_table(self, label, value):
         body = ParagraphStyle("table-value", fontName="Helvetica", fontSize=9.4, leading=11.5 if self.compact else 13, textColor=INK, splitLongWords=True)
         bold = ParagraphStyle("table-label", parent=body, fontName="Helvetica-Bold")
         table = Table([[Paragraph(escape(label), bold),
@@ -195,6 +195,10 @@ class Document:
             ("TOPPADDING", (0, 0), (-1, -1), 2.5 if self.compact else 4),
             ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5 if self.compact else 4),
         ]))
+        return table
+
+    def row(self, label, value):
+        table = self.row_table(label, value)
         _, h = table.wrap(BODY_WIDTH, HEIGHT)
         if h > self.y - 66:
             self.page(self.title + " – Fortsetzung")
@@ -248,18 +252,31 @@ def contract_pdf(s, signatures=None, *, include_boxes=False):
     doc.row("Jahreskontingent", "44 Unterrichtseinheiten pro vollständigem Kalenderjahr")
     doc.y -= 7
     doc.add("Bei unterjährigem Beginn oder Ende anteiliger Anspruch gemäß den vereinbarten AGB. Die schriftliche Dokumentation verändert den ursprünglichen Beginn nicht.")
-    if doc.number == 1:
+    payment_rows = [
+        ("Monatliches Unterrichtsentgelt", euro(s["monthly"])),
+        ("Monatliche Fahrtkostenpauschale", euro(s["travel_monthly"])),
+    ]
+    if s["travel_enabled"]:
+        payment_rows.append(("Fahrtstrecke / Kilometerpreis", s["travel_km"] + " km einfach / " + euro(s["travel_rate"]) + " je km (Hin- und Rückfahrt)"))
+    payment_rows += [("Monatlicher Gesamtbetrag", euro(s["total"])), ("Zahlungsweise", s["payment"])]
+    payment_notes = []
+    if s["travel_enabled"]:
+        payment_notes.append("Die Fahrtkosten werden nach den vereinbarten AGB bzw. individuellen Vereinbarungen abgerechnet und abgeglichen.")
+    payment_notes.append("Monatsbeiträge im Voraus bis zum 7. Kalendertag, sofern individuell nichts Abweichendes vereinbart ist.")
+    payment_height = (29 + 7 + sum(doc.row_table(label, value).wrap(BODY_WIDTH, HEIGHT)[1] for label, value in payment_rows)
+                      + sum(doc.paragraph_height(text) for text in payment_notes))
+    # Fill the first page with the complete payment block when it fits.
+    # Otherwise start page two with it, without splitting the short table.
+    if doc.y < 66 + payment_height or doc.y < 145:
         doc.page()
     doc.section("3. Vergütung und Zahlung")
-    doc.row("Monatliches Unterrichtsentgelt", euro(s["monthly"]))
-    doc.row("Monatliche Fahrtkostenpauschale", euro(s["travel_monthly"]))
-    if s["travel_enabled"]:
-        doc.row("Fahrtstrecke / Kilometerpreis", s["travel_km"] + " km einfach / " + euro(s["travel_rate"]) + " je km (Hin- und Rückfahrt)")
-        doc.add("Die Fahrtkosten werden nach den vereinbarten AGB bzw. individuellen Vereinbarungen abgerechnet und abgeglichen.")
-    doc.row("Monatlicher Gesamtbetrag", euro(s["total"]))
-    doc.row("Zahlungsweise", s["payment"])
+    for label, value in payment_rows:
+        doc.row(label, value)
     doc.y -= 7
-    doc.add("Monatsbeiträge im Voraus bis zum 7. Kalendertag, sofern individuell nichts Abweichendes vereinbart ist.")
+    for text in payment_notes:
+        doc.add(text)
+    if doc.number == 1:
+        doc.page()
     doc.section("4. Laufzeit, Kündigung und individuelle Vereinbarungen")
     doc.add("Unbefristeter Vertrag ohne Mindestvertragslaufzeit, ordentliche Kündigung gemäß den vereinbarten AGB mit einer Frist von drei Monaten zum Kalendermonatsende. Gesetzliche Kündigungsrechte bleiben unberührt.")
     if s["special"]:

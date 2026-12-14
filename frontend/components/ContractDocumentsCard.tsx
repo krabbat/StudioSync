@@ -49,6 +49,7 @@ export default function ContractDocumentsCard({studentId, disabled, contractVers
     studentId: string; disabled: boolean; contractVersion: string; referenceForm?: boolean
 }) {
     const t = useTranslations('ContractDocuments')
+    const common = useTranslations('Common')
     const locale = useLocale()
     const root = '/students/' + encodeURIComponent(studentId) + '/'
     const [meta, setMeta] = useState<Meta | null>(null)
@@ -427,10 +428,10 @@ export default function ContractDocumentsCard({studentId, disabled, contractVers
                                 title={t('previewHint')} aria-label={t('previewHint')} aria-expanded={toolbarMenu === 'info'}
                                 onClick={() => setToolbarMenu(previous => previous === 'info' ? null : 'info')}><Info size={19} /></Button>}
                             <span className="flex-1" />
-                            {previewMode && <Button type="button" size="icon" className="h-9 w-9 shrink-0"
+                            {previewMode && <Button type="button" size="sm" className="h-9 shrink-0 gap-1.5"
                                 title={t('saveSigned')} aria-label={t('saveSigned')}
                                 disabled={busy || !received || !contractReady || !signatures.customer || !signatures.teacher}
-                                onClick={() => {setToolbarMenu(null); void sign()}}><Check size={19} /></Button>}
+                                onClick={() => {setToolbarMenu(null); void sign()}}><Check size={19} /><span>{busy ? t('saving') : common('save')}</span></Button>}
                         </div>
                         {toolbarMenu === 'share' && <div className="absolute right-3 top-full z-20 mt-1 w-56 workspace-panel bg-card text-card-foreground p-2 shadow-design-raised">
                             <button type="button" className="flex min-h-10 w-full items-center gap-2 rounded-design-control px-2 text-sm hover:bg-muted" onClick={() => {setToolbarMenu(null); void share()}}><Share2 size={16} />{t('share')}</button>
