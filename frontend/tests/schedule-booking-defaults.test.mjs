@@ -141,3 +141,9 @@ test('shared booking date controls are constrained to their grid cells for WebKi
     assert.ok(time)
     assert.match(time, /w-full min-w-0 max-w-full box-border/)
 })
+
+
+test('native booking dropdowns do not animate on receiving focus', () => {
+    assert.doesNotMatch(editor, /transition-all appearance-none/)
+    assert.equal((editor.match(/transition-none appearance-none/g) || []).length, 7)
+})

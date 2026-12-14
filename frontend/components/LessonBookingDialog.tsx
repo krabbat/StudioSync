@@ -204,7 +204,7 @@ export default function LessonBookingDialog({
                        teacherManuallyChanged.current = true;
                        setNewBooking({ ...newBooking, teacher: e.target.value });
                      }}
-                      className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
+                      className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-none appearance-none"
                     >
                       <option value="">
                         {teachers.length === 0 ? tr("noInstructors") : tr("selectInstructor")}
@@ -280,7 +280,7 @@ export default function LessonBookingDialog({
                              summary: keepNotes ? newBooking.summary : nextStudent?.instrument || "",
                            });
                          }}
-                        className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
+                        className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-none appearance-none"
                       >
                         <option value="">{tr('selectStudent')}</option>
                         {students.map((s: any) => (
@@ -303,7 +303,7 @@ export default function LessonBookingDialog({
                             setNewBooking({ ...newBooking, band: val, student: "" });
                           }
                         }}
-                        className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
+                        className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-none appearance-none"
                       >
                         <option value="">{groupT('noSpecificStudent')}</option>
                         <optgroup label={groupT('students')}>
@@ -336,7 +336,7 @@ export default function LessonBookingDialog({
                        teacherManuallyChanged.current = true;
                        setNewBooking({ ...newBooking, teacher: e.target.value });
                      }}
-                    className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
+                    className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-none appearance-none"
                   >
                     <option value="">
                       {teachers.length === 0 ? tr("noInstructors") : tr("selectInstructor")}
@@ -414,7 +414,7 @@ export default function LessonBookingDialog({
                     required
                     value={newBooking.time}
                     onChange={(e) => setNewBooking({ ...newBooking, time: e.target.value })}
-                    className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
+                    className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary rounded-design-control font-bold text-secondary-foreground outline-none transition-none appearance-none"
                   >
                     {editingLessonId && newBooking.time && !timeOptions.includes(newBooking.time) && (
                       <option value={newBooking.time}>{formatTime(newBooking.time)}</option>
@@ -456,7 +456,7 @@ export default function LessonBookingDialog({
                   value={newBooking.lesson_type}
                   disabled={bookingMode==="band"}
                   onChange={(e) => setNewBooking({ ...newBooking, lesson_type: e.target.value })}
-                  className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary-dark rounded-design-control font-bold text-secondary-foreground outline-none transition-all appearance-none"
+                  className="w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 focus:border-primary-dark rounded-design-control font-bold text-secondary-foreground outline-none transition-none appearance-none"
                 >
                   <option value="private">{tr('privateLesson')}</option>
                   {bookingMode==="band"&&<option value="group">{groupT('groupLesson')}</option>}
@@ -518,7 +518,7 @@ export default function LessonBookingDialog({
                     <select
                       value={newBooking.status}
                       onChange={(e) => setNewBooking({ ...newBooking, status: e.target.value, statusTouched: true })}
-                      className={`w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 rounded-design-control font-bold outline-none transition-all appearance-none ${newBooking.status === 'cancelled' ? 'text-error focus:border-error' : 'text-secondary-foreground focus:border-primary'
+                      className={`w-full min-w-0 max-w-full box-border px-4 py-3 bg-muted border-transparent focus:bg-card border-2 rounded-design-control font-bold outline-none transition-none appearance-none ${newBooking.status === 'cancelled' ? 'text-error focus:border-error' : 'text-secondary-foreground focus:border-primary'
                         }`}
                     >
                       <option value="scheduled">{tr('scheduled')}</option>
