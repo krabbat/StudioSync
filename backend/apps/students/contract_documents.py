@@ -23,12 +23,12 @@ from apps.core.models import Student, Studio, StudioContractTerms, TeachingContr
 from apps.lessons.models import Lesson
 from apps.students.contract_dates import today
 from apps.students.travel_contract import travel_contract_data
-from .contract_document_pdf import contract_pdf, withdrawal_pdf, signature_boxes
+from .contract_document_pdf import contract_pdf, withdrawal_pdf
 
 LOG = logging.getLogger(__name__)
 PDF_LIMIT = 3 * 1024 * 1024
 SIGNATURE_LIMIT = 450_000
-TEMPLATE_VERSION = "2026-12-14.3"
+TEMPLATE_VERSION = "2026-12-14.4"
 SALT = "studiosync.teaching-contract-document.v1"
 PDF_FIELDS = {"contract": "contract_pdf", "withdrawal": "withdrawal_pdf", "terms": "terms_pdf"}
 PDF_NAMES = {"contract": "Unterrichtsvertrag.pdf", "withdrawal": "Widerrufsbelehrung.pdf", "terms": "AGB.pdf"}
@@ -291,10 +291,11 @@ def preview(request, student):
     document_id = uuid.uuid4()
     snapshot = build_snapshot(student, contract, terms, request.user, request.data, document_id)
     token = signing.dumps({"id": str(document_id), "hash": fingerprint(snapshot), "student": str(student.pk), "actor": str(request.user.pk)}, salt=SALT)
+    pdf, boxes = contract_pdf(snapshot, include_boxes=True)
     return Response({
-        "token": token, "contract_pdf": encode_pdf(contract_pdf(snapshot)),
+        "token": token, "contract_pdf": encode_pdf(pdf),
         "withdrawal_pdf": encode_pdf(withdrawal_pdf(snapshot)),
-        "signature_boxes": signature_boxes(),
+        "signature_boxes": boxes,
         "terms_version": snapshot["terms_version"], "terms_sha256": snapshot["terms_sha256"],
         "signer": snapshot["signer"], "signature_date": snapshot["signature_date"],
     })

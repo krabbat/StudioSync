@@ -24,17 +24,21 @@ ACCENT = colors.HexColor("#C60000")
 BOX_WIDTH = (BODY_WIDTH - 18) / 2
 # Coordinates in PDF points, from bottom left. The client overlays these exact
 # rectangles on the last rendered page, using percentages of the A4 dimensions.
-SIGNATURES = {
-    "teacher": (MARGIN, 104, BOX_WIDTH, 90),
-    "customer": (MARGIN + BOX_WIDTH + 18, 104, BOX_WIDTH, 90),
-}
+SIGNATURE_HEIGHT = 53
 
 
-def signature_boxes():
+def signature_rectangles(y):
+    return {
+        "teacher": (MARGIN, y, BOX_WIDTH, SIGNATURE_HEIGHT),
+        "customer": (MARGIN + BOX_WIDTH + 18, y, BOX_WIDTH, SIGNATURE_HEIGHT),
+    }
+
+
+def signature_boxes(rectangles):
     return {
         name: {"left": x / WIDTH * 100, "top": (HEIGHT - y - h) / HEIGHT * 100,
                "width": w / WIDTH * 100, "height": h / HEIGHT * 100}
-        for name, (x, y, w, h) in SIGNATURES.items()
+        for name, (x, y, w, h) in rectangles.items()
     }
 
 
@@ -54,6 +58,7 @@ class Document:
         self.c.setTitle(title)
         self.c.setAuthor(snapshot["studio_name"])
         self.title = title
+        self.compact = title == "Unterrichtsvertrag"
         self.number = 0
         self.page()
 
@@ -138,7 +143,7 @@ class Document:
 
     def add(self, text, *, size=9.4, bold=False, gap=5, markup=False):
         style = ParagraphStyle("contract", fontName="Helvetica-Bold" if bold else "Helvetica",
-                               fontSize=size, leading=14 if size == 9.4 else size * 1.33, textColor=INK,
+                               fontSize=size, leading=(12 if self.compact else 14) if size == 9.4 else size * 1.33, textColor=INK,
                                splitLongWords=True)
         value = str(text or "–")
         p = Paragraph(value if markup else escape(value).replace("\n", "<br/>"), style)
@@ -158,7 +163,7 @@ class Document:
     def section(self, text):
         if self.y < 145:
             self.page(self.title + " – Fortsetzung")
-        self.y -= 10
+        self.y -= 5 if self.compact else 10
         prefix, separator, label = text.partition(". ")
         numbered = bool(separator and prefix.isdigit())
         self.c.setFillColor(ACCENT)
@@ -172,10 +177,10 @@ class Document:
         para.drawOn(self.c, MARGIN + 30, self.y - h)
         self.c.setStrokeColor(LINE)
         self.c.line(MARGIN + 30, self.y - h - 4, WIDTH - MARGIN, self.y - h - 4)
-        self.y -= max(20, h + 4) + 7
+        self.y -= max(20, h + 4) + (4 if self.compact else 7)
 
     def row(self, label, value):
-        body = ParagraphStyle("table-value", fontName="Helvetica", fontSize=9.4, leading=13, textColor=INK, splitLongWords=True)
+        body = ParagraphStyle("table-value", fontName="Helvetica", fontSize=9.4, leading=11.5 if self.compact else 13, textColor=INK, splitLongWords=True)
         bold = ParagraphStyle("table-label", parent=body, fontName="Helvetica-Bold")
         table = Table([[Paragraph(escape(label), bold),
                         Paragraph(escape(str(value or "–")).replace("\n", "<br/>"), body)]],
@@ -187,8 +192,8 @@ class Document:
             ("INNERGRID", (0, 0), (-1, -1), .45, LINE),
             ("LEFTPADDING", (0, 0), (-1, -1), 8),
             ("RIGHTPADDING", (0, 0), (-1, -1), 8),
-            ("TOPPADDING", (0, 0), (-1, -1), 4),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+            ("TOPPADDING", (0, 0), (-1, -1), 2.5 if self.compact else 4),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5 if self.compact else 4),
         ]))
         _, h = table.wrap(BODY_WIDTH, HEIGHT)
         if h > self.y - 66:
@@ -199,9 +204,9 @@ class Document:
         table.drawOn(self.c, MARGIN, self.y - h)
         self.y -= h
 
-    def paragraph_height(self, text):
-        style = ParagraphStyle("measure", fontName="Helvetica", fontSize=9.4, leading=14)
-        return Paragraph(escape(text), style).wrap(BODY_WIDTH, HEIGHT)[1] + 5
+    def paragraph_height(self, text, bold=False):
+        style = ParagraphStyle("measure", fontName="Helvetica-Bold" if bold else "Helvetica", fontSize=9.4, leading=12 if self.compact else 14)
+        return Paragraph(escape(text).replace("\n", "<br/>"), style).wrap(BODY_WIDTH, HEIGHT)[1] + 5
 
     def finish(self):
         self.footer()
@@ -209,7 +214,7 @@ class Document:
         return self.buffer.getvalue()
 
 
-def contract_pdf(s, signatures=None):
+def contract_pdf(s, signatures=None, *, include_boxes=False):
     doc = Document(s, "Unterrichtsvertrag")
     modes = {"new": "Neuabschluss", "documentation": "Schriftliche Dokumentation eines bestehenden Vertrags",
              "amendment": "Schriftliche Anpassung eines bestehenden Vertrags"}
@@ -243,7 +248,8 @@ def contract_pdf(s, signatures=None):
     doc.row("Jahreskontingent", "44 Unterrichtseinheiten pro vollständigem Kalenderjahr")
     doc.y -= 7
     doc.add("Bei unterjährigem Beginn oder Ende anteiliger Anspruch gemäß den vereinbarten AGB. Die schriftliche Dokumentation verändert den ursprünglichen Beginn nicht.")
-    doc.page()
+    if doc.number == 1:
+        doc.page()
     doc.section("3. Vergütung und Zahlung")
     doc.row("Monatliches Unterrichtsentgelt", euro(s["monthly"]))
     doc.row("Monatliche Fahrtkostenpauschale", euro(s["travel_monthly"]))
@@ -279,31 +285,39 @@ def contract_pdf(s, signatures=None):
         confirmations.append("Ausdrückliches Verlangen des Verbrauchers: Ich verlange, dass der Musikunterricht vor Ablauf der Widerrufsfrist beginnt. Mir ist bekannt, dass bei einem Widerruf unter den gesetzlichen Voraussetzungen Wertersatz für bereits erbrachte Leistungen anfallen kann und das Widerrufsrecht bei vollständiger Vertragserfüllung unter den gesetzlichen Voraussetzungen erlischt.")
     confirmations.append("Der Vertragspartner " + ("stimmt der Bereitstellung der Vertragsausfertigung und ihrer Anlagen auf einem dauerhaften elektronischen Datenträger zu." if s["digital"] else "erhält die Vertragsausfertigung und ihre Anlagen auf Papier."))
     date_line = "Ort und Datum der Unterzeichnung: " + s["place"] + ", " + german_date(s["signature_date"])
-    needed = sum(doc.paragraph_height(text) for text in confirmations + [date_line]) + 55
-    if doc.y < 220 + needed:
+    # Measure the actual final block, rather than reserving a fixed lower
+    # half-page. The signature rectangles follow the text on the last page.
+    name_style = ParagraphStyle("signer-name", fontName="Helvetica", fontSize=9, leading=11, textColor=SECONDARY)
+    name_height = max(Paragraph(escape(name), name_style).wrap(BOX_WIDTH, HEIGHT)[1]
+                      for name in (s["teacher_name"], s["signer"]["name"]))
+    needed = (sum(doc.paragraph_height(text) for text in confirmations)
+              + doc.paragraph_height(date_line, bold=True) + 29
+              + 27 + SIGNATURE_HEIGHT + name_height + 5 + 65)
+    if doc.y < needed:
         doc.page()
     doc.section("6. Vertragsabschluss")
     for text in confirmations:
         doc.add(text)
     doc.add(date_line, bold=True)
-    if doc.y < 216:
+    rectangles = signature_rectangles(doc.y - 27 - SIGNATURE_HEIGHT)
+    if rectangles["teacher"][1] - name_height - 5 < 65:
         raise ValueError("Unterschriftsseite zu lang")
     for role, name in (("teacher", s["teacher_name"]), ("customer", s["signer"]["name"])):
-        x, y, w, h = SIGNATURES[role]
+        x, y, w, h = rectangles[role]
         doc.c.setFillColor(INK)
         doc.c.setFont("Helvetica-Bold", 10)
         label = "Vertragspartner" if role == "customer" else "Musiklehrer"
         doc.c.drawString(x, y + h + 9, label)
         doc.c.setStrokeColor(LINE)
         doc.c.roundRect(x, y, w, h, 3)
-        name_style = ParagraphStyle("signer-name", fontName="Helvetica", fontSize=9, leading=11, textColor=SECONDARY)
         name_paragraph = Paragraph(escape(name), name_style)
         _, nh = name_paragraph.wrap(w, 45)
         name_paragraph.drawOn(doc.c, x, y - nh - 5)
         if signatures:
             doc.c.drawImage(ImageReader(BytesIO(signatures[role])), x + 1, y + 1, w - 2, h - 2,
                             preserveAspectRatio=True, anchor="c", mask="auto")
-    return doc.finish()
+    result = doc.finish()
+    return (result, signature_boxes(rectangles)) if include_boxes else result
 
 
 def withdrawal_pdf(s):

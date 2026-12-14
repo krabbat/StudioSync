@@ -10,7 +10,7 @@ from rest_framework.test import APIClient
 
 from apps.core.models import TeachingContract, TeachingContractDocument
 from apps.students.contract_documents import encode_pdf
-from apps.students.contract_document_pdf import signature_boxes
+from apps.students.contract_document_pdf import signature_boxes, signature_rectangles, contract_pdf
 
 
 def terms_pdf(text):
@@ -66,7 +66,7 @@ def test_existing_contract_can_be_signed_without_changing_original_start(authent
     student, contract, root, url, terms, payload = written_contract
     preview = authenticated_client.post(url, {**payload, "action": "preview"}, format="json")
     assert preview.status_code == 200, preview.data
-    assert preview.data["signature_boxes"] == signature_boxes()
+    assert preview.data["signature_boxes"]["teacher"]["top"] == preview.data["signature_boxes"]["customer"]["top"]
     signed_payload = {**payload, "action": "sign", "received": True, "token": preview.data["token"],
                       "teacher": signature(), "customer": signature()}
     result = authenticated_client.post(url, signed_payload, format="json")
@@ -75,6 +75,10 @@ def test_existing_contract_can_be_signed_without_changing_original_start(authent
     assert doc.snapshot["start"] == "2020-01-01"
     assert doc.snapshot["adjustment"] == "2026-12-14"
     assert bytes(doc.contract_pdf).startswith(b"%PDF-")
+    import re
+    assert len(re.findall(rb"/Type\s*/Page\b", bytes(doc.contract_pdf))) == 2
+    _, boxes = contract_pdf(doc.snapshot, include_boxes=True)
+    assert preview.data["signature_boxes"] == boxes
     assert bytes(doc.withdrawal_pdf).startswith(b"%PDF-")
     assert bytes(doc.terms_pdf) == terms
     contract.refresh_from_db()
@@ -150,7 +154,7 @@ def test_contract_letterhead_uses_invoice_sender_settings(authenticated_client, 
 
 
 def test_signature_boxes_are_side_by_side_and_fit_signature_validation():
-    boxes = signature_boxes()
+    boxes = signature_boxes(signature_rectangles(130))
     teacher, customer = boxes["teacher"], boxes["customer"]
     assert teacher["top"] == customer["top"]
     assert teacher["left"] + teacher["width"] < customer["left"]

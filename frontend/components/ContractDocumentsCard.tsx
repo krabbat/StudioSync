@@ -3,14 +3,14 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocale, useTranslations } from 'next-intl'
-import { Download, Eye, FilePlus2, FileText, Mail, Minimize2, Printer, RotateCcw, Share2, Upload } from 'lucide-react'
+import { ArrowLeft, Check, ChevronDown, Download, Eye, FilePlus2, FileText, Info, Mail, Minimize2, Printer, Share2, Upload } from 'lucide-react'
 import { toast } from 'react-hot-toast'
 import api from '@/services/api'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogFooter, DialogHeader } from '@/components/ui/dialog'
 import ContractDocumentPreview, {
     downloadContractFile, pdfFile, printContractFiles,
-    type DocumentFiles, type SignatureBoxes, type SignatureRole, type Signatures,
+    type DocumentFiles, type SignatureBoxes, type Signatures,
 } from '@/components/ContractDocumentPreview'
 
 type Kind = keyof DocumentFiles
@@ -61,6 +61,8 @@ export default function ContractDocumentsCard({studentId, disabled, contractVers
     const [screen, setScreen] = useState<'prepare' | 'preview' | 'archive' | null>(null)
     const fullRoot = useRef<HTMLDialogElement>(null)
     const pdfScroll = useRef<HTMLDivElement>(null)
+    const [toolbarMenu, setToolbarMenu] = useState<'share' | 'info' | null>(null)
+    const toolbarRef = useRef<HTMLDivElement>(null)
     const fullscreen = screen === 'preview' || screen === 'archive'
     const [inputs, setInputs] = useState<Inputs>({mode: 'new', signer: '', place: '', authority: false, early_start: false, digital: false})
     const [preview, setPreview] = useState<Preview | null>(null)
@@ -251,6 +253,7 @@ export default function ContractDocumentsCard({studentId, disabled, contractVers
     function close() {
         if (busy || sending) return
         setScreen(null)
+        setToolbarMenu(null)
         setPreview(null)
         setArchive(null)
         setFiles(null)
@@ -279,6 +282,15 @@ export default function ContractDocumentsCard({studentId, disabled, contractVers
     useLayoutEffect(() => {
         if (fullscreen && pdfScroll.current) pdfScroll.current.scrollTop = 0
     }, [fullscreen, selected, screen])
+
+    useEffect(() => {
+        if (!toolbarMenu) return
+        const outside = (event: PointerEvent) => {
+            if (event.target instanceof Node && !toolbarRef.current?.contains(event.target)) setToolbarMenu(null)
+        }
+        document.addEventListener('pointerdown', outside, true)
+        return () => document.removeEventListener('pointerdown', outside, true)
+    }, [toolbarMenu])
 
     const candidate = meta?.signers.find(s => s.key === inputs.signer)
     const canGenerate = Boolean(meta?.terms && inputs.signer && inputs.place.trim() && inputs.authority && (inputs.mode !== 'amendment' || meta.adjustment))
@@ -382,44 +394,51 @@ export default function ContractDocumentsCard({studentId, disabled, contractVers
         {fullscreen && createPortal(
             <dialog ref={fullRoot} aria-label={signedMode ? t('signedDocument') : t('review')}
                 className="fixed inset-0 m-0 h-[100dvh] max-h-none w-full min-w-0 max-w-none overflow-hidden overscroll-none border-0 p-0 bg-card text-card-foreground backdrop:bg-card [--design-utility-density:var(--design-density,1)] [--design-utility-type-scale:var(--design-type-scale,1)]"
-                onCancel={event => {event.preventDefault(); close()}}>
+                onCancel={event => {event.preventDefault(); if (toolbarMenu) setToolbarMenu(null); else close()}}>
                 <div className="flex h-full w-full min-w-0 min-h-0 flex-col overflow-hidden">
-                    <div className="relative shrink-0 bg-card text-card-foreground border-b border-border">
-                        <div className="flex min-h-11 items-center gap-3 px-3 flex-wrap">
+                    <div ref={toolbarRef} className="relative shrink-0 bg-card text-card-foreground border-b border-border">
+                        <div className="flex h-11 min-w-0 items-center gap-1.5 px-2 overflow-x-auto scrollbar-hide sm:gap-3 sm:px-3">
                             <Button type="button" size="icon" variant="ghost" className="h-9 w-9 shrink-0"
                                 aria-label={t('close')} title={t('close')} disabled={busy || sending} onClick={close}>
                                 <Minimize2 size={19} />
                             </Button>
-                            <h2 className="font-semibold">{signedMode ? t('signedDocument') : t('review')}</h2>
-                            <div className="ml-auto flex items-center gap-2 flex-wrap">{previewMode && <><Button type="button" variant="outline" disabled={busy} onClick={() => {setScreen('prepare'); setFiles(null); setPreview(null); setSignatures(blankSignatures); setReceived(false); setMessage('')}}>{t('back')}</Button>
-                    <Button type="button" disabled={busy || !received || !contractReady || !signatures.customer || !signatures.teacher} onClick={() => void sign()}>
-                        {busy ? t('saving') : t('saveSigned')}</Button></>}</div>
+                            {previewMode && <Button type="button" size="icon" variant="ghost" className="h-9 w-9 shrink-0"
+                                aria-label={t('back')} title={t('back')} disabled={busy}
+                                onClick={() => {setToolbarMenu(null); setScreen('prepare'); setFiles(null); setPreview(null); setSignatures(blankSignatures); setReceived(false); setMessage('')}}>
+                                <ArrowLeft size={19} />
+                            </Button>}
+                            <div className="relative min-w-0 shrink-0">
+                                <select aria-label={t('heading')} value={selected} disabled={!files || busy}
+                                    className="h-9 max-w-[190px] appearance-none rounded-design-control border border-border bg-card pl-3 pr-7 text-sm text-card-foreground"
+                                    onChange={event => {setSelected(event.target.value as Kind); setToolbarMenu(null)}}>
+                                    {kinds.map(kind => <option key={kind} value={kind}>{t(kind)}</option>)}
+                                </select>
+                                <ChevronDown size={15} className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" />
+                            </div>
+                            <span className="h-5 shrink-0 border-l border-border" />
+                            <Button type="button" size="icon" variant="ghost" className="h-9 w-9 shrink-0" disabled={!files}
+                                title={t('download')} aria-label={t('download')} onClick={() => {if (files) downloadContractFile(files[selected])}}><Download size={19} /></Button>
+                            <Button type="button" size="icon" variant={toolbarMenu === 'share' ? 'default' : 'ghost'} className="h-9 w-9 shrink-0" disabled={!files}
+                                title={t('share')} aria-label={t('share')} aria-expanded={toolbarMenu === 'share'}
+                                onClick={() => setToolbarMenu(previous => previous === 'share' ? null : 'share')}><Share2 size={19} /></Button>
+                            <Button type="button" size="icon" variant="ghost" className="h-9 w-9 shrink-0" disabled={!files}
+                                title={t('print')} aria-label={t('print')} onClick={print}><Printer size={19} /></Button>
+                            {previewMode && <Button type="button" size="icon" variant={toolbarMenu === 'info' ? 'default' : 'ghost'} className="h-9 w-9 shrink-0"
+                                title={t('previewHint')} aria-label={t('previewHint')} aria-expanded={toolbarMenu === 'info'}
+                                onClick={() => setToolbarMenu(previous => previous === 'info' ? null : 'info')}><Info size={19} /></Button>}
+                            <span className="flex-1" />
+                            {previewMode && <Button type="button" size="icon" className="h-9 w-9 shrink-0"
+                                title={t('saveSigned')} aria-label={t('saveSigned')}
+                                disabled={busy || !received || !contractReady || !signatures.customer || !signatures.teacher}
+                                onClick={() => {setToolbarMenu(null); void sign()}}><Check size={19} /></Button>}
                         </div>
-                        {files && <div className="flex min-h-11 items-center gap-3 px-3 py-1 flex-wrap">
-                        <div className="flex items-center flex-wrap gap-2">
-                            {kinds.map(kind => <Button type="button" size="sm" key={kind} variant={selected === kind ? 'default' : 'outline'}
-                                onClick={() => setSelected(kind)}>{t(kind)}</Button>)}
-                        </div>
-                        <div className="flex items-center flex-wrap gap-2">
-                            <Button type="button" size="sm" variant="outline" onClick={() => downloadContractFile(files[selected])}>
-                                <Download className="w-4 h-4 mr-2" />{t('download')}</Button>
-                            <Button type="button" size="sm" variant="outline" onClick={() => void share()}><Share2 className="w-4 h-4 mr-2" />{t('share')}</Button>
-                            <Button type="button" size="sm" variant="outline" onClick={() => void share(true)}>{t('shareAll')}</Button>
-                            <Button type="button" size="sm" variant="outline" onClick={print}><Printer className="w-4 h-4 mr-2" />{t('print')}</Button>
-                        </div>
-                        {previewMode && <>
-                            {selected === 'contract' && <div className="flex items-center flex-wrap gap-2">
-                                {(['customer', 'teacher'] as SignatureRole[]).map(role => <Button type="button" key={role} size="sm" variant="ghost"
-                                    disabled={busy || !signatures[role]} onClick={() => setSignatures(previous => ({...previous, [role]: ''}))}>
-                                    <RotateCcw className="w-4 h-4 mr-2" />{t('clearSignature', {role: t(role)})}
-                                </Button>)}
-                            </div>}
-                        </>}
-
+                        {toolbarMenu === 'share' && <div className="absolute right-3 top-full z-20 mt-1 w-56 workspace-panel bg-card text-card-foreground p-2 shadow-design-raised">
+                            <button type="button" className="flex min-h-10 w-full items-center gap-2 rounded-design-control px-2 text-sm hover:bg-muted" onClick={() => {setToolbarMenu(null); void share()}}><Share2 size={16} />{t('share')}</button>
+                            <button type="button" className="flex min-h-10 w-full items-center gap-2 rounded-design-control px-2 text-sm hover:bg-muted" onClick={() => {setToolbarMenu(null); void share(true)}}><Share2 size={16} />{t('shareAll')}</button>
                         </div>}
+                        {toolbarMenu === 'info' && <div className="absolute right-3 top-full z-20 mt-1 max-w-[min(90vw,420px)] workspace-panel bg-card text-card-foreground p-3 text-sm shadow-design-raised">{t('previewHint')}</div>}
                     </div>
                     <div ref={pdfScroll} className="min-w-0 min-h-0 flex-1 overflow-y-auto overscroll-contain bg-muted px-2 py-3 sm:px-4">
-                        {previewMode && <p className="mx-auto mb-3 max-w-[1100px] text-sm text-secondary-foreground">{t('previewHint')}</p>}
                         {files && <>
                         <ContractDocumentPreview key={selected} file={files[selected]}
                             boxes={previewMode && selected === 'contract' ? preview.signature_boxes : undefined}

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { loadMaterialPdf } from '@/app/dashboard/resources/materialMedia'
 import type { RenderTask } from 'pdfjs-dist'
 import { useTranslations } from 'next-intl'
+import { RotateCcw } from 'lucide-react'
 
 export type SignatureRole = 'customer' | 'teacher'
 export type SignatureBox = { left: number; top: number; width: number; height: number }
@@ -145,6 +146,9 @@ function SignaturePad({box, value, onChange, label, disabled}: {
         <canvas ref={canvas} aria-label={label} width={width} height={height}
             className="absolute inset-0 w-full h-full touch-none cursor-crosshair"
             onPointerDown={down} onPointerMove={move} onPointerUp={finish} onPointerCancel={finish} onLostPointerCapture={finish} />
+        {value && !disabled && <button type="button" className="absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-design-control border border-[#dde4ed] bg-white text-[#172237]"
+            aria-label={t('clearSignature', {role: label})} title={t('clearSignature', {role: label})}
+            onClick={() => {lastEmitted.current = null; onChange('')}}><RotateCcw size={16} /></button>}
     </div>
 }
 

@@ -45,3 +45,12 @@ test('contract preview and archive occupy the native full-screen top layer like 
     assert.match(pdf, /style=\{\{aspectRatio: page\.ratio\}\}/)
     assert.doesNotMatch(pdf, /max-w-\[740px\]/)
 })
+
+
+test('full screen uses one compact toolbar and signature-local reset controls', () => {
+    assert.match(docs, /flex h-11 min-w-0 items-center/)
+    assert.match(docs, /<select aria-label=\{t\('heading'\)\}/)
+    assert.match(docs, /toolbarMenu === 'share'/)
+    assert.match(pdf, /t\('clearSignature', \{role: label\}\)/)
+    assert.doesNotMatch(docs, /clearSignature/)
+})
