@@ -1,0 +1,129 @@
+from datetime import date
+from decimal import Decimal
+from io import BytesIO
+
+import pytest
+from PIL import Image, ImageDraw
+from reportlab.pdfgen.canvas import Canvas
+from django.core.files.uploadedfile import SimpleUploadedFile
+from rest_framework.test import APIClient
+
+from apps.core.models import TeachingContract, TeachingContractDocument
+from apps.students.contract_documents import encode_pdf
+from apps.students.contract_document_pdf import signature_boxes
+
+
+def terms_pdf(text):
+    stream = BytesIO()
+    canvas = Canvas(stream)
+    canvas.drawString(40, 750, text)
+    canvas.save()
+    return stream.getvalue()
+
+
+def signature():
+    img = Image.new("RGBA", (900, 166))
+    draw = ImageDraw.Draw(img)
+    draw.line([(10, 100), (90, 30), (150, 100), (240, 40)], fill="black", width=5)
+    buf = BytesIO()
+    img.save(buf, format="PNG")
+    return "data:image/png;base64," + encode_pdf(buf.getvalue())
+
+
+@pytest.fixture
+def written_contract(authenticated_client, admin_user, student, studio):
+    studio.address_line1 = "Testweg 1"
+    studio.postal_code = "15738"
+    studio.city = "Zeuthen"
+    studio.phone = "030123456"
+    studio.email = "studio@example.org"
+    studio.save()
+    student.address_line1 = "Teststraße 2"
+    student.postal_code = "15738"
+    student.city = "Zeuthen"
+    student.birth_date = date(1980, 1, 1)
+    student.save()
+    contract = TeachingContract.objects.create(
+        student=student, contract_start_date=date(2020, 1, 1),
+        contract_adjustment_date=date(2026, 12, 14),
+        contract_year_start=date(2026, 1, 1), lesson_minutes=45,
+        monthly_amount=Decimal("135"),
+    )
+    root = f"/api/students/{student.pk}/"
+    url = root + "contract-documents/"
+    terms = terms_pdf("Approved AGB V1")
+    upload = authenticated_client.put(root + "contract-terms/", {
+        "version": "V1", "pdf": SimpleUploadedFile("AGB.pdf", terms, content_type="application/pdf")
+    }, format="multipart")
+    assert upload.status_code == 200, upload.data
+    payload = {"mode": "amendment", "signer": "student", "place": "Zeuthen",
+               "authority": True, "early_start": False, "digital": True}
+    return student, contract, root, url, terms, payload
+
+
+@pytest.mark.django_db
+def test_existing_contract_can_be_signed_without_changing_original_start(authenticated_client, written_contract):
+    student, contract, root, url, terms, payload = written_contract
+    preview = authenticated_client.post(url, {**payload, "action": "preview"}, format="json")
+    assert preview.status_code == 200, preview.data
+    assert preview.data["signature_boxes"] == signature_boxes()
+    signed_payload = {**payload, "action": "sign", "received": True, "token": preview.data["token"],
+                      "teacher": signature(), "customer": signature()}
+    result = authenticated_client.post(url, signed_payload, format="json")
+    assert result.status_code == 201, result.data
+    doc = TeachingContractDocument.objects.get(student=student)
+    assert doc.snapshot["start"] == "2020-01-01"
+    assert doc.snapshot["adjustment"] == "2026-12-14"
+    assert bytes(doc.contract_pdf).startswith(b"%PDF-")
+    assert bytes(doc.withdrawal_pdf).startswith(b"%PDF-")
+    assert bytes(doc.terms_pdf) == terms
+    contract.refresh_from_db()
+    assert contract.contract_start_date == date(2020, 1, 1)
+    again = authenticated_client.post(url, signed_payload, format="json")
+    assert again.status_code == 200
+    assert TeachingContractDocument.objects.filter(student=student).count() == 1
+    response = authenticated_client.get(url + str(doc.pk) + "/contract/")
+    assert response.status_code == 200
+    assert response["Cache-Control"] == "private, no-store"
+    assert response.content == bytes(doc.contract_pdf)
+    # Replacing current AGB cannot change archived copies.
+    result = authenticated_client.put(root + "contract-terms/", {
+        "version": "V2", "pdf": SimpleUploadedFile("AGB.pdf", terms_pdf("V2"), content_type="application/pdf")
+    }, format="multipart")
+    assert result.status_code == 200
+    doc.refresh_from_db()
+    assert bytes(doc.terms_pdf) == terms
+    # Student account cannot manage/download administrative contract archive yet.
+    client = APIClient()
+    client.force_authenticate(user=student.user)
+    assert client.get(url).status_code == 403
+    assert client.get(url + str(doc.pk) + "/contract/").status_code == 403
+
+
+@pytest.mark.django_db
+def test_changed_terms_require_new_preview_and_missing_signatures_are_rejected(authenticated_client, written_contract):
+    student, contract, root, url, terms, payload = written_contract
+    preview = authenticated_client.post(url, {**payload, "action": "preview"}, format="json")
+    assert preview.status_code == 200, preview.data
+    data = {**payload, "action": "sign", "received": True, "token": preview.data["token"]}
+    assert authenticated_client.post(url, data, format="json").status_code == 400
+    contract.monthly_amount = Decimal("140")
+    contract.save(update_fields=["monthly_amount"])
+    result = authenticated_client.post(url, {**data, "teacher": signature(), "customer": signature()}, format="json")
+    assert result.status_code == 409
+    assert not TeachingContractDocument.objects.filter(student=student).exists()
+
+
+@pytest.mark.django_db
+def test_minor_must_use_existing_guardian(authenticated_client, written_contract):
+    student, contract, root, url, terms, payload = written_contract
+    student.birth_date = date.today()
+    student.emergency_contact_first_name = "Anna"
+    student.emergency_contact_last_name = "Test"
+    student.save()
+    options = authenticated_client.get(url).data["signers"]
+    assert options and all(x["kind"] == "guardian" for x in options)
+    result = authenticated_client.post(url, {**payload, "action": "preview"}, format="json")
+    assert result.status_code == 400
+    result = authenticated_client.post(url, {**payload, "action": "preview", "signer": options[0]["key"]}, format="json")
+    assert result.status_code == 200, result.data

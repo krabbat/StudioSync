@@ -549,6 +549,8 @@ class TeachingContract(models.Model):
         Student, on_delete=models.CASCADE, related_name="teaching_contract"
     )
     contract_start_date = models.DateField()
+    # Effective date of a later written agreement; never changes the original start or quota.
+    contract_adjustment_date = models.DateField(null=True, blank=True)
     contract_year_start = models.DateField()
     lesson_minutes = models.PositiveSmallIntegerField(
         choices=[(30, "30 Minuten"), (45, "45 Minuten"), (60, "60 Minuten")]
@@ -675,6 +677,38 @@ class TeachingManualAbsence(models.Model):
     class Meta:
         db_table = "teaching_manual_absences"
         ordering = ["date", "created_at"]
+
+
+
+class StudioContractTerms(models.Model):
+    """The owner-approved, currently applicable AGB PDF for this studio."""
+    studio = models.OneToOneField(Studio, on_delete=models.CASCADE, related_name="contract_terms")
+    version = models.CharField(max_length=120)
+    pdf = models.BinaryField()
+    sha256 = models.CharField(max_length=64)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "studio_contract_terms"
+
+
+class TeachingContractDocument(models.Model):
+    """Private, immutable signed copies, independent of editable billing terms."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name="contract_documents")
+    created_by = models.ForeignKey(User, null=True, on_delete=models.SET_NULL, related_name="created_contract_documents")
+    snapshot = models.JSONField()
+    contract_pdf = models.BinaryField()
+    withdrawal_pdf = models.BinaryField()
+    terms_pdf = models.BinaryField()
+    contract_sha256 = models.CharField(max_length=64)
+    withdrawal_sha256 = models.CharField(max_length=64)
+    terms_sha256 = models.CharField(max_length=64)
+    signed_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "teaching_contract_documents"
+        ordering = ["-signed_at", "-id"]
 
 
 class SignedDocument(models.Model):

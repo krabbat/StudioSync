@@ -1,0 +1,34 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+
+const read = path => readFileSync(new URL('../' + path, import.meta.url), 'utf8')
+const card = read('components/TeachingContractCard.tsx')
+const docs = read('components/ContractDocumentsCard.tsx')
+const pdf = read('components/ContractDocumentPreview.tsx')
+
+test('contract adaptation date belongs to the existing saved contract form', () => {
+    assert.match(card, /value=\{form\.contract_adjustment_date\}/)
+    assert.match(card, /contract_adjustment_date: adjustment \|\| null/)
+    assert.match(card, /<ContractDocumentsCard[\s\S]*?JSON\.stringify\(form\) !== JSON\.stringify\(toEditor\(contract, savedEnd\)\)/)
+    assert.match(card, /!readOnly && !loading && !error && <ContractDocumentsCard/)
+})
+test('the same reviewed PDF is used for signatures and the saved archive is fetched from the server', () => {
+    assert.match(docs, /crypto\.subtle\.digest\('SHA-256'/)
+    assert.match(docs, /token: preview\.token, action: 'sign', received/)
+    assert.match(docs, /setFiles\(await getArchivedFiles\(data\)\)/)
+    assert.match(pdf, /index === pages\.length - 1/)
+    assert.match(pdf, /setPointerCapture\(event\.pointerId\)/)
+    assert.match(pdf, /touch-none cursor-crosshair/)
+    assert.match(docs, /navigator\.share\(\{files: attachments/)
+})
+test('both interface languages include all contract document labels', () => {
+    const keys = new Set([...docs.matchAll(/\bt\('([^']+)'/g), ...pdf.matchAll(/\bt\('([^']+)'/g)].map(x => x[1]))
+    for (const key of ['new','documentation','amendment','customer','teacher','contract','withdrawal','terms','student','guardian','sentWithoutCopy','sent','shareAll']) keys.add(key)
+    for (const lang of ['de','en']) {
+        const messages = JSON.parse(read('messages/' + lang + '.json'))
+        for (const key of keys) assert.ok(messages.ContractDocuments[key], lang + ' missing ' + key)
+        assert.ok(messages.TeachingContract.contractAdjustmentDate)
+        assert.ok(messages.TeachingContract.contractAdjustmentHint)
+    }
+})

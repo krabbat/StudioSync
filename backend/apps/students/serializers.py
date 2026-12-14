@@ -367,7 +367,7 @@ class TeachingContractSerializer(serializers.ModelSerializer):
     class Meta:
         model = TeachingContract
         fields = [
-            "id", "contract_start_date", "contract_year_start",
+            "id", "contract_start_date", "contract_adjustment_date", "contract_year_start",
             "lesson_minutes", "monthly_amount", "price_kind",
             "special_agreements",
         ]

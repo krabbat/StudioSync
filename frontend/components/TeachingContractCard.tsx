@@ -6,11 +6,13 @@ import { toast } from 'react-hot-toast'
 import api from '@/services/api'
 import ReferenceFormGroup from '@/components/ReferenceFormGroup'
 import TravelContractCard from '@/components/TravelContractCard'
+import ContractDocumentsCard from '@/components/ContractDocumentsCard'
 import { fromGermanDate, toGermanDate } from '@/components/StudentPersonalFields'
 
 type Contract = {
     id: string
     contract_start_date: string
+    contract_adjustment_date: string | null
     contract_year_start: string
     lesson_minutes: 30 | 45 | 60
     monthly_amount: string
@@ -21,6 +23,7 @@ type Contract = {
 type EditorState = {
     contract_end_date: string
     contract_start_date: string
+    contract_adjustment_date: string
     contract_year_start: string
     lesson_minutes: '' | '30' | '45' | '60'
     monthly_amount: string
@@ -31,6 +34,7 @@ type EditorState = {
 const initialState: EditorState = {
     contract_end_date: '',
     contract_start_date: '',
+    contract_adjustment_date: '',
     contract_year_start: '',
     lesson_minutes: '',
     monthly_amount: '',
@@ -42,6 +46,7 @@ function toEditor(value: Contract, end: string | null): EditorState {
     return {
         contract_end_date: toGermanDate(end || ''),
         contract_start_date: toGermanDate(value.contract_start_date),
+        contract_adjustment_date: toGermanDate(value.contract_adjustment_date || ''),
         contract_year_start: toGermanDate(value.contract_year_start),
         lesson_minutes: String(value.lesson_minutes) as EditorState['lesson_minutes'],
         monthly_amount: value.monthly_amount.replace('.', ','),
@@ -121,9 +126,10 @@ export default function TeachingContractCard({ studentId, readOnly, referenceFor
         const start = fromGermanDate(form.contract_start_date)
         const end = fromGermanDate(form.contract_end_date)
         const yearStart = fromGermanDate(form.contract_year_start)
+        const adjustment = fromGermanDate(form.contract_adjustment_date)
         const amount = parseEuros(form.monthly_amount)
 
-        if (!start || end === null || (!datesOnly && !yearStart)) {
+        if (!start || end === null || (!datesOnly && (!yearStart || adjustment === null))) {
             showError(t('invalidDate'))
             return
         }
@@ -147,6 +153,7 @@ export default function TeachingContractCard({ studentId, readOnly, referenceFor
             const response = datesOnly ? await api.patch(endpoint, dates) : await api.put(endpoint, {
                 ...dates,
                 contract_year_start: yearStart,
+                contract_adjustment_date: adjustment || null,
                 lesson_minutes: Number(form.lesson_minutes),
                 monthly_amount: amount,
                 price_kind: form.price_kind,
@@ -230,6 +237,15 @@ export default function TeachingContractCard({ studentId, readOnly, referenceFor
                         </label>
 
                         {!datesOnly && <>
+                        <label className="block space-y-1 text-sm font-medium text-card-foreground">
+                            {t('contractAdjustmentDate')}
+                            <input className={inputClass} type="text" inputMode="numeric"
+                                placeholder={personalT('birthDateHint')} pattern="[0-9]{2}\\.[0-9]{2}\\.[0-9]{4}"
+                                readOnly={readOnly} value={form.contract_adjustment_date}
+                                onChange={event => setForm(prev => ({...prev, contract_adjustment_date: event.target.value}))}
+                            />
+                            {editable && <span className="block text-xs text-muted-foreground">{t('contractAdjustmentHint')}</span>}
+                        </label>
                         <label className="block space-y-1 text-sm font-medium text-card-foreground">
                             {t('contractYearStart')}
                             <input className={inputClass} type="text" inputMode="numeric"
@@ -327,6 +343,11 @@ export default function TeachingContractCard({ studentId, readOnly, referenceFor
             studentId={studentId} readOnly={readOnly} referenceForm={referenceForm}
             contractStart={contract.contract_start_date}
             contractEnd={savedEnd}
+        />}
+        {!readOnly && !loading && !error && <ContractDocumentsCard
+            key={studentId} studentId={studentId} referenceForm={referenceForm}
+            contractVersion={JSON.stringify([contract, savedEnd])}
+            disabled={!contract || saving || JSON.stringify(form) !== JSON.stringify(toEditor(contract, savedEnd))}
         />}
         </div>
     )

@@ -198,6 +198,53 @@ class StudentViewSet(viewsets.ModelViewSet):
                 contract = serializer.save(student=student)
             return response(student, contract)
 
+    @action(detail=True, methods=["get", "post"], url_path="contract-documents")
+    def contract_documents(self, request, pk=None):
+        """Generate or finalize a private document; never change tuition terms."""
+        from apps.students import contract_documents as docs
+        student = self.get_object()
+        docs.require_owner(request, student)
+        if request.method == "GET":
+            response = Response(docs.document_list(student))
+        elif request.data.get("action") == "preview":
+            response = docs.preview(request, student)
+        elif request.data.get("action") == "sign":
+            response = docs.finalize(request, student)
+        else:
+            raise ValidationError("Unbekannte Vertragsaktion.")
+        response["Cache-Control"] = "private, no-store"
+        return response
+
+    @action(detail=True, methods=["get", "put"], url_path="contract-terms")
+    def contract_terms(self, request, pk=None):
+        """One approved AGB PDF per studio, with a copy in every signed archive."""
+        from apps.students import contract_documents as docs
+        from apps.core.models import StudioContractTerms
+        from rest_framework.exceptions import NotFound
+        student = self.get_object()
+        docs.require_owner(request, student)
+        if request.method == "PUT":
+            return docs.upload_terms(request, student)
+        terms = StudioContractTerms.objects.filter(studio_id=student.studio_id).first()
+        if not terms:
+            raise NotFound("Keine AGB-PDF hinterlegt.")
+        return docs.download_pdf(terms.pdf, "terms")
+
+    @action(detail=True, methods=["get", "post"],
+            url_path=r"contract-documents/(?P<document_id>[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})/(?P<kind>contract|withdrawal|terms|send)")
+    def contract_document(self, request, pk=None, document_id=None, kind=None):
+        from apps.students import contract_documents as docs
+        from apps.core.models import TeachingContractDocument
+        from django.shortcuts import get_object_or_404
+        student = self.get_object()
+        docs.require_owner(request, student)
+        document = get_object_or_404(TeachingContractDocument, pk=document_id, student=student)
+        if request.method == "POST" and kind == "send":
+            return docs.send_document(request, student, document)
+        if request.method == "GET" and kind in docs.PDF_FIELDS:
+            return docs.download_pdf(getattr(document, docs.PDF_FIELDS[kind]), kind)
+        return Response({"detail": "Unbekannte Vertragsaktion."}, status=400)
+
     @action(detail=True, methods=["get", "put"], url_path="contract-travel")
     def contract_travel(self, request, pk=None):
         from apps.students.travel_contract import TravelContractSerializer, travel_contract_data

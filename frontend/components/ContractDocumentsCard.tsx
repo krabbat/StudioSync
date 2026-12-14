@@ -1,0 +1,404 @@
+'use client'
+
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useLocale, useTranslations } from 'next-intl'
+import { Download, Eye, FilePlus2, FileText, Mail, Printer, RotateCcw, Share2, Upload } from 'lucide-react'
+import { toast } from 'react-hot-toast'
+import api from '@/services/api'
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogFooter, DialogHeader } from '@/components/ui/dialog'
+import ContractDocumentPreview, {
+    downloadContractFile, pdfFile, printContractFiles,
+    type DocumentFiles, type SignatureBoxes, type SignatureRole, type Signatures,
+} from '@/components/ContractDocumentPreview'
+
+type Kind = keyof DocumentFiles
+type Mode = 'new' | 'documentation' | 'amendment'
+type Signer = { key: string; kind: 'student' | 'guardian'; name: string; email: string; phone: string; address: string }
+type Archived = { id: string; signed_at: string; signature_date: string; adjustment_date: string | null; mode: Mode; signer: string; email: string; terms_version: string; digital: boolean }
+type Meta = {
+    terms: { version: string; sha256: string; updated_at: string } | null
+    has_contract: boolean; start: string | null; adjustment: string | null; today: string; student_city: string
+    signers: Signer[]; documents: Archived[]
+}
+type Inputs = { mode: Mode; signer: string; place: string; authority: boolean; early_start: boolean; digital: boolean }
+type Preview = { token: string; contract_pdf: string; withdrawal_pdf: string; signature_boxes: SignatureBoxes; terms_version: string; terms_sha256: string; signer: Signer; signature_date: string }
+const filenames: Record<Kind, string> = {contract: 'Unterrichtsvertrag.pdf', withdrawal: 'Widerrufsbelehrung.pdf', terms: 'AGB.pdf'}
+const kinds: Kind[] = ['contract', 'withdrawal', 'terms']
+const blankSignatures: Signatures = {customer: '', teacher: ''}
+const fieldClass = 'block w-full min-w-0 box-border rounded-design-control border border-input bg-card px-4 py-3 text-foreground focus:border-primary focus:outline-none'
+
+function errorText(error: unknown, fallback: string) {
+    const data = (error as {response?: {data?: unknown}})?.response?.data
+    if (typeof data === 'string') return data
+    if (Array.isArray(data)) return data.filter(x => typeof x === 'string').join(' ') || fallback
+    if (data && typeof data === 'object') {
+        return Object.values(data).flat().filter(x => typeof x === 'string').join(' ') || fallback
+    }
+    return fallback
+}
+
+function formatDate(value: string | null, locale: string) {
+    if (!value) return '–'
+    const d = new Date(value.slice(0, 10) + 'T12:00:00')
+    return Number.isNaN(d.getTime()) ? value : d.toLocaleDateString(locale, {day: '2-digit', month: '2-digit', year: 'numeric'})
+}
+
+export default function ContractDocumentsCard({studentId, disabled, contractVersion, referenceForm = false}: {
+    studentId: string; disabled: boolean; contractVersion: string; referenceForm?: boolean
+}) {
+    const t = useTranslations('ContractDocuments')
+    const locale = useLocale()
+    const root = '/students/' + encodeURIComponent(studentId) + '/'
+    const [meta, setMeta] = useState<Meta | null>(null)
+    const [loadError, setLoadError] = useState(false)
+    const [loading, setLoading] = useState(true)
+    const [version, setVersion] = useState('')
+    const [termsFile, setTermsFile] = useState<File | null>(null)
+    const uploadInput = useRef<HTMLInputElement>(null)
+    const [uploading, setUploading] = useState(false)
+    const [screen, setScreen] = useState<'prepare' | 'preview' | 'archive' | null>(null)
+    const [inputs, setInputs] = useState<Inputs>({mode: 'new', signer: '', place: '', authority: false, early_start: false, digital: false})
+    const [preview, setPreview] = useState<Preview | null>(null)
+    const [archive, setArchive] = useState<Archived | null>(null)
+    const [files, setFiles] = useState<DocumentFiles | null>(null)
+    const [selected, setSelected] = useState<Kind>('contract')
+    const [signatures, setSignatures] = useState<Signatures>(blankSignatures)
+    const [received, setReceived] = useState(false)
+    const [contractReady, setContractReady] = useState(false)
+    const [email, setEmail] = useState('')
+    const [busy, setBusy] = useState(false)
+    const [sending, setSending] = useState(false)
+    const [message, setMessage] = useState('')
+
+    const load = useCallback(async (signal?: AbortSignal) => {
+        setLoading(true)
+        setLoadError(false)
+        try {
+            const response = await api.get<Meta>(root + 'contract-documents/', {signal})
+            if (!signal?.aborted) setMeta(response.data)
+        } catch {
+            if (!signal?.aborted) setLoadError(true)
+        } finally {
+            if (!signal?.aborted) setLoading(false)
+        }
+    }, [root])
+
+    useEffect(() => {
+        const controller = new AbortController()
+        void load(controller.signal)
+        return () => controller.abort()
+    }, [load, contractVersion])
+
+    async function uploadTerms() {
+        if (!termsFile || !version.trim()) return
+        setUploading(true)
+        try {
+            const data = new FormData()
+            data.append('version', version.trim())
+            data.append('pdf', termsFile)
+            await api.put(root + 'contract-terms/', data)
+            setTermsFile(null)
+            setVersion('')
+            if (uploadInput.current) uploadInput.current.value = ''
+            await load()
+            toast.success(t('termsSaved'))
+        } catch (error) {
+            toast.error(errorText(error, t('failed')))
+        } finally {
+            setUploading(false)
+        }
+    }
+
+    function start() {
+        if (!meta || disabled || !meta.has_contract || !meta.terms) return
+        setInputs({
+            mode: meta.start && meta.start < meta.today ? 'documentation' : 'new',
+            signer: meta.signers.length === 1 ? meta.signers[0].key : '',
+            place: meta.student_city || '', authority: false, early_start: false, digital: false,
+        })
+        setPreview(null)
+        setArchive(null)
+        setFiles(null)
+        setReceived(false)
+        setSignatures(blankSignatures)
+        setMessage('')
+        setScreen('prepare')
+    }
+
+    function update<K extends keyof Inputs>(key: K, value: Inputs[K]) {
+        setInputs(previous => ({...previous, [key]: value, ...(key === 'mode' && value === 'documentation' ? {early_start: false} : {})}))
+        setMessage('')
+    }
+
+    async function generate() {
+        setBusy(true)
+        setMessage('')
+        try {
+            const {data} = await api.post<Preview>(root + 'contract-documents/', {...inputs, action: 'preview'})
+            const terms = await api.get<Blob>(root + 'contract-terms/', {responseType: 'blob'})
+            // Display exactly the approved AGB version that the server bound
+            // to the reviewed contract. A changed file requires a new preview.
+            const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', await terms.data.arrayBuffer()))
+            const hex = Array.from(hash, byte => byte.toString(16).padStart(2, '0')).join('')
+            if (hex !== data.terms_sha256) throw Error(t('changed'))
+            setFiles({
+                contract: pdfFile(data.contract_pdf, 'Unterrichtsvertrag-Entwurf.pdf'),
+                withdrawal: pdfFile(data.withdrawal_pdf, filenames.withdrawal),
+                terms: new File([terms.data], filenames.terms, {type: 'application/pdf'}),
+            })
+            setPreview(data)
+            setSelected('contract')
+            setSignatures(blankSignatures)
+            setReceived(false)
+            setContractReady(false)
+            setScreen('preview')
+        } catch (error) {
+            setMessage(error instanceof Error && error.message === t('changed') ? t('changed') : errorText(error, t('failed')))
+        } finally {
+            setBusy(false)
+        }
+    }
+
+    async function getArchivedFiles(document: Archived): Promise<DocumentFiles> {
+        const entries = await Promise.all(kinds.map(async kind => {
+            const {data} = await api.get<Blob>(root + 'contract-documents/' + document.id + '/' + kind + '/', {responseType: 'blob'})
+            return [kind, new File([data], filenames[kind], {type: 'application/pdf'})] as const
+        }))
+        return Object.fromEntries(entries) as DocumentFiles
+    }
+
+    async function openArchived(document: Archived) {
+        setArchive(document)
+        setEmail(document.email || '')
+        setFiles(null)
+        setPreview(null)
+        setMessage('')
+        setSelected('contract')
+        setScreen('archive')
+        setBusy(true)
+        try {
+            setFiles(await getArchivedFiles(document))
+        } catch (error) {
+            setMessage(errorText(error, t('failed')))
+        } finally {
+            setBusy(false)
+        }
+    }
+
+    async function sign() {
+        if (!preview || !received || !contractReady || !signatures.customer || !signatures.teacher || busy) return
+        setBusy(true)
+        setMessage('')
+        try {
+            const {data} = await api.post<Archived>(root + 'contract-documents/', {
+                ...inputs, ...signatures, token: preview.token, action: 'sign', received,
+            })
+            toast.success(t('signed'))
+            setArchive(data)
+            setEmail(data.email || '')
+            setPreview(null)
+            setSignatures(blankSignatures)
+            setFiles(null)
+            setSelected('contract')
+            setScreen('archive')
+            await load()
+            setFiles(await getArchivedFiles(data))
+        } catch (error) {
+            setMessage(errorText(error, t('failed')))
+        } finally {
+            setBusy(false)
+        }
+    }
+
+    async function share(all = false) {
+        if (!files) return
+        const attachments = all ? kinds.map(k => files[k]) : [files[selected]]
+        if (!navigator.share || !navigator.canShare?.({files: attachments})) {
+            toast.error(t('shareUnavailable'))
+            return
+        }
+        try {
+            await navigator.share({files: attachments, title: t('heading')})
+        } catch (error) {
+            if (!(error instanceof DOMException && error.name === 'AbortError')) toast.error(t('shareUnavailable'))
+        }
+    }
+
+    function print() {
+        if (files) void printContractFiles(kinds.map(k => files[k]), t('print'), t('loading')).catch(() => toast.error(t('printFailed')))
+    }
+
+    async function send() {
+        if (!archive || !email.trim() || sending || !files) return
+        setSending(true)
+        setMessage('')
+        try {
+            const {data} = await api.post<{sent: boolean; copies_failed: number}>(root + 'contract-documents/' + archive.id + '/send/', {email: email.trim()})
+            if (!data.sent) throw Error('SMTP')
+            toast.success(t(data.copies_failed ? 'sentWithoutCopy' : 'sent'))
+        } catch (error) {
+            setMessage(errorText(error, t('sendFailed')))
+        } finally {
+            setSending(false)
+        }
+    }
+
+    function close() {
+        if (busy || sending) return
+        setScreen(null)
+        setPreview(null)
+        setArchive(null)
+        setFiles(null)
+        setSignatures(blankSignatures)
+        setMessage('')
+    }
+
+    const candidate = meta?.signers.find(s => s.key === inputs.signer)
+    const canGenerate = Boolean(meta?.terms && inputs.signer && inputs.place.trim() && inputs.authority && (inputs.mode !== 'amendment' || meta.adjustment))
+    const previewMode = screen === 'preview' && preview !== null
+    const signedMode = screen === 'archive' && archive !== null
+
+    return <section className={referenceForm
+        ? 'bg-card text-card-foreground rounded-design-control shadow-design border border-border p-8 space-y-5'
+        : 'rounded-design-group border border-border bg-card text-card-foreground p-6 sm:p-8 space-y-5'}>
+        <header className="space-y-1">
+            <h2 className="text-xl font-bold">{t('heading')}</h2>
+            <p className="text-sm text-muted-foreground">{t('hint')}</p>
+        </header>
+        {loading && !meta ? <p className="text-sm text-muted-foreground">{t('loading')}</p> : loadError ? <div className="space-y-2">
+            <p className="text-sm text-error">{t('failed')}</p><Button type="button" variant="outline" onClick={() => void load()}>{t('retry')}</Button>
+        </div> : meta && <>
+            <details className="rounded-design-control border border-border bg-muted/40 p-4" open={!meta.terms || undefined}>
+                <summary className="cursor-pointer text-sm font-medium">{meta.terms ? t('termsCurrent', {version: meta.terms.version}) : t('termsMissing')}</summary>
+                <div className="space-y-3 pt-3">
+                    <p className="text-sm text-muted-foreground">{t('termsHint')}</p>
+                    <label className="block space-y-1 text-sm font-medium">{t('termsVersion')}
+                        <input className={fieldClass} value={version} maxLength={120} onChange={event => setVersion(event.target.value)} />
+                    </label>
+                    <label className="block space-y-1 text-sm font-medium">{t('termsPdf')}
+                        <input ref={uploadInput} type="file" accept="application/pdf,.pdf" className={fieldClass}
+                            onChange={event => setTermsFile(event.target.files?.[0] || null)} />
+                    </label>
+                    <Button type="button" variant="outline" disabled={uploading || !termsFile || !version.trim()} onClick={() => void uploadTerms()}>
+                        <Upload className="w-4 h-4 mr-2" />{t('saveTerms')}
+                    </Button>
+                </div>
+            </details>
+            <div className="space-y-2">
+                <Button type="button" disabled={disabled || loading || !meta.has_contract || !meta.terms} onClick={start}>
+                    <FilePlus2 className="w-4 h-4 mr-2" />{t('create')}
+                </Button>
+                {(disabled || !meta.has_contract) && <p className="text-sm text-muted-foreground">{t('saveFirst')}</p>}
+            </div>
+            {!meta.documents.length ? <p className="text-sm text-muted-foreground">{t('noDocuments')}</p> :
+                <div className="divide-y divide-border">
+                    {meta.documents.map(document => <div key={document.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                            <FileText className="w-6 h-6 shrink-0 text-muted-foreground" />
+                            <div className="min-w-0">
+                                <p className="font-semibold">{t('contract')} · {formatDate(document.signature_date, locale)}</p>
+                                <p className="text-xs text-muted-foreground break-words">{t(document.mode)} · {document.signer}</p>
+                                {document.adjustment_date && <p className="text-xs text-muted-foreground">{t('adjustmentDate')}: {formatDate(document.adjustment_date, locale)}</p>}
+                            </div>
+                        </div>
+                        <Button type="button" variant="outline" size="sm" onClick={() => void openArchived(document)}><Eye className="w-4 h-4 mr-2" />{t('open')}</Button>
+                    </div>)}
+                </div>}
+        </>}
+        <Dialog open={screen !== null} onOpenChange={open => {if (!open) close()}} size="xl" closeOnBackdrop={false} closeOnEsc={!busy && !sending}>
+            <DialogHeader title={screen === 'prepare' ? t('create') : signedMode ? t('signedDocument') : t('review')} showClose={!busy && !sending} />
+            <DialogContent className="space-y-4">
+                {screen === 'prepare' && meta && <>
+                    <label className="block space-y-1 text-sm font-medium">{t('documentType')}
+                        <select value={inputs.mode} className={fieldClass} onChange={e => update('mode', e.target.value as Mode)}>
+                            <option value="new">{t('new')}</option>
+                            <option value="documentation">{t('documentation')}</option>
+                            <option value="amendment">{t('amendment')}</option>
+                        </select>
+                    </label>
+                    <div className="rounded-design-control border border-border p-3 text-sm space-y-1">
+                        <p>{t('originalStart')}: {formatDate(meta.start, locale)}</p>
+                        {meta.adjustment && <p>{t('adjustmentDate')}: {formatDate(meta.adjustment, locale)}</p>}
+                        {inputs.mode === 'amendment' && !meta.adjustment && <p className="text-error">{t('adjustmentRequired')}</p>}
+                    </div>
+                    <label className="block space-y-1 text-sm font-medium">{t('signer')}
+                        <select value={inputs.signer} className={fieldClass} onChange={e => {update('signer', e.target.value); update('authority', false)}}>
+                            <option value="">{t('chooseSigner')}</option>
+                            {meta.signers.map(s => <option key={s.key} value={s.key}>{s.name} ({t(s.kind)})</option>)}
+                        </select>
+                    </label>
+                    {!meta.signers.length && <p className="text-sm text-error">{t('noSigner')}</p>}
+                    {candidate && <p className="text-sm text-secondary-foreground">{candidate.name} · {candidate.address || t('missingAddress')}</p>}
+                    <label className="flex gap-2 items-start text-sm"><input type="checkbox" className="mt-1 accent-primary" checked={inputs.authority}
+                        onChange={e => update('authority', e.target.checked)} />{t('authority')}</label>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                        <label className="block space-y-1 text-sm font-medium">{t('place')}
+                            <input className={fieldClass} value={inputs.place} maxLength={100} onChange={e => update('place', e.target.value)} />
+                        </label>
+                        <div className="space-y-1 text-sm font-medium">{t('signatureDate')}
+                            <div className={fieldClass}>{formatDate(meta.today, locale)}</div>
+                        </div>
+                    </div>
+                    <label className="flex gap-2 items-start text-sm"><input type="checkbox" className="mt-1 accent-primary" checked={inputs.digital}
+                        onChange={e => update('digital', e.target.checked)} />{t('digital')}</label>
+                    {inputs.mode !== 'documentation' && <label className="flex gap-2 items-start text-sm"><input type="checkbox" className="mt-1 accent-primary" checked={inputs.early_start}
+                        onChange={e => update('early_start', e.target.checked)} />{t('earlyStart')}</label>}
+                    <p className="text-xs text-muted-foreground">{t('legalHint')}</p>
+                </>}
+                {(previewMode || signedMode) && <>
+                    {files && <>
+                        <div className="flex flex-wrap gap-2">
+                            {kinds.map(kind => <Button type="button" size="sm" key={kind} variant={selected === kind ? 'default' : 'outline'}
+                                onClick={() => setSelected(kind)}>{t(kind)}</Button>)}
+                        </div>
+                        <div className="flex flex-wrap gap-2">
+                            <Button type="button" size="sm" variant="outline" onClick={() => downloadContractFile(files[selected])}>
+                                <Download className="w-4 h-4 mr-2" />{t('download')}</Button>
+                            <Button type="button" size="sm" variant="outline" onClick={() => void share()}><Share2 className="w-4 h-4 mr-2" />{t('share')}</Button>
+                            <Button type="button" size="sm" variant="outline" onClick={() => void share(true)}>{t('shareAll')}</Button>
+                            <Button type="button" size="sm" variant="outline" onClick={print}><Printer className="w-4 h-4 mr-2" />{t('print')}</Button>
+                        </div>
+                        {previewMode && <>
+                            <p className="text-sm text-secondary-foreground">{t('previewHint')}</p>
+                            {selected === 'contract' && <div className="flex flex-wrap gap-2">
+                                {(['customer', 'teacher'] as SignatureRole[]).map(role => <Button type="button" key={role} size="sm" variant="ghost"
+                                    disabled={busy || !signatures[role]} onClick={() => setSignatures(previous => ({...previous, [role]: ''}))}>
+                                    <RotateCcw className="w-4 h-4 mr-2" />{t('clearSignature', {role: t(role)})}
+                                </Button>)}
+                            </div>}
+                        </>}
+                        <ContractDocumentPreview key={selected} file={files[selected]}
+                            boxes={previewMode && selected === 'contract' ? preview.signature_boxes : undefined}
+                            signatures={previewMode && selected === 'contract' ? signatures : undefined}
+                            onSignature={(role, value) => setSignatures(previous => ({...previous, [role]: value}))}
+                            onReady={previewMode && selected === 'contract' ? setContractReady : undefined} disabled={busy} />
+                        {previewMode && <label className="flex gap-2 items-start text-sm border-t border-border pt-3">
+                            <input type="checkbox" className="mt-1 accent-primary" checked={received} onChange={e => setReceived(e.target.checked)} />
+                            {t('received')}</label>}
+                        {signedMode && <div className="space-y-3 border-t border-border pt-4">
+                            {!archive.digital && <p className="text-sm text-warning">{t('paperCopy')}</p>}
+                            <label className="block space-y-1 text-sm font-medium">{t('email')}
+                                <input className={fieldClass} inputMode="email" autoComplete="email" value={email}
+                                    onChange={e => setEmail(e.target.value)} />
+                            </label>
+                            <Button type="button" disabled={!email.trim() || sending} onClick={() => void send()}>
+                                <Mail className="w-4 h-4 mr-2" />{sending ? t('sending') : t('send')}
+                            </Button>
+                        </div>}
+                    </>}
+                    {busy && !files && <p className="text-sm text-muted-foreground">{t('loading')}</p>}
+                    {signedMode && !files && !busy && <Button type="button" variant="outline" onClick={() => void openArchived(archive)}>{t('retry')}</Button>}
+                </>}
+                {message && <p role="alert" className="text-sm text-error whitespace-pre-wrap">{message}</p>}
+            </DialogContent>
+            <DialogFooter>
+                <Button type="button" variant="outline" disabled={busy || sending} onClick={close}>{t('close')}</Button>
+                {screen === 'prepare' && <Button type="button" disabled={busy || !canGenerate} onClick={() => void generate()}>{busy ? t('loading') : t('generate')}</Button>}
+                {previewMode && <><Button type="button" variant="outline" disabled={busy} onClick={() => {setScreen('prepare'); setFiles(null); setPreview(null); setSignatures(blankSignatures); setReceived(false); setMessage('')}}>{t('back')}</Button>
+                    <Button type="button" disabled={busy || !received || !contractReady || !signatures.customer || !signatures.teacher} onClick={() => void sign()}>
+                        {busy ? t('saving') : t('saveSigned')}</Button></>}
+            </DialogFooter>
+        </Dialog>
+    </section>
+}
