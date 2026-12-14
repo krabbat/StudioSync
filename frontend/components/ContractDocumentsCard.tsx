@@ -82,7 +82,8 @@ export default function ContractDocumentsCard({studentId, disabled, contractVers
     const [signatures, setSignatures] = useState<Signatures>(blankSignatures)
     const [received, setReceived] = useState(false)
     const [contractReady, setContractReady] = useState(false)
-    const [email, setEmail] = useState('')
+    const [mailResult, setMailResult] = useState<'sent' | 'copyFailed' | null>(null)
+    const sendLock = useRef(false)
     const [busy, setBusy] = useState(false)
     const [sending, setSending] = useState(false)
     const [message, setMessage] = useState('')
@@ -92,7 +93,10 @@ export default function ContractDocumentsCard({studentId, disabled, contractVers
         setLoadError(false)
         try {
             const response = await api.get<Meta>(root + 'contract-documents/', {signal})
-            if (!signal?.aborted) setMeta(response.data)
+            if (!signal?.aborted) {
+                setMeta(response.data)
+                return response.data
+            }
         } catch {
             if (!signal?.aborted) setLoadError(true)
         } finally {
@@ -186,7 +190,7 @@ export default function ContractDocumentsCard({studentId, disabled, contractVers
 
     async function openArchived(document: Archived) {
         setArchive(document)
-        setEmail(document.email || '')
+        setMailResult(null)
         setFiles(null)
         setPreview(null)
         setMessage('')
@@ -212,7 +216,7 @@ export default function ContractDocumentsCard({studentId, disabled, contractVers
             })
             toast.success(t('signed'))
             setArchive(data)
-            setEmail(data.email || '')
+            setMailResult(null)
             setPreview(null)
             setSignatures(blankSignatures)
             setFiles(null)
@@ -246,16 +250,30 @@ export default function ContractDocumentsCard({studentId, disabled, contractVers
     }
 
     async function send() {
-        if (!archive || !email.trim() || sending || !files) return
+        if (!archive?.email || sending || sendLock.current || mailResult) return
+        sendLock.current = true
         setSending(true)
         setMessage('')
         try {
-            const {data} = await api.post<{sent: boolean; copies_failed: number}>(root + 'contract-documents/' + archive.id + '/send/', {email: email.trim()})
+            const {data} = await api.post<{sent: boolean; copies_failed: number}>(root + 'contract-documents/' + archive.id + '/send/', {
+                email: archive.email, locale: locale === 'en' ? 'en' : 'de',
+            })
             if (!data.sent) throw Error('SMTP')
-            toast.success(t(data.copies_failed ? 'sentWithoutCopy' : 'sent'))
+            setMailResult(data.copies_failed ? 'copyFailed' : 'sent')
+            if (data.copies_failed) toast.error(t('sentWithoutCopy'))
+            else toast.success(t('sent'))
         } catch (error) {
-            setMessage(errorText(error, t('sendFailed')))
+            const response = (error as {response?: {data?: {code?: string}}})?.response?.data
+            const code = response?.code
+            if (code === 'contract_mail_recipient_changed' || code === 'contract_mail_no_recipient') {
+                setMessage(t(code === 'contract_mail_recipient_changed' ? 'recipientChanged' : 'missingRecipient'))
+                // Refresh the displayed address, but never retry automatically.
+                const data = await load()
+                const refreshed = data?.documents.find(doc => doc.id === archive.id)
+                if (refreshed) setArchive(refreshed)
+            } else setMessage(errorText(error, t('sendFailed')))
         } finally {
+            sendLock.current = false
             setSending(false)
         }
     }
@@ -437,11 +455,27 @@ export default function ContractDocumentsCard({studentId, disabled, contractVers
                                 title={t('previewHint')} aria-label={t('previewHint')} aria-expanded={toolbarMenu === 'info'}
                                 onClick={event => toggleToolbarMenu('info', event.currentTarget)}><Info size={19} /></Button>}
                             <span className="flex-1" />
+                            {signedMode && <Button type="button" size="sm" className="h-9 shrink-0 gap-1.5"
+                                disabled={busy || sending || !archive.email || !!mailResult}
+                                title={archive.email ? t('sendTo', {email: archive.email}) : t('missingRecipient')}
+                                aria-label={archive.email ? t('sendTo', {email: archive.email}) : t('missingRecipient')}
+                                onClick={() => {setToolbarMenu(null); void send()}}>
+                                {mailResult === 'sent' ? <Check size={19} /> : <Mail size={19} />}
+                                <span>{sending ? t('sending') : mailResult ? t('mailSentShort') : t('sendAll')}</span>
+                            </Button>}
                             {previewMode && <Button type="button" size="sm" className="h-9 shrink-0 gap-1.5"
                                 title={t('saveSigned')} aria-label={t('saveSigned')}
                                 disabled={busy || !received || !contractReady || !signatures.customer || !signatures.teacher}
                                 onClick={() => {setToolbarMenu(null); void sign()}}><Check size={19} /><span>{busy ? t('saving') : common('save')}</span></Button>}
                         </div>
+                        {signedMode && <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1 px-3 pb-2 text-xs">
+                            {!archive.digital && <span className="mr-auto text-warning">{t('paperCopy')}</span>}
+                            {archive.email ? <span className="min-w-0 break-all text-muted-foreground">{t('email')}: {archive.email}</span>
+                                : <span className="text-warning">{t('missingRecipient')}</span>}
+                            {mailResult === 'sent' && <span role="status" className="text-muted-foreground">{t('sent')}</span>}
+                            {mailResult === 'copyFailed' && <span role="alert" className="text-warning">{t('sentWithoutCopy')}</span>}
+                            {message && <span role="alert" className="text-error">{message}</span>}
+                        </div>}
                         {toolbarMenu === 'share' && <div className="absolute top-full z-20 mt-1 w-56 workspace-panel bg-card text-card-foreground p-2 shadow-design-raised" style={{left: `clamp(8px, ${menuLeft}px, calc(100% - 232px))`}}>
                             <button type="button" className="flex min-h-10 w-full items-center gap-2 rounded-design-control px-2 text-sm hover:bg-muted" onClick={() => {setToolbarMenu(null); void share()}}><Share2 size={16} />{t('share')}</button>
                             <button type="button" className="flex min-h-10 w-full items-center gap-2 rounded-design-control px-2 text-sm hover:bg-muted" onClick={() => {setToolbarMenu(null); void share(true)}}><Share2 size={16} />{t('shareAll')}</button>
@@ -458,21 +492,12 @@ export default function ContractDocumentsCard({studentId, disabled, contractVers
                         {previewMode && <label className="flex gap-2 items-start text-sm border-t border-border pt-3">
                             <input type="checkbox" className="mt-1 accent-primary" checked={received} onChange={e => setReceived(e.target.checked)} />
                             {t('received')}</label>}
-                        {signedMode && <div className="space-y-3 border-t border-border pt-4">
-                            {!archive.digital && <p className="text-sm text-warning">{t('paperCopy')}</p>}
-                            <label className="block space-y-1 text-sm font-medium">{t('email')}
-                                <input className={fieldClass} inputMode="email" autoComplete="email" value={email}
-                                    onChange={e => setEmail(e.target.value)} />
-                            </label>
-                            <Button type="button" disabled={!email.trim() || sending} onClick={() => void send()}>
-                                <Mail className="w-4 h-4 mr-2" />{sending ? t('sending') : t('send')}
-                            </Button>
-                        </div>}
+
                     </>}
                     {busy && !files && <p className="text-sm text-muted-foreground">{t('loading')}</p>}
                     {signedMode && !files && !busy && <Button type="button" variant="outline" onClick={() => void openArchived(archive)}>{t('retry')}</Button>}
 
-                        {message && <p role="alert" className="mx-auto max-w-[1100px] text-sm text-error whitespace-pre-wrap">{message}</p>}
+                        {!signedMode && message && <p role="alert" className="mx-auto max-w-[1100px] text-sm text-error whitespace-pre-wrap">{message}</p>}
                     </div>
                 </div>
             </dialog>, document.body)}

@@ -68,3 +68,15 @@ test('signature ink captures Pencil and suppresses native gestures locally', () 
     assert.match(pdf, /t\('undoSignature', \{role: label\}\)/)
     assert.match(pdf, /bottom-full right-0/)
 })
+
+
+test('signed archive has a dedicated direct mail button and reports missing Sent copies', () => {
+    assert.match(docs, /signedMode && <Button type="button" size="sm"/)
+    assert.match(docs, /t\('sendAll'\)/)
+    assert.match(docs, /email: archive\.email, locale:/)
+    assert.match(docs, /sendLock\.current = true/)
+    assert.match(docs, /setMailResult\(data\.copies_failed \? 'copyFailed' : 'sent'\)/)
+    assert.match(docs, /mailResult === 'copyFailed'/)
+    assert.match(docs, /t\('sentWithoutCopy'\)/)
+    assert.doesNotMatch(docs, /setEmail\(/)
+})

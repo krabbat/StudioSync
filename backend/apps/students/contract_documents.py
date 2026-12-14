@@ -19,6 +19,7 @@ from rest_framework.response import Response
 from apps.billing.models import StudentBillingProfile
 from apps.billing.invoice_pdf import lesson_subject
 from apps.core.email_policy import is_placeholder_address
+from apps.core.mail_outbound import _valid_email
 from apps.core.models import Student, Studio, StudioContractTerms, TeachingContract, TeachingContractDocument
 from apps.lessons.models import Lesson
 from apps.students.contract_dates import today
@@ -75,11 +76,12 @@ def signer_choices(student):
         name = clean(name)
         if not name or any(x["kind"] == kind and x["name"].casefold() == name.casefold() for x in choices):
             return
+        email = _valid_email(email)
         if billing and clean(billing.recipient_name).casefold() == name.casefold():
-            email = email or billing.recipient_email
+            email = email or _valid_email(billing.recipient_email)
             candidate_address = address(billing.recipient_address_line1, billing.recipient_postal_code, billing.recipient_city) or candidate_address
         if family and clean(family.billing_recipient_name).casefold() == name.casefold():
-            email = email or family.billing_email
+            email = email or _valid_email(family.billing_email)
             candidate_address = address(family.address_line1, family.postal_code, family.city) or candidate_address
         choices.append({
             "key": key, "kind": kind, "name": name,
@@ -88,7 +90,7 @@ def signer_choices(student):
         })
 
     if age is not True:
-        add("student", "student", student.user.get_full_name(), student.user.email, student.user.phone)
+        add("student", "student", student.user.get_full_name(), _valid_email(student.contact_email) or student.user.email, student.user.phone)
     if age is not False:
         if family:
             family_address = address(family.address_line1, family.postal_code, family.city)
@@ -107,13 +109,23 @@ def terms_meta(terms):
     return {"version": terms.version, "sha256": terms.sha256, "updated_at": terms.updated_at.isoformat()} if terms else None
 
 
-def metadata(doc):
+def delivery_email(student, signer):
+    """Use the current stored address for the same contractual party, never
+    silently redirect confidential documents to another family member."""
+    match = next((candidate for candidate in signer_choices(student)
+                  if candidate["key"] == signer.get("key")
+                  and candidate["kind"] == signer.get("kind")
+                  and candidate["name"].casefold() == clean(signer.get("name")).casefold()), None)
+    return _valid_email(match["email"]) if match else ""
+
+
+def metadata(doc, student):
     return {
         "id": str(doc.pk), "signed_at": doc.signed_at.isoformat(),
         "signature_date": doc.snapshot["signature_date"],
         "adjustment_date": doc.snapshot["adjustment"],
         "mode": doc.snapshot["mode"], "signer": doc.snapshot["signer"]["name"],
-        "email": doc.snapshot["signer"]["email"], "terms_version": doc.snapshot["terms_version"],
+        "email": delivery_email(student, doc.snapshot["signer"]), "terms_version": doc.snapshot["terms_version"],
         "digital": doc.snapshot["digital"],
     }
 
@@ -129,7 +141,7 @@ def document_list(student):
         "today": today().isoformat(),
         "student_city": student.city,
         "signers": signer_choices(student),
-        "documents": [metadata(doc) for doc in TeachingContractDocument.objects.filter(student=student).defer(*PDF_FIELDS.values())],
+        "documents": [metadata(doc, student) for doc in TeachingContractDocument.objects.filter(student=student).defer(*PDF_FIELDS.values())],
     }
 
 
@@ -319,7 +331,7 @@ def finalize(request, student):
         student = Student.objects.select_for_update().select_related("user", "studio", "studio__owner").get(pk=student.pk)
         previous = TeachingContractDocument.objects.filter(pk=document_id, student=student, created_by=request.user).defer(*PDF_FIELDS.values()).first()
         if previous:
-            return Response(metadata(previous))
+            return Response(metadata(previous, student))
         contract = TeachingContract.objects.select_for_update().filter(student=student).first()
         terms = StudioContractTerms.objects.select_for_update().filter(studio_id=student.studio_id).first()
         snapshot = build_snapshot(student, contract, terms, request.user, request.data, document_id)
@@ -339,7 +351,7 @@ def finalize(request, student):
             contract_pdf=signed, withdrawal_pdf=withdrawal, terms_pdf=agb,
             contract_sha256=digest(signed), withdrawal_sha256=digest(withdrawal), terms_sha256=digest(agb),
         )
-        return Response(metadata(doc), status=201)
+        return Response(metadata(doc, student), status=201)
 
 
 def send_document(request, student, document):
@@ -347,18 +359,44 @@ def send_document(request, student, document):
     from apps.core.views.mail import _mailbox_config
     from apps.core.views.mail_outbound import _saved_smtp_settings
     from apps.core.mail_cache import invalidate_sent_folder
-    email = clean(request.data.get("email"))
-    # send_student_mail performs the project's international-address and
-    # placeholder validation. No automatic dispatch without an explicit action.
-    if not email or is_placeholder_address(email):
-        raise ValidationError("Bitte eine gültige Empfängeradresse eingeben.")
+    email = delivery_email(student, document.snapshot["signer"])
+    # The visible recipient must still agree with the stored address when the
+    # button is pressed. A stale page or arbitrary address cannot redirect PDFs.
+    if not email:
+        raise ValidationError({"code": "contract_mail_no_recipient"})
+    if _valid_email(clean(request.data.get("email"))) != email:
+        return Response({"code": "contract_mail_recipient_changed"}, status=409)
+    locale = request.data.get("locale", "de")
+    if locale not in ("de", "en"):
+        raise ValidationError({"code": "contract_mail_invalid_locale"})
+    subject, body = {
+        "de": (
+            "Vertragsunterlagen für den Musikunterricht",
+            "Guten Tag,\n\n"
+            "anbei erhalten Sie die vollständigen Vertragsunterlagen für den Musikunterricht:\n\n"
+            "• den unterzeichneten Unterrichtsvertrag\n"
+            "• die Widerrufsbelehrung einschließlich Muster-Widerrufsformular\n"
+            "• die vereinbarten Allgemeinen Geschäftsbedingungen (AGB)\n\n"
+            "Bitte bewahren Sie die Unterlagen auf. Bei Fragen können Sie sich gerne an mich wenden.\n\n"
+            "Mit musikalischen Grüßen",
+        ),
+        "en": (
+            "Contract documents for music lessons",
+            "Hello,\n\n"
+            "Please find attached the complete contract documents for your music lessons:\n\n"
+            "• the signed tuition contract\n"
+            "• the withdrawal information including the model withdrawal form\n"
+            "• the agreed terms and conditions\n\n"
+            "Please keep these documents for your records. If you have any questions, feel free to contact me.\n\n"
+            "Kind regards",
+        ),
+    }[locale]
     files = [SimpleUploadedFile(PDF_NAMES[k], bytes(getattr(document, f)), content_type="application/pdf") for k, f in PDF_FIELDS.items()]
     try:
         result = send_student_mail(
             studio=student.studio, config={**_mailbox_config(request), **_saved_smtp_settings(request)},
             student_ids=[], manual_recipient=email,
-            subject="Ihre Unterrichtsvertragsunterlagen",
-            body="Anbei erhalten Sie die unterzeichnete Vertragsausfertigung, die Widerrufsunterlagen und die zugehörigen AGB.",
+            subject=subject, body=body,
             uploads=files,
         )
     except MailSendError as exc:

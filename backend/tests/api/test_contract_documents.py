@@ -181,3 +181,85 @@ def test_contract_two_pages_with_full_signature_block(authenticated_client, writ
             # The signatures are on page two, above the footer.
             assert 0 < box["top"] < 100
             assert box["top"] + box["height"] < 93
+
+
+@pytest.mark.django_db
+def test_contract_mail_uses_current_recipient_and_archived_pdfs_in_sent(
+    authenticated_client, written_contract, admin_user,
+):
+    from email import policy
+    from email.parser import BytesParser
+    from unittest.mock import MagicMock, patch
+
+    student, contract, root, url, terms, payload = written_contract
+    student.contact_email = "contract-recipient@example.org"
+    student.save(update_fields=["contact_email"])
+    preview = authenticated_client.post(url, {**payload, "action": "preview"}, format="json")
+    assert preview.status_code == 200, preview.data
+    signed = authenticated_client.post(url, {
+        **payload, "action": "sign", "received": True, "token": preview.data["token"],
+        "teacher": signature(), "customer": signature(),
+    }, format="json")
+    assert signed.status_code == 201, signed.data
+    assert signed.data["email"] == student.contact_email
+    doc = TeachingContractDocument.objects.get(pk=signed.data["id"])
+    endpoint = url + str(doc.pk) + "/send/"
+    # A replaced studio AGB must never replace the signed archive attachment.
+    authenticated_client.put(root + "contract-terms/", {
+        "version": "V2", "pdf": SimpleUploadedFile("AGB.pdf", terms_pdf("New AGB"), content_type="application/pdf"),
+    }, format="multipart")
+    admin_user.preferences = {"technical": {
+        "smtp_host": "smtp.example.org", "smtp_port": "465",
+        "smtp_username": "studio@example.org", "smtp_password": "test",
+        "smtp_from_email": "studio@example.org", "imap_host": "imap.example.org",
+        "imap_port": "993", "imap_security": "ssl",
+        "imap_username": "studio@example.org", "imap_password": "test",
+    }}
+    admin_user.save(update_fields=["preferences"])
+    connection = MagicMock()
+    connection.send_messages.return_value = 1
+    imap = MagicMock()
+    imap.append.return_value = ("OK", [])
+    with (
+        patch("apps.core.mail_outbound.assert_public_host"),
+        patch("apps.core.mail_outbound.get_connection", return_value=connection),
+        patch("apps.core.mail_outbound._open_sent_folder", return_value=(imap, b'"Sent"')),
+        patch("apps.core.mail_cache.invalidate_sent_folder") as invalidate,
+    ):
+        unauthorized = APIClient()
+        unauthorized.force_authenticate(user=student.user)
+        assert unauthorized.post(endpoint, {"email": student.contact_email}, format="json").status_code == 403
+        rejected = authenticated_client.post(endpoint, {"email": "other@example.org"}, format="json")
+        assert rejected.status_code == 409
+        connection.send_messages.assert_not_called()
+        response = authenticated_client.post(endpoint, {"email": student.contact_email, "locale": "de"}, format="json")
+        assert response.status_code == 200, response.data
+        assert response.data == {"sent": True, "copies_failed": 0}
+        message = connection.send_messages.call_args.args[0][0]
+        assert message.to == [student.contact_email]
+        assert message.subject == "Vertragsunterlagen für den Musikunterricht"
+        expected = {
+            "Unterrichtsvertrag.pdf": bytes(doc.contract_pdf),
+            "Widerrufsbelehrung.pdf": bytes(doc.withdrawal_pdf),
+            "AGB.pdf": terms,
+        }
+        assert {attachment[0]: attachment[1] for attachment in message.attachments} == expected
+        imap.append.assert_called_once()
+        saved = BytesParser(policy=policy.default).parsebytes(imap.append.call_args.args[3])
+        assert saved["Message-ID"] == message.extra_headers["Message-ID"]
+        assert {part.get_filename(): part.get_payload(decode=True) for part in saved.iter_attachments()} == expected
+        invalidate.assert_called_once()
+
+        student.contact_email = "updated@example.org"
+        student.save(update_fields=["contact_email"])
+        stale = authenticated_client.post(endpoint, {"email": "contract-recipient@example.org"}, format="json")
+        assert stale.status_code == 409
+        assert connection.send_messages.call_count == 1
+        assert authenticated_client.get(url).data["documents"][0]["email"] == "updated@example.org"
+
+        imap.append.return_value = ("NO", [])
+        failed_copy = authenticated_client.post(endpoint, {"email": "updated@example.org", "locale": "en"}, format="json")
+        assert failed_copy.status_code == 200
+        assert failed_copy.data == {"sent": True, "copies_failed": 1}
+        assert connection.send_messages.call_count == 2
+        assert connection.send_messages.call_args.args[0][0].subject == "Contract documents for music lessons"
