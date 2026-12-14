@@ -82,13 +82,14 @@ test('signed archive has a dedicated direct mail button and reports missing Sent
 })
 
 
-test('signature controls use matching theme foreground and background with distinct icons and visible labels', () => {
+test('signature controls use matching theme foreground and background with distinct icons without visible labels', () => {
     assert.match(pdf, /import \{ Button \} from '@\/components\/ui\/button'/)
     assert.match(pdf, /bg-secondary text-secondary-foreground/)
     assert.match(pdf, /<Undo2 size=\{17\}/)
     assert.match(pdf, /<Trash2 size=\{17\}/)
-    assert.match(pdf, /t\('undoSignatureShort'\)/)
-    assert.match(pdf, /t\('clearSignatureShort'\)/)
+    assert.doesNotMatch(pdf, /undoSignatureShort|clearSignatureShort/)
+    assert.match(pdf, /aria-label=\{t\('clearSignature', \{role: label\}\)\}/)
+    assert.match(pdf, /aria-label=\{t\('undoSignature', \{role: label\}\)\}/)
     assert.doesNotMatch(pdf, /bg-white text-\[#172237\]/)
 })
 
