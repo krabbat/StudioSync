@@ -4,7 +4,8 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { loadMaterialPdf } from '@/app/dashboard/resources/materialMedia'
 import type { RenderTask } from 'pdfjs-dist'
 import { useTranslations } from 'next-intl'
-import { RotateCcw, Undo2 } from 'lucide-react'
+import { Trash2, Undo2 } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 
 export type SignatureRole = 'customer' | 'teacher'
 export type SignatureBox = { left: number; top: number; width: number; height: number }
@@ -234,14 +235,22 @@ function SignaturePad({box, value, onChange, label, disabled}: {
             onPointerDown={down} onPointerMove={move} onPointerUp={event => finish(event, true)}
             onPointerCancel={event => finish(event)} onLostPointerCapture={event => finish(event)}
             onPointerLeave={event => {if (!event.currentTarget.hasPointerCapture(event.pointerId)) finish(event)}} />
-        {!disabled && <div className="absolute bottom-full right-0 mb-1 flex gap-1">
-            <button type="button" className="flex h-8 w-8 items-center justify-center rounded-design-control border border-[#dde4ed] bg-white text-[#172237] disabled:opacity-40"
+        {!disabled && <div className="absolute bottom-full right-0 mb-1 flex gap-1" role="group" aria-label={label}>
+            <Button type="button" variant="secondary" size="icon"
+                className="h-8 w-8 shrink-0 gap-1 border border-border bg-secondary text-secondary-foreground shadow-none min-[1000px]:w-auto min-[1000px]:px-2"
                 disabled={!undoCount} aria-label={t('undoSignature', {role: label})} title={t('undoSignature', {role: label})}
-                onClick={undo}><Undo2 size={16} /></button>
-            <button type="button" className="flex h-8 w-8 items-center justify-center rounded-design-control border border-[#dde4ed] bg-white text-[#172237] disabled:opacity-40"
+                onClick={undo}>
+                <Undo2 size={17} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+                <span className="hidden text-xs min-[1000px]:inline">{t('undoSignatureShort')}</span>
+            </Button>
+            <Button type="button" variant="secondary" size="icon"
+                className="h-8 w-8 shrink-0 gap-1 border border-border bg-secondary text-secondary-foreground shadow-none min-[1000px]:w-auto min-[1000px]:px-2"
                 disabled={!value} aria-label={t('clearSignature', {role: label})} title={t('clearSignature', {role: label})}
-                onClick={clear}><RotateCcw size={16} /></button>
-        </div>}
+                onClick={clear}>
+                <Trash2 size={17} strokeWidth={2} className="shrink-0" aria-hidden="true" />
+                <span className="hidden text-xs min-[1000px]:inline">{t('clearSignatureShort')}</span>
+            </Button>
+        </div>
     </div>
 }
 
