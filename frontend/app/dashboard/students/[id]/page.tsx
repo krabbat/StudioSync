@@ -36,6 +36,7 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
     const [savingTotal, setSavingTotal] = useState(false)
     const [newPassword, setNewPassword] = useState('')
     const [loginEmail,setLoginEmail]=useState('')
+    const [manualLoginEmail, setManualLoginEmail] = useState(false)
     const accessT=useTranslations('FamilyAccess')
     const guardianT = useTranslations('StudentAdd')
     const [confirmNewPassword, setConfirmNewPassword] = useState('')
@@ -49,7 +50,10 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
             try {
                 const response = await api.get(`/students/${studentId}/`)
                 setStudent(response.data)
-                setLoginEmail(response.data.login_email || "")
+                const choices: {email: string; available: boolean}[] = response.data.login_email_choices || []
+                const available = choices.filter(choice => choice.available)
+                setLoginEmail(response.data.login_email || available[0]?.email || "")
+                setManualLoginEmail(!available.length || (!!response.data.login_email && !available.some(choice => choice.email === response.data.login_email)))
             } catch (error) {
                 console.error('Failed to load student:', error)
                 toast.error(tr('loadFailed'))
@@ -98,7 +102,7 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
             setStudent((previous: any) => previous ? { ...previous, login_enabled: true, login_email:loginEmail } : previous)
             toast.success(tr('passwordSaved'))
         } catch (error: any) {
-            const message = error?.response?.data?.password?.[0] ||
+            const message = (error?.response?.data?.code === 'email_unavailable' ? accessT('loginEmailInUse') : '') || error?.response?.data?.password?.[0] ||
                 error?.response?.data?.confirm_password?.[0] ||
                 error?.response?.data?.detail || tr('passwordSaveFailed')
             toast.error(message)
@@ -351,7 +355,20 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                                 {editingLogin && (
                                     <div className="space-y-3">
                                         <p className="text-xs text-muted-foreground">{tr('loginPasswordInfo')}</p>
-                                        <label className="block text-sm">{accessT('loginEmail')}<input type="text" inputMode="email" className="w-full px-4 py-3 border rounded-design-control" value={loginEmail} onChange={e=>setLoginEmail(e.target.value)}/></label>
+                                        <label className="block text-sm">{accessT('loginEmail')}
+                                            {!!student.login_email_choices?.length && <select className="w-full px-4 py-3 border rounded-design-control bg-background text-foreground"
+                                                value={manualLoginEmail ? '__manual__' : loginEmail}
+                                                onChange={e => {
+                                                    const manual = e.target.value === '__manual__'
+                                                    setManualLoginEmail(manual)
+                                                    setLoginEmail(manual ? '' : e.target.value)
+                                                }}>
+                                                {(student.login_email_choices as {email: string; available: boolean}[]).map(choice =>
+                                                    <option key={choice.email} value={choice.email} disabled={!choice.available}>{choice.email}{!choice.available ? ' · ' + accessT('loginEmailInUse') : ''}</option>)}
+                                                <option value="__manual__">{accessT('otherLoginEmail')}</option>
+                                            </select>}
+                                            {(manualLoginEmail || !student.login_email_choices?.length) && <input type="text" inputMode="email" aria-label={accessT('loginEmail')} className="w-full px-4 py-3 border rounded-design-control" value={loginEmail} onChange={e=>setLoginEmail(e.target.value)}/>}
+                                        </label>
                                         <input type="password" autoComplete="new-password"
                                             aria-label={tr('newPassword')} placeholder={tr('newPassword')}
                                             value={newPassword} onChange={e => setNewPassword(e.target.value)}
@@ -360,7 +377,7 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                                             aria-label={tr('confirmPassword')} placeholder={tr('confirmPassword')}
                                             value={confirmNewPassword} onChange={e => setConfirmNewPassword(e.target.value)}
                                             className="w-full px-4 py-3 border rounded-design-control" />
-                                        <Button type="button" disabled={passwordSaving} onClick={saveLoginPassword}>
+                                        <Button type="button" disabled={passwordSaving || !loginEmail.trim()} onClick={saveLoginPassword}>
                                             {passwordSaving ? tr('passwordSaving') : tr('savePassword')}
                                         </Button>
                                     </div>

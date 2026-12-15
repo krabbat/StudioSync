@@ -38,7 +38,7 @@ test('notes are scoped to a pupil and share one archive across the requested pag
  const overview=main.slice(main.indexOf("{view==='overview'&&<>"),main.indexOf("{view==='chronology'&&"))
  assert.ok(overview.indexOf("t('profile')")<overview.indexOf('{sharedText}')&&overview.includes('{sharedText}'))
  assert.doesNotMatch(overview,/\{sharedNotes\}|\{sharedDrawing\}/)
- const chronology=main.slice(main.indexOf("{view==='chronology'&&"),main.indexOf("{domain==='technique'&&"))
+ const chronology=main.slice(main.indexOf("{view==='chronology'&&"),main.indexOf("{domain&&chosen&&<TopicPracticeWorkspace"))
  assert.ok(chronology.indexOf('</table>')<chronology.indexOf('{sharedText}')&&chronology.includes('{sharedText}'))
  assert.doesNotMatch(chronology,/\{sharedNotes\}|\{sharedDrawing\}/)
  const domains=main.slice(main.indexOf("{domain&&chosen&&<TopicPracticeWorkspace"),main.indexOf("{view==='planning'&&"))

@@ -1,6 +1,7 @@
+from calendar import monthrange
 from datetime import date, timedelta
 
-from django.db.models import Case, Count, DateTimeField, F, Sum, When
+from django.db.models import Case, Count, DateTimeField, F, Q, Sum, When
 from django.db.models.functions import Coalesce
 from django.db.models.functions import TruncMonth
 from django.utils import timezone
@@ -14,6 +15,7 @@ from apps.billing.models import Invoice
 from apps.billing.payment_status import payment_totals
 from apps.core.models import Student, StudentProspect, Teacher
 from apps.students.dashboard_history import studio_lifetime_totals
+from apps.students.contract_dates import LOCAL_TZ
 from apps.core.tenancy import studio_for_request
 from apps.lessons.models import Lesson
 
@@ -87,11 +89,12 @@ class DashboardStatsView(APIView):
             else:
                 # 1. Total Students — all active students for admins in their studio
                 total_students = Student.objects.filter(studio=studio, is_active=True, user__role="student").count()
-                # Growth should be compared to start of month
-                students_before_month = Student.objects.filter(
-                    studio=studio, is_active=True, user__role="student", created_at__lt=start_of_month
+                # New tuition relationships, not new software records or amendments.
+                local_day = timezone.localtime(today, LOCAL_TZ).date()
+                student_growth = Student.objects.filter(
+                    studio=studio, user__role="student",
+                    teaching_contract__contract_start_date__range=(local_day.replace(day=1), local_day),
                 ).count()
-                student_growth = total_students - students_before_month
 
                 # 2. Scheduled Lessons (This Week)
                 week_start = today - timedelta(days=today.weekday())
@@ -358,40 +361,26 @@ class DashboardAnalyticsView(APIView):
 
             revenue_trend.append({"month": month_label, "revenue": float(revenue_map.get(key, 0))})
 
-        # 2. Student Growth: monthly enrollments, using the editable enrollment
-        # date and the same student-role / active filters as the dashboard counter.
-        # Count six actual calendar months, not 30-day approximations.
+        # 2. Active pupil stock at the end of each past month, today for
+        # the current month. Contract dates take precedence over enrollment.
+        # Former pupils with known end dates contribute to their historical
+        # months; inactive records without end dates cannot be reconstructed.
         student_growth = []
-        today_date = timezone.localdate()
+        today_date = timezone.localtime(today, LOCAL_TZ).date()
         current_month_index = today_date.year * 12 + today_date.month - 1
-        months = [
-            ((current_month_index - offset) // 12, (current_month_index - offset) % 12 + 1)
-            for offset in range(5, -1, -1)
-        ]
-        first_year, first_month = months[0]
-
-        enrollment_qs = (
-            Student.objects.filter(
-                studio=studio,
-                user__role="student",
-                is_active=True,
-                enrollment_date__gte=date(first_year, first_month, 1),
-                enrollment_date__lte=today_date,
-            )
-            .annotate(month=TruncMonth("enrollment_date"))
-            .values("month")
-            .annotate(new_students=Count("id"))
-            .order_by("month")
-        )
-        enrollment_map = {
-            item["month"].strftime("%Y-%m"): item["new_students"] for item in enrollment_qs
-        }
-
-        for year, month in months:
-            month_date = date(year, month, 1)
+        pupils = Student.objects.filter(studio=studio, user__role="student")
+        for offset in range(5, -1, -1):
+            index = current_month_index - offset
+            year, month = index // 12, index % 12 + 1
+            cutoff = min(today_date, date(year, month, monthrange(year, month)[1]))
+            started = Q(teaching_contract__contract_start_date__lte=cutoff) | Q(
+                teaching_contract__isnull=True, enrollment_date__lte=cutoff)
+            active = Q(is_active=True, contract_end_date__isnull=True) | Q(contract_end_date__gte=cutoff)
+            if offset == 0:
+                active = Q(is_active=True) & (Q(contract_end_date__isnull=True) | Q(contract_end_date__gte=cutoff))
             student_growth.append({
-                "month": month_date.strftime("%b"),
-                "students": enrollment_map.get(month_date.strftime("%Y-%m"), 0),
+                "month": date(year, month, 1).strftime("%b"),
+                "students": pupils.filter(started, active).count(),
             })
 
         # 3. Lesson Attendance (This Month Breakdown)

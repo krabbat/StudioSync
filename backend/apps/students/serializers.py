@@ -70,6 +70,7 @@ class StudentDetailSerializer(serializers.ModelSerializer):
     teacher = serializers.SerializerMethodField()
     login_enabled = serializers.SerializerMethodField()
     login_email = serializers.SerializerMethodField()
+    login_email_choices = serializers.SerializerMethodField()
     contract_start_date = serializers.SerializerMethodField()
     has_teaching_contract = serializers.SerializerMethodField()
     shared_lessons_total = serializers.SerializerMethodField()
@@ -114,6 +115,37 @@ class StudentDetailSerializer(serializers.ModelSerializer):
         if not actor or (actor.role != "admin" and actor.pk != obj.user_id):
             return ""
         return "" if obj.user.email.casefold().endswith(".invalid") else obj.user.email
+    def get_login_email_choices(self, obj):
+        actor = getattr(self.context.get("request"), "user", None)
+        if not actor or actor.role != "admin":
+            return []
+        from apps.core.email_policy import is_placeholder_address
+        candidates = [obj.contact_email]
+        candidates.extend(row.get("email", "") for row in (obj.additional_guardians or [])
+                          if isinstance(row, dict))
+        if obj.family_id and obj.family.studio_id == obj.studio_id:
+            family = obj.family
+            candidates.extend(parent.email for parent in (family.primary_parent, family.secondary_parent) if parent)
+            candidates.extend(row.get("email", "") for row in (family.contacts or []) if isinstance(row, dict))
+        candidates.append(obj.user.email)
+        result = []
+        seen = set()
+        for value in candidates:
+            if not isinstance(value, str) or not value.strip() or is_placeholder_address(value):
+                continue
+            try:
+                email = InternationalEmailField().run_validation(value.strip())
+            except serializers.ValidationError:
+                continue
+            key = email.casefold()
+            if key in seen:
+                continue
+            seen.add(key)
+            # A parent with their own account must retain that account.
+            available = not User.objects.filter(email__iexact=email).exclude(pk=obj.user_id).exists()
+            result.append({"email": email, "available": available})
+        return result
+
     family_name = serializers.SerializerMethodField()
 
     def get_family_name(self, obj):

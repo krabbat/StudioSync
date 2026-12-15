@@ -37,3 +37,33 @@ def test_lifetime_cards_use_reviewed_history_and_completed_appointments_once(aut
     assert response.status_code == 200, response.data
     assert response.data["overview"]["lifetime_students"]["value"] == 2
     assert response.data["overview"]["lifetime_lessons"]["value"] == 3
+
+
+@pytest.mark.django_db
+def test_dashboard_new_contracts_and_monthly_active_stock(authenticated_client, studio, student, monkeypatch):
+    from datetime import date, datetime
+    from decimal import Decimal
+    from zoneinfo import ZoneInfo
+    from apps.core.models import TeachingContract
+
+    now = datetime(2026, 12, 15, 12, tzinfo=ZoneInfo("Europe/Berlin"))
+    monkeypatch.setattr("apps.core.views.stats.timezone.now", lambda: now)
+    Student.objects.filter(pk=student.pk).update(is_active=True, enrollment_date=date(2025, 1, 1))
+    def contract(pupil, start):
+        TeachingContract.objects.create(student=pupil, contract_start_date=start,
+            contract_year_start=date(start.year, 1, 1), lesson_minutes=45, monthly_amount=Decimal("135"))
+    contract(student, date(2025, 1, 1))
+    def pupil(email, start, end=None, active=True, with_contract=True):
+        p = Student.objects.create(studio=studio, user=User.objects.create_user(email=email, role="student"),
+            enrollment_date=start, contract_end_date=end, is_active=active)
+        if with_contract:
+            contract(p, start)
+        return p
+    pupil("new-dashboard@example.test", date(2026, 12, 5))
+    pupil("former-stock@example.test", date(2026, 8, 1), date(2026, 11, 30), False)
+    pupil("future-stock@example.test", date(2027, 1, 1))
+    pupil("no-contract-stock@example.test", date(2026, 12, 6), with_contract=False)
+    overview = authenticated_client.get("/api/core/stats/").data["overview"]
+    assert overview["total_students"]["trend"] == "+1 new this month"
+    growth = authenticated_client.get("/api/core/analytics/").data["student_growth"]
+    assert [row["students"] for row in growth] == [1, 2, 2, 2, 2, 3]
