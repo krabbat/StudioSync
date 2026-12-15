@@ -41,7 +41,7 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
     const guardianT = useTranslations('StudentAdd')
     const [confirmNewPassword, setConfirmNewPassword] = useState('')
     const [passwordSaving, setPasswordSaving] = useState(false)
-    const [editingLogin, setEditingLogin] = useState(false)
+    const [editingLogin, setEditingLogin] = useState<'password' | 'email' | null>(null)
     const [profileTab, setProfileTab] = useState<'profile' | 'communication' | 'family'>('profile')
     useDashboardSubsection(profileTab === 'communication' ? tr('communicationTab') : profileTab === 'family' ? accessT('family') : tr('profileAccess'))
 
@@ -84,6 +84,33 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
         }
     }
 
+    const resetLoginDraft = () => {
+        const choices: {email: string; available: boolean}[] = student?.login_email_choices || []
+        const available = choices.filter(choice => choice.available)
+        const current = student?.login_email || available[0]?.email || ''
+        setLoginEmail(current)
+        setManualLoginEmail(!available.some(choice => choice.email === current))
+        setNewPassword('')
+        setConfirmNewPassword('')
+    }
+
+    const saveLoginEmail = async () => {
+        if (!loginEmail.trim() || passwordSaving) return
+        setPasswordSaving(true)
+        try {
+            const {data} = await api.post(`/students/${studentId}/set-login-email/`, {login_email: loginEmail})
+            setStudent(data)
+            setLoginEmail(data.login_email)
+            setEditingLogin(null)
+            toast.success(tr('loginEmailSaved'))
+        } catch (error: any) {
+            toast.error(error?.response?.data?.code === 'email_unavailable'
+                ? accessT('loginEmailInUse') : tr('loginEmailSaveFailed'))
+        } finally {
+            setPasswordSaving(false)
+        }
+    }
+
     const saveLoginPassword = async () => {
         if (!newPassword || newPassword !== confirmNewPassword) {
             toast.error(tr('passwordMismatch'))
@@ -98,8 +125,13 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
             })
             setNewPassword('')
             setConfirmNewPassword('')
-            setEditingLogin(false)
-            setStudent((previous: any) => previous ? { ...previous, login_enabled: true, login_email:loginEmail } : previous)
+            setEditingLogin(null)
+            setStudent((previous: any) => previous ? { ...previous, login_enabled: true, login_email:loginEmail,
+                login_email_choices: [
+                    ...(previous.login_email_choices || []).filter((choice: {email: string}) => choice.email.toLowerCase() !== loginEmail.toLowerCase()),
+                    {email: loginEmail, available: true},
+                ],
+            } : previous)
             toast.success(tr('passwordSaved'))
         } catch (error: any) {
             const message = (error?.response?.data?.code === 'email_unavailable' ? accessT('loginEmailInUse') : '') || error?.response?.data?.password?.[0] ||
@@ -341,20 +373,24 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                                         <p className="text-sm text-secondary-foreground">
                                             {student.login_enabled ? tr('loginReady') : tr('loginNotReady')}
                                         </p>
+                                        {student.login_enabled && student.login_email && <p className="text-sm break-all">{student.login_email}</p>}
                                     </div>
-                                    <Button type="button" variant="outline" onClick={() => {
-                                        if (editingLogin) {
-                                            setNewPassword('')
-                                            setConfirmNewPassword('')
-                                        }
-                                        setEditingLogin(!editingLogin)
-                                    }}>
-                                        {tr('setPassword')}
-                                    </Button>
+                                    <div className="flex flex-wrap gap-2">
+                                        {student.login_enabled && <Button type="button" variant="outline" disabled={passwordSaving} onClick={() => {
+                                            resetLoginDraft()
+                                            setEditingLogin(editingLogin === 'email' ? null : 'email')
+                                        }}>{tr('changeLoginEmail')}</Button>}
+                                        <Button type="button" variant="outline" disabled={passwordSaving} onClick={() => {
+                                            resetLoginDraft()
+                                            setEditingLogin(editingLogin === 'password' ? null : 'password')
+                                        }}>
+                                            {tr('setPassword')}
+                                        </Button>
+                                    </div>
                                 </div>
                                 {editingLogin && (
                                     <div className="space-y-3">
-                                        <p className="text-xs text-muted-foreground">{tr('loginPasswordInfo')}</p>
+                                        {editingLogin === 'password' && <p className="text-xs text-muted-foreground">{tr('loginPasswordInfo')}</p>}
                                         <label className="block text-sm">{accessT('loginEmail')}
                                             {!!student.login_email_choices?.length && <select className="w-full px-4 py-3 border rounded-design-control bg-background text-foreground"
                                                 value={manualLoginEmail ? '__manual__' : loginEmail}
@@ -369,6 +405,7 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                                             </select>}
                                             {(manualLoginEmail || !student.login_email_choices?.length) && <input type="text" inputMode="email" aria-label={accessT('loginEmail')} className="w-full px-4 py-3 border rounded-design-control" value={loginEmail} onChange={e=>setLoginEmail(e.target.value)}/>}
                                         </label>
+                                        {editingLogin === 'password' && <>
                                         <input type="password" autoComplete="new-password"
                                             aria-label={tr('newPassword')} placeholder={tr('newPassword')}
                                             value={newPassword} onChange={e => setNewPassword(e.target.value)}
@@ -380,6 +417,12 @@ export default function StudentProfilePage({ params: paramsPromise }: { params: 
                                         <Button type="button" disabled={passwordSaving || !loginEmail.trim()} onClick={saveLoginPassword}>
                                             {passwordSaving ? tr('passwordSaving') : tr('savePassword')}
                                         </Button>
+                                        </>}
+                                        {editingLogin === 'email' && <Button type="button"
+                                            disabled={passwordSaving || !loginEmail.trim() || loginEmail === student.login_email}
+                                            onClick={saveLoginEmail}>
+                                            {passwordSaving ? tr('passwordSaving') : tr('saveLoginEmail')}
+                                        </Button>}
                                     </div>
                                 )}
                             </section>

@@ -433,6 +433,33 @@ class StudentViewSet(viewsets.ModelViewSet):
             }
         )
 
+    @action(detail=True, methods=["post"], url_path="set-login-email")
+    @transaction.atomic
+    def set_login_email(self, request, pk=None):
+        """Change only the login identity of an existing enabled pupil account."""
+        if request.user.role != "admin":
+            raise PermissionDenied()
+        student = self.get_object()
+        from apps.core.international_email import InternationalEmailField
+        from apps.core.email_policy import is_placeholder_address
+        from apps.core.models import User
+        from django.db import IntegrityError
+
+        account = User.objects.select_for_update().get(pk=student.user_id)
+        if not (account.is_active and account.is_approved and account.has_usable_password()):
+            raise ValidationError({"code": "login_not_ready"})
+        login = InternationalEmailField().run_validation(request.data.get("login_email", ""))
+        if is_placeholder_address(login) or User.objects.filter(email__iexact=login).exclude(pk=account.pk).exists():
+            raise ValidationError({"code": "email_unavailable"})
+        account.email = login
+        try:
+            with transaction.atomic():
+                account.save(update_fields=["email"])
+        except IntegrityError:
+            raise ValidationError({"code": "email_unavailable"})
+        student.user = account
+        return Response(StudentDetailSerializer(student, context=self.get_serializer_context()).data)
+
     @action(detail=True, methods=["post"], url_path="set-password")
     def set_password(self, request, pk=None):
         """Activate the existing pupil's account; never create another account."""
