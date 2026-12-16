@@ -94,7 +94,7 @@ def test_family_mail_reader_deduplicates_and_denies_foreign_correspondence(studi
     admin_user.preferences = {"technical":config}
     admin_user.save(update_fields=["preferences"])
     cache = MailFolderCache.objects.create(studio=studio,owner=admin_user,
-        account_key=mailbox_account_key(config),folder="inbox",uidvalidity="1")
+        account_key=mailbox_account_key(config),folder="sent",uidvalidity="1")
     def message(uid, address, contacts, **kwargs):
         return MailMessageCache.objects.create(folder_cache=cache,uid=uid,email=address,
             contact_addresses=contacts,subject="Family mail",body="Test",body_loaded=True,**kwargs)
@@ -103,12 +103,23 @@ def test_family_mail_reader_deduplicates_and_denies_foreign_correspondence(studi
     foreign = message(3, "foreign@example.test", ["foreign@example.test", config["imap_username"]])
     mixed = message(4, guardian.email, [guardian.email, config["imap_username"], "foreign@example.test"])
     excluded = message(5, guardian.email, [guardian.email, config["imap_username"]], manual_student_ids=[])
+    incoming_to_studio = MailFolderCache.objects.create(studio=studio,owner=admin_user,
+        account_key=mailbox_account_key(config),folder="inbox",uidvalidity="1")
+    reply = MailMessageCache.objects.create(folder_cache=incoming_to_studio,uid=1,email=guardian.email,
+        contact_addresses=[guardian.email,config["imap_username"]],subject="Family reply",body="Reply",body_loaded=True)
     api = client(guardian)
     url = "/api/core/family-mail/"
     with patch("apps.core.views.family_mail.schedule_folder_sync"):
         result = api.get(url)
         assert result.status_code == 200, result.data
         assert {r["id"] for r in result.data["messages"]} == {own.pk, sibling_mail.pk}
+        assert all(r["from"] == config["smtp_from_email"] for r in result.data["messages"])
+        outgoing = api.get(url, {"folder":"sent"})
+        assert [r["id"] for r in outgoing.data["messages"]] == [reply.pk]
+        assert outgoing.data["messages"][0]["from"] == guardian.email
+        assert outgoing.data["messages"][0]["to"] == config["smtp_from_email"]
+    assert api.get(url+str(reply.pk)+"/", {"folder":"sent"}).data["body"] == "Reply"
+    assert api.get(url+str(reply.pk)+"/").status_code == 404
     for row in (foreign,mixed,excluded):
         assert api.get(url+str(row.pk)+"/").status_code == 404
     assert api.get(url+str(own.pk)+"/").data["body"] == "Test"

@@ -88,8 +88,18 @@ def row_allowed(student, address, aliases, row):
     return authorized_headers(student,address,aliases,row.email,row.contact_addresses,row.manual_student_ids)
 
 
-def serialize_row(row):
-    return {"id":row.pk,"subject":row.subject,"date":row.date,"from":row.sender_name,
+def studio_folder(portal_folder):
+    """The cached folders are the teacher's, not the recipient's."""
+    return {"inbox": "sent", "sent": "inbox"}[portal_folder]
+
+
+def serialize_row(row, config, portal_folder):
+    # The cache stores the external correspondent (To for studio sent,
+    # From for studio inbox), not both individual RFC822 header fields.
+    studio_label = exact_address(config.get("smtp_from_email") or config.get("imap_username"))
+    correspondent = row.sender_name or row.email
+    sender, recipient = (studio_label, correspondent) if portal_folder == "inbox" else (correspondent, studio_label)
+    return {"id":row.pk,"subject":row.subject,"date":row.date,"from":sender,"to":recipient,
             "preview":row.preview,"has_attachment":row.has_attachment}
 
 
@@ -131,9 +141,10 @@ class StudentMailView(APIView):
 
     def get(self, request, message_id=None):
         student,address,owner,config,aliases = scope(request)
-        folder = request.query_params.get("folder","inbox")
-        if folder not in ("inbox","sent"):
+        portal_folder = request.query_params.get("folder","inbox")
+        if portal_folder not in ("inbox","sent"):
             raise NotFound()
+        folder = studio_folder(portal_folder)
         configured = bool(aliases and config.get("imap_host") and config.get("imap_username") and config.get("imap_password"))
         if not address or not configured:
             if message_id is not None:
@@ -159,7 +170,7 @@ class StudentMailView(APIView):
                 refreshed = own_mail_rows(student,address,owner,config,folder).filter(pk=row.pk,folder_cache__uidvalidity=row.folder_cache.uidvalidity).first()
                 if current[1] != address or current[3] != config or not refreshed or not row_allowed(student,address,aliases,refreshed):
                     raise NotFound()
-            return Response({**serialize_row(row),"body":body,"attachments":[a for a in attachments if isinstance(a,str)]})
+            return Response({**serialize_row(row, config, portal_folder),"body":body,"attachments":[a for a in attachments if isinstance(a,str)]})
         try:
             offset = int(request.query_params.get("offset","0"))
             if not 0 <= offset <= 1000000:
@@ -177,7 +188,7 @@ class StudentMailView(APIView):
             if seen < offset:
                 seen += 1
                 continue
-            rows.append(serialize_row(row))
+            rows.append(serialize_row(row, config, portal_folder))
             if len(rows) == 41:
                 break
         # Same bounded cache sync as the owner's reader, without force or arbitrary folders.

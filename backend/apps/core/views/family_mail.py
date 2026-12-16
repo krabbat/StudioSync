@@ -9,7 +9,7 @@ from apps.core.mail_cache import mailbox_account_key, folder_for_owner, schedule
 from apps.core.mail_service import MailFetchError, get_folder_message
 from apps.core.models import MailMessageCache
 from .family_access import portal_grants, allowed_students, mailbox_config
-from .student_mail import exact_address, serialize_row
+from .student_mail import exact_address, serialize_row, studio_folder
 
 
 def scopes(request, family_id=None):
@@ -70,9 +70,10 @@ class FamilyMailWorkspaceView(APIView):
 
     def get(self, request, message_id=None, family_id=None):
         enabled, configured_scopes = scopes(request, family_id)
-        folder = request.query_params.get("folder", "inbox")
-        if folder not in ("inbox", "sent"):
+        portal_folder = request.query_params.get("folder", "inbox")
+        if portal_folder not in ("inbox", "sent"):
             raise NotFound()
+        folder = studio_folder(portal_folder)
         if message_id is not None:
             for scope in configured_scopes:
                 row = rows_for(scope, folder).filter(pk=message_id).select_related("folder_cache").first()
@@ -104,7 +105,7 @@ class FamilyMailWorkspaceView(APIView):
                             break
                     if not verified:
                         raise NotFound()
-                return Response({**serialize_row(row), "body": body,
+                return Response({**serialize_row(row, scope[2], portal_folder), "body": body,
                                  "attachments": [a for a in (attachments or []) if isinstance(a, str)]},
                                 headers={"Cache-Control": "private, no-store"})
             raise NotFound()
@@ -128,7 +129,7 @@ class FamilyMailWorkspaceView(APIView):
                     continue
                 if query and query not in (row.subject + " " + row.sender_name + " " + row.preview).casefold():
                     continue
-                matched[row.pk] = row
+                matched[row.pk] = (row, config)
             key = (grant.family.studio_id, owner.pk, mailbox_account_key(config))
             if key not in synced:
                 cache = folder_for_owner(grant.family.studio, owner, config, folder)
@@ -139,9 +140,9 @@ class FamilyMailWorkspaceView(APIView):
             reply = exact_address(config.get("smtp_from_email") or config.get("imap_username"))
             if reply:
                 replies.add(reply)
-        ordered = sorted(matched.values(), key=lambda row: (row.date is not None, row.date, row.pk), reverse=True)
+        ordered = sorted(matched.values(), key=lambda item: (item[0].date, item[0].pk), reverse=True)
         return Response({"enabled": enabled, "configured": bool(configured_scopes),
-                         "messages": [serialize_row(row) for row in ordered[offset:offset+40]],
+                         "messages": [serialize_row(row, config, portal_folder) for row, config in ordered[offset:offset+40]],
                          "has_more": len(ordered) > offset+40, "syncing": syncing,
                          "reply_to": next(iter(replies)) if len(replies) == 1 else ""},
                         headers={"Cache-Control": "private, no-store"})
