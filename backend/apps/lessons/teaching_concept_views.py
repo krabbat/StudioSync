@@ -148,6 +148,11 @@ def sync_section_templates(student, state, old_items):
         for item in grouped[str(work.pk)]:
             old = old_items.get(item["id"], {})
             if old.get("workId") != item["workId"]:
+                # A genuine reassignment must not reuse another work's IDs.
+                if old.get("workId"):
+                    item.pop("sectionTemplateSeen", None)
+                    for part in item.get("parts", []):
+                        part.pop("templateId", None)
                 old = {}
             # Preserve the association established by the previous save even
             # when the browser has not yet received the enriched JSON.

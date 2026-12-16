@@ -135,6 +135,8 @@ def hydrate_sections(item, template, student_id):
     if not rows:
         return item
     parts = [dict(p) for p in item.get("parts", [])]
+    if parts and not structure(parts):
+        return item
     seen = set(item.get("sectionTemplateSeen", []))
     row_ids = {r["id"] for r in rows}
     local = {p["id"]: p for p in parts}
