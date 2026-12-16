@@ -101,8 +101,10 @@ export default function StudentPersonalFields({ value, onChange, referenceForm =
                     {field('last_name', 'text', true, 'family-name')}
                 </div>
                 {field('email', 'email', false, 'email')}
-                {field('phone', 'tel', false, 'tel')}
-                <BirthDateField referenceForm={referenceForm} value={value.birth_date} onChange={birth_date => onChange({ birth_date })} />
+                <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_12rem] gap-4">
+                    {field('phone', 'tel', false, 'tel')}
+                    <BirthDateField referenceForm={referenceForm} value={value.birth_date} onChange={birth_date => onChange({ birth_date })} />
+                </div>
             </section>
             <section className={referenceForm?"rounded-design-control border border-border bg-muted p-6 space-y-4":"space-y-4"}>
                 <h2 className="text-lg font-bold text-foreground">{t('address')}</h2>

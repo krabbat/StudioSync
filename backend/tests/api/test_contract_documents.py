@@ -97,10 +97,22 @@ def test_existing_contract_can_be_signed_without_changing_original_start(authent
     assert result.status_code == 200
     doc.refresh_from_db()
     assert bytes(doc.terms_pdf) == terms
-    # Student account cannot manage/download administrative contract archive yet.
+    # Only the pupil's own signed archive is readable; management remains admin-only.
     client = APIClient()
     client.force_authenticate(user=student.user)
-    assert client.get(url).status_code == 403
+    listing = client.get(url)
+    assert listing.status_code == 200
+    assert "signers" not in listing.data
+    assert [row["id"] for row in listing.data["documents"]] == [str(doc.pk)]
+    assert client.get(url + str(doc.pk) + "/contract/").content == bytes(doc.contract_pdf)
+    assert client.get(url + str(doc.pk) + "/terms/").content == terms
+    assert client.get(root + "contract-terms/").status_code == 200
+    assert client.post(url, {"action": "preview"}, format="json").status_code == 403
+    assert client.post(url + str(doc.pk) + "/send/", {}, format="json").status_code == 403
+    doc.snapshot["signer"]["kind"] = "guardian"
+    doc.snapshot["signer"]["key"] = "guardian:primary"
+    doc.save(update_fields=["snapshot"])
+    assert client.get(url).data["documents"] == []
     assert client.get(url + str(doc.pk) + "/contract/").status_code == 403
 
 

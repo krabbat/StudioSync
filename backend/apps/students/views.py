@@ -101,12 +101,23 @@ class StudentViewSet(viewsets.ModelViewSet):
 
     @action(detail=True, methods=["get", "put"], url_path="billing-profile")
     def billing_profile(self, request, pk=None):
-        """Admin-only invoice recipient and payment preference, independent of student login."""
-        if request.user.role != "admin":
-            raise PermissionDenied("Nur Administratoren dürfen Rechnungsdaten einsehen oder ändern.")
-
+        """Administrators manage billing; pupils can read explicitly assigned own details."""
         student = self.get_object()
         profile = StudentBillingProfile.objects.filter(student=student).first()
+        actor = request.user
+        if actor.role != "admin":
+            # Never grant access based on a pupil-editable contact address or date of birth.
+            # The login address and billing recipient are assigned separately by the admin.
+            family = student.family
+            shared_billing = family and not family.individual_billing and not family.archived_at
+            from apps.core.email_policy import is_placeholder_address
+            if (request.method != "GET" or actor.role != "student" or actor.pk != student.user_id
+                    or shared_billing or not profile or not profile.recipient_email
+                    or is_placeholder_address(actor.email)
+                    or profile.recipient_email.strip().casefold() != actor.email.strip().casefold()
+                    or not profile.recipient_name.strip()
+                    or profile.recipient_name.strip().casefold() != actor.get_full_name().strip().casefold()):
+                raise PermissionDenied("Rechnungsdaten sind nur für den hinterlegten Rechnungsempfänger verfügbar.")
         if request.method == "GET":
             # No implicit copying of the student's email into billing data.
             return Response(StudentBillingProfileSerializer(
@@ -203,6 +214,8 @@ class StudentViewSet(viewsets.ModelViewSet):
         """Generate or finalize a private document; never change tuition terms."""
         from apps.students import contract_documents as docs
         student = self.get_object()
+        if request.method == "GET" and docs.is_student_reader(request, student):
+            return Response(docs.student_document_list(student), headers={"Cache-Control": "private, no-store"})
         docs.require_owner(request, student)
         if request.method == "GET":
             response = Response(docs.document_list(student))
@@ -222,7 +235,8 @@ class StudentViewSet(viewsets.ModelViewSet):
         from apps.core.models import StudioContractTerms
         from rest_framework.exceptions import NotFound
         student = self.get_object()
-        docs.require_owner(request, student)
+        if not (request.method == "GET" and docs.is_student_reader(request, student)):
+            docs.require_owner(request, student)
         if request.method == "PUT":
             return docs.upload_terms(request, student)
         terms = StudioContractTerms.objects.filter(studio_id=student.studio_id).first()
@@ -237,8 +251,12 @@ class StudentViewSet(viewsets.ModelViewSet):
         from apps.core.models import TeachingContractDocument
         from django.shortcuts import get_object_or_404
         student = self.get_object()
-        docs.require_owner(request, student)
+        student_reader = request.method == "GET" and docs.is_student_reader(request, student)
+        if not student_reader:
+            docs.require_owner(request, student)
         document = get_object_or_404(TeachingContractDocument, pk=document_id, student=student)
+        if student_reader and (kind not in docs.PDF_FIELDS or not docs.student_document_visible(document)):
+            raise PermissionDenied("Kein Zugriff auf dieses Vertragsdokument.")
         if request.method == "POST" and kind == "send":
             return docs.send_document(request, student, document)
         if request.method == "GET" and kind in docs.PDF_FIELDS:

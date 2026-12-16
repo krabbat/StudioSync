@@ -40,6 +40,30 @@ def require_owner(request, student):
         raise PermissionDenied("Nur der Studioinhaber darf Vertragsdokumente verwalten.")
 
 
+def is_student_reader(request, student):
+    return request.user.role == "student" and request.user.pk == student.user_id
+
+
+def student_document_visible(document):
+    # The immutable signed snapshot identifies the contractual party.
+    # A pupil cannot gain access to a guardian's archive by editing personal data.
+    signer = document.snapshot.get("signer") or {}
+    return signer.get("kind") == "student" and signer.get("key") == "student"
+
+
+def student_document_list(student):
+    terms = StudioContractTerms.objects.filter(studio_id=student.studio_id).defer("pdf").first()
+    documents = TeachingContractDocument.objects.filter(student=student).defer(*PDF_FIELDS.values())
+    return {
+        "terms": terms_meta(terms),
+        "documents": [
+            {"id": str(doc.pk), "signed_at": doc.signed_at.isoformat(),
+             "terms_version": doc.snapshot.get("terms_version", "")}
+            for doc in documents if student_document_visible(doc)
+        ],
+    }
+
+
 def digest(value):
     return sha256(value).hexdigest()
 

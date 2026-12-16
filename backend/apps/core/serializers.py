@@ -337,6 +337,8 @@ class UserSerializer(serializers.ModelSerializer):
         # Extract profile-specific fields
         bio = validated_data.pop("_bio", None)
         instrument = validated_data.pop("_instrument", None)
+        if instrument is not None and actor and actor.role == "student":
+            raise serializers.ValidationError({"instrument": "Unterrichtsinstrumente werden durch die Verwaltung festgelegt."})
 
         # Perform standard update on User model
         instance = super().update(instance, validated_data)
