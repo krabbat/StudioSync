@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 
-const source=readFileSync(new URL('../app/dashboard/resources/page.tsx',import.meta.url),'utf8')
+const source=readFileSync(new URL('../app/dashboard/resources/ResourcesWorkspace.tsx',import.meta.url),'utf8')
 const tile=source.slice(source.indexOf('{pageResources.map(resource =>'),source.indexOf(') : <p className="py-8 text-center'))
 test('material card preview and menu have separate, local stacking layers',()=>{
  assert.match(tile,/relative isolate flex min-w-0 flex-col/)

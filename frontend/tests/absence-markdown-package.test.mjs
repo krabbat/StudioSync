@@ -30,7 +30,7 @@ test('new note starts empty; only an unsaved draft or explicit archive selection
 })
 test('both Markdown surfaces share one editor, fullscreen and protected versioned updates',()=>{
  const editor=read('app/dashboard/teaching-concept/StudentTextNotes.tsx')
- const library=read('app/dashboard/resources/page.tsx')
+ const library=read('app/dashboard/resources/ResourcesWorkspace.tsx')
  assert.match(editor,/materialUrl\?await api.patch<Note>\(materialUrl,q\):await api.post<Note>/)
  assert.match(editor,/if\(!await flushLatest.current\(\)\)return/)
  assert.match(editor,/dialog.showModal\(\)/)

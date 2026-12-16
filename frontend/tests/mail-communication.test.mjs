@@ -77,7 +77,7 @@ test('drafts have durable server storage including file restore', () => {
 
 test('resource/invoice mail and WhatsApp share workflows keep existing SMTP', () => {
     const client = read('components/mail/MailWorkspace.tsx')
-    const resources = read('app/dashboard/resources/page.tsx')
+    const resources = read('app/dashboard/resources/ResourcesWorkspace.tsx')
     const billing = read('app/dashboard/billing/page.tsx')
     const share = read('lib/shareFile.ts')
     assert.match(client, /shareComposedMail/)
