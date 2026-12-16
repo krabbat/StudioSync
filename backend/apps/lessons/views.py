@@ -114,6 +114,11 @@ class LessonViewSet(viewsets.ModelViewSet):
             return None
         return super().paginate_queryset(queryset)
 
+    @action(detail=False, methods=["get"], url_path="family-calendar")
+    def family_calendar(self, request):
+        from .family_calendar import calendar_response
+        return calendar_response(request)
+
     @action(detail=False, methods=["get"])
     def upcoming(self, request):
         """Get upcoming lessons"""
