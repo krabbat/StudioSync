@@ -14,7 +14,7 @@ def test_family_calendar_is_grant_scoped_and_shared_lessons_are_not_duplicated(s
     student.family = family
     student.save(update_fields=["family"])
     sibling = Student.objects.create(studio=studio, family=family,
-        user=User.objects.create_user(email="calendar-sibling@example.test", role="student"))
+        user=User.objects.create_user(email="calendar-sibling@example.test", role="student", is_approved=True))
     other = Student.objects.create(studio=studio, family=family,
         user=User.objects.create_user(email="calendar-private@example.test", role="student", first_name="Private person"))
     parent = User.objects.create_user(email="calendar-parent@example.test", role="parent", is_approved=True)

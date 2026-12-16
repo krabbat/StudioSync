@@ -229,6 +229,9 @@ export default function ScheduleWorkspace({family=false}:{family?:boolean}) {
     end_date: queryEndDate,
   }, !familyMode);
   const familyData=useFamilyCalendar(familyMode,queryStartDate,queryEndDate,currentUser?.id??'');
+  useEffect(()=>{
+    if(familyMode&&selectedAppointment&&!familyData.loading&&!familyData.lessons.some(row=>row.id===selectedAppointment.id))setSelectedAppointment(null);
+  },[familyMode,selectedAppointment,familyData.loading,familyData.lessons]);
   const filter=familyData.members.some(m=>m.id===memberFilter)?memberFilter:'';
   const lessons=familyMode?familyData.lessons.filter(row=>!filter||row.member_ids.includes(filter)):ordinaryLessons;
   const lessonsLoading=familyMode?familyData.loading:ordinaryLoading;

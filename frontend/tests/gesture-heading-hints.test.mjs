@@ -14,7 +14,7 @@ test('one accessible info component opens and closes an independent dialog',()=>
  assert.match(s,/e.key==='Escape'/)
 })
 test('library and calendar replace old written hints, preserving their gestures',()=>{
- const library=read('app/dashboard/resources/page.tsx'),calendar=read('app/dashboard/schedule/page.tsx')
+ const library=read('app/dashboard/resources/page.tsx'),calendar=read('components/ScheduleWorkspace.tsx')
  assert.match(library,/<GestureInfo className="ml-2" gestures=\{\['openMaterial','materialContext'\]\}/)
  assert.doesNotMatch(library,/data-material-open-hint|doubleTapOpenHint/)
  assert.match(calendar,/<GestureInfo gestures=\{\['newAppointment','editAppointment','calendarSwipe'\]\}/)

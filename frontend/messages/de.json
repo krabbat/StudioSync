@@ -1500,6 +1500,8 @@
     "genericClient": "Kunde"
   },
   "Schedule": {
+    "familyMembers": "Familienmitglieder",
+    "allFamilyMembers": "Alle Familienmitglieder",
     "modeSpecial": "Sondertermin",
     "guestName": "Name",
     "guestNamePlaceholder": "Vorname und Nachname",
