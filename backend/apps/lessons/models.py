@@ -640,3 +640,15 @@ class TeachingConceptBlock(models.Model):
 
     class Meta:
         ordering = ["title", "id"]
+
+
+
+class TeachingNoteContribution(models.Model):
+    """The pupil's independently editable layer; the original resource is never
+    rewritten by a pupil. The author label survives account changes."""
+    resource = models.OneToOneField("resources.Resource", on_delete=models.CASCADE, related_name="teaching_contribution")
+    author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+")
+    author_name = models.CharField(max_length=300)
+    content = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)

@@ -19,7 +19,7 @@ from .board_access import board_students
 from .models import Lesson, LessonParticipant, LessonPlan, StudentGoal, TeachingConceptProfile, TeachingConceptBlock, RepertoireWork
 from .teaching_concept_serializers import SharedBlockSerializer, SaveSerializer, empty_state, ident
 from . import handwritten_notes as notes
-from . import text_notes, absence_reviews
+from . import text_notes, absence_reviews, note_contributions
 from .repertoire import RepertoireInput, save_work, work_data, normalize, material_file_extension
 
 
@@ -365,14 +365,20 @@ class TeachingConceptViewSet(viewsets.ViewSet):
 
     @action(detail=True, methods=["get", "post"], url_path="notes")
     def notes(self, request, pk=None):
-        student = reader_pupil(request, pk) if request.method == "GET" else pupil(request, pk)
+        student = reader_pupil(request, pk) if request.method == "GET" or request.user.role == "student" else pupil(request, pk)
         if request.method == "GET":
             topic = None if request.query_params.get("all") == "1" else ident().run_validation(request.query_params.get("topic"))
             rows = notes.list_notes(student, topic)
             if request.user.role != "admin":
                 for row in rows:
                     row["can_edit"] = False
-            return Response(rows, headers={"Cache-Control": "private, no-store"})
+            return Response(note_contributions.decorate(student, "drawing", rows), headers={"Cache-Control": "private, no-store"})
+        if request.data.get("layer") == "student" or request.user.role == "student":
+            if request.data.get("layer") != "student":
+                raise PermissionDenied()
+            serializer = note_contributions.LayerDrawingInput(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            return note_contributions.save(student, request.user, "drawing", serializer.validated_data)
         serializer = notes.NoteInput(data=request.data)
         serializer.is_valid(raise_exception=True)
         return notes.save_note(student, request.user, serializer.validated_data)
@@ -388,9 +394,15 @@ class TeachingConceptViewSet(viewsets.ViewSet):
 
     @action(detail=True, methods=["get", "post"], url_path="text-notes")
     def text_notes(self, request, pk=None):
-        student = reader_pupil(request, pk) if request.method == "GET" else pupil(request, pk)
+        student = reader_pupil(request, pk) if request.method == "GET" or request.user.role == "student" else pupil(request, pk)
         if request.method == "GET":
-            return Response(text_notes.list_notes(student), headers={"Cache-Control": "private, no-store"})
+            return Response(note_contributions.decorate(student, "text", text_notes.list_notes(student)), headers={"Cache-Control": "private, no-store"})
+        if request.data.get("layer") == "student" or request.user.role == "student":
+            if request.data.get("layer") != "student":
+                raise PermissionDenied()
+            serializer = note_contributions.LayerTextInput(data=request.data)
+            serializer.is_valid(raise_exception=True)
+            return note_contributions.save(student, request.user, "text", serializer.validated_data)
         serializer = text_notes.TextNoteInput(data=request.data)
         serializer.is_valid(raise_exception=True)
         return text_notes.save_note(student, request.user, serializer.validated_data)
@@ -402,7 +414,7 @@ class TeachingConceptViewSet(viewsets.ViewSet):
         if request.method == "DELETE":
             version = serializers.CharField(max_length=80).run_validation(request.query_params.get("version"))
             return text_notes.delete_note(student, note_id, version)
-        return Response(text_notes.get_note(student, note_id), headers={"Cache-Control": "private, no-store"})
+        return Response(note_contributions.detail(student, "text", text_notes.get_note(student, note_id)), headers={"Cache-Control": "private, no-store"})
 
     @action(detail=True, methods=["get", "delete"], url_path=r"notes/(?P<note_id>[^/.]+)")
     def note(self, request, pk=None, note_id=None):
@@ -415,7 +427,7 @@ class TeachingConceptViewSet(viewsets.ViewSet):
         data = notes.get_note(student, topic, note_id)
         if request.user.role != "admin":
             data["can_edit"] = False
-        return Response(data, headers={"Cache-Control": "private, no-store"})
+        return Response(note_contributions.detail(student, "drawing", data), headers={"Cache-Control": "private, no-store"})
 
     @action(detail=True, methods=["post"], url_path="works")
     def works(self, request, pk=None):

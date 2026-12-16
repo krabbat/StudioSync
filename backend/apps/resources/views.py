@@ -215,7 +215,7 @@ class ResourceFolderViewSet(MaterialScope, viewsets.ModelViewSet):
         serializer.instance = folder
         data = serializer.validated_data
         if self.student:
-            if set(self.request.data) - {"name"} or folder.created_by_id != self.request.user.pk:
+            if (folder.name == "Notizen" and folder.parent_id and folder.parent.kind == "personal") or set(self.request.data) - {"name"} or folder.created_by_id != self.request.user.pk:
                 raise PermissionDenied()
         self._grants(data, folder)
         if "parent" in data:
@@ -252,8 +252,8 @@ class ResourceFolderViewSet(MaterialScope, viewsets.ModelViewSet):
             return
         folders, resources = subtree(self, folder)
         actor_id = self.request.user.pk
-        if any(row.created_by_id != actor_id for row in folders) or any(
-            row.uploaded_by_id != actor_id or row.checkout_count for row in resources
+        if (folder.name == "Notizen" and folder.parent_id and folder.parent.kind == "personal") or any(row.created_by_id != actor_id for row in folders) or any(
+            row.category in ("studiosync_text_note", "studiosync_handwritten_note") or row.uploaded_by_id != actor_id or row.checkout_count for row in resources
         ):
             raise PermissionDenied()
         erase(folder, folders, resources)
@@ -314,7 +314,7 @@ class ResourceViewSet(MaterialScope, viewsets.ModelViewSet):
         if request.user.role in ("admin", "teacher", "student"):
             try:
                 self.check_target(resource.folder)
-                can_edit = not self.student or resource.uploaded_by_id == request.user.pk
+                can_edit = not self.student or (resource.uploaded_by_id == request.user.pk and resource.category not in ("studiosync_text_note", "studiosync_handwritten_note"))
             except PermissionDenied:
                 pass
         if request.method == "PATCH" and not can_edit:
@@ -504,7 +504,7 @@ class ResourceViewSet(MaterialScope, viewsets.ModelViewSet):
         serializer.instance = resource
         self.check_target(resource.folder)
         if self.student:
-            if set(self.request.data) - {"title"} or resource.uploaded_by_id != self.request.user.pk:
+            if resource.category in ("studiosync_text_note", "studiosync_handwritten_note") or set(self.request.data) - {"title"} or resource.uploaded_by_id != self.request.user.pk:
                 raise PermissionDenied()
         if "folder" in serializer.validated_data:
             folder = serializer.validated_data["folder"]
@@ -519,7 +519,7 @@ class ResourceViewSet(MaterialScope, viewsets.ModelViewSet):
         instance = get_object_or_404(Resource, pk=instance.pk, studio=self.studio)
         self.check_target(instance.folder)
         if self.student:
-            if instance.uploaded_by_id != self.request.user.pk or instance.checkouts.exists():
+            if instance.category in ("studiosync_text_note", "studiosync_handwritten_note") or instance.uploaded_by_id != self.request.user.pk or instance.checkouts.exists():
                 raise PermissionDenied()
         instance.delete()
 
