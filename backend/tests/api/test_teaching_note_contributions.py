@@ -115,7 +115,13 @@ def test_drawing_contribution_does_not_change_original_png_or_paper(authenticate
     outsider = Student.objects.create(studio=studio, user=User.objects.create_user(email="notes-peer@example.test", role="student"))
     assert client(outsider.user).get(detail, {"topic": data["topic"]}).status_code == 404
     assert parent.post(path, {**data, "drawing": own}, format="json").status_code == 403
-    assert parent.post(path, {**data, "layer": "student", "drawing": own}, format="json").status_code == 200
+    own["strokes"].append({"points": [{"x": 400, "y": 550}, {"x": 650, "y": 550}], "color": "#214cb0", "width": 4, "marker": False})
+    changed = parent.post(path, {**data, "layer": "student", "version": result.data["version"], "drawing": own}, format="json")
+    assert changed.status_code == 200, changed.data
+    assert pupil.get(detail, {"topic": data["topic"]}).data["contribution"]["drawing"] == own
+    assert parent.delete(detail, {"topic": data["topic"], "version": original.data["version"]}).status_code == 403
+    new_note = parent.post(path, {**data, "id": str(uuid4()), "layer": "student", "drawing": own}, format="json")
+    assert new_note.status_code == 201, new_note.data
     from io import BytesIO
     from PIL import Image
     preview = detail + "preview/"
@@ -157,3 +163,20 @@ def test_guardian_with_student_account_can_work_on_granted_family_notes(authenti
     grant.save(update_fields=["revoked_at"])
     assert api.get(listing + str(student.pk) + "/").status_code == 404
     assert api.post(root(student, "text-notes"), {**data, "id": str(uuid4())}, format="json").status_code == 404
+
+
+def test_parent_can_create_text_note_until_family_grant_is_revoked(authenticated_client, student, studio, settings, tmp_path):
+    settings.MEDIA_ROOT = str(tmp_path)
+    parent = guardian(student, studio)
+    path = root(student, "text-notes")
+    data = {"id": str(uuid4()), "layer": "student", "version": "", "markdown": "New family note"}
+    result = parent.post(path, data, format="json")
+    assert result.status_code == 201, result.data
+    detail = path + data["id"] + "/"
+    view = client(student.user).get(detail)
+    assert view.data["markdown"] == ""
+    assert view.data["contribution"]["markdown"] == data["markdown"]
+    from django.utils import timezone
+    FamilyAccess.objects.filter(user__email="parent-notes@example.test").update(revoked_at=timezone.now())
+    assert parent.get(detail).status_code == 404
+    assert parent.post(path, {**data, "version": result.data["version"], "markdown": "Revoked"}, format="json").status_code == 404
