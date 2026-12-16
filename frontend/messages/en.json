@@ -3562,6 +3562,11 @@
     }
   },
   "TeachingConcept": {
+    "absenceUncertainHint": "Tracking evidence is inconclusive. Please confirm whether tuition took place or was cancelled.",
+    "absenceParticipants": "Participants still to review",
+    "absenceApplyTo": "Apply classification to",
+    "absenceAllParticipants": "All pending participants",
+    "absenceAwaitingCredit": "Tuition quota is assigned after review.",
     "noteOriginal": "Original note",
     "noteContribution": "Student contribution",
     "noteLayerOriginal": "Original layer",

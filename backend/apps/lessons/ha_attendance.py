@@ -386,6 +386,16 @@ def live_studio(studio, activation, now, only=None):
     base = lessons_for(studio, activation)
     if not only:
         recover_legacy_group_reviews(base, now)
+        # An interrupted or formerly failed final attempt must not leave an
+        # expired appointment silently scheduled. Recent unattempted lessons
+        # still get the normal historical recovery below.
+        unresolved = base.filter(scheduled_end__lt=now-TOLERANCE-timedelta(minutes=4),
+            status__in=["scheduled", "in_progress"], ha_finalized_at__isnull=True,
+            ha_manual_override=False).filter(
+                Q(ha_attendance__has_key="final_attempted_at") | Q(scheduled_end__lt=now-timedelta(days=2))
+            ).exclude(ha_attendance__tracking_review_required=True)
+        for lesson in unresolved:
+            mark_tracking_review(lesson, now, (lesson.ha_attendance or {}).get("error") or "Trackingauswertung fehlt")
     # No HA request without a real lesson window or an already tracked visit.
     qs = base.filter(Q(scheduled_start__lte=now+TOLERANCE,
                        scheduled_end__gte=now-TOLERANCE-timedelta(minutes=4),

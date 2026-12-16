@@ -3562,6 +3562,11 @@
     }
   },
   "TeachingConcept": {
+    "absenceUncertainHint": "Die Trackingdaten reichen für eine sichere Auswertung nicht aus. Bitte kläre, ob der Unterricht erteilt wurde oder ausgefallen ist.",
+    "absenceParticipants": "Noch zu klärende Teilnehmer",
+    "absenceApplyTo": "Zuordnung gilt für",
+    "absenceAllParticipants": "Alle noch offenen Teilnehmer",
+    "absenceAwaitingCredit": "Die Kontingentzuordnung erfolgt erst nach der Klärung.",
     "noteOriginal": "Originalnotiz",
     "noteContribution": "Schülerergänzung",
     "noteLayerOriginal": "Originalebene",
