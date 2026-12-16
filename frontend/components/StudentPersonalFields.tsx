@@ -33,14 +33,14 @@ export function fromGermanDate(value: string): string | null {
     return match[3] + '-' + match[2] + '-' + match[1]
 }
 
-function BirthDateField({ value, onChange, referenceForm = false }: { value: string; onChange: (date: string) => void; referenceForm?: boolean }) {
+function BirthDateField({ value, onChange, referenceForm = false, readOnly = false }: { value: string; onChange: (date: string) => void; referenceForm?: boolean; readOnly?: boolean }) {
     const t = useTranslations('StudentPersonal')
     const [display, setDisplay] = useState(() => toGermanDate(value))
     useEffect(() => setDisplay(toGermanDate(value)), [value])
     return (
         <label className="block space-y-1 text-sm font-medium text-secondary-foreground">
             {t('birth_date')}
-            <input type="text" inputMode="numeric" autoComplete="bday"
+            <input type="text" inputMode="numeric" autoComplete="bday" readOnly={readOnly}
                 placeholder={t('birthDateHint')} title={t('birthDateHint')}
                 pattern="[0-9]{2}\.[0-9]{2}\.[0-9]{4}"
                 value={display}
@@ -57,9 +57,10 @@ function BirthDateField({ value, onChange, referenceForm = false }: { value: str
     )
 }
 
-export default function StudentPersonalFields({ value, onChange, referenceForm = false, profilePhoto }: {
+export default function StudentPersonalFields({ value, onChange, referenceForm = false, profilePhoto, birthDateReadOnly = false }: {
     referenceForm?: boolean
     profilePhoto?: ReactNode
+    birthDateReadOnly?: boolean
     value: StudentPersonalData
     onChange: (patch: Partial<StudentPersonalData>) => void
 }) {
@@ -103,7 +104,7 @@ export default function StudentPersonalFields({ value, onChange, referenceForm =
                 {field('email', 'email', false, 'email')}
                 <div className="grid grid-cols-1 sm:grid-cols-[minmax(0,1fr)_12rem] gap-4">
                     {field('phone', 'tel', false, 'tel')}
-                    <BirthDateField referenceForm={referenceForm} value={value.birth_date} onChange={birth_date => onChange({ birth_date })} />
+                    <BirthDateField referenceForm={referenceForm} readOnly={birthDateReadOnly} value={value.birth_date} onChange={birth_date => onChange({ birth_date })} />
                 </div>
             </section>
             <section className={referenceForm?"rounded-design-control border border-border bg-muted p-6 space-y-4":"space-y-4"}>

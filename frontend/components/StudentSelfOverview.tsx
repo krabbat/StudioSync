@@ -17,7 +17,7 @@ export type SelfStudent = {
     contract_start_date?: string | null; shared_lessons_total?: number | null; next_lesson?: string | null
 }
 export default function StudentSelfOverview({ student, account, onEdit, onSecurity }: {
-    student: SelfStudent; account: AccountUser; onEdit: () => void; onSecurity: () => void
+    student: SelfStudent; account: Pick<AccountUser, 'first_name' | 'last_name' | 'avatar' | 'family_access'>; onEdit?: () => void; onSecurity?: () => void
 }) {
     const tr = useTranslations('StudentProfile')
     const t = useTranslations('MyAccount')
@@ -54,9 +54,9 @@ export default function StudentSelfOverview({ student, account, onEdit, onSecuri
             </Dialog>
 
             <div className="max-w-5xl mx-auto space-y-design-6">
-                <div className="flex justify-end">
+                {onEdit && <div className="flex justify-end">
                     <Button variant="outline" onClick={onEdit} className="h-12 rounded-design-group gap-3 font-bold px-8 border-border hover:border-primary hover:text-primary-text transition-all shadow-design"><Edit className="w-4 h-4" />{tr('updateProfile')}</Button>
-                </div>
+                </div>}
                 {/* Profile Header Card */}
                 <div className="bg-card rounded-design-panel border border-border shadow-design-raised overflow-hidden group">
                     <div className="h-44 sm:h-64 bg-muted relative overflow-hidden">
@@ -200,12 +200,12 @@ export default function StudentSelfOverview({ student, account, onEdit, onSecuri
                             </section>
                         )}
 
-                        <section className="workspace-panel p-design-6 space-y-design-4">
+                        {onSecurity && <section className="workspace-panel p-design-6 space-y-design-4">
                             <h2 className="text-xs font-black uppercase tracking-widest text-muted-foreground">{tr('studentLogin')}</h2>
                             <p className="text-sm text-secondary-foreground">{accessT('loginEmail')}</p>
                             <p className="break-all font-semibold">{student.login_email || tr('notProvided')}</p>
                             <Button variant="outline" onClick={onSecurity}>{t('changePassword')}</Button>
-                        </section>
+                        </section>}
                         {account.family_access && <section className="workspace-panel p-design-6 space-y-design-4">
                             <h2 className="text-xs font-black uppercase tracking-widest text-muted-foreground">{accessT('family')}</h2>
                             <Link className="inline-flex rounded-design-control border border-border px-4 py-2 font-semibold" href="/dashboard/family">{accessT('portal')}</Link>
