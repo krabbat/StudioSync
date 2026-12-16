@@ -23,7 +23,7 @@ export default function MessagesPage() {
             </ChatProvider>
         )
     }
-    return <MailWorkspace />
+    return <AdminMessages/>
 }
 
 function StudentMessages(){
@@ -37,4 +37,9 @@ function StudentMessages(){
         </div>
         <div className="flex-1 min-h-0 overflow-hidden">{view==='mail'?<StudentMailWorkspace/>:<ChatProvider><MessagingCenter/></ChatProvider>}</div>
     </div>
+}
+
+function AdminMessages(){
+ const t=useTranslations('StudentMail'),[internal,setInternal]=useState(false)
+ return <div className="h-full min-h-0 flex flex-col"><div className="mail-student-tabs workspace-filter-group shrink-0"><button className="workspace-filter" aria-pressed={!internal} onClick={()=>setInternal(false)}>{t('mail')}</button><button className="workspace-filter" aria-pressed={internal} onClick={()=>setInternal(true)}>{t('internalMail')}</button></div><div className="flex-1 min-h-0 overflow-hidden">{internal?<StudentMailWorkspace/>:<MailWorkspace/>}</div></div>
 }

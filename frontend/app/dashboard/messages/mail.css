@@ -1579,3 +1579,10 @@
     align-self: flex-start;
     margin-bottom: var(--mail-pane-gap);
 }
+
+/* Single-pane navigation on phones for the personal workspace. */
+@media (max-width: 700px) {
+ .portal-mail { grid-template-columns: minmax(0,1fr); }
+ .portal-mail:not(.portal-mail-reading) .mail-reader-pane { display:none; }
+ .portal-mail.portal-mail-reading .mail-list-pane { display:none; }
+}
