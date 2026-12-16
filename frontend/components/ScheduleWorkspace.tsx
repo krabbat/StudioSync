@@ -148,7 +148,6 @@ export default function ScheduleWorkspace({family=false}:{family?:boolean}) {
   const { currentUser } = useUser();
   const familyMode = family || currentUser?.role === "parent";
   const familyT=useTranslations('FamilyAccess')
-  const [memberFilter,setMemberFilter]=useState('')
   const [selectedAppointment,setSelectedAppointment]=useState<FamilyAppointment|null>(null)
   const hasIcloudCalendar = !familyMode && currentUser?.role === "admin" && Boolean(currentUser?.preferences?.technical?.icloud_calendar_url);
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -232,8 +231,7 @@ export default function ScheduleWorkspace({family=false}:{family?:boolean}) {
   useEffect(()=>{
     if(familyMode&&selectedAppointment&&!familyData.loading&&!familyData.lessons.some(row=>row.id===selectedAppointment.id))setSelectedAppointment(null);
   },[familyMode,selectedAppointment,familyData.loading,familyData.lessons]);
-  const filter=familyData.members.some(m=>m.id===memberFilter)?memberFilter:'';
-  const lessons=familyMode?familyData.lessons.filter(row=>!filter||row.member_ids.includes(filter)):ordinaryLessons;
+  const lessons=familyMode?familyData.lessons:ordinaryLessons;
   const lessonsLoading=familyMode?familyData.loading:ordinaryLoading;
   const refetchLessons=familyMode?familyData.refetch:ordinaryRefetch;
   const lanes=familyMode?familyLanes(lessons):new Map<string,{lane:number;count:number}>();
@@ -1041,12 +1039,7 @@ export default function ScheduleWorkspace({family=false}:{family?:boolean}) {
         </div>
       </div>
 
-      {familyMode&&<div className="flex items-center gap-3 shrink-0 no-print">
-        <label className="flex items-center gap-2 text-sm font-medium">{tr('familyMembers')}<select className="workspace-control" value={filter} onChange={e=>setMemberFilter(e.target.value)}>
-          <option value="">{tr('allFamilyMembers')}</option>{familyData.members.map(member=><option key={member.id} value={member.id}>{member.name}</option>)}
-        </select></label>
-        {familyData.error&&<p role="alert" className="text-sm text-error">{tr('messageCouldNotUpdateCalendar')}</p>}
-      </div>}
+      {familyMode&&familyData.error&&<p role="alert" className="text-sm text-error no-print">{tr('messageCouldNotUpdateCalendar')}</p>}
 
       {/* Print Header */}
       <div className="hidden print:block text-center mb-6">
