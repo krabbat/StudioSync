@@ -696,13 +696,13 @@ function ResourceLibrary() {
     const filteredResources = useMemo(() => {
         const scope = libraryFolderIds(folders, activeFolderId, includeChildren)
         const matching = filterLibraryResources(
-            resources as Resource[], scope, practiceScore ? 'audio' : filterType, searchQuery,
+            resources as Resource[], scope, practiceScore ? 'audio' : filterType, practiceScore ? '' : searchQuery,
             (resource: Resource) => {
                 const type = getResourceCategory(resource)
                 return type === 'video' || type === 'link' ? 'other' : type
             },
         )
-        return sortLibraryResources(matching, sort, locale, (resource: Resource) => t('type_' + getResourceCategory(resource)), direction)
+        return sortLibraryResources(practiceScore ? matching.filter((resource: Resource) => matchesMaterialSearch(resource, searchQuery)) : matching, sort, locale, (resource: Resource) => t('type_' + getResourceCategory(resource)), direction)
     }, [resources, folders, activeFolderId, includeChildren, filterType, searchQuery, sort, direction, locale, practiceScore, t])
     const matchingAudio = useMemo(() => {
         if (!practiceScore) return []

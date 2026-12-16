@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { fetchAllLibraryPages, filterLibraryResources, libraryFolderIds, libraryFolderLevels, libraryFolderTree, libraryScoreFolderIds, sortLibraryResources } from './materialLibrary.mjs'
+import { fetchAllLibraryPages, filterLibraryResources, matchesMaterialSearch, libraryFolderIds, libraryFolderLevels, libraryFolderTree, libraryScoreFolderIds, sortLibraryResources } from './materialLibrary.mjs'
 
 const files = [
     { id: '1', folder: null, title: 'Etüde', resource_type: 'pdf' },
@@ -106,4 +106,21 @@ test('folder tree reveals only expanded visible branches, and keeps personal fol
     assert.deepEqual(rows(['notes', 'piano']), [['audio', 0, true], ['own', 0, false], ['notes', 0, true], ['piano', 1, true], ['pieces', 2, false]])
     assert.deepEqual([...libraryScoreFolderIds(hierarchy)], ['notes', 'piano', 'pieces'])
     assert.equal(libraryScoreFolderIds(hierarchy.slice(1)).size, 0)
+})
+
+
+test('material picker search matches titles, extensions, decoded filenames and multiple terms', () => {
+    const candidates = [
+        { title: 'Für Elise', file_extension: '.pdf', composer: 'Beethoven' },
+        { title: 'Sonate 1', file_url: '/media/Sonate_1.pdf' },
+        { title: 'Aufnahme', file_url: '/media/F%C3%BCr_Elise.mp3' },
+    ]
+    const results = query => candidates.filter(item => matchesMaterialSearch(item, query)).map(item => item.title)
+    assert.deepEqual(results(''), ['Für Elise', 'Sonate 1', 'Aufnahme'])
+    assert.deepEqual(results('ELISE'), ['Für Elise', 'Aufnahme'])
+    assert.deepEqual(results('Beethoven Elise'), ['Für Elise'])
+    assert.deepEqual(results('elise.pdf'), ['Für Elise'])
+    assert.deepEqual(results('Sonate_1'), ['Sonate 1'])
+    assert.deepEqual(results('Für Elise.mp3'), ['Aufnahme'])
+    assert.deepEqual(results('nicht vorhanden'), [])
 })
