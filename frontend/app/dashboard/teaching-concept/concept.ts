@@ -9,7 +9,7 @@ export const statusClass: Record<Status,string> = {open:'bg-muted-foreground/40'
 export const itemStatuses = ['planned','working','paused','done','abandoned'] as const
 export type ItemStatus = typeof itemStatuses[number] | 'begun'
 export const repertoireStatuses = ['planned','begun','working','done','paused','abandoned'] as const
-export type PiecePart={id:string;parentId?:string;title:string;kind:'section'|'movement';bars:string;status:PartStatus;note:string}
+export type PiecePart={id:string;templateId?:string;parentId?:string;title:string;kind:'section'|'movement';bars:string;status:PartStatus;note:string}
 
 export type Topic = {id:string; domain:Domain; labelKey?:string; title?:string; instrument?:string}
 export const topicKeys: Record<Domain,string[]> = {
@@ -58,7 +58,7 @@ export const starterBlocks:Block[] = [
  {id:'project',labelKey:'projectBlock',instructionsKey:'projectText',minutes:5,topics:['projects:projectSpecify']}
 ]
 export type Entry = {id:string;date:string;recordedAt?:string;kind:'attempt'|'status'|'item'|'play'|'part';topics:string[];domains:Domain[];blockId?:string;title?:string;rating?:number;status?:PartStatus;itemStatus?:ItemStatus;note?:string;itemId?:string;lessonId?:string;partIds?:string[]}
-export type Item = {id:string;domain:Domain;title:string;status:ItemStatus;note:string;instrument?:string;composer?:string;startDate?:string;completionDate?:string;legacyId?:string;workId?:string;isExercise?:boolean;performanceReady?:boolean;parts?:PiecePart[];materialIds?:string[];projectCategory?:string;projectCreated?:string}
+export type Item = {id:string;domain:Domain;title:string;status:ItemStatus;note:string;instrument?:string;composer?:string;startDate?:string;completionDate?:string;legacyId?:string;workId?:string;isExercise?:boolean;performanceReady?:boolean;parts?:PiecePart[];sectionTemplateSeen?:string[];materialIds?:string[];projectCategory?:string;projectCreated?:string}
 export type PlanItem = {id:string;title:string;topics:string[];blockId?:string;done:boolean;lessonId?:string;pieceId?:string}
 export type PenKind='pencil'|'fountain'|'felt'|'marker'
 export type Point={x:number;y:number;pressure?:number}

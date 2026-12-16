@@ -30,7 +30,7 @@ export function effectivePartStatus(part:PiecePart,history:Entry[]):PartStatus{
 }
 export function instantiateSectionTemplate(template:RepertoireSectionTemplate[],uid:()=>string):PiecePart[]{
  const ids=new Map(template.map(p=>[p.id,uid()]))
- return template.map(p=>({id:ids.get(p.id)!,title:p.title,kind:p.kind,bars:p.bars,
+ return template.map(p=>({id:ids.get(p.id)!,templateId:p.id,title:p.title,kind:p.kind,bars:p.bars,
   ...(p.parentId?{parentId:ids.get(p.parentId)!}:{}),status:'open',note:''}))
 }
 export function flattenParts(parts:PiecePart[]){
