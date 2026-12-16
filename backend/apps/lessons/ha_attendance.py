@@ -133,6 +133,8 @@ def subject(lesson):
 def zone_for(lesson, zones):
     name = subject(lesson)
     matches = zones.get(name, []) if name else []
+    if name.startswith("zone."):
+        matches = list({zone for values in zones.values() for zone in values if norm(zone[0]) == name})
     return matches[0] if len(matches) == 1 else None
 
 

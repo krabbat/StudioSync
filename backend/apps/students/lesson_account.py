@@ -173,7 +173,7 @@ def lesson_account_response(student, requested_year=None):
         lesson = participation.lesson
         effective = participation.status
         reviewed = ((lesson.ha_attendance or {}).get("group_absence_resolutions") or {}).get(str(student.pk)) or {}
-        if reviewed.get("reason") == "non_teaching_day":
+        if reviewed.get("reason") == "non_teaching_day" and effective == "teacher_cancelled":
             effective = "non_teaching_day"
         elif lesson.is_non_teaching_day:
             effective = "non_teaching_day"

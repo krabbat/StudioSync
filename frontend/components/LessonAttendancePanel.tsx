@@ -9,7 +9,7 @@ type Evidence = {
     zone_name?: string; tracker?: string; checked_at?: string; present?: boolean
     attendance_seconds?: number; arrival?: string | null; departure?: string | null
     total_seconds?: number; total_arrival?: string | null; total_departure?: string | null
-    statistics_day?: string; error?: string; review_required?: boolean; absence_review_required?: boolean
+    statistics_day?: string; error?: string; review_required?: boolean; absence_review_required?: boolean; tracking_review_required?: boolean
     absence_resolution?: {reason:'student_cancelled'|'teacher_cancelled'|'non_teaching_day'|'tracking_error'|'other';comment?:string;credited:boolean}
 }
 type Detail = { status: string; ha_attendance?: Evidence; ha_manual_override?: boolean; ha_finalized_at?: string | null; scheduled_start?: string }
@@ -63,7 +63,7 @@ export default function LessonAttendancePanel({ lessonId }: { lessonId: string }
                 <p className="text-xs text-muted-foreground">Letzte Prüfung: {new Date(data.checked_at).toLocaleString('de-DE', { timeZone: 'Europe/Berlin' })}</p>
             </> : <p className="text-muted-foreground">Noch keine Anwesenheitsdaten erfasst.</p>}
             {data.review_required && <p className="font-semibold text-warning">{groupT("reviewRequired")}</p>}
-            {data.absence_review_required && !data.absence_resolution && !detail?.ha_manual_override && detail?.status==='no_show' && <p className="font-semibold text-warning">{t('absencePendingLabel')}</p>}
+            {(data.absence_review_required || data.tracking_review_required) && !data.absence_resolution && <p className="font-semibold text-warning">{t(data.tracking_review_required?'absenceUncertainHint':'absencePendingLabel')}</p>}
             {data.absence_resolution && <div className="space-y-1">
                 <p className="font-medium">{t('absenceReason_'+data.absence_resolution.reason)} · {t(data.absence_resolution.reason==='tracking_error'?'absenceCreditTaught':data.absence_resolution.credited?'absenceCreditYes':'absenceCreditNo')}</p>
                 {data.absence_resolution.comment&&<p className="whitespace-pre-wrap text-muted-foreground">{data.absence_resolution.comment}</p>}

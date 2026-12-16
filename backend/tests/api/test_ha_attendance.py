@@ -137,6 +137,7 @@ def test_no_history_does_not_charge_and_no_ha_on_free_day(studio, teacher, stude
         lesson.refresh_from_db()
         assert lesson.status == "scheduled"
         assert lesson.ha_finalized_at is None
+        assert lesson.ha_attendance["tracking_review_required"] is True
 
 
 @pytest.mark.django_db
@@ -257,3 +258,37 @@ def test_live_status_clears_after_confirmed_departure_and_resumes(studio, teache
         lesson.refresh_from_db()
         assert lesson.status == "completed"
         assert lesson.ha_attendance["attendance_seconds"] == 22 * 60
+
+
+@pytest.mark.django_db
+def test_group_zero_attendance_and_legacy_recovery(studio, teacher, student):
+    from apps.core.models import Family
+    from apps.lessons.models import LessonParticipant
+    from apps.lessons.absence_reviews import pending
+    now = timezone.now()
+    start = now - 60 * MIN
+    family = Family.objects.create(studio=studio, name="Test family", ha_zone_entity_id="Familie Test")
+    student.family = family
+    student.save(update_fields=["family"])
+    row = Lesson(studio=studio, teacher=teacher, teaching_family=family, lesson_type="group",
+                 scheduled_start=start, scheduled_end=start+45*MIN)
+    legacy = Lesson(studio=studio, teacher=teacher, teaching_family=family, lesson_type="group",
+                    scheduled_start=start-90*MIN, scheduled_end=start-45*MIN, ha_finalized_at=now,
+                    ha_attendance={"review_required":True,"attendance_seconds":0,
+                      "error":"Gruppentermin: Mindestanwesenheit nicht erreicht"})
+    Lesson.objects.bulk_create([row,legacy])
+    for lesson in (row,legacy):
+        LessonParticipant.objects.create(lesson=lesson,student=student,name_snapshot="Test pupil")
+    with patch("apps.lessons.ha_attendance.HA") as client:
+        ha=client.return_value
+        ha.tracker=TRACKER
+        ha.states.return_value=({"familie test":[("zone.familie_test","Familie Test")]},"not_home")
+        ha.history.side_effect=lambda low,high:[(low,high,"not_home")]
+        live_studio(studio,start-180*MIN,now)
+    for lesson in (row,legacy):
+        lesson.refresh_from_db()
+        assert lesson.status=="no_show"
+        assert lesson.ha_finalized_at
+        assert lesson.ha_attendance["absence_review_required"]
+        assert lesson.ha_attendance["attendance_seconds"]==0
+    assert {item["id"] for item in pending(student)} == {str(row.pk),str(legacy.pk)}

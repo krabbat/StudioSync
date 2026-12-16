@@ -400,8 +400,19 @@ class LessonCreateSerializer(serializers.ModelSerializer):
         old_times = (instance.scheduled_start, instance.scheduled_end, instance.status)
         ids=validated_data.pop("participant_ids",None)
         statuses=validated_data.pop("participant_statuses",{})
+        previous = {str(p.student_id): p.status for p in instance.participants.all()}
         instance=super().update(instance,validated_data)
         self._save_participants(instance,ids,statuses)
+        evidence = dict(instance.ha_attendance or {})
+        reviewed = dict(evidence.get("group_absence_resolutions") or {})
+        if reviewed:
+            current = {str(p.student_id): p.status for p in instance.participants.all()}
+            remaining = {key: value for key, value in reviewed.items()
+                         if key in current and current[key] == previous.get(key)}
+            if remaining != reviewed:
+                evidence["group_absence_resolutions"] = remaining
+                instance.ha_attendance = evidence
+                instance.save(update_fields=["ha_attendance", "updated_at"])
         queue_shift_mails(instance, old_times)
         return instance
 
