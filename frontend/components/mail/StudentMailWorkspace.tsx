@@ -5,7 +5,7 @@ import {useLocale,useTranslations} from 'next-intl'
 import {Mail,Paperclip,RefreshCw,Search} from 'lucide-react'
 import api from '@/services/api'
 
-type Message={id:number;subject:string;date:string;from:string;preview:string;has_attachment:boolean;body?:string;attachments?:string[]}
+type Message={id:number;subject:string;date:string;from:string;to:string;preview:string;has_attachment:boolean;body?:string;attachments?:string[]}
 type Page={enabled:boolean;configured:boolean;messages:Message[];has_more:boolean;syncing:boolean;reply_to:string}
 
 export default function StudentMailWorkspace({family=false}:{family?:boolean}){
@@ -55,12 +55,12 @@ export default function StudentMailWorkspace({family=false}:{family?:boolean}){
         finally{if(token===selectedGeneration.current)setReading(false)}
     }
     const date=(iso:string)=>{const d=new Date(iso);return Number.isNaN(d.getTime())?'':d.toLocaleString(locale,{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Berlin'})}
-    const mailto=page?.reply_to?'mailto:'+encodeURIComponent(page.reply_to).replace(/%40/g,'@')+(detail?.subject?'?subject='+encodeURIComponent('Re: '+detail.subject):''):''
+    const mailto=page?.reply_to?'mailto:'+encodeURIComponent(page.reply_to).replace(/%40/g,'@')+(folder==='inbox'&&detail?.subject?'?subject='+encodeURIComponent('Re: '+detail.subject):''):''
     return <section className="mail-workspace mail-student-workspace" style={{'--mail-list-width':'36%'} as CSSProperties} aria-label={title}>
         <div className="mail-list-pane workspace-panel">
             <div className="mail-toolbar mail-list-toolbar">
                 <div className="flex gap-1">
-                    {(['inbox','sent'] as const).map(f=><button type="button" className={'mail-folder-button '+(f===folder?'font-bold bg-primary/10':'')} key={f} aria-pressed={f===folder} onClick={()=>{setFolder(f);setOffset(0)}}>{t(f)}</button>)}
+                    {(['inbox','sent'] as const).map(f=><button type="button" className={'mail-folder-button '+(f===folder?'font-bold bg-primary/10 underline underline-offset-8 decoration-2':'')} key={f} aria-pressed={f===folder} onClick={()=>{setFolder(f);setOffset(0)}}>{t(f)}</button>)}
                 </div>
                 <button type="button" className="mail-icon" aria-label={t('refresh')} onClick={()=>setRevision(v=>v+1)}><RefreshCw size={17}/></button>
             </div>
@@ -68,7 +68,7 @@ export default function StudentMailWorkspace({family=false}:{family?:boolean}){
             <div className="mail-list-scroll">
                 {loading?<p className="p-4 text-sm">{t('loading')}</p>:error?<p role="alert" className="p-4 text-sm text-error">{t('error')}</p>:!page?.enabled?<p className="p-4 text-sm">{t(family?'familyNotGranted':'notGranted')}</p>:!page.configured?<p className="p-4 text-sm">{t('notConfigured')}</p>:rows.length===0?<p className="p-4 text-sm">{t('empty')}</p>:rows.map(row=>
                     <button className="mail-message-content mail-student-message w-full text-left" aria-pressed={detail?.id===row.id} key={row.id} type="button" onClick={()=>void open(row)}>
-                        <div className="mail-message-topline"><span className="mail-message-sender">{row.from}</span><span className="mail-message-date">{date(row.date)}</span></div>
+                        <div className="mail-message-topline"><span className="mail-message-sender">{folder==='sent'?row.to:row.from}</span><span className="mail-message-date">{date(row.date)}</span></div>
                         <div className="mail-message-subject">{row.subject}</div>
                         <div className="mail-message-preview">{row.preview}{row.has_attachment&&<Paperclip className="inline ml-1" size={14}/>}</div>
                     </button>)}
@@ -79,11 +79,11 @@ export default function StudentMailWorkspace({family=false}:{family?:boolean}){
         <div className="mail-reader-pane workspace-panel">
             <div className="mail-toolbar mail-reader-toolbar">
                 <div className="mail-reader-title">{title}</div>
-                {mailto&&<a className="mail-secondary-button" href={mailto}>{t(detail?'replyExternal':'writeExternal')}</a>}
+                {mailto&&<a className="mail-secondary-button" href={mailto}>{t(detail&&folder==='inbox'?'replyExternal':'writeExternal')}</a>}
             </div>
             {readError?<p role="alert" className="p-4 text-error">{t('error')}</p>:detail?<div className="mail-reader-scroll">
                 <h2 className="mail-reader-subject">{detail.subject}</h2>
-                <div className="mail-reader-from"><div className="mail-sender-details"><strong>{detail.from}</strong><span>{date(detail.date)}</span></div></div>
+                <div className="mail-reader-from"><div className="mail-sender-details"><strong>{t('fromLabel')}: {detail.from}</strong><span>{t('toLabel')}: {detail.to}</span><span>{date(detail.date)}</span></div></div>
                 <div className="mail-body-text whitespace-pre-wrap break-words">{reading?t('loading'):detail.body||''}</div>
                 {Boolean(detail.attachments?.length)&&<div className="mail-reader-attachments"><strong>{t('attachments')}</strong>{detail.attachments?.map((a,i)=><span key={i}><Paperclip size={15}/>{a}</span>)}<p>{t('attachmentHint')}</p></div>}
             </div>:<div className="mail-reader-empty"><Mail size={36}/><strong>{t('select')}</strong><span>{t(family?'familyReadonly':'readonly')}</span></div>}

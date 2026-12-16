@@ -556,6 +556,8 @@
     "studentMailClient": "Mailclient"
   },
   "StudentMail": {
+    "fromLabel": "Von",
+    "toLabel": "An",
     "familyTitle": "Familien-E-Mails",
     "familyNotGranted": "Für dieses Familienkonto wurde keine Kommunikation freigegeben.",
     "familyReadonly": "Hier siehst du die freigegebene E-Mail-Kommunikation der Familie mit MUSart.",
