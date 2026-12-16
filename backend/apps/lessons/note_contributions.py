@@ -8,6 +8,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.response import Response
 from apps.resources.models import Resource
+from apps.core.views.family_access import portal_grants, allowed_students
 from .models import TeachingNoteContribution
 from . import text_notes, handwritten_notes as notes
 
@@ -69,7 +70,14 @@ def ensure_geometry(base, drawing):
 
 @transaction.atomic
 def save(student, actor, kind, data):
-    if actor.role not in ("admin", "student") or (actor.role == "student" and student.user_id != actor.pk):
+    # The pupil and explicitly authorized family accounts share the working
+    # layer; the teacher's original remains separate.
+    own = actor.role == "student" and student.user_id == actor.pk
+    family = actor.role in ("student", "parent") and any(
+        allowed_students(grant).filter(pk=student.pk).exists()
+        for grant in portal_grants(actor)
+    )
+    if actor.role != "admin" and not (own or family):
         raise PermissionDenied()
     # Lock the same studio as the existing note and material write paths.
     folder = notes.folder_for(student, create=True, actor=student.studio.owner)
@@ -80,7 +88,7 @@ def save(student, actor, kind, data):
     content = {field: data[field]}
     existing = root is not None
     if not existing:
-        if actor.role != "student":
+        if actor.role == "admin":
             raise PermissionDenied()
         if data["version"] or Resource.objects.filter(pk=data["id"]).exists():
             return Response({"code": "note_conflict"}, status=409)
@@ -112,7 +120,7 @@ def save(student, actor, kind, data):
         notes.render_note(data["drawing"])
     row = TeachingNoteContribution.objects.select_for_update().filter(resource=root).first()
     if row is None:
-        if actor.role != "student":
+        if actor.role == "admin":
             raise PermissionDenied()
         if data["version"]:
             return Response({"code": "note_conflict"}, status=409)
@@ -120,12 +128,11 @@ def save(student, actor, kind, data):
             author_name=actor.get_full_name() or actor.email, content=content)
         row.save()
     else:
-        if actor.role == "student" and row.author_id != actor.pk:
-            raise PermissionDenied()
-        if row.content != content:
+        # Keep the original author and record the actual last editor.
+        if row.content.get(field) != content[field]:
             if row.updated_at.isoformat() != data["version"]:
                 return Response({"code": "note_conflict"}, status=409)
-            row.content = content
+            row.content = {**content, "last_editor": actor.get_full_name() or actor.email}
             row.save(update_fields=["content", "updated_at"])
     base = text_notes.metadata(root, text_notes.read_markdown(root)) if kind == "text" else notes.note_data(root)
     return Response({**base, "base_version": base["version"], "version": row.updated_at.isoformat(),

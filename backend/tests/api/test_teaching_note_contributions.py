@@ -50,10 +50,15 @@ def test_text_contribution_preserves_original_and_allows_versioned_own_edits(aut
     assert view["markdown"] == "# Teacher"
     assert view["contribution"]["markdown"] == "Pupil answer"
     assert view["contribution"]["author"] == (student.user.get_full_name() or student.user.email)
-    assert parent.post(path, layer, format="json").status_code == 403
+    assert parent.post(path, {**data, "markdown": "Overwrite"}, format="json").status_code == 403
+    edited = parent.post(path, {**layer, "version": result.data["version"], "markdown": "Family answer"}, format="json")
+    assert edited.status_code == 200, edited.data
+    assert edited.data["contribution"]["author"] == (student.user.get_full_name() or student.user.email)
+    assert edited.data["contribution"]["last_editor"] == "parent-notes@example.test"
+    assert parent.delete(detail, {"version": original.data["version"]}).status_code == 403
     assert pupil.delete(detail, {"version": original.data["version"]}).status_code == 403
     assert pupil.post(path, {**layer, "markdown": "Stale edit"}, format="json").status_code == 409
-    updated = admin.post(path, {**layer, "version": result.data["version"], "markdown": "Corrected answer"}, format="json")
+    updated = admin.post(path, {**layer, "version": edited.data["version"], "markdown": "Corrected answer"}, format="json")
     assert updated.status_code == 200, updated.data
     cleared = pupil.post(path, {**layer, "version": updated.data["version"], "markdown": ""}, format="json")
     assert cleared.status_code == 200
@@ -109,7 +114,8 @@ def test_drawing_contribution_does_not_change_original_png_or_paper(authenticate
         assert stream.read() == original_bytes
     outsider = Student.objects.create(studio=studio, user=User.objects.create_user(email="notes-peer@example.test", role="student"))
     assert client(outsider.user).get(detail, {"topic": data["topic"]}).status_code == 404
-    assert parent.post(path, {**data, "layer": "student", "drawing": own}, format="json").status_code == 403
+    assert parent.post(path, {**data, "drawing": own}, format="json").status_code == 403
+    assert parent.post(path, {**data, "layer": "student", "drawing": own}, format="json").status_code == 200
     from io import BytesIO
     from PIL import Image
     preview = detail + "preview/"
@@ -124,3 +130,30 @@ def test_drawing_contribution_does_not_change_original_png_or_paper(authenticate
             y = round(550 * thumb.height / 900)
             assert min(thumb.getpixel((x, y))) < 180
     assert client(outsider.user).get(preview).status_code == 404
+
+
+def test_guardian_with_student_account_can_work_on_granted_family_notes(authenticated_client, student, studio, settings, tmp_path):
+    settings.MEDIA_ROOT = str(tmp_path)
+    family = Family.objects.create(studio=studio, name="Shared family")
+    student.family = family
+    student.save(update_fields=["family"])
+    actor = User.objects.create_user(email="guardian-pupil@example.test", role="student", is_approved=True)
+    own = Student.objects.create(studio=studio, user=actor, family=family)
+    other = Student.objects.create(studio=studio, user=User.objects.create_user(email="not-granted@example.test", role="student"), family=family)
+    grant = FamilyAccess.objects.create(user=actor, family=family)
+    grant.students.add(student)
+    api = client(actor)
+    listing = "/api/lessons/teaching-concept/students/"
+    assert {str(row["id"]) for row in api.get(listing).data} == {str(own.pk)}
+    assert {str(row["id"]) for row in api.get(listing, {"family": "1"}).data} == {str(student.pk)}
+    assert api.get(listing + str(student.pk) + "/").status_code == 200
+    data = {"id": str(uuid4()), "version": "", "layer": "student", "markdown": "Family work"}
+    result = api.post(root(student, "text-notes"), data, format="json")
+    assert result.status_code == 201, result.data
+    assert api.post(root(other, "text-notes"), {**data, "id": str(uuid4())}, format="json").status_code == 404
+    assert api.delete(root(student, "text-notes")+data["id"]+"/", {"version": result.data["version"]}).status_code == 403
+    from django.utils import timezone
+    grant.revoked_at = timezone.now()
+    grant.save(update_fields=["revoked_at"])
+    assert api.get(listing + str(student.pk) + "/").status_code == 404
+    assert api.post(root(student, "text-notes"), {**data, "id": str(uuid4())}, format="json").status_code == 404

@@ -39,14 +39,20 @@ def pupil(request, pk, *, lock=False):
     return student
 
 
-def reader_students(request):
+def reader_students(request, *, detail=False):
     user = request.user
-    if user.role in ("admin", "student"):
+    if user.role == "admin":
         return board_students(request)
-    if user.role == "parent":
+    if user.role in ("student", "parent"):
+        family_scope = request.query_params.get("family") == "1"
+        own = board_students(request) if user.role == "student" else Student.objects.none()
+        if user.role == "student" and not family_scope and not detail:
+            return own
         ids = set()
         for grant in portal_grants(user):
             ids.update(allowed_students(grant).values_list("pk", flat=True))
+        if detail and user.role == "student":
+            ids.update(own.values_list("pk", flat=True))
         students = Student.objects.filter(pk__in=ids, is_active=True)
         pinned = getattr(request, "studio", None)
         return students.filter(studio_id=pinned.pk) if pinned else students
@@ -55,13 +61,13 @@ def reader_students(request):
 
 def reader_pupil(request, pk):
     pk = serializers.UUIDField().run_validation(pk)
-    return get_object_or_404(reader_students(request).select_related("user", "primary_teacher__user"), pk=pk)
+    return get_object_or_404(reader_students(request, detail=True).select_related("user", "primary_teacher__user"), pk=pk)
 
 
 def reader_materials(request, student):
+    own = request.user.role == "student" and request.user.pk == student.user_id
     return resources_visible_to_student(Resource.objects.all(), student,
-        allow_personal=request.user.role == "student",
-        allow_folder_grants=request.user.role == "student")
+        allow_personal=own, allow_folder_grants=own)
 
 
 def reader_state(state, student, material_ids):
@@ -194,7 +200,7 @@ def profile_data(student, reader=None):
     old_entries = StudentGoal.objects.filter(student=student).select_related("category", "repertoire_work__creator").prefetch_related("materials").order_by("-updated_at", "-id")
     if reader:
         old_entries = old_entries.filter(is_private=False).filter(Q(category__isnull=True) | Q(category__is_private=False))
-        if reader.user.role == "parent":
+        if reader.user.pk != student.user_id:
             folder = None
     board = []
     for entry in old_entries[:200]:
@@ -219,7 +225,7 @@ def profile_data(student, reader=None):
             block["library_links"] = []
     return {
         "id": student.pk, "name": student.user.get_full_name(), "avatar": student.user.avatar.url if student.user.avatar else None,
-        **({"family_id": student.family_id} if reader and reader.user.role == "parent" else {}),
+        **({"family_id": student.family_id} if reader and reader.user.role in ("parent", "student") else {}),
         "instruments": list(dict.fromkeys([s for s in (student.instruments or []) if isinstance(s, str) and s] or ([student.instrument] if student.instrument else []))),
         "enrollment_date": contract_start(student) or student.enrollment_date,
         "teacher": student.primary_teacher.user.get_full_name() if student.primary_teacher_id else "",
@@ -366,7 +372,7 @@ class TeachingConceptViewSet(viewsets.ViewSet):
 
     @action(detail=True, methods=["get", "post"], url_path="notes")
     def notes(self, request, pk=None):
-        student = reader_pupil(request, pk) if request.method == "GET" or request.user.role == "student" else pupil(request, pk)
+        student = reader_pupil(request, pk) if request.method == "GET" or request.user.role in ("student", "parent") else pupil(request, pk)
         if request.method == "GET":
             topic = None if request.query_params.get("all") == "1" else ident().run_validation(request.query_params.get("topic"))
             rows = notes.list_notes(student, topic)
@@ -374,7 +380,7 @@ class TeachingConceptViewSet(viewsets.ViewSet):
                 for row in rows:
                     row["can_edit"] = False
             return Response(note_contributions.decorate(student, "drawing", rows), headers={"Cache-Control": "private, no-store"})
-        if request.data.get("layer") == "student" or request.user.role == "student":
+        if request.data.get("layer") == "student" or request.user.role in ("student", "parent"):
             if request.data.get("layer") != "student":
                 raise PermissionDenied()
             serializer = note_contributions.LayerDrawingInput(data=request.data)
@@ -395,10 +401,10 @@ class TeachingConceptViewSet(viewsets.ViewSet):
 
     @action(detail=True, methods=["get", "post"], url_path="text-notes")
     def text_notes(self, request, pk=None):
-        student = reader_pupil(request, pk) if request.method == "GET" or request.user.role == "student" else pupil(request, pk)
+        student = reader_pupil(request, pk) if request.method == "GET" or request.user.role in ("student", "parent") else pupil(request, pk)
         if request.method == "GET":
             return Response(note_contributions.decorate(student, "text", text_notes.list_notes(student)), headers={"Cache-Control": "private, no-store"})
-        if request.data.get("layer") == "student" or request.user.role == "student":
+        if request.data.get("layer") == "student" or request.user.role in ("student", "parent"):
             if request.data.get("layer") != "student":
                 raise PermissionDenied()
             serializer = note_contributions.LayerTextInput(data=request.data)
