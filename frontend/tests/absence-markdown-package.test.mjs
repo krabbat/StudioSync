@@ -88,3 +88,18 @@ test('each text note has its own confirmed delete action separate from opening',
  assert.match(editor,/setNotes\(rows=>rows.filter\(row=>row.id!==note.id\)\)/)
  assert.match(editor,/latest.updated_at!==note.updated_at/)
 })
+
+
+test('group review defaults to all unresolved participants and supports individual decisions',()=>{
+ const review=read('app/dashboard/teaching-concept/AbsenceReview.tsx')
+ const overview=read('app/dashboard/goals/TeachingBoardOverview.tsx')
+ assert.match(review,/useState\(''\)/)
+ assert.match(review,/participant_id:participant/)
+ assert.match(review,/absenceAllParticipants/)
+ assert.match(review,/absenceUncertainHint/)
+ assert.match(overview,/<AbsenceReview view="board-overview"/)
+ for(const lang of ['de','en']){
+  const t=JSON.parse(read('messages/'+lang+'.json')).TeachingConcept
+  for(const key of ['absenceParticipants','absenceApplyTo','absenceAllParticipants','absenceUncertainHint','absenceAwaitingCredit'])assert.ok(t[key])
+ }
+})

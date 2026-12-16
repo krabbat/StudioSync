@@ -395,7 +395,7 @@ def live_studio(studio, activation, now, only=None):
             status__in=["scheduled", "in_progress"], ha_finalized_at__isnull=True,
             ha_manual_override=False).filter(
                 Q(ha_attendance__has_key="final_attempted_at") | Q(scheduled_end__lt=now-timedelta(days=2))
-            ).exclude(ha_attendance__tracking_review_required=True)
+            ).exclude(ha_attendance__has_key="tracking_review_required")
         for lesson in unresolved:
             mark_tracking_review(lesson, now, (lesson.ha_attendance or {}).get("error") or "Trackingauswertung fehlt")
     # No HA request without a real lesson window or an already tracked visit.

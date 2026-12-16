@@ -112,3 +112,28 @@ def test_uncertain_tracking_has_no_credit_until_review(authenticated_client, stu
     row.refresh_from_db()
     assert row.status=="no_show" and row.ha_manual_override
     assert lesson_account_response(student)["summary"]["credited"]==0
+
+
+@pytest.mark.django_db
+def test_group_holiday_review_does_not_consume_quota(authenticated_client, studio, teacher, student):
+    from apps.core.models import Family
+    from apps.lessons.models import LessonParticipant
+    now=timezone.now()
+    day=timezone.localdate()
+    family=Family.objects.create(studio=studio,name="Holiday family")
+    student.family=family
+    student.save(update_fields=["family"])
+    TeachingContract.objects.create(student=student,contract_start_date=day-timedelta(days=30),
+        contract_year_start=day-timedelta(days=30),lesson_minutes=45,monthly_amount=135)
+    row=Lesson(studio=studio,teacher=teacher,teaching_family=family,lesson_type="group",
+        scheduled_start=now-timedelta(hours=3),scheduled_end=now-timedelta(hours=2),
+        status="no_show",ha_finalized_at=now,ha_attendance={"absence_review_required":True,"attendance_seconds":0})
+    Lesson.objects.bulk_create([row])
+    LessonParticipant.objects.create(lesson=row,student=student,name_snapshot=student.user.get_full_name())
+    response=authenticated_client.post(url(student),{"lesson_id":str(row.pk),"reason":"non_teaching_day"},format="json")
+    assert response.status_code==200,response.data
+    row.refresh_from_db()
+    assert row.status=="no_show" and row.cancelled_at is None
+    summary=lesson_account_response(student)["summary"]
+    assert summary["credited"]==0 and summary["delivered"]==0
+    assert row.ha_attendance["group_absence_resolutions"][str(student.pk)]["reason"]=="non_teaching_day"
