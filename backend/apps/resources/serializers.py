@@ -23,7 +23,7 @@ def scope_studio_relations(fields, context, *names):
 def can_edit(context, obj, owner_id):
     view = context.get("view")
     actor = getattr(context.get("request"), "user", None)
-    if not actor:
+    if not actor or getattr(view, "family_mode", False):
         return False
     if isinstance(obj, ResourceFolder) and obj.kind != "normal":
         return False

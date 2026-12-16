@@ -20,7 +20,8 @@ from rest_framework.response import Response
 from apps.core.models import Studio
 from apps.core.permissions import StaffWritePermission
 
-from .access import FolderAccess, material_studios, resources_outside_personal, resources_visible_to_student
+from .access import (FolderAccess, material_studios, resources_outside_personal,
+    resources_visible_to_student, family_material_members, family_material_resources, family_material_folder_ids)
 from .models import MaterialPdfMark, MaterialPlayback, MaterialPracticePair, Resource, ResourceFolder
 from .personal import provision_studio
 from .operations import DeleteFields, TransferFields, delete_material, erase, subtree, transfer_material
@@ -56,6 +57,8 @@ class MaterialPermission(BasePermission):
             return False
         if request.method in SAFE_METHODS or actor.role in ("admin", "teacher"):
             return True
+        if request.query_params.get("family") == "1" or actor.role == "parent":
+            return False
         return actor.role == "student" and view.action in {
             "create", "partial_update", "destroy", "bulk_upload", "playback", "practice_pair", "pdf_marks", "markdown",
         }
@@ -63,12 +66,20 @@ class MaterialPermission(BasePermission):
 
 class MaterialScope:
     @cached_property
+    def family_mode(self):
+        return self.request.user.role == "parent" or (
+            self.request.user.role == "student" and self.request.query_params.get("family") == "1"
+        )
+
+    @cached_property
     def student(self):
         actor = self.request.user
-        return getattr(actor, "student_profile", None) if actor.role == "student" else None
+        return getattr(actor, "student_profile", None) if actor.role == "student" and not self.family_mode else None
 
     @cached_property
     def studio(self):
+        if self.family_mode:
+            return Studio.objects.filter(pk__in=family_material_members(self.request).values("studio_id")).order_by("created_at").first()
         return material_studios(self.request).order_by("created_at").first()
 
     @cached_property
@@ -140,6 +151,8 @@ class ResourceFolderViewSet(MaterialScope, viewsets.ModelViewSet):
 
     @cached_property
     def visible_folder_ids(self):
+        if self.family_mode:
+            return family_material_folder_ids(self.request, self.studio.pk)
         resources = resources_visible_to_student(
             Resource.objects.all(), self.student, access=self.access
         )
@@ -150,6 +163,8 @@ class ResourceFolderViewSet(MaterialScope, viewsets.ModelViewSet):
             return ResourceFolder.objects.none()
         folders = ResourceFolder.objects.filter(studio=self.studio)
         role = self.request.user.role
+        if self.family_mode:
+            return folders.filter(pk__in=self.visible_folder_ids)
         if role == "admin":
             return folders
         if role == "teacher":
@@ -164,7 +179,7 @@ class ResourceFolderViewSet(MaterialScope, viewsets.ModelViewSet):
 
     def get_serializer_context(self):
         context = super().get_serializer_context()
-        if self.student and self.studio:
+        if (self.student or self.family_mode) and self.studio:
             context["visible_folder_ids"] = self.visible_folder_ids
         return context
 
@@ -280,8 +295,17 @@ class ResourceViewSet(MaterialScope, viewsets.ModelViewSet):
             return Resource.objects.none()
         actor = self.request.user
         qs = Resource.objects.filter(studio=self.studio).select_related("uploaded_by", "folder", "band")
-        if self.student:
-            qs = resources_visible_to_student(qs, self.student, access=self.access)
+        if self.family_mode:
+            qs = family_material_resources(qs, self.request)
+        elif self.student:
+            own = resources_visible_to_student(qs, self.student, access=self.access)
+            # Viewer requests do not carry the family list parameter.
+            # Only safe object reads can use the additional grant.
+            if self.request.method in SAFE_METHODS and self.action != "list":
+                qs = qs.filter(Q(pk__in=own.values("pk")) |
+                    Q(pk__in=family_material_resources(qs, self.request).values("pk")))
+            else:
+                qs = own
         elif actor.role == "teacher":
             qs = resources_outside_personal(qs, self.access)
         elif actor.role != "admin":

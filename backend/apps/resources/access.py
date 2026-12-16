@@ -133,3 +133,37 @@ def resources_visible_to_student(queryset, student, *, allow_personal=True, allo
 
 def resources_outside_personal(queryset, access):
     return queryset.filter(Q(folder__isnull=True) | Q(folder_id__in=access.general_folders(include_private=False)))
+
+
+def family_material_members(request):
+    """Only explicit, current grants; no access inferred from kinship."""
+    from apps.core.views.family_access import portal_grants, allowed_students
+    from apps.core.models import Student
+    ids = set()
+    for grant in portal_grants(request.user):
+        ids.update(allowed_students(grant).values_list("pk", flat=True))
+    pupils = Student.objects.filter(pk__in=ids)
+    pinned = getattr(request, "studio", None)
+    if pinned:
+        pupils = pupils.filter(studio_id=pinned.pk)
+    return pupils
+
+
+def family_material_resources(queryset, request):
+    # General teaching materials only. Private pupil folders are not a
+    # consequence of a family grant; note access has its own scoped API.
+    ids = set()
+    for student in family_material_members(request):
+        ids.update(resources_visible_to_student(queryset, student,
+            allow_personal=False, allow_folder_grants=True).values_list("pk", flat=True))
+    return queryset.filter(pk__in=ids)
+
+
+def family_material_folder_ids(request, studio_id):
+    ids = set()
+    for student in family_material_members(request).filter(studio_id=studio_id):
+        access = FolderAccess(studio_id, student.pk)
+        resources = resources_visible_to_student(Resource.objects.all(), student,
+            access=access, allow_personal=False, allow_folder_grants=True)
+        ids.update(pk for pk in access.student_folders(resources) if access.rule(pk)[0] == "general")
+    return ids
