@@ -1,6 +1,7 @@
 'use client'
 
 import { ClearableSearchInput } from '@/components/ui/search-input'
+import { matchesMaterialSearch } from '@/lib/materialLibrary.mjs'
 import { BackButton } from '@/components/ui/back-navigation'
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {useLocale,useTranslations} from 'next-intl'
@@ -102,9 +103,11 @@ function DeleteButton({t,onDelete,label,framed=false,compact=true}:{t:T;onDelete
 function BackToList({t,onBack}:{t:T;onBack:()=>void}){return <BackButton iconOnly aria-label={t('repBack')} onClick={onBack}/>}
 
 function PieceEditor({item,profile,instruments,materials,onClose,onSave,isNew,uid}:{item:Item;isNew:boolean;uid:()=>string;profile:PupilProfile;instruments:string[];materials:ExistingMaterial[];onClose:()=>void;onSave:(item:Item)=>void}){
- const t=useTranslations('TeachingConcept')
+ const t=useTranslations('TeachingConcept'), resourceT=useTranslations('ResourceSelector')
+ const [materialQuery,setMaterialQuery]=useState('')
  const [draft,setDraft]=useState<Item>({...item,materialIds:item.materialIds??profile.board.find(b=>b.id===item.legacyId)?.materials.map(m=>m.id)??[]})
  const availableMaterials=[...new Map([...materials,...(profile.board.find(b=>b.id===item.legacyId)?.materials??[])].map(m=>[m.id,m] as const)).values()]
+ const filteredMaterials=availableMaterials.filter(m=>matchesMaterialSearch(m,materialQuery))
  const [workDraft,setWorkDraft]=useState<RepertoireDraft>({...blankRepertoire,title:item.title}),[selectedWorkId,setSelectedWorkId]=useState(item.workId??''),[workLoading,setWorkLoading]=useState(Boolean(item.workId)),[workError,setWorkError]=useState(false),[saving,setSaving]=useState(false)
  useEffect(()=>{if(!item.workId)return;const abort=new AbortController();void api.get<RepertoireWork>(endpoint+profile.id+'/works/'+item.workId+'/',{signal:abort.signal}).then(({data})=>{if(!abort.signal.aborted){setWorkDraft({...data.creator,title:data.title});setSelectedWorkId(data.id);setWorkLoading(false)}},()=>{if(!abort.signal.aborted){setSelectedWorkId('');setWorkError(true);setWorkLoading(false)}});return()=>abort.abort()},[profile.id,item.workId])
  const set=(change:Partial<Item>)=>setDraft(p=>({...p,...change}))
@@ -131,7 +134,7 @@ function PieceEditor({item,profile,instruments,materials,onClose,onSave,isNew,ui
   <p className="text-xs text-muted-foreground">{t('repDateHint')}</p>{(invalid||future)&&<p role="alert" className="text-sm text-error">{t(invalid?'repDateError':'repFutureError')}</p>}
   </div>
   <div className="rounded-design-control border border-border bg-muted p-3 space-y-3 min-w-0">
-  {availableMaterials.length>0&&<details className="border border-border rounded-design-control p-2 bg-card text-card-foreground"><summary className="cursor-pointer text-sm font-medium">{t('repLinkMaterials')} ({draft.materialIds?.length??0})</summary><div className="max-h-40 overflow-y-auto space-y-1 pt-2">{availableMaterials.map(m=><label key={m.id} className="flex gap-2 min-h-8 items-center text-sm"><input type="checkbox" checked={draft.materialIds?.includes(m.id)??false} onChange={e=>set({materialIds:e.target.checked?[...(draft.materialIds??[]),m.id]:(draft.materialIds??[]).filter(id=>id!==m.id)})}/><span className="min-w-0 break-words">{materialDisplayName(m)}</span></label>)}</div></details>}
+  {availableMaterials.length>0&&<details className="border border-border rounded-design-control p-2 bg-card text-card-foreground"><summary className="cursor-pointer text-sm font-medium">{t('repLinkMaterials')} ({draft.materialIds?.length??0})</summary><div className="pt-2"><ClearableSearchInput className={control} placeholder={resourceT('search')} value={materialQuery} onChange={e=>setMaterialQuery(e.target.value)} onClear={()=>setMaterialQuery('')}/></div><div className="max-h-40 overflow-y-auto space-y-1 pt-2">{!filteredMaterials.length&&<p role="status" className="text-sm text-muted-foreground">{resourceT('noneFound')}</p>}{filteredMaterials.map(m=><label key={m.id} className="flex gap-2 min-h-8 items-center text-sm"><input type="checkbox" checked={draft.materialIds?.includes(m.id)??false} onChange={e=>set({materialIds:e.target.checked?[...(draft.materialIds??[]),m.id]:(draft.materialIds??[]).filter(id=>id!==m.id)})}/><span className="min-w-0 break-words">{materialDisplayName(m)}</span></label>)}</div></details>}
   <label className="block text-sm">{t('repNotes')}<textarea className={control} rows={3} maxLength={16000} value={draft.note} onChange={e=>set({note:e.target.value})}/></label>
   </div>
  </DialogContent><DialogFooter><Button type="button" variant="outline" disabled={saving} onClick={onClose}>{t('cancel')}</Button><Button type="button" disabled={!workDraft.title.trim()||!repertoireName(workDraft)||invalid||future||workLoading||saving} onClick={()=>void submit()}>{t('save')}</Button></DialogFooter></Dialog>

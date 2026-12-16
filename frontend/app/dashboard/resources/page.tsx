@@ -25,7 +25,7 @@ import { MaterialPopup } from './MaterialPopup'
 import { MaterialPdfViewer } from './MaterialPdfViewer'
 import {MaterialMarkdownEditor} from '../teaching-concept/StudentTextNotes'
 import { useResources } from '@/hooks/useDashboardData'
-import { fetchAllLibraryPages, filterLibraryResources, libraryFolderIds, libraryScoreFolderIds, sortLibraryResources } from '@/lib/materialLibrary.mjs'
+import { fetchAllLibraryPages, filterLibraryResources, matchesMaterialSearch, libraryFolderIds, libraryScoreFolderIds, sortLibraryResources } from '@/lib/materialLibrary.mjs'
 import api from '@/services/api'
 import { toast } from 'react-hot-toast'
 import {
@@ -818,7 +818,7 @@ function ResourceLibrary() {
 
             {practiceScore && <div className="flex flex-wrap items-center gap-2 rounded-md border bg-card p-2">
                 <p className="text-sm font-semibold">{t('choosePracticeAudio', { title: practiceScore.title })}</p>
-                {matchingAudio.map(audio => <Button key={audio.id} size="sm" variant="outline"
+                {matchingAudio.filter(audio => matchesMaterialSearch(audio, searchQuery)).map(audio => <Button key={audio.id} size="sm" variant="outline"
                     onClick={() => { practiceRequest.current?.abort(); openMaterial(audio) }}>{audio.title}</Button>)}
                 <Button className="ml-auto" variant="ghost" onClick={() => {
                     practiceRequest.current?.abort()

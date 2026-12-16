@@ -21,6 +21,15 @@ function filename(resource) {
     try { return decodeURIComponent(name) } catch { return name }
 }
 
+// Picker search is local to the permission-scoped candidate list.
+export function matchesMaterialSearch(resource, query) {
+    const simplify = value => normalize(value).replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim()
+    const terms = simplify(query).split(' ').filter(Boolean)
+    const fields = [resource.title, resource.description, resource.composer, filename(resource),
+        resource.title + (resource.file_extension || '')].map(simplify)
+    return terms.every(term => fields.some(field => field.includes(term)))
+}
+
 export function libraryFolderIds(folders, folderId, includeChildren) {
     if (folderId === 'root') return null
     const children = new Map()

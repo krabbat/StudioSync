@@ -1,6 +1,8 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { ClearableSearchInput } from '@/components/ui/search-input'
+import { matchesMaterialSearch } from '@/lib/materialLibrary.mjs'
 import { useTranslations } from 'next-intl'
 import { Bookmark, BookmarkCheck, Headphones, Maximize, Minimize, Music2, X } from 'lucide-react'
 import api from '@/services/api'
@@ -28,6 +30,8 @@ export function MaterialPractice({ audio, initialPdf, scores, close, savedJump, 
     const surface = useRef<HTMLDivElement>(null)
     const immersive = useMaterialSurface(dialog, surface)
     const [pdf, setPdf] = useState(initialPdf)
+    const [scoreQuery, setScoreQuery] = useState('')
+    const filteredScores = scores.filter(score => matchesMaterialSearch(score, scoreQuery))
     const [compact, setCompact] = useState(Boolean(initialPdf))
     const [saved, setSaved] = useState(remembered)
     const [busy, setBusy] = useState(false)
@@ -71,6 +75,7 @@ export function MaterialPractice({ audio, initialPdf, scores, close, savedJump, 
         } catch { setSaved(false); setFailed(true) }
         finally { setBusy(false) }
         setPdf(score)
+        setScoreQuery('')
         setCompact(true)
     }
     const saveButton = pdf && <Button variant="ghost" size="icon" disabled={busy}
@@ -103,12 +108,18 @@ export function MaterialPractice({ audio, initialPdf, scores, close, savedJump, 
                 : 'flex min-h-0 w-full flex-1 flex-col bg-media-panel'}>
                 {!compact && <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-media-border bg-media-stage px-4 py-3 pt-[max(0.75rem,env(safe-area-inset-top))] sm:px-6 [&_button]:min-h-12 [&_button]:text-base [&_button]:text-media-control-text [&_button]:bg-media-control [&_button]:border-media-border">
                     <h2 className="text-xl font-semibold">{t('audioPlayer')}</h2>
-                    <select aria-label={t('chooseScore')} value={scores.some(score => score.id === pdf?.id) ? pdf!.id : ''}
-                        disabled={busy} className="min-h-12 max-w-[35vw] rounded-lg border border-media-border bg-media-control px-3 text-base text-media-control-text"
-                        onChange={event => void selectPdf(event.target.value)}>
-                        <option value="">{t('chooseScore')}</option>
-                        {scores.map(score => <option key={score.id} value={score.id}>{score.title}</option>)}
-                    </select>
+                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:flex-nowrap">
+                        <ClearableSearchInput placeholder={t('searchResources')} value={scoreQuery}
+                            onChange={event => setScoreQuery(event.target.value)} onClear={() => setScoreQuery('')}
+                            disabled={busy} wrapperClassName="flex-1 min-w-[9rem]"
+                            className="min-h-12 rounded-lg border border-media-border bg-media-control px-3 text-base text-media-control-text placeholder:text-media-control-text/70" />
+                        <select aria-label={t('chooseScore')} value={filteredScores.some(score => score.id === pdf?.id) ? pdf!.id : ''}
+                            disabled={busy || !filteredScores.length} className="min-h-12 min-w-0 max-w-full sm:max-w-[35vw] rounded-lg border border-media-border bg-media-control px-3 text-base text-media-control-text"
+                            onChange={event => void selectPdf(event.target.value)}>
+                            <option value="">{filteredScores.length ? t('chooseScore') : t('noResultsAllFolders')}</option>
+                            {filteredScores.map(score => <option key={score.id} value={score.id}>{score.title}</option>)}
+                        </select>
+                    </div>
                     {pdf && <>
                         <Button variant="outline" onClick={() => setCompact(true)}><Music2 className="size-4" /> {t('practiceMode')}</Button>
                         <Button variant="outline" disabled={busy} onClick={() => void toggleSave()}>
