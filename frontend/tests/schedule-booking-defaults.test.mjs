@@ -5,7 +5,7 @@ import test from 'node:test'
 const source = (file) => readFileSync(new URL('../' + file, import.meta.url), 'utf8')
 
 const page = source('components/ScheduleWorkspace.tsx')
-const list = source('app/dashboard/lessons/page.tsx')
+const list = source('components/LessonsWorkspace.tsx')
 const editor = source('components/LessonBookingDialog.tsx')
 
 test('MUSart weekly timetable stays fixed at 13:00–22:00', () => {
@@ -158,11 +158,12 @@ test('only status and cancellation type use a desktop listbox while keeping the 
 })
 
 
-test('family calendar uses the shared calendar, filters members and does not mount staff dialogs',()=>{
+test('family calendar shows all granted members and does not mount staff dialogs',()=>{
     const family=source('app/dashboard/family/[section]/page.tsx')
     assert.match(family,/<ScheduleWorkspace family\/>/)
     assert.match(page,/\/lessons\/family-calendar\//)
-    assert.match(page,/row.member_ids.includes\(filter\)/)
+    assert.match(page,/const lessons=familyMode\?familyData.lessons:ordinaryLessons/)
+    assert.doesNotMatch(page,/memberFilter|setMemberFilter|row.member_ids.includes\(filter\)/)
     assert.match(page,/!familyMode&&<><LessonBookingDialog/)
     assert.match(page,/if \(familyMode \|\| !deleteTarget\) return;/)
     assert.match(page,/familyMode\?familyLanes\(lessons\)/)

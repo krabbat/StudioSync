@@ -17,7 +17,7 @@ test('library and calendar replace old written hints, preserving their gestures'
  const library=read('app/dashboard/resources/page.tsx'),calendar=read('components/ScheduleWorkspace.tsx')
  assert.match(library,/<GestureInfo className="ml-2" gestures=\{\['openMaterial','materialContext'\]\}/)
  assert.doesNotMatch(library,/data-material-open-hint|doubleTapOpenHint/)
- assert.match(calendar,/<GestureInfo gestures=\{\['newAppointment','editAppointment','calendarSwipe'\]\}/)
+ assert.match(calendar,/<GestureInfo gestures=\{familyMode\?\['calendarSwipe'\]:\['newAppointment','editAppointment','calendarSwipe'\]\}/)
  assert.doesNotMatch(calendar,/data-calendar-booking-hint|doubleTapNewBookingHint/)
  assert.equal((calendar.match(/onDoubleClick=/g)||[]).length,4)
 })
@@ -41,7 +41,7 @@ test('scope is a single click expandable selection and not a direct toggle',()=>
  assert.doesNotMatch(s,/holdTimer|clickTimer|onPointerDown=/)
 })
 test('lessons page has no template section or creation controls but retains bookings',()=>{
- const s=read('app/dashboard/lessons/page.tsx')
+ const s=read('components/LessonsWorkspace.tsx')
  assert.doesNotMatch(s,/Lesson Plans Section|newTemplate|showPlanModal|useLessonPlans|ResourceSelector/)
  assert.match(s,/<LessonBookingDialog/)
  assert.match(s,/<LessonDeleteDialog/)

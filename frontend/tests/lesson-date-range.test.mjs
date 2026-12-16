@@ -30,8 +30,8 @@ test('day boundaries include every start on the final day and respect DST', () =
 })
 
 test('range and scope controls stay in the existing lesson filter surface', () => {
-    const page = source('app/dashboard/lessons/page.tsx')
-    assert.match(page, /useLessonDateRange\(dateRange\)/)
+    const page = source('components/LessonsWorkspace.tsx')
+    assert.match(page, /useLessonDateRange\(dateRange,familyMode,currentUser\?\.id/)
     assert.match(page, /<LessonScopeControl/)
     assert.match(page, /setDateRange\(currentLessonWeek\(\)\)/)
     assert.match(page, /<LessonRangePicker/)
@@ -48,4 +48,20 @@ test('range and scope controls stay in the existing lesson filter surface', () =
         const messages = JSON.parse(source('messages/' + language + '.json')).Lessons
         for (const key of ['dateRange', 'chooseRangeStart', 'chooseRangeEnd', 'previousMonth', 'nextMonth', 'thisWeek', 'scopeHint', 'rangeLoadFailed']) assert.ok(messages[key], language + ': ' + key)
     }
+})
+
+
+test('family overview uses the same scoped appointment source as the calendar without a member selector', () => {
+    const page=source('components/LessonsWorkspace.tsx')
+    const route=source('app/dashboard/family/[section]/page.tsx')
+    const hook=source('hooks/useLessonDateRange.ts')
+    assert.match(route,/<LessonsWorkspace family\/>/)
+    assert.match(hook,/api.get\('\/lessons\/family-calendar\/'/)
+    assert.match(hook,/shiftDay\(rangeEnd,1\)/)
+    assert.match(hook,/shiftDay\(start,62\)/)
+    assert.match(hook,/rows.set\(row.id,row\)/)
+    assert.match(page,/!familyMode&&<LessonScopeControl/)
+    assert.match(page,/!familyMode&&<><LessonBookingDialog/)
+    assert.doesNotMatch(page,/memberFilter|setMemberFilter/)
+    assert.match(page,/family_participants.map\(p=>p.status\)/)
 })

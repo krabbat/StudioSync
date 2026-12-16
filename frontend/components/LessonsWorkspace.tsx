@@ -344,6 +344,7 @@ export default function LessonsWorkspace({family=false}:{family?:boolean}) {
     }
 
     const confirmDeleteLesson = async (scope: LessonDeleteScope, cancellationKind?: LessonCancellationKind) => {
+        if(familyMode)return
         if (!deleteTarget) return
         if (scope === 'permanent' && !window.confirm(
             actionsT('confirmPermanent')
@@ -469,7 +470,7 @@ export default function LessonsWorkspace({family=false}:{family?:boolean}) {
                                                     <div>
                                                         <div className="text-sm font-black text-foreground tracking-tight tracking-tighter">{lesson.student_name}</div>
                                                         <div className="text-design-10 text-muted-foreground font-bold uppercase tracking-widest">{lesson.student_instrument}</div>
-                                                        {!!lesson.group_participants?.length&&<div className="text-xs text-secondary-foreground mt-1">{lesson.group_participants.map(p=>p.first_name||p.name).join(", ")}</div>}
+                                                        {!familyMode&&!!lesson.group_participants?.length&&<div className="text-xs text-secondary-foreground mt-1">{lesson.group_participants.map(p=>p.first_name||p.name).join(", ")}</div>}
                                                         {lesson.student_address && (
                                                             <div className="text-xs text-secondary-foreground mt-1">{lesson.student_address}</div>
                                                         )}
@@ -538,7 +539,7 @@ export default function LessonsWorkspace({family=false}:{family?:boolean}) {
                                             <div>
                                                 <div className="text-sm font-black text-foreground tracking-tight">{lesson.student_name}</div>
                                                 <div className="text-design-10 text-muted-foreground font-bold uppercase tracking-widest">{lesson.student_instrument}</div>
-                                                        {!!lesson.group_participants?.length&&<div className="text-xs text-secondary-foreground mt-1">{lesson.group_participants.map(p=>p.first_name||p.name).join(", ")}</div>}
+                                                        {!familyMode&&!!lesson.group_participants?.length&&<div className="text-xs text-secondary-foreground mt-1">{lesson.group_participants.map(p=>p.first_name||p.name).join(", ")}</div>}
                                                         {lesson.student_address && (
                                                             <div className="text-xs text-secondary-foreground mt-1">{lesson.student_address}</div>
                                                         )}

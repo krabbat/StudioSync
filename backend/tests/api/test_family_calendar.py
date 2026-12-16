@@ -45,6 +45,13 @@ def test_family_calendar_is_grant_scoped_and_shared_lessons_are_not_duplicated(s
     assert set(group["member_ids"]) == {str(student.pk), str(sibling.pk)}
     assert "Private person" not in str(response.data)
     assert "summary" not in rows[0] and "ha_attendance" not in rows[0]
+    # Both UI views use this endpoint. Adjacent ranges include the final
+    # selected day exactly once, with no truncation at midnight.
+    next_week = client.get(URL, {"start_date":"2026-12-21","end_date":"2026-12-28"})
+    assert next_week.status_code == 200
+    assert {row["id"] for row in next_week.data["lessons"]} == {str(boundary.pk)}
+    combined = client.get(URL, {"start_date":"2026-12-14","end_date":"2026-12-28"})
+    assert {row["id"] for row in combined.data["lessons"]} == {str(individual.pk),str(shared.pk),str(boundary.pk)}
     assert client.patch(f"/api/lessons/{individual.pk}/", {"status":"cancelled"}, format="json").status_code == 403
     client.force_authenticate(sibling.user)
     assert client.get(URL, params).status_code == 403
