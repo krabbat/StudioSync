@@ -122,7 +122,7 @@ def test_ownership_upload_and_recursive_delete(studio, student, admin_user, teac
     assert not Resource.objects.filter(pk=row["id"]).exists()
 
 
-def test_family_access_preserves_explicit_grants_without_opening_personal_or_new_studio_library(studio, student):
+def test_family_access_inherits_general_library_grants_without_opening_personal_folders(studio, student):
     from apps.core.views.family_access import allowed_resources
 
     legacy = Resource.objects.create(studio=studio, title="Legacy", resource_type="pdf")
@@ -134,7 +134,7 @@ def test_family_access_preserves_explicit_grants_without_opening_personal_or_new
         studio=studio, title="Personal", resource_type="pdf", folder=student.material_folder, is_public=True,
     )
     ids = set(allowed_resources(student).values_list("pk", flat=True))
-    assert legacy.pk in ids
-    assert {ordinary.pk, personal.pk}.isdisjoint(ids)
+    assert {legacy.pk, ordinary.pk} <= ids
+    assert personal.pk not in ids
     assert client(student.user).get(f"/api/resources/library/{ordinary.pk}/").status_code == 200
     assert client(student.user).get(f"/api/resources/public/{personal.pk}/").status_code == 404

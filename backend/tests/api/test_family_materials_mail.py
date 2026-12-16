@@ -37,12 +37,33 @@ def test_family_material_library_uses_existing_grants(studio, student, settings,
         file=SimpleUploadedFile("shared.pdf", b"%PDF-1.6 test", content_type="application/pdf"))
     shared.shared_with_students.add(sibling)
     personal = Resource.objects.create(studio=studio, folder=sibling.material_folder, title="Personal", resource_type="pdf", is_public=True)
-    ordinary = Resource.objects.create(studio=studio, title="Not explicitly shared", resource_type="pdf", inherits_folder_access=True)
+    ordinary = Resource.objects.create(studio=studio, title="Inherited root material", resource_type="pdf", inherits_folder_access=True)
+    general = ResourceFolder.objects.create(studio=studio, name="General", audience="all")
+    selected = ResourceFolder.objects.create(studio=studio, name="Selected", audience="selected")
+    selected.shared_students.add(sibling)
+    private = ResourceFolder.objects.create(studio=studio, name="Staff only", audience="admin")
+    inherited = Resource.objects.create(studio=studio, folder=general, title="Inherited general", resource_type="pdf", inherits_folder_access=True,
+        file=SimpleUploadedFile("inherited.pdf", b"%PDF-1.6 test", content_type="application/pdf"))
+    selected_file = Resource.objects.create(studio=studio, folder=selected, title="Inherited selected", resource_type="pdf", inherits_folder_access=True)
+    private_file = Resource.objects.create(studio=studio, folder=private, title="Private", resource_type="pdf", inherits_folder_access=True)
+    unshared = Resource.objects.create(studio=studio, folder=general, title="Not shared", resource_type="pdf", inherits_folder_access=False)
     api = client(guardian)
     root = "/api/resources/library/"
     assert api.get(root+str(shared.pk)+"/").status_code == 200
     assert api.get(root+str(personal.pk)+"/").status_code == 404
-    assert api.get(root+str(ordinary.pk)+"/").status_code == 404
+    listing = api.get(root, {"family":"1","page_size":200})
+    assert listing.status_code == 200, listing.data
+    rows = listing.data["results"] if isinstance(listing.data, dict) else listing.data
+    assert {row["id"] for row in rows} == {str(r.pk) for r in (shared, ordinary, inherited, selected_file)}
+    for row in (ordinary,inherited,selected_file):
+        assert api.get(root+str(row.pk)+"/").status_code == 200
+    for row in (private_file,unshared):
+        assert api.get(root+str(row.pk)+"/").status_code == 404
+    assert api.get("/api/resources/folders/"+str(general.pk)+"/").status_code == 200
+    assert api.get("/api/resources/folders/"+str(selected.pk)+"/").status_code == 200
+    assert api.get("/api/resources/folders/"+str(private.pk)+"/").status_code == 404
+    inherited_url = api.get(root+str(inherited.pk)+"/").data["file_url"]
+    assert api.get(inherited_url).status_code == 200
     data = api.get(root+str(shared.pk)+"/").data
     assert not data["can_edit"] and not data["can_delete"]
     assert api.get(data["file_url"]).status_code == 200
@@ -55,10 +76,14 @@ def test_family_material_library_uses_existing_grants(studio, student, settings,
     assert pupil.get(root+str(shared.pk)+"/").status_code == 200
     assert pupil.patch(root+str(shared.pk)+"/", {"title":"Changed"}, format="json").status_code in (403,404)
     assert pupil.get(root+str(shared.pk)+"/", {"family":"1"}).data["can_edit"] is False
+    grant.students.remove(sibling)
+    assert api.get(root+str(selected_file.pk)+"/").status_code == 404
+    assert api.get(root+str(inherited.pk)+"/").status_code == 200
     grant.revoked_at = timezone.now()
     grant.save(update_fields=["revoked_at"])
     assert api.get(root+str(shared.pk)+"/").status_code == 404
     assert api.get(data["file_url"]).status_code == 404
+    assert api.get(inherited_url).status_code == 404
     assert api.get("/api/resources/public/"+str(personal.pk)+"/").status_code == 404
 
 

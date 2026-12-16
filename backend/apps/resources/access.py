@@ -150,12 +150,12 @@ def family_material_members(request):
 
 
 def family_material_resources(queryset, request):
-    # General teaching materials only. Private pupil folders are not a
-    # consequence of a family grant; note access has its own scoped API.
+    # Apply the same general-library policy as the granted pupil, including
+    # inherited folder access. Private pupil folders remain separate.
     ids = set()
     for student in family_material_members(request):
         ids.update(resources_visible_to_student(queryset, student,
-            allow_personal=False, allow_folder_grants=False).values_list("pk", flat=True))
+            allow_personal=False, allow_folder_grants=True).values_list("pk", flat=True))
     return queryset.filter(pk__in=ids)
 
 
@@ -164,10 +164,14 @@ def family_material_folder_ids(request, studio_id):
     for student in family_material_members(request).filter(studio_id=studio_id):
         access = FolderAccess(studio_id, student.pk)
         resources = resources_visible_to_student(Resource.objects.all(), student,
-            access=access, allow_personal=False, allow_folder_grants=False)
-        # Only expose paths to files already visible under the family policy.
+            access=access, allow_personal=False, allow_folder_grants=True)
+        # Include shared folders (even empty ones), as in the pupil library.
+        ids.update(pk for pk in access.rows if access.general_shared(pk))
+        # Also expose paths to explicitly shared legacy files.
         for pk in resources.exclude(folder=None).values_list("folder_id", flat=True):
-            while pk and pk not in ids and access.rule(pk)[0] == "general" and access.rule(pk)[2] != "admin":
+            visited = set()
+            while pk and pk not in visited and access.rule(pk)[0] == "general" and access.rule(pk)[2] != "admin":
+                visited.add(pk)
                 ids.add(pk)
                 pk = access.rows[pk].parent_id
     return ids
