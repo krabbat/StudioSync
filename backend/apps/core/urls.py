@@ -42,7 +42,7 @@ from apps.core.views.mail_outbound import (
 )
 from apps.core.views.family_access import (
     FamilyGrantAdminView, FamilyPortalView, FamilyPortalStudentView,
-    FamilyPortalResourceView, FamilyPortalInvoiceView, FamilyPortalMailView,
+    FamilyPortalResourceView, FamilyPortalInvoiceView, FamilyPortalMailView, FamilyPortalContractDocumentsView,
 )
 from apps.core.views.home_assistant import HomeAssistantConnectionView
 from apps.core.views.student_mail import StudentMailView, StudentMailGrantView
@@ -75,6 +75,9 @@ urlpatterns = (
         path("family-access/<uuid:family_id>/<uuid:grant_id>/", FamilyGrantAdminView.as_view()),
         path("family-portal/", FamilyPortalView.as_view()),
         path("family-portal/<uuid:family_id>/students/<uuid:student_id>/", FamilyPortalStudentView.as_view()),
+        path("family-portal/<uuid:family_id>/students/<uuid:student_id>/contract-documents/", FamilyPortalContractDocumentsView.as_view()),
+        path("family-portal/<uuid:family_id>/students/<uuid:student_id>/contract-terms/", FamilyPortalContractDocumentsView.as_view(), {"kind": "current-terms"}),
+        path("family-portal/<uuid:family_id>/students/<uuid:student_id>/contract-documents/<uuid:document_id>/<str:kind>/", FamilyPortalContractDocumentsView.as_view()),
         path("family-portal/<uuid:family_id>/students/<uuid:student_id>/resources/<uuid:resource_id>/", FamilyPortalResourceView.as_view()),
         path("family-portal/<uuid:family_id>/students/<uuid:student_id>/invoices/<uuid:invoice_id>/", FamilyPortalInvoiceView.as_view()),
         path("family-portal/<uuid:family_id>/mail/", FamilyPortalMailView.as_view()),

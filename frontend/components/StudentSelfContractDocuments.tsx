@@ -11,7 +11,7 @@ type Kind = 'contract' | 'withdrawal' | 'terms'
 type Archive = {id: string; signed_at: string; terms_version: string}
 type ArchiveList = {terms: {version: string} | null; documents: Archive[]}
 
-export default function StudentSelfContractDocuments({studentId, referenceForm = false}: {studentId: string; referenceForm?: boolean}) {
+export default function StudentSelfContractDocuments({studentId, referenceForm = false, apiRoot}: {studentId: string; referenceForm?: boolean; apiRoot?: string}) {
     const t = useTranslations('ContractDocuments')
     const locale = useLocale()
     const [data, setData] = useState<ArchiveList | null>(null)
@@ -20,7 +20,7 @@ export default function StudentSelfContractDocuments({studentId, referenceForm =
     const [file, setFile] = useState<File | null>(null)
     const [reload, setReload] = useState(0)
     const dialog = useRef<HTMLDialogElement>(null)
-    const root = '/students/' + encodeURIComponent(studentId) + '/'
+    const root = apiRoot || '/students/' + encodeURIComponent(studentId) + '/'
     useEffect(() => {
         let active = true
         setData(null); setError(false)

@@ -27,6 +27,9 @@ from apps.billing.family_payments import line_paid
 from apps.billing.payment_status import payment_state, paid_amount
 from apps.students.serializers import TeachingContractSerializer, StudentCreateUpdateSerializer
 from apps.students.lesson_history import history_response
+from apps.students.travel_contract import travel_contract_data
+from apps.students import contract_documents as docs
+from apps.core.models import TeachingContractDocument, StudioContractTerms
 from apps.students.lesson_account import lesson_account_response
 from apps.lessons.models import Lesson
 from apps.resources.access import resources_visible_to_student
@@ -358,6 +361,8 @@ class FamilyPortalStudentView(APIView):
             "email":student.contact_email,"phone":student.user.phone,
             "address":[student.address_line1,student.postal_code,student.city],
             "contract":TeachingContractSerializer(contract).data if contract else None,
+            "contract_end_date": student.contract_end_date,
+            "travel": travel_contract_data(contract, student) if contract else None,
             "summary":summary,
             "lessons":[{"id":str(l.pk),"start":l.scheduled_start,"end":l.scheduled_end,"status":individual_status(l)} for l in lessons],
             "invoices":[invoice_share(i,student) for i in invoices],
@@ -384,6 +389,42 @@ class FamilyPortalStudentView(APIView):
         serializer.is_valid(raise_exception=True)
         student = serializer.save()
         return Response(member_data(grant, student), headers={"Cache-Control": "private, no-store"})
+
+
+def family_document_visible(grant, student, document):
+    signer = document.snapshot.get("signer") or {}
+    if grant.user_id == student.user_id:
+        return docs.student_document_visible(document)
+    # Grant to the pupil is necessary but not sufficient for another signer's
+    # personal archive. Match the immutable signing address, not mutable contacts.
+    return (grant.user.role == "parent" and signer.get("kind") == "guardian"
+            and bool(signer.get("email")) and bool(grant.user.email)
+            and normalize_address(signer["email"]) == normalize_address(grant.user.email))
+
+
+class FamilyPortalContractDocumentsView(APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, family_id, student_id, document_id=None, kind=None):
+        grant = portal_grant(request, family_id)
+        student = portal_student(grant, student_id)
+        if kind == "current-terms":
+            terms = StudioContractTerms.objects.filter(studio_id=student.studio_id).first()
+            if not terms:
+                raise NotFound()
+            return docs.download_pdf(terms.pdf, "terms")
+        if document_id is not None:
+            document = TeachingContractDocument.objects.filter(pk=document_id, student=student).first()
+            if not document or kind not in docs.PDF_FIELDS or not family_document_visible(grant, student, document):
+                raise NotFound()
+            return docs.download_pdf(getattr(document, docs.PDF_FIELDS[kind]), kind)
+        terms = StudioContractTerms.objects.filter(studio_id=student.studio_id).defer("pdf").first()
+        documents = TeachingContractDocument.objects.filter(student=student).defer(*docs.PDF_FIELDS.values())
+        return Response({"terms": docs.terms_meta(terms), "documents": [
+            {"id": str(d.pk), "signed_at": d.signed_at.isoformat(),
+             "terms_version": d.snapshot.get("terms_version", "")}
+            for d in documents if family_document_visible(grant, student, d)
+        ]}, headers={"Cache-Control": "private, no-store"})
 
 
 class FamilyPortalResourceView(APIView):
