@@ -556,6 +556,7 @@
     "studentMailClient": "Mail client"
   },
   "StudentMail": {
+    "discardChanges": "Discard unsaved changes? Save a draft first to keep them.",
     "drafts": "Drafts",
     "outbox": "Outbox",
     "archive": "Archive",

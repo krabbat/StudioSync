@@ -556,6 +556,7 @@
     "studentMailClient": "Mailclient"
   },
   "StudentMail": {
+    "discardChanges": "Nicht gespeicherte Änderungen verwerfen? Bitte zuvor als Entwurf speichern.",
     "drafts": "Entwürfe",
     "outbox": "Postausgang",
     "archive": "Archiv",

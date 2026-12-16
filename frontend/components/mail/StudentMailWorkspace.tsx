@@ -37,9 +37,11 @@ export default function StudentMailWorkspace({family=false}:{family?:boolean}){
   const timer=window.setInterval(()=>{if(!document.hidden&&!draft&&!busy&&!reading)refresh()},20000)
   return()=>window.clearInterval(timer)
  },[draft,busy,reading])
+ const canLeave=()=>!draft||(!draft.subject&&!draft.body&&!draft.files.length)||window.confirm(t('discardChanges'))
  function selectFolder(next:Folder){readGeneration.current++;setFolder(next);setMenu(false);setDetail(null);setDraft(null);setReading(false);setQuery('');setUnread(false)}
+ function navigate(next:Folder){if(!busy&&canLeave())selectFolder(next)}
  async function open(row:Message){
-  if(busy)return
+  if(busy||!canLeave())return
   const token=++readGeneration.current
   setDraft(null);setDetail(row);setReading(true);setError(false)
   try{
@@ -53,9 +55,10 @@ export default function StudentMailWorkspace({family=false}:{family?:boolean}){
  }
  const studio=page?.recipients.find(r=>r.address)
  function compose(reply?:Message,forward=false){
+  if(busy||!canLeave())return
   readGeneration.current++;setReading(false);setError(false)
-  const recipient=reply&&!forward?(reply.internal?reply.sender_id:studio?.id):studio?.id
-  setDraft({...blank(page?.recipients.some(r=>r.id===recipient)?recipient:studio?.id),subject:reply?(forward?'Fwd: ':'Re: ')+reply.subject:'',body:reply?'\n\n'+reply.from+'\n'+(reply.body||''):''})
+  const recipient=reply&&!forward?(reply.internal?reply.sender_id:studio?.id):forward?'':studio?.id
+  setDraft({...blank(page?.recipients.some(r=>r.id===recipient)?recipient:''),subject:reply?(forward?'Fwd: ':'Re: ')+reply.subject.slice(0,215):'',body:reply?'\n\n'+reply.from+'\n'+(reply.body||''):''})
   setDetail(null)
  }
  async function save(action:'draft'|'queue'|'send'){
@@ -101,14 +104,14 @@ export default function StudentMailWorkspace({family=false}:{family?:boolean}){
   catch{setError(true)}finally{setBusy(false)}
  }
  const date=(iso:string,day=false)=>{const d=new Date(iso);return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat(locale,day?{day:'2-digit',month:'2-digit',year:'numeric',timeZone:'Europe/Berlin'}:{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Berlin'}).format(d)}
- const rows=(page?.messages||[]).filter(r=>!unread||r.unread)
+ const rows=(page?.messages||[]).filter(r=>r.folder===folder&&(!unread||r.unread))
  const active=detail||draft
  const valid=!!draft?.recipient&&!!draft?.subject.trim()&&!!draft?.body.trim()
  return <section className={'mail-workspace mail-student-workspace portal-mail '+(active?'portal-mail-reading':'')} style={{'--mail-list-width':'27%'} as CSSProperties}>
   <div className="mail-list-pane workspace-panel">
    <div className="mail-toolbar mail-list-toolbar">
     <div className="mail-folder-anchor"><button type="button" className="mail-folder-button" aria-expanded={menu} onClick={()=>setMenu(!menu)}><Menu size={18}/><span>{t(folder)}</span><ChevronDown size={14}/></button>
-    {menu&&<><button className="mail-popover-dismiss" aria-label={t('close')} onClick={()=>setMenu(false)}/><div className="mail-folder-popover" role="navigation">{FOLDERS.map(({id,icon:Icon})=><button type="button" key={id} className={'mail-folder-option '+(id===folder?'is-active':'')} onClick={()=>selectFolder(id)}><Icon size={17}/><span>{t(id)}</span><span className="mail-folder-count">{page?.counts[id]||''}</span></button>)}</div></>}</div>
+    {menu&&<><button className="mail-popover-dismiss" aria-label={t('close')} onClick={()=>setMenu(false)}/><div className="mail-folder-popover" role="navigation">{FOLDERS.map(({id,icon:Icon})=><button type="button" key={id} className={'mail-folder-option '+(id===folder?'is-active':'')} onClick={()=>navigate(id)}><Icon size={17}/><span>{t(id)}</span><span className="mail-folder-count">{page?.counts[id]||''}</span></button>)}</div></>}</div>
     <div className="mail-toolbar-actions"><button className="mail-icon" aria-label={t('search')} onClick={()=>setSearch(!search)}><Search size={17}/></button><button className="mail-icon" aria-label={t('filter')} onClick={()=>setFilter(!filter)}><Filter size={17}/></button><button className="mail-secondary-button" onClick={refresh} aria-label={t('refresh')}><RefreshCw size={17}/><span className="hidden sm:inline">{t('refresh')}</span></button><button className="mail-primary-icon" disabled={!page?.enabled} aria-label={t('compose')} onClick={()=>compose()}><Pencil size={18}/></button></div>
    </div>
    {search&&<div className="mail-search-bar"><ClearableSearchInput value={query} onChange={e=>setQuery(e.target.value)} onClear={()=>setQuery('')} placeholder={t('search')} aria-label={t('search')}/></div>}
@@ -119,7 +122,7 @@ export default function StudentMailWorkspace({family=false}:{family?:boolean}){
   </div>
   <div className="mail-reader-pane workspace-panel">
    <div className="mail-toolbar mail-reader-toolbar">
-    {active&&<button className="mail-icon" aria-label={t('close')} onClick={()=>{setDetail(null);setDraft(null)}}><ArrowLeft size={17}/></button>}
+    {active&&<button className="mail-icon" aria-label={t('close')} onClick={()=>{if(!busy&&canLeave()){readGeneration.current++;setDetail(null);setDraft(null);setReading(false)}}}><ArrowLeft size={17}/></button>}
     <div className="mail-reader-title">{draft?t('compose'):t(family?'familyTitle':'title')}</div>
     {detail&&!reading&&<div className="mail-reader-actions">{(detail.original_folder||detail.folder)==='inbox'&&<button className="mail-icon" aria-label={t('reply')} onClick={()=>compose(detail)}><Reply size={18}/></button>}<button className="mail-icon" aria-label={t('forward')} onClick={()=>compose(detail,true)}><Forward size={18}/></button><button className="mail-icon" aria-label={t('archive')} onClick={()=>void move('archive')}><Archive size={18}/></button><button className="mail-icon" aria-label={t('spam')} onClick={()=>void move('spam')}><Filter size={18}/></button><button className="mail-icon" aria-label={t('trash')} onClick={()=>void move('trash')}><Trash2 size={18}/></button>{['archive','spam','trash'].includes(folder)&&<button className="mail-secondary-button" onClick={()=>void move('')}>{t('restore')}</button>}</div>}
    </div>

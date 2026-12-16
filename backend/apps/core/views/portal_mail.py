@@ -1,5 +1,6 @@
 """Personal mail workspace. Studio IMAP remains read-only to portal users."""
 import os
+from datetime import timedelta
 from types import SimpleNamespace
 from uuid import UUID
 from django.db import transaction
@@ -175,8 +176,16 @@ class PortalMailView(APIView):
         action = request.data.get("action","draft")
         if action not in ("draft","queue","send"):
             raise ValidationError("Invalid action")
+        # Serialize sends from this account and prevent bulk unsolicited
+        # internal delivery. Drafts never count against the sending limit.
+        User.objects.select_for_update().get(pk=request.user.pk)
+        if action == "send" and request.user.role != "admin" and PortalMail.objects.filter(
+                sender=request.user,status="sent",sent_at__gte=timezone.now()-timedelta(hours=1)).count() >= 30:
+            raise ValidationError("Message rate limit reached")
         options = recipients(request,studios,family)
         recipient_id = request.data.get("recipient_id","")
+        if not isinstance(recipient_id,str):
+            raise ValidationError("Invalid recipient")
         target = options.get(str(recipient_id))
         if recipient_id and not target or action!="draft" and not target:
             raise ValidationError("Invalid recipient")
@@ -253,23 +262,31 @@ class PortalMailDetailView(APIView):
         PortalMailState.objects.update_or_create(user=request.user,reference=reference,defaults=updates)
         return response({"ok":True})
 
+    @transaction.atomic
     def delete(self,request,reference):
         studios,family=context(request)
         obj,row=find(request,studios,family,reference)
-        if not row["internal"] or row["folder"] not in ("drafts","outbox") or obj.sender_id!=request.user.pk:
+        if not row["internal"] or obj.sender_id!=request.user.pk:
             raise PermissionDenied()
-        obj.delete()
+        locked=PortalMail.objects.select_for_update().filter(pk=obj.pk,sender=request.user,status__in=("draft","queued")).first()
+        if not locked:
+            raise PermissionDenied()
+        locked.delete()
         return response({"ok":True})
 
 
 class PortalMailFileView(APIView):
     permission_classes=[permissions.IsAuthenticated]
+    @transaction.atomic
     def delete(self,request,reference,file_id):
         studios,family=context(request)
         obj,row=find(request,studios,family,reference)
-        if not row["internal"] or row["folder"] not in ("drafts","outbox") or obj.sender_id!=request.user.pk:
+        if not row["internal"] or obj.sender_id!=request.user.pk:
             raise PermissionDenied()
-        if not obj.files.filter(pk=file_id).delete()[0]:
+        locked=PortalMail.objects.select_for_update().filter(pk=obj.pk,sender=request.user,status__in=("draft","queued")).first()
+        if not locked:
+            raise PermissionDenied()
+        if not locked.files.filter(pk=file_id).delete()[0]:
             raise NotFound()
         return response({"ok":True})
 
