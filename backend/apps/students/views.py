@@ -107,16 +107,16 @@ class StudentViewSet(viewsets.ModelViewSet):
         actor = request.user
         if actor.role != "admin":
             # Never grant access based on a pupil-editable contact address or date of birth.
-            # The login address and billing recipient are assigned separately by the admin.
+            # The admin-assigned invoice delivery address authorizes access to
+            # this individual billing profile, even if a parent is the named payer.
+            # The pupil's editable name is not an authorization credential.
             family = student.family
             shared_billing = family and not family.individual_billing and not family.archived_at
             from apps.core.email_policy import is_placeholder_address
             if (request.method != "GET" or actor.role != "student" or actor.pk != student.user_id
                     or shared_billing or not profile or not profile.recipient_email
                     or is_placeholder_address(actor.email)
-                    or profile.recipient_email.strip().casefold() != actor.email.strip().casefold()
-                    or not profile.recipient_name.strip()
-                    or profile.recipient_name.strip().casefold() != actor.get_full_name().strip().casefold()):
+                    or profile.recipient_email.strip().casefold() != actor.email.strip().casefold()):
                 raise PermissionDenied("Rechnungsdaten sind nur für den hinterlegten Rechnungsempfänger verfügbar.")
         if request.method == "GET":
             # No implicit copying of the student's email into billing data.

@@ -28,11 +28,19 @@ def test_student_billing_requires_admin_assigned_recipient(student_authenticated
     billing = StudentBillingProfile.objects.create(student=student, recipient_name="Other Person",
         recipient_email="other@example.org")
     assert student_authenticated_client.get(url).status_code == 403
+    # The named payer can be a parent while invoices are explicitly sent
+    # to the pupil's administrator-assigned login address.
     billing.recipient_email = student.user.email
-    billing.recipient_name = student.user.get_full_name()
+    billing.payment_method = "paypal"
     billing.save()
-    assert student_authenticated_client.get(url).status_code == 200
+    response = student_authenticated_client.get(url)
+    assert response.status_code == 200
+    assert response.data["recipient_name"] == "Other Person"
+    assert response.data["payment_method"] == "paypal"
     assert student_authenticated_client.put(url, {"recipient_name": "Changed"}, format="json").status_code == 403
+    billing.recipient_email = "other@example.org"
+    billing.save()
+    assert student_authenticated_client.get(url).status_code == 403
 
 
 @pytest.mark.django_db
