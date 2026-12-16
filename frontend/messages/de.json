@@ -3020,6 +3020,9 @@
   },
   "MyAccount": {
     "title": "Mein Konto",
+    "editTitle": "Profil bearbeiten",
+    "instruments": "Unterrichtsinstrumente",
+    "securityTab": "Sicherheit",
     "description": "Deine persönlichen Daten, dein Vertrag und dein Unterricht.",
     "personal": "Persönliches",
     "contract": "Vertrag",

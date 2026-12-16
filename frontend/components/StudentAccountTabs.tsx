@@ -2,9 +2,9 @@
 
 import { useTranslations } from 'next-intl'
 import { useLayoutEffect, useRef, useState } from 'react'
-import { CalendarDays, CreditCard, FileText, Mail, UserRound } from 'lucide-react'
+import { CalendarDays, CreditCard, FileText, KeyRound, Mail, UserRound } from 'lucide-react'
 
-export type AccountSection = 'personal' | 'contract' | 'lessons' | 'billing' | 'communication'
+export type AccountSection = 'personal' | 'contract' | 'lessons' | 'billing' | 'communication' | 'security'
 
 export default function StudentAccountTabs({
     section, onChange, allowed = ['personal', 'contract', 'lessons'], singleRow = false
@@ -25,6 +25,7 @@ export default function StudentAccountTabs({
         { id: 'lessons' as const, label: t('lessons'), icon: CalendarDays },
         { id: 'billing' as const, label: t('billing'), icon: CreditCard },
         { id: 'communication' as const, label: locationT('communication'), icon: Mail },
+        { id: 'security' as const, label: t('securityTab'), icon: KeyRound },
     ].filter(item => allowed.includes(item.id))
 
     const signature = sections.map(item => item.id + ':' + item.label).join('|')

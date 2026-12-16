@@ -5,6 +5,8 @@ import { useEffect, useState, type FormEvent, type ChangeEvent } from 'react'
 import { useTranslations } from 'next-intl'
 import { useDashboardSubsection } from '@/contexts/DashboardLocationContext'
 import { UserRound, Camera, KeyRound } from 'lucide-react'
+import { BackButton } from '@/components/ui/back-navigation'
+import StudentSelfOverview, { type SelfStudent } from '@/components/StudentSelfOverview'
 import { toast } from 'react-hot-toast'
 import { useUser, type User } from '@/contexts/UserContext'
 import api from '@/services/api'
@@ -15,7 +17,7 @@ import TeachingContractCard from '@/components/TeachingContractCard'
 import StudentAccountTabs, { type AccountSection } from '@/components/StudentAccountTabs'
 import StudentLessonAccountCard from '@/components/StudentLessonAccountCard'
 
-type Personal = StudentPersonalData & { bio: string; instrument: string }
+type Personal = StudentPersonalData
 
 function userFields(user: User | null): Personal {
     return {
@@ -24,8 +26,6 @@ function userFields(user: User | null): Personal {
         last_name: user?.last_name || '',
         email: user?.email || '',
         phone: user?.phone || '',
-        bio: user?.bio || '',
-        instrument: user?.instrument || '',
     }
 }
 
@@ -33,8 +33,10 @@ export default function MyAccountPage() {
     const t = useTranslations('MyAccount')
     const { currentUser, setCurrentUser } = useUser()
     const [section, setSection] = useState<AccountSection>('personal')
-    const locationT = useTranslations('DashboardLocation')
-    useDashboardSubsection(section === 'communication' ? locationT('communication') : t(section))
+    const [editing, setEditing] = useState(false)
+    const [student, setStudent] = useState<SelfStudent | null>(null)
+    const [refresh, setRefresh] = useState(0)
+    useDashboardSubsection(editing ? t(section === 'security' ? 'securityTab' : section === 'communication' ? 'title' : section) : '')
     const [personal, setPersonal] = useState<Personal>(() => userFields(currentUser))
     const [studentId, setStudentId] = useState('')
     const [ready, setReady] = useState(false)
@@ -57,6 +59,7 @@ export default function MyAccountPage() {
             if (!alive) return
             const student = result.data
             setStudentId(id)
+            setStudent(student)
             setCurrentUser(me)
             setPersonal({
                 ...userFields(me),
@@ -69,12 +72,11 @@ export default function MyAccountPage() {
                 emergency_contact_first_name: student.emergency_contact_first_name || '',
                 emergency_contact_last_name: student.emergency_contact_last_name || '',
                 emergency_contact_phone: student.emergency_contact_phone || '',
-                instrument: me.instrument || student.instrument || '',
             })
             setReady(true)
         }).catch(() => { if (alive) setFetchError(true) })
         return () => { alive = false }
-    }, [currentUser?.id, currentUser?.role, setCurrentUser])
+    }, [currentUser?.id, currentUser?.role, setCurrentUser, refresh])
 
     async function savePersonal(e: FormEvent<HTMLFormElement>) {
         e.preventDefault()
@@ -94,15 +96,8 @@ export default function MyAccountPage() {
                 emergency_contact_last_name: personal.emergency_contact_last_name,
                 emergency_contact_phone: personal.emergency_contact_phone,
             })
-            try {
-                await api.patch('/core/users/me/', { bio: personal.bio, instrument: personal.instrument })
-            } catch {
-                toast.error(t('extraSaveFailed'))
-                return
-            }
-            const response = await api.get('/core/users/me/')
-            setCurrentUser(response.data)
             toast.success(t('saved'))
+            closeEditor()
         } catch (error: any) {
             const message = error.response?.data?.email?.[0] || error.response?.data?.detail || t('saveFailed')
             toast.error(String(message))
@@ -165,83 +160,77 @@ export default function MyAccountPage() {
         finally { setPasswordBusy(false) }
     }
 
-    if (!currentUser || currentUser.role !== 'student') {
-        return <p className="max-w-3xl mx-auto py-12">{t('studentOnly')}</p>
+    function closeEditor() {
+        setReady(false)
+        setEditing(false)
+        setRefresh(n => n + 1)
     }
-
+    function openEditor(next: AccountSection = 'personal') {
+        setSection(next)
+        setEditing(true)
+    }
+    if (!currentUser || currentUser.role !== 'student') return <p className="p-6">{t('studentOnly')}</p>
+    if (fetchError) return <p className="p-6 text-error" role="alert">{t('detailError')}</p>
+    if (!ready || !student || !studentId) return <p className="p-6 text-muted-foreground" role="status">{t('loading')}</p>
+    if (!editing) return <StudentSelfOverview student={student} account={currentUser} onEdit={() => openEditor()} onSecurity={() => openEditor('security')} />
     const photo = proxyFileUrl(currentUser.avatar || null)
+    const inputClass = 'block w-full min-w-0 px-4 py-3 bg-card border border-input rounded-design-control text-card-foreground outline-none focus:border-primary'
+    const instruments = student.instruments?.length ? student.instruments : student.instrument ? [student.instrument] : []
     return (
-        <div className="max-w-5xl mx-auto space-y-6 pb-12">
-            <header>
-                <h1 className="workspace-title">{t('title')}</h1>
-                <p className="mt-2 text-muted-foreground">{t('description')}</p>
-            </header>
-            <StudentAccountTabs section={section} onChange={setSection} />
-            {section === 'personal' ? (
-                <div className="space-y-6">
-                    <section className="rounded-design-group border border-border bg-card p-6 sm:p-8 space-y-6">
-                        <h2 className="text-xl font-bold">{t('personal')}</h2>
-                        <div className="flex flex-wrap items-center gap-5">
-                            <div className="h-20 w-20 overflow-hidden rounded-design-group bg-muted flex items-center justify-center">
-                                {photo ? <PrivateImage src={photo} alt={t('photo')} className="w-full h-full object-cover" /> :
-                                    <UserRound className="h-9 w-9 text-muted-foreground" />}
-                            </div>
-                            <div className="space-y-2">
-                                <label htmlFor="account-photo" className="inline-flex cursor-pointer items-center gap-2 rounded-design-control border border-input px-4 py-2 text-sm font-bold">
-                                    <Camera className="w-4 h-4" />{t('changePhoto')}
-                                </label>
-                                <input id="account-photo" type="file" accept="image/png,image/jpeg,image/webp" className="hidden"
-                                    disabled={photoBusy} onChange={choosePhoto} />
-                                {photo && <button type="button" disabled={photoBusy} onClick={removePhoto}
-                                    className="block text-sm text-muted-foreground underline">{t('removePhoto')}</button>}
-                            </div>
-                        </div>
-                        {fetchError ? (
-                            <p role="alert" className="text-error">{t('detailError')}</p>
-                        ) : !ready ? (
-                            <p className="text-muted-foreground">{t('loading')}</p>
-                        ) : (
-                            <form onSubmit={savePersonal} className="space-y-6">
-                                <StudentPersonalFields value={personal} onChange={patch => setPersonal(prev => ({ ...prev, ...patch }))} />
-                                <label className="block space-y-1 text-sm font-medium">{t('instrument')}
-                                    <input value={personal.instrument}
-                                        onChange={event => setPersonal(prev => ({ ...prev, instrument: event.target.value }))}
-                                        className="block w-full rounded-design-control border border-border px-4 py-3" />
-                                </label>
-                                <label className="block space-y-1 text-sm font-medium">{t('bio')}
-                                    <textarea rows={3} value={personal.bio}
-                                        onChange={event => setPersonal(prev => ({ ...prev, bio: event.target.value }))}
-                                        className="block w-full rounded-design-control border border-border px-4 py-3" />
-                                </label>
-                                <button type="submit" disabled={busy}
-                                    className="rounded-design-control bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">
-                                    {busy ? t('saving') : t('save')}
-                                </button>
-                            </form>
-                        )}
-                    </section>
-                    <section className="rounded-design-group border border-border bg-card p-6 sm:p-8 space-y-4">
-                        <h2 className="text-lg font-bold flex items-center gap-2"><KeyRound className="w-5 h-5" />{t('security')}</h2>
-                        <form onSubmit={savePassword} className="max-w-md space-y-4">
-                            {(['current_password', 'new_password', 'confirm_password'] as const).map(key =>
-                                <label key={key} className="block space-y-1 text-sm font-medium">{t(key)}
-                                    <input type="password" name={key} required minLength={key === 'current_password' ? undefined : 8}
-                                        autoComplete={key === 'current_password' ? 'current-password' : 'new-password'}
-                                        className="block w-full rounded-design-control border border-border px-4 py-3" />
-                                </label>
-                            )}
-                            <button type="submit" disabled={passwordBusy} className="rounded-design-control bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">
-                                {passwordBusy ? t('saving') : t('changePassword')}
-                            </button>
+        <div className="min-h-full p-3 sm:p-6">
+            <div className="w-full min-w-0 max-w-6xl mx-auto space-y-8">
+                <header className="space-y-2">
+                    <BackButton className="mb-4" onClick={closeEditor} disabled={busy || photoBusy || passwordBusy} />
+                    <h1 className="workspace-title">{t('editTitle')}</h1>
+                    <p className="text-muted-foreground font-medium">{t('description')}</p>
+                </header>
+                <StudentAccountTabs singleRow section={section} onChange={setSection} allowed={['personal','contract','lessons','security']} />
+                {section === 'personal' ? (
+                    <div className="bg-card text-card-foreground rounded-design-control shadow-design border border-border p-3 sm:p-8">
+                        <form onSubmit={savePersonal} className="space-y-8">
+                            <StudentPersonalFields referenceForm value={personal} onChange={patch => setPersonal(prev => ({ ...prev, ...patch }))} profilePhoto={
+                                <div className="flex flex-wrap items-center gap-5">
+                                    <div className="h-20 w-20 overflow-hidden rounded-design-group border border-border bg-muted flex items-center justify-center">
+                                        {photo ? <PrivateImage src={photo} alt={t('photo')} className="w-full h-full object-cover" /> : <UserRound className="h-9 w-9 text-muted-foreground" />}
+                                    </div>
+                                    <div className="space-y-2">
+                                        <label htmlFor="account-photo" className="inline-flex cursor-pointer items-center gap-2 rounded-design-control border border-input px-4 py-2 font-medium text-secondary-foreground"><Camera className="w-4 h-4" />{t('changePhoto')}</label>
+                                        <input id="account-photo" type="file" accept="image/png,image/jpeg,image/webp" className="hidden" disabled={photoBusy} onChange={choosePhoto} />
+                                        {photo && <button type="button" disabled={photoBusy} onClick={removePhoto} className="block text-sm text-muted-foreground underline">{t('removePhoto')}</button>}
+                                    </div>
+                                </div>
+                            } />
+                            <section className="rounded-design-control border border-border bg-muted p-6 space-y-4">
+                                <h2 className="text-lg font-bold text-foreground">{t('instruments')}</h2>
+                                <div className="flex flex-wrap gap-2">{instruments.length ? instruments.map(inst => <span key={inst} className="rounded-design-control border border-border bg-card px-3 py-2">{inst}</span>) : <span className="text-muted-foreground">–</span>}</div>
+                            </section>
+                            <button type="submit" disabled={busy || photoBusy} className="rounded-design-control bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">{busy ? t('saving') : t('save')}</button>
                         </form>
+                    </div>
+                ) : section === 'contract' ? (
+                    <TeachingContractCard referenceForm studentId={studentId} readOnly />
+                ) : section === 'lessons' ? (
+                    <StudentLessonAccountCard referenceForm studentId={studentId} readOnly />
+                ) : section === 'security' ? (
+                    <section className="bg-card text-card-foreground rounded-design-control shadow-design border border-border p-3 sm:p-8">
+                        <div className="rounded-design-control border border-border bg-muted p-6 space-y-4">
+                            <h2 className="text-lg font-bold flex items-center gap-2"><KeyRound className="w-5 h-5" />{t('security')}</h2>
+                            <p className="text-sm font-medium">{t('email')}</p>
+                            <p className="break-all font-semibold">{student.login_email || '–'}</p>
+                            <form onSubmit={savePassword} className="max-w-md space-y-4">
+                                {(['current_password', 'new_password', 'confirm_password'] as const).map(key =>
+                                    <label key={key} className="block space-y-1 text-sm font-medium">{t(key)}
+                                        <input type="password" name={key} required minLength={key === 'current_password' ? undefined : 8}
+                                            autoComplete={key === 'current_password' ? 'current-password' : 'new-password'} className={inputClass} />
+                                    </label>
+                                )}
+                                <button type="submit" disabled={passwordBusy} className="rounded-design-control bg-primary px-5 py-3 font-bold text-primary-foreground disabled:opacity-50">{passwordBusy ? t('saving') : t('changePassword')}</button>
+                            </form>
+                        </div>
                     </section>
-                </div>
-            ) : section === 'contract' ? (
-                <TeachingContractCard studentId={studentId} readOnly />
-            ) : (
-                <StudentLessonAccountCard studentId={studentId} readOnly />
-            )}
-            {cropImage && <ImageCropper imageSrc={cropImage} onCropComplete={savePhoto} onCancel={() => setCropImage(null)} />}
+                ) : null}
+                {cropImage && <ImageCropper imageSrc={cropImage} onCropComplete={savePhoto} onCancel={() => setCropImage(null)} />}
+            </div>
         </div>
     )
 }
