@@ -9,6 +9,7 @@ import {BackButton} from '@/components/ui/back-navigation'
 import {ClearableSearchInput} from '@/components/ui/search-input'
 import {WorkspacePanel} from '@/components/ui/workspace'
 import api from '@/services/api'
+import {useUser} from '@/contexts/UserContext'
 import {catalogTopics,domains,instrumentKind,scopedTechniqueId,techniqueExtras,type Block,type BlockExternalLink,type BlockReference,type Domain,type PlanItem,type Topic} from './concept'
 import {endpoint} from './useConceptPersistence'
 
@@ -31,7 +32,7 @@ type Draft={title:string;learning_goal:string;instructions:string;minutes:number
 type Payload=Omit<Draft,'materials'|'library_links'>&{material_ids:string[];link_ids:string[]}
 type ReferenceOptions={materials:BlockReference[];library_links:BlockReference[]}
 type ReferenceKind=keyof ReferenceOptions
-type Props={initialBlockId?:string;studentId:string;studentName:string;studentInstruments:string[];pupilTopics:Topic[];blocks:Block[];plan:PlanItem[];disabled:boolean;onPlan:(title:string,topics:string[],blockId:string)=>void;onSaved:(block:Block)=>void;onDeleted:(id:string)=>void;onPending:(value:boolean)=>void}
+type Props={initialBlockId?:string;studentId:string;studentName:string;studentInstruments:string[];pupilTopics:Topic[];blocks:Block[];plan:PlanItem[];disabled:boolean;onPlan:(title:string,topics:string[],blockId:string)=>void;onSaved:(block:Block)=>void;onDeleted:(id:string)=>void;onPending:(value:boolean)=>void;readOnly?:boolean}
 
 function topicLabel(t:C,id:string){
  const topic=catalogTopics.find(x=>x.id===id)
@@ -52,9 +53,10 @@ function EditorSection({title,action,children}:{title:string;action?:ReactNode;c
 }
 function ReferenceList({items,kind,onRemove}:{items:BlockReference[];kind:ReferenceKind;onRemove?:(id:string)=>void}){
  const t=useTranslations('BlockLibrary')
+ const {currentUser}=useUser()
  return <div className="space-y-0.5">{items.map(row=><div key={row.id} className="flex min-w-0 items-center gap-2 rounded-design-control px-1 py-1 text-sm">
   {kind==='materials'?<FileText size={16} className="shrink-0 text-muted-foreground"/>:<Link2 size={16} className="shrink-0 text-muted-foreground"/>}
-  <Link className="min-w-0 flex-1 truncate text-primary-text hover:underline" title={row.title} href={kind==='materials'?'/dashboard/resources?resource='+encodeURIComponent(row.id):'/dashboard/resources?view=links&entry='+encodeURIComponent(row.id)} target="_blank" rel="noopener noreferrer">{row.title}</Link>
+  <Link className="min-w-0 flex-1 truncate text-primary-text hover:underline" title={row.title} href={currentUser?.role==='parent'?'/dashboard/family/materials':kind==='materials'?'/dashboard/resources?resource='+encodeURIComponent(row.id):'/dashboard/resources?view=links&entry='+encodeURIComponent(row.id)} target="_blank" rel="noopener noreferrer">{row.title}</Link>
   {onRemove&&<Button type="button" size="list-icon" variant="ghost" aria-label={t('removeReference')+' · '+row.title} onClick={()=>onRemove(row.id)}><X size={15}/></Button>}
  </div>)}</div>
 }
@@ -199,7 +201,7 @@ function BlockEditor({block,category,filter,studentId,onClose,onSaved}:{block?:B
  </WorkspacePanel>
 }
 
-export default function BlockLibrary({initialBlockId,studentId,studentName,studentInstruments,pupilTopics,blocks,plan,disabled,onPlan,onSaved,onDeleted,onPending}:Props){
+export default function BlockLibrary({initialBlockId,studentId,studentName,studentInstruments,pupilTopics,blocks,plan,disabled,onPlan,onSaved,onDeleted,onPending,readOnly=false}:Props){
  const t=useTranslations('BlockLibrary'),c=useTranslations('TeachingConcept'),locale=useLocale()
  const [category,setCategory]=useState(''),[expanded,setExpanded]=useState<Domain[]>([])
  const [filter,setFilter]=useState(()=>instrumentKind(studentInstruments[0]??''))
@@ -222,7 +224,7 @@ export default function BlockLibrary({initialBlockId,studentId,studentName,stude
   try{await api.delete(endpoint+studentId+'/blocks/'+block.id+'/');onDeleted(block.id);setFocus(null)}
   catch{setDeleteError(true)}finally{setDeleting(false)}
  }
- if(editor)return <BlockEditor block={editor.block} category={category} filter={filter} studentId={studentId} onClose={()=>setEditor(null)} onSaved={saved}/>
+ if(!readOnly&&editor)return <BlockEditor block={editor.block} category={category} filter={filter} studentId={studentId} onClose={()=>setEditor(null)} onSaved={saved}/>
  const assigned=selected?.instruments??[]
  const eligible=studentInstruments.filter(i=>!assigned.length||assigned.includes(instrumentKind(i)))
  const actualInstrument=eligible.find(i=>i===planInstrument)??eligible.find(i=>instrumentKind(i)===filter)??eligible[0]??''
@@ -249,8 +251,8 @@ export default function BlockLibrary({initialBlockId,studentId,studentName,stude
     {selected&&<BackButton iconOnly aria-label={t('backToList')} onClick={()=>setFocus(null)}/>}
     <h2 className="min-w-0 flex-1 truncate text-sm font-bold" title={selected?.title??categoryTitle}>{selected?.title??categoryTitle}</h2>
     {!selected&&<span className="text-xs tabular-nums text-muted-foreground">{visible.length}</span>}
-    {!selected&&<Button type="button" size="sm" variant="ghost" className="shrink-0" onClick={()=>setEditor({})}><Plus size={16}/>{c('newBlock')}</Button>}
-    {selected&&<Button type="button" size="sm" variant="ghost" className="shrink-0" onClick={()=>setEditor({block:selected})}><Pencil size={15}/>{t('edit')}</Button>}
+    {!readOnly&&!selected&&<Button type="button" size="sm" variant="ghost" className="shrink-0" onClick={()=>setEditor({})}><Plus size={16}/>{c('newBlock')}</Button>}
+    {!readOnly&&selected&&<Button type="button" size="sm" variant="ghost" className="shrink-0" onClick={()=>setEditor({block:selected})}><Pencil size={15}/>{t('edit')}</Button>}
    </div>
    {selected?<div className="p-3 sm:p-4 space-y-4 min-w-0">
     <div className="space-y-1 text-sm text-muted-foreground"><p>{selected.topics.map(id=>topicLabel(c,id)).join(' · ')}</p><p>{assigned.length?assigned.map(id=>instrumentLabel(t,id)).join(', '):t('general')}{selected.minutes?' · '+t('minutes',{count:selected.minutes}):''}</p></div>
@@ -259,12 +261,12 @@ export default function BlockLibrary({initialBlockId,studentId,studentName,stude
     {!!selected.materials?.length&&<Section title={t('materials')}><ReferenceList items={selected.materials} kind="materials"/></Section>}
     {!!selected.library_links?.length&&<Section title={t('libraryLinks')}><ReferenceList items={selected.library_links} kind="library_links"/></Section>}
     {!!selected.external_links?.length&&<Section title={t('externalLinks')}>{selected.external_links.filter(row=>safeUrl(row.url)).map((row,i)=><a key={row.url+i} href={row.url} target="_blank" rel="noopener noreferrer" className="flex min-w-0 items-center gap-2 text-sm text-primary-text hover:underline"><Link2 size={16} className="shrink-0"/><span className="min-w-0 truncate">{row.title||row.url}</span></a>)}</Section>}
-    <div className="rounded-design-control bg-muted/40 p-3 space-y-2 min-w-0">
+    {!readOnly&&<><div className="rounded-design-control bg-muted/40 p-3 space-y-2 min-w-0">
      <div className="flex flex-wrap items-center gap-2"><span className="min-w-0 flex-1 truncate text-sm font-semibold">{t('planFor',{name:studentName})}</span>{hasTechnique&&eligible.length>1&&<select aria-label={t('instrumentLabel')} className="workspace-control max-w-full" value={actualInstrument} onChange={e=>setPlanInstrument(e.target.value)}>{eligible.map(i=><option key={i} value={i}>{i}</option>)}</select>}</div>
      {!compatible||!scope.length?<p className="text-xs text-muted-foreground">{t('incompatible')}</p>:null}
      <div className="flex flex-wrap items-center justify-end gap-2"><Button type="button" disabled={disabled||!compatible||!scope.length||planned||plan.length>=1000} onClick={()=>onPlan(selected.title??'',scope,selected.id)}>{planned?<Check size={16}/>:<Plus size={16}/>} {planned?t('alreadyPlanned'):c('addToPlan')}</Button></div>
     </div>
-    <div className="flex flex-wrap items-center justify-end gap-2">{deleteError&&<span role="alert" className="text-sm text-error">{t('deleteError')}</span>}<Button type="button" size="sm" variant="ghost" className="text-error" disabled={deleting} onClick={()=>void remove(selected)}><Trash2 size={16}/>{t('delete')}</Button></div>
+    <div className="flex flex-wrap items-center justify-end gap-2">{deleteError&&<span role="alert" className="text-sm text-error">{t('deleteError')}</span>}<Button type="button" size="sm" variant="ghost" className="text-error" disabled={deleting} onClick={()=>void remove(selected)}><Trash2 size={16}/>{t('delete')}</Button></div></>}
    </div>:<>
     <div className="flex shrink-0 flex-wrap items-center gap-2 p-2 min-w-0">
      <label className="min-w-[9rem] flex-1 text-xs text-muted-foreground">{t('instrumentLabel')}<select className={control+' mt-1 text-sm'} value={filter} onChange={e=>{setFilter(e.target.value);setFocus(null)}}><option value="">{t('allInstruments')}</option><option value="general">{t('general')}</option>{instrumentKeys.map(id=><option key={id} value={id}>{instrumentLabel(t,id)}</option>)}</select></label>
@@ -274,7 +276,7 @@ export default function BlockLibrary({initialBlockId,studentId,studentName,stude
      {visible.length?visible.map(block=><button type="button" key={block.id} className="flex min-w-0 w-full items-center gap-2 rounded-design-control px-2 py-2 text-left hover:bg-muted/50 focus-visible:outline focus-visible:outline-ring" onClick={()=>openBlock(block)}>
       <div className="min-w-0 flex-1"><div className="truncate text-sm font-semibold" title={block.title}>{block.title}</div>{(block.learning_goal||block.instructions)&&<p className="truncate text-xs text-muted-foreground">{block.learning_goal||block.instructions}</p>}<p className="truncate text-xs text-muted-foreground">{(block.instruments??[]).length?block.instruments!.map(id=>instrumentLabel(t,id)).join(', '):t('general')}{block.minutes?' · '+t('minutes',{count:block.minutes}):''}</p></div>
       <ChevronRight size={16} className="shrink-0 text-muted-foreground"/>
-     </button>):<div className="flex min-h-40 flex-col items-center justify-center gap-2 text-center text-muted-foreground"><BookOpen size={28}/><p className="text-sm font-medium">{t(query.trim()?'noResults':'empty')}</p>{!blocks.length&&<Button type="button" size="sm" variant="outline" onClick={()=>setEditor({})}><Plus size={15}/>{c('newBlock')}</Button>}</div>}
+     </button>):<div className="flex min-h-40 flex-col items-center justify-center gap-2 text-center text-muted-foreground"><BookOpen size={28}/><p className="text-sm font-medium">{t(query.trim()?'noResults':'empty')}</p>{!readOnly&&!blocks.length&&<Button type="button" size="sm" variant="outline" onClick={()=>setEditor({})}><Plus size={15}/>{c('newBlock')}</Button>}</div>}
     </div>
    </>}
   </WorkspacePanel>

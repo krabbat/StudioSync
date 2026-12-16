@@ -3560,6 +3560,7 @@
     }
   },
   "TeachingConcept": {
+    "readerPlan": "Geplante Unterrichtsinhalte",
     "practiceWritingButton": "Schreiben aktivieren",
     "openPlanWarning": "Achtung: Inhalt geplant",
     "textNoteFinishShort": "Abschließen",
