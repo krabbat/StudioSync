@@ -6,7 +6,7 @@ import pytest
 from django.utils import timezone
 from rest_framework.test import APIClient
 
-from apps.core.models import Student, Studio, User
+from apps.core.models import Student, Studio, User, Family, FamilyAccess
 from apps.lessons.models import Lesson, LessonPlan, StudentGoal, TeachingConceptProfile, TeachingConceptBlock, RepertoireWork
 from apps.lessons.teaching_concept_serializers import empty_state
 
@@ -58,7 +58,8 @@ def test_read_only_profile_and_admin_scope(authenticated_client, student, studio
     outsider = new_student(other_studio, "outside-student")
     assert admin.get(url(outsider)).status_code == 404
     assert client_for(other).get(url(student)).status_code == 404
-    assert client_for(student.user).get(url(student)).status_code == 403
+    assert client_for(student.user).get(url(student)).status_code == 200
+    assert client_for(student.user).get(url(outsider)).status_code == 404
     assert client_for(teacher.user).get(ROOT).status_code == 403
     assert StudentGoal.objects.filter(pk=legacy.pk).exists()
     assert LessonPlan.objects.filter(pk=plan.pk, content="Original content").exists()
@@ -447,3 +448,37 @@ def test_shared_block_references_stay_in_studio_and_outside_personal_folders(aut
     assert client.delete(detail).status_code == 204
     assert Resource.objects.filter(pk=material.pk).exists()
     assert LinkLibraryEntry.objects.filter(pk=link.pk).exists()
+
+
+
+def test_family_and_student_concept_reads_are_scoped(authenticated_client, student, studio, teacher):
+    family = Family.objects.create(studio=studio, name="Family")
+    student.family = family
+    student.save(update_fields=["family"])
+    sibling = new_student(studio, "ungranted")
+    sibling.family = family
+    sibling.save(update_fields=["family"])
+    parent = User.objects.create_user(email="guardian@example.test", role="parent", is_active=True, is_approved=True)
+    grant = FamilyAccess.objects.create(user=parent, family=family)
+    grant.students.add(student)
+    private = StudentGoal.objects.create(student=student, teacher=teacher, title="Private teacher note", is_private=True)
+    public = StudentGoal.objects.create(student=student, teacher=teacher, title="Public instruction", is_private=False)
+    state = empty_state()
+    state["items"] = [{"id": "public-piece", "domain": "repertoire", "title": "Piece", "status": "working", "note": ""}]
+    TeachingConceptProfile.objects.create(student=student, state=state)
+    TeachingConceptProfile.objects.create(student=sibling, state=state)
+    for client in (client_for(student.user), client_for(parent)):
+        assert {str(row["id"]) for row in client.get(ROOT).data} == {str(student.pk)}
+        data = client.get(url(student)).data
+        assert {str(row["id"]) for row in data["profile"]["board"]} == {str(public.pk)}
+        assert data["profile"]["templates"] == []
+        assert client.get(url(sibling)).status_code == 404
+        assert {row["student"] for row in client.get(ROOT+"board-overview/").data} == {str(student.pk)}
+        assert save(client, student, state, data["revision"]).status_code == 403
+        assert client.post(url(student)+"blocks/", {}, format="json").status_code == 403
+        assert client.post(url(student)+"text-notes/", {}, format="json").status_code == 403
+        assert client.post(url(student)+"notes/", {}, format="json").status_code == 403
+        assert client.get(url(sibling)+"text-notes/").status_code == 404
+    grant.revoked_at = timezone.now()
+    grant.save(update_fields=["revoked_at"])
+    assert client_for(parent).get(url(student)).status_code == 404

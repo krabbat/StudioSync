@@ -1,4 +1,4 @@
-"""Admin-only workspace. Existing pupil, board, lesson and material data are read-only."""
+"""Teaching workspace: staff writes and explicitly scoped learner/family reads."""
 from copy import deepcopy
 from django.db import transaction
 from django.db.models import Q
@@ -11,6 +11,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from apps.resources.access import FolderAccess, resources_visible_to_student
+from apps.core.models import Student
+from apps.core.views.family_access import portal_grants, allowed_students
 from apps.resources.models import Resource, ResourceFolder, LinkLibraryEntry
 from apps.students.lesson_history import contract_start
 from .board_access import board_students
@@ -34,6 +36,47 @@ def pupil(request, pk, *, lock=False):
         # Serialize first-create and revision updates, even when no workspace exists.
         type(student).objects.select_for_update().get(pk=student.pk)
     return student
+
+
+def reader_students(request):
+    user = request.user
+    if user.role in ("admin", "student"):
+        return board_students(request)
+    if user.role == "parent":
+        ids = set()
+        for grant in portal_grants(user):
+            ids.update(allowed_students(grant).values_list("pk", flat=True))
+        return Student.objects.filter(pk__in=ids, is_active=True)
+    raise PermissionDenied()
+
+
+def reader_pupil(request, pk):
+    pk = serializers.UUIDField().run_validation(pk)
+    return get_object_or_404(reader_students(request).select_related("user", "primary_teacher__user"), pk=pk)
+
+
+def reader_materials(request, student):
+    return resources_visible_to_student(Resource.objects.all(), student,
+        allow_personal=request.user.role == "student",
+        allow_folder_grants=request.user.role == "student")
+
+
+def reader_state(state, student, material_ids):
+    state = canonical_state(state, student)
+    private_ids = {str(pk) for pk in StudentGoal.objects.filter(student=student).filter(
+        Q(is_private=True) | Q(category__is_private=True)).values_list("pk", flat=True)}
+    excluded = {item["id"] for item in state["items"] if str(item.get("legacyId")) in private_ids}
+    excluded.update("legacy:" + pk for pk in private_ids)
+    state["items"] = [item for item in state["items"] if item["id"] not in excluded]
+    state["events"] = [event for event in state["events"] if event.get("itemId") not in excluded]
+    state["plan"] = [row for row in state["plan"] if row.get("pieceId") not in excluded]
+    for item in state["items"]:
+        if "materialIds" in item:
+            item["materialIds"] = [pk for pk in item["materialIds"] if str(pk) in material_ids]
+    for block in state["blocks"]:
+        block["materials"] = [row for row in block.get("materials", []) if str(row["id"]) in material_ids]
+        block["library_links"] = []
+    return state
 
 
 def snapshot(profile):
@@ -128,7 +171,7 @@ def pupil_lessons(student):
     ).distinct()
 
 
-def profile_data(student):
+def profile_data(student, reader=None):
     lessons = pupil_lessons(student)
     now = timezone.now()
     # Participant-specific attendance takes precedence for shared appointments.
@@ -143,8 +186,13 @@ def profile_data(student):
     next_appointment = lessons.filter(status="scheduled", scheduled_start__gte=now).exclude(pk__in=cancelled_ids).order_by("scheduled_start").first()
     next_date = next_appointment.scheduled_start if next_appointment else None
     folder = ResourceFolder.objects.filter(studio_id=student.studio_id, kind="personal", student=student).values_list("pk", flat=True).first()
-    materials = resources_visible_to_student(Resource.objects.all(), student).order_by("title", "id")
+    materials = (reader_materials(reader, student) if reader else resources_visible_to_student(Resource.objects.all(), student)).order_by("title", "id")
+    material_ids = set(materials.values_list("pk", flat=True)) if reader else None
     old_entries = StudentGoal.objects.filter(student=student).select_related("category", "repertoire_work__creator").prefetch_related("materials").order_by("-updated_at", "-id")
+    if reader:
+        old_entries = old_entries.filter(is_private=False).filter(Q(category__isnull=True) | Q(category__is_private=False))
+        if reader.user.role == "parent":
+            folder = None
     board = []
     for entry in old_entries[:200]:
         work = entry.repertoire_work
@@ -156,8 +204,15 @@ def profile_data(student):
             "created": entry.created_at, "updated": entry.updated_at,
             "work_id": work.pk if work else None, "work_title": work.title if work else None,
             "composer": work.creator.display_name if work else "", "achieved_date": entry.achieved_date,
-            "materials": [{"id": m.pk, "title": m.title, "resource_type": m.resource_type, "file_extension": material_file_extension(m.file)} for m in entry.materials.all() if m.studio_id == student.studio_id],
+            "materials": [{"id": m.pk, "title": m.title, "resource_type": m.resource_type, "file_extension": material_file_extension(m.file)} for m in entry.materials.all() if m.studio_id == student.studio_id and (material_ids is None or m.pk in material_ids)],
         })
+    blocks = shared_blocks_data(student)
+    if reader:
+        # The instructional library is readable, but not hidden material or
+        # staff-only link-library references.
+        for block in blocks:
+            block["materials"] = [row for row in block["materials"] if str(row["id"]) in {str(pk) for pk in material_ids}]
+            block["library_links"] = []
     return {
         "id": student.pk, "name": student.user.get_full_name(), "avatar": student.user.avatar.url if student.user.avatar else None,
         "instruments": list(dict.fromkeys([s for s in (student.instruments or []) if isinstance(s, str) and s] or ([student.instrument] if student.instrument else []))),
@@ -168,11 +223,11 @@ def profile_data(student):
         "lessons": [{"id": lesson.pk, "date": lesson.scheduled_start, "end": lesson.scheduled_end,
                      "appointment_status": lesson.status,
                      "status": "non_teaching_day" if lesson.is_non_teaching_day else participant_status.get(lesson.pk) if participant_status.get(lesson.pk) not in (None, "inherit") else lesson.status,
-                     "summary": lesson.summary} for lesson in past],
+                     "summary": "" if reader else lesson.summary} for lesson in past],
         "materials": [{"id": m.pk, "title": m.title, "resource_type": m.resource_type, "file_extension": material_file_extension(m.file)} for m in materials[:100]],
         "board": board,
-        "studio_blocks": shared_blocks_data(student),
-        "templates": [{"id": f"template:{p.pk}", "title": p.title,
+        "studio_blocks": blocks,
+        "templates": [] if reader else [{"id": f"template:{p.pk}", "title": p.title,
                        "instructions": "\n\n".join(filter(None, (p.description, p.content))),
                        "minutes": p.estimated_duration_minutes, "topics": [], "template": True,
                        "materials": [{"id": m.pk, "title": m.title} for m in p.resources.all() if m.studio_id == student.studio_id]}
@@ -184,19 +239,19 @@ class TeachingConceptViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated]
 
     def list(self, request):
-        require_admin(request)
         return Response([{"id": s.pk, "name": s.user.get_full_name(), "active": s.is_active}
-                         for s in board_students(request).select_related("user").order_by("user__last_name", "user__first_name", "pk")])
+                         for s in reader_students(request).select_related("user").order_by("user__last_name", "user__first_name", "pk")],
+                        headers={"Cache-Control": "private, no-store"})
 
     @action(detail=False, methods=["get"], url_path="board-overview")
     def board_overview(self, request):
-        require_admin(request)
         profiles = TeachingConceptProfile.objects.filter(
-            student__in=board_students(request)
+            student__in=reader_students(request)
         ).select_related("student__user")
         rows = []
         for profile in profiles:
-            state = canonical_state(snapshot(profile)["state"], profile.student)
+            state = (canonical_state(snapshot(profile)["state"], profile.student) if request.user.role == "admin"
+                     else reader_state(snapshot(profile)["state"], profile.student, set()))
             last_played = {}
             for event in state["events"]:
                 if event.get("kind") == "play" and event.get("itemId") and event.get("date"):
@@ -212,12 +267,17 @@ class TeachingConceptViewSet(viewsets.ViewSet):
                     })
         rows.sort(key=lambda row: (row["student_name"].casefold(), row["title"].casefold(), row["id"]))
         rows.sort(key=lambda row: row["last_played"] or "", reverse=True)
-        return Response(rows)
+        return Response(rows, headers={"Cache-Control": "private, no-store"})
 
     def retrieve(self, request, pk=None):
-        student = pupil(request, pk)
+        student = reader_pupil(request, pk)
         profile = TeachingConceptProfile.objects.filter(student=student).first()
-        return Response({"profile": profile_data(student), **snapshot(profile), "state": canonical_state(snapshot(profile)["state"], student)})
+        data = snapshot(profile)
+        reader = request if request.user.role != "admin" else None
+        state = (reader_state(data["state"], student, {str(pk) for pk in reader_materials(request, student).values_list("pk", flat=True)})
+                 if reader else canonical_state(data["state"], student))
+        return Response({"profile": profile_data(student, reader), **data, "state": state},
+                        headers={"Cache-Control": "private, no-store"})
 
     @transaction.atomic
     def update(self, request, pk=None):
@@ -301,10 +361,14 @@ class TeachingConceptViewSet(viewsets.ViewSet):
 
     @action(detail=True, methods=["get", "post"], url_path="notes")
     def notes(self, request, pk=None):
-        student = pupil(request, pk)
+        student = reader_pupil(request, pk) if request.method == "GET" else pupil(request, pk)
         if request.method == "GET":
             topic = None if request.query_params.get("all") == "1" else ident().run_validation(request.query_params.get("topic"))
-            return Response(notes.list_notes(student, topic))
+            rows = notes.list_notes(student, topic)
+            if request.user.role != "admin":
+                for row in rows:
+                    row["can_edit"] = False
+            return Response(rows, headers={"Cache-Control": "private, no-store"})
         serializer = notes.NoteInput(data=request.data)
         serializer.is_valid(raise_exception=True)
         return notes.save_note(student, request.user, serializer.validated_data)
@@ -320,31 +384,34 @@ class TeachingConceptViewSet(viewsets.ViewSet):
 
     @action(detail=True, methods=["get", "post"], url_path="text-notes")
     def text_notes(self, request, pk=None):
-        student = pupil(request, pk)
+        student = reader_pupil(request, pk) if request.method == "GET" else pupil(request, pk)
         if request.method == "GET":
-            return Response(text_notes.list_notes(student))
+            return Response(text_notes.list_notes(student), headers={"Cache-Control": "private, no-store"})
         serializer = text_notes.TextNoteInput(data=request.data)
         serializer.is_valid(raise_exception=True)
         return text_notes.save_note(student, request.user, serializer.validated_data)
 
     @action(detail=True, methods=["get", "delete"], url_path=r"text-notes/(?P<note_id>[^/.]+)")
     def text_note(self, request, pk=None, note_id=None):
-        student = pupil(request, pk)
+        student = reader_pupil(request, pk) if request.method == "GET" else pupil(request, pk)
         note_id = serializers.UUIDField().run_validation(note_id)
         if request.method == "DELETE":
             version = serializers.CharField(max_length=80).run_validation(request.query_params.get("version"))
             return text_notes.delete_note(student, note_id, version)
-        return Response(text_notes.get_note(student, note_id))
+        return Response(text_notes.get_note(student, note_id), headers={"Cache-Control": "private, no-store"})
 
     @action(detail=True, methods=["get", "delete"], url_path=r"notes/(?P<note_id>[^/.]+)")
     def note(self, request, pk=None, note_id=None):
-        student = pupil(request, pk)
+        student = reader_pupil(request, pk) if request.method == "GET" else pupil(request, pk)
         note_id = serializers.UUIDField().run_validation(note_id)
         topic = ident().run_validation(request.query_params.get("topic"))
         if request.method == "DELETE":
             version = serializers.CharField(max_length=80).run_validation(request.query_params.get("version"))
             return notes.delete_note(student, topic, note_id, version)
-        return Response(notes.get_note(student, topic, note_id))
+        data = notes.get_note(student, topic, note_id)
+        if request.user.role != "admin":
+            data["can_edit"] = False
+        return Response(data, headers={"Cache-Control": "private, no-store"})
 
     @action(detail=True, methods=["post"], url_path="works")
     def works(self, request, pk=None):
