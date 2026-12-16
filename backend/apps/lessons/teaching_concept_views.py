@@ -46,7 +46,9 @@ def reader_students(request):
         ids = set()
         for grant in portal_grants(user):
             ids.update(allowed_students(grant).values_list("pk", flat=True))
-        return Student.objects.filter(pk__in=ids, is_active=True)
+        students = Student.objects.filter(pk__in=ids, is_active=True)
+        pinned = getattr(request, "studio", None)
+        return students.filter(studio_id=pinned.pk) if pinned else students
     raise PermissionDenied()
 
 
@@ -210,11 +212,13 @@ def profile_data(student, reader=None):
     if reader:
         # The instructional library is readable, but not hidden material or
         # staff-only link-library references.
+        visible_ids = {str(pk) for pk in material_ids}
         for block in blocks:
-            block["materials"] = [row for row in block["materials"] if str(row["id"]) in {str(pk) for pk in material_ids}]
+            block["materials"] = [row for row in block["materials"] if str(row["id"]) in visible_ids]
             block["library_links"] = []
     return {
         "id": student.pk, "name": student.user.get_full_name(), "avatar": student.user.avatar.url if student.user.avatar else None,
+        **({"family_id": student.family_id} if reader and reader.user.role == "parent" else {}),
         "instruments": list(dict.fromkeys([s for s in (student.instruments or []) if isinstance(s, str) and s] or ([student.instrument] if student.instrument else []))),
         "enrollment_date": contract_start(student) or student.enrollment_date,
         "teacher": student.primary_teacher.user.get_full_name() if student.primary_teacher_id else "",

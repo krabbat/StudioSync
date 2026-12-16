@@ -9,6 +9,7 @@ import {starterBlocks,domains,statusClass,type View,type Topic,type Status,type 
 import {projectStage} from './ProjectIdeas'
 import {repertoireItems} from './repertoire'
 import NoteSurface from './NoteSurface'
+import {parseBlocks,parseInline,isSimpleMarkdown,type InlineToken} from './textNoteMarkdown.mjs'
 import {endpoint} from './useConceptPersistence'
 import api from '@/services/api'
 
@@ -28,7 +29,7 @@ export function ReaderContent({view,state,profile,topics,chosen,onTopic,labelFor
     const topic=topics.find(x=>row.topics.includes(x.id))
     const piece=pieces.find(x=>x.id===row.pieceId)
     const block=blocks.find(b=>b.id===row.blockId)
-    const target=piece?'repertoire':block&&!block.labelKey?'blocks':topic?.domain
+    const target=piece?'repertoire':block&&profile.studio_blocks.some(b=>b.id===block.id)?'blocks':topic?.domain
     return <div key={row.id} className="flex items-start gap-3 rounded-design-control bg-muted/40 p-3 text-sm">
      {row.done?<CheckCircle2 size={18} className="text-success shrink-0"/>:<Circle size={18} className="text-muted-foreground shrink-0"/>}
      <div className="flex-1 min-w-0"><p className="font-semibold break-words">{row.title}</p><p className="text-xs text-muted-foreground">{row.topics.map(id=>topics.find(x=>x.id===id)).filter((x):x is Topic=>!!x).map(labelFor).join(' · ')}</p>
@@ -53,6 +54,20 @@ export function ReaderContent({view,state,profile,topics,chosen,onTopic,labelFor
   <WorkspacePanel className="overflow-hidden"><h2 className={heading}>{t('history')}</h2><div className="p-3">{history}</div></WorkspacePanel>
   <ReaderNotes studentId={profile.id} drawings={state.drawings}/>
  </div>
+}
+
+function inline(tokens:InlineToken[]):ReactNode{
+ return tokens.map((token,index)=>token.type==='text'?<span key={index}>{token.value}</span>:token.type==='bold'?<strong key={index}>{inline(token.children)}</strong>:token.type==='italic'?<em key={index}>{inline(token.children)}</em>:<u key={index}>{inline(token.children)}</u>)
+}
+function ReadMarkdown({source}:{source:string}){
+ if(!isSimpleMarkdown(source))return <div className="whitespace-pre-wrap break-words">{source}</div>
+ return <div className="space-y-1 break-words">{parseBlocks(source).map((block,index)=>{
+  const value=inline(parseInline(block.text))
+  if(block.kind==='heading')return <h3 key={index} className={block.level===1?'text-xl font-bold':'text-base font-bold'}>{value}</h3>
+  if(block.kind==='task')return <div key={index} className="flex items-start gap-2"><span aria-hidden>{block.checked?'☑':'☐'}</span><span>{value}</span></div>
+  if(block.kind==='bullet'||block.kind==='numbered')return <div key={index} className="flex items-start gap-2"><span className="shrink-0">{block.kind==='bullet'?'•':(block.number??1)+'.'}</span><span>{value}</span></div>
+  return <p key={index} className="min-h-4 whitespace-pre-wrap">{value}</p>
+ })}</div>
 }
 
 type Note={id:string;title:string;topic?:string;created_at:string}
@@ -83,8 +98,8 @@ export function ReaderNotes({studentId,drawings}:{studentId:string;drawings:Reco
   {!!(ink.length||legacy.length)&&<section><h3 className="font-bold text-sm">{t('sharedDrawing')}</h3><div className="max-h-64 overflow-y-auto">{ink.map(n=>noteRow(n,'notes'))}{legacy.map(([id,drawing])=><button key={id} type="button" className="flex gap-2 items-center text-sm py-2" onClick={()=>setOpened({title:t('sharedDrawing'),drawing})}>{t('sharedDrawing')}<ChevronRight size={14}/></button>)}</div></section>}
   {busy&&<p role="status">{t('loading')}</p>}
   {opened&&<section className="rounded-design-control border border-border overflow-hidden"><div className="flex items-center gap-2 bg-muted p-2"><strong className="flex-1 min-w-0 truncate">{opened.title}</strong><Button variant="outline" size="sm" onClick={()=>setOpened(null)}>{t('close')}</Button></div>
-   {opened.markdown!==undefined&&<div className="p-4 whitespace-pre-wrap break-words text-sm">{opened.markdown}</div>}
-   {opened.drawing&&<NoteSurface drawing={opened.drawing} expanded={false} tool="pencil" color="#000000" width={1} opacity={1} pencilOnly disabled interactionEnabled={false} label={opened.title} onChange={()=>{}} onUndo={()=>{}} onLimit={()=>{}}/>}
+   {opened.markdown!==undefined&&<div className="p-4 text-sm"><ReadMarkdown source={opened.markdown}/></div>}
+   {opened.drawing&&<div className="max-h-[70dvh] overflow-y-auto"><NoteSurface drawing={opened.drawing} expanded={true} tool="pencil" color="#000000" width={1} opacity={1} pencilOnly disabled interactionEnabled={false} label={opened.title} onChange={()=>{}} onUndo={()=>{}} onLimit={()=>{}}/></div>}
   </section>}
  </div></WorkspacePanel>
 }

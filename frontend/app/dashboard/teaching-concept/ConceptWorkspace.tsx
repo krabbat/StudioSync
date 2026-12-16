@@ -17,6 +17,7 @@ import {ProjectIdeas,projectStage,projectTone} from './ProjectIdeas'
 import {useDashboardSubsection} from '@/contexts/DashboardLocationContext'
 import ResponsiveProfileTabs from '@/components/ResponsiveProfileTabs'
 import api from '@/services/api'
+import {useUser} from '@/contexts/UserContext'
 import {Metronome} from './ConceptTools'
 import DrawingPad from './DrawingPad'
 import StudentTextNotes from './StudentTextNotes'
@@ -59,6 +60,15 @@ export default function ConceptWorkspace({readOnly=false,individual=false}:{read
  useEffect(()=>{if(!selected)return;const abort=new AbortController();setLoad(undefined);void api.get<PupilSnapshot>(endpoint+selected+'/',{signal:abort.signal}).then(({data})=>{if(!abort.signal.aborted)setLoad({id:selected,data})},()=>{if(!abort.signal.aborted)setLoad({id:selected,error:true})});return()=>abort.abort()},[selected,retryToken])
  useEffect(()=>{if(individual&&listStatus==='ready'&&students.length===1&&selected!==students[0].id){const next=new URLSearchParams({student:students[0].id});router.replace(root+'/overview?'+next)}},[individual,listStatus,students,selected,router])
  const current=load?.id===selected?load.data:undefined
+ const {currentUser}=useUser()
+ useEffect(()=>{
+  if(currentUser?.role!=='parent'||!current?.profile.family_id)return
+  try{
+   const key='studiosync-family:'+currentUser.id
+   sessionStorage.setItem(key,current.profile.family_id)
+   sessionStorage.setItem(key+':member',current.profile.id)
+  }catch{}
+ },[currentUser?.role,currentUser?.id,current?.profile.family_id,current?.profile.id])
  const selector=individual?null:<label className="block min-w-0 flex-1 text-sm"><span className="sr-only">{t('chooseStudent')}</span><select className={control} disabled={pending||listStatus!=='ready'} value={selected} onChange={e=>{if(!pendingRef.current){const next=new URLSearchParams(params.toString());if(e.target.value)next.set('student',e.target.value);else next.delete('student');next.delete('piece');next.delete('legacy');if(selected)next.delete('new');setLoad(undefined);router.replace(pathname+(next.size?'?'+next:''))}}}><option value="">{t('chooseStudent')}</option>{students.map(student=><option key={student.id} value={student.id}>{student.name}{student.active?'':' ('+t('inactive')+')'}</option>)}</select></label>
  if(current)return <StudentWorkspace key={selected+':'+retryToken} initial={current} selector={selector} readOnly={readOnly} individual={individual} onPending={markPending} reload={()=>{if(window.confirm(t('discardReload'))){markPending(false);setLoad(undefined);setRetryToken(x=>x+1)}}}/>
  return <section className="w-full min-w-0 max-w-[1600px] mx-auto px-3 sm:px-5 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-4 space-y-4 flow-root"><PageHeading title={t('title')}/><WorkspacePanel className="p-3 space-y-2">{selector}{listStatus==='loading'||(selected&&!load)?<p role="status">{t('loading')}</p>:listStatus==='error'||load?.error?<p role="alert" className="text-error">{t('profileLoadError')}</p>:<p className="text-sm text-muted-foreground">{t('selectStudentHint')}</p>}{(load?.error||listStatus==='error')&&<Button variant="outline" onClick={()=>listStatus==='error'?setListRetry(x=>x+1):setRetryToken(x=>x+1)}>{t('retry')}</Button>}</WorkspacePanel></section>
@@ -168,7 +178,7 @@ function StudentWorkspace({initial,selector,onPending,reload,readOnly=false,indi
     <div ref={setCompactNavigationTarget} className={compactNavigation?"min-w-0 flex-1":"hidden"}/>
     {!readOnly&&<Button type="button" variant="ghost" size="sm" className={(compactNavigation?"ml-auto ":"")+"shrink-0 whitespace-nowrap"} aria-expanded={studentLinksOpen} aria-controls="student-board-links" onClick={()=>setStudentLinksOpen(open=>!open)}>{t('overviewLinks')}{studentLinksOpen?<ChevronDown size={16}/>:<ChevronRight size={16}/>}</Button>}
    </div>
-   <div id="student-board-links" hidden={readOnly||!studentLinksOpen} className="pt-2 border-t border-border"><div className="flex flex-wrap items-center gap-3 text-sm"><Link href={'/dashboard/students/'+profile.id} className={buttonVariants({variant:'secondary',size:'sm'})}>{t('studentProfile')}</Link><Link href={'/dashboard/resources'+(profile.material_folder?'?folder='+profile.material_folder:'')} className={buttonVariants({variant:'secondary',size:'sm'})}>{t('resourceLibrary')}</Link><label className="w-full sm:w-auto sm:max-w-[26rem] min-w-0"><span className="sr-only">{t('lessonContext')}</span><select className={control} value={lessonId} onChange={e=>setLessonId(e.target.value)}><option value="">{t('todayWithoutAppointment')}</option>{profile.lessons.filter(l=>eligibleAppointment(l)).map(l=><option key={l.id} value={l.id}>{appointmentDate(l.date)}</option>)}</select></label></div></div>
+   {!readOnly&&<div id="student-board-links" hidden={!studentLinksOpen} className="pt-2 border-t border-border"><div className="flex flex-wrap items-center gap-3 text-sm"><Link href={'/dashboard/students/'+profile.id} className={buttonVariants({variant:'secondary',size:'sm'})}>{t('studentProfile')}</Link><Link href={'/dashboard/resources'+(profile.material_folder?'?folder='+profile.material_folder:'')} className={buttonVariants({variant:'secondary',size:'sm'})}>{t('resourceLibrary')}</Link><label className="w-full sm:w-auto sm:max-w-[26rem] min-w-0"><span className="sr-only">{t('lessonContext')}</span><select className={control} value={lessonId} onChange={e=>setLessonId(e.target.value)}><option value="">{t('todayWithoutAppointment')}</option>{profile.lessons.filter(l=>eligibleAppointment(l)).map(l=><option key={l.id} value={l.id}>{appointmentDate(l.date)}</option>)}</select></label></div></div>}
   {(saveStatus==='error'||saveStatus==='conflict')&&<div role="alert" className="rounded-design-control border border-error p-2 flex flex-wrap gap-2 items-center"><span className="text-sm flex-1">{t(saveStatus==='conflict'?'conflictHint':'saveErrorHint')}</span>{saveStatus==='error'&&<Button size="sm" onClick={retry}>{t('retry')}</Button>}<Button size="sm" variant="outline" onClick={reload}>{t('reloadSaved')}</Button></div>}</div></WorkspacePanel>
   <ResponsiveProfileTabs compactMenu compactMenuAlign="left" compactTarget={compactNavigationTarget} onOverflowChange={setCompactNavigation} label={t('navigation')} active={view} tabs={views.map(id=>({id,label:t(id)}))} onChange={id=>go(resolveView(id))}/>
   </div>

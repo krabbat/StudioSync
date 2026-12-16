@@ -465,15 +465,18 @@ def test_family_and_student_concept_reads_are_scoped(authenticated_client, stude
     public = StudentGoal.objects.create(student=student, teacher=teacher, title="Public instruction", is_private=False)
     state = empty_state()
     state["items"] = [{"id": "public-piece", "domain": "repertoire", "title": "Piece", "status": "working", "note": ""}]
+    state["items"].append({"id": "private-derived", "domain": "repertoire", "title": "Private derived", "status": "working", "note": "", "legacyId": str(private.pk)})
     TeachingConceptProfile.objects.create(student=student, state=state)
-    TeachingConceptProfile.objects.create(student=sibling, state=state)
+    TeachingConceptProfile.objects.create(student=sibling, state=empty_state())
     for client in (client_for(student.user), client_for(parent)):
         assert {str(row["id"]) for row in client.get(ROOT).data} == {str(student.pk)}
         data = client.get(url(student)).data
         assert {str(row["id"]) for row in data["profile"]["board"]} == {str(public.pk)}
         assert data["profile"]["templates"] == []
+        assert [row["id"] for row in data["state"]["items"]] == ["public-piece"]
         assert client.get(url(sibling)).status_code == 404
-        assert {row["student"] for row in client.get(ROOT+"board-overview/").data} == {str(student.pk)}
+        rows = client.get(ROOT+"board-overview/").data
+        assert [(row["student"], row["id"]) for row in rows] == [(str(student.pk), "public-piece")]
         assert save(client, student, state, data["revision"]).status_code == 403
         assert client.post(url(student)+"blocks/", {}, format="json").status_code == 403
         assert client.post(url(student)+"text-notes/", {}, format="json").status_code == 403
