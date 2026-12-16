@@ -103,7 +103,7 @@ export function useDashboardAnalytics() {
     return { analytics, loading, error };
 }
 
-export function useStudents(params?: any) {
+export function useStudents(params?: any, enabled = true) {
   const [students, setStudents] = useState<any[]>([]);
   const [meta, setMeta] = useState<any>({
     count: 0,
@@ -113,6 +113,7 @@ export function useStudents(params?: any) {
   const [loading, setLoading] = useState(true);
 
   const fetchStudents = async () => {
+    if (!enabled) return;
     setLoading(true);
     try {
       const response = await api.get("/students/", { params });
@@ -140,8 +141,9 @@ export function useStudents(params?: any) {
   };
 
   useEffect(() => {
+    if (!enabled) return;
     fetchStudents();
-  }, [JSON.stringify(params)]);
+  }, [JSON.stringify(params), enabled]);
 
   return { students, meta, loading, refresh: fetchStudents };
 }
@@ -177,11 +179,12 @@ export function useStudentStats() {
   return { stats, loading, refresh: fetchStats };
 }
 
-export function useLessons(params?: any) {
+export function useLessons(params?: any, enabled = true) {
   const [lessons, setLessons] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchLessons = async () => {
+    if (!enabled) return;
     try {
       const response = await api.get("/lessons/", { params });
       const data = response.data.results || response.data;
@@ -194,10 +197,11 @@ export function useLessons(params?: any) {
   };
 
   useEffect(() => {
+    if (!enabled) return;
     fetchLessons();
     const timer = window.setInterval(() => { if (!document.hidden) void fetchLessons(); }, 120000);
     return () => window.clearInterval(timer);
-  }, [JSON.stringify(params)]);
+  }, [JSON.stringify(params), enabled]);
 
   const createLesson = async (lessonData: any) => {
     try {
@@ -228,11 +232,12 @@ export function useLessons(params?: any) {
   return { lessons, loading, refetch: fetchLessons, createLesson, updateLesson };
 }
 
-export function useTeachers(params?: any) {
+export function useTeachers(params?: any, enabled = true) {
   const [teachers, setTeachers] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchTeachers = async () => {
+    if (!enabled) return;
     try {
       const response = await api.get("/core/teachers/", { params });
       const data = response.data.results || response.data;
@@ -246,8 +251,9 @@ export function useTeachers(params?: any) {
   };
 
   useEffect(() => {
+    if (!enabled) return;
     fetchTeachers();
-  }, [JSON.stringify(params)]);
+  }, [JSON.stringify(params), enabled]);
 
   return { teachers, loading, refresh: fetchTeachers };
 }
@@ -319,11 +325,12 @@ export function useUsers(params?: any) {
   return { users, meta, loading, refresh: fetchUsers };
 }
 
-export function useBands(params?: any) {
+export function useBands(params?: any, enabled = true) {
   const [bands, setBands] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchBands = async () => {
+    if (!enabled) return;
     try {
       const response = await api.get("/core/bands/", { params });
       const data = response.data.results || response.data;
@@ -337,17 +344,19 @@ export function useBands(params?: any) {
   };
 
   useEffect(() => {
+    if (!enabled) return;
     fetchBands();
-  }, [JSON.stringify(params)]);
+  }, [JSON.stringify(params), enabled]);
 
   return { bands, loading, refresh: fetchBands };
 }
 
-export function useStudios(params?: any) {
+export function useStudios(params?: any, enabled = true) {
   const [studios, setStudios] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchStudios = async () => {
+    if (!enabled) return;
     try {
       const response = await api.get("/core/studios/", { params });
       const data = response.data.results || response.data;
@@ -361,8 +370,9 @@ export function useStudios(params?: any) {
   };
 
   useEffect(() => {
+    if (!enabled) return;
     fetchStudios();
-  }, [JSON.stringify(params)]);
+  }, [JSON.stringify(params), enabled]);
 
   return { studios, loading, refetch: fetchStudios };
 }
