@@ -126,3 +126,34 @@ def test_family_mail_shared_contact_deduplicates(studio,student,admin_user):
     data=mail_student_overview(studio,admin_user,folder.account_key,None,family_id=family.pk)
     assert data["total"]==1
     assert data["messages"][0]["subject"]=="Family"
+
+
+
+@pytest.mark.django_db
+def test_family_member_profile_edits_and_billing_scope(studio, student):
+    family, sibling = make_family(studio, student)
+    from django.utils import timezone
+    student.birth_date = date(timezone.localdate().year - 12, 1, 1)
+    student.save(update_fields=["birth_date"])
+    parent = User.objects.create_user(email="parent@example.org", password="StrongGuardian!8394",
+        role="parent", is_approved=True, first_name="Parent", last_name="Test")
+    grant = FamilyAccess.objects.create(user=parent, family=family)
+    grant.students.add(student)
+    client = APIClient()
+    client.force_authenticate(user=parent)
+    url = f"/api/core/family-portal/{family.pk}/students/{student.pk}/"
+    listing = client.get("/api/core/family-portal/").data[0]
+    assert listing["billing"] is None
+    assert listing["students"][0]["can_edit"] is True
+    assert client.patch(url, {"phone": "03012345"}, format="json").status_code == 200
+    student.user.refresh_from_db()
+    assert student.user.phone == "03012345"
+    for payload in ({"instrument": "Guitar"}, {"birth_date": "2015-01-01"}, {"login_email": "other@example.org"}):
+        assert client.patch(url, payload, format="json").status_code == 403
+    assert client.patch(f"/api/core/family-portal/{family.pk}/students/{sibling.pk}/", {"phone": "123"}, format="json").status_code == 404
+    grant.students.add(sibling)
+    assert client.get("/api/core/family-portal/").data[0]["billing"]["profiles"][0]["recipient_email"] == family.billing_email
+    sibling.birth_date = date(1980, 1, 1)
+    sibling.save(update_fields=["birth_date"])
+    assert client.patch(f"/api/core/family-portal/{family.pk}/students/{sibling.pk}/", {"phone": "123"}, format="json").status_code == 403
+    assert client.get("/api/core/studios/").status_code == 200

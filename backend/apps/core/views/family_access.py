@@ -20,11 +20,13 @@ from apps.core.security import revoke_user_tokens
 from apps.core.mail_associations import student_catalog, assigned_student_ids, normalize_address
 from apps.core.mail_cache import mailbox_account_key
 from apps.core.mail_service import get_folder_message, MailFetchError
-from apps.billing.models import Invoice
+from apps.billing.models import Invoice, StudentBillingProfile
+from apps.billing.serializers import StudentBillingProfileSerializer
 from apps.billing.invoice_delivery import invoice_pdf_bytes
 from apps.billing.family_payments import line_paid
 from apps.billing.payment_status import payment_state, paid_amount
-from apps.students.serializers import TeachingContractSerializer
+from apps.students.serializers import TeachingContractSerializer, StudentCreateUpdateSerializer
+from apps.students.lesson_history import history_response
 from apps.students.lesson_account import lesson_account_response
 from apps.lessons.models import Lesson
 from apps.resources.access import resources_visible_to_student
@@ -205,6 +207,64 @@ def portal_student(grant, student_id):
     return student
 
 
+def can_edit_member(grant, student):
+    # Existing grants identify the permitted pupils, not authority to manage
+    # their accounts. Adult/unknown-age and pupil-held grants remain read-only.
+    return grant.user.role == "parent" and bool(student.birth_date) and not age_review(student)
+
+
+def full_family_access(grant):
+    return set(allowed_students(grant).values_list("pk", flat=True)) == set(
+        grant.family.students.values_list("pk", flat=True)
+    ) and allowed_students(grant).exists()
+
+
+def member_data(grant, student):
+    history = history_response(student)
+    return {
+        "id": str(student.pk), "name": student.user.get_full_name(),
+        "first_name": student.user.first_name, "last_name": student.user.last_name,
+        "avatar": student.user.avatar.url if student.user.avatar else None,
+        "email": student.contact_email, "phone": student.user.phone,
+        "birth_date": student.birth_date, "instrument": student.instrument,
+        "instruments": student.instruments or [],
+        "is_active": student.is_active,
+        "teacher": {"name": student.primary_teacher.user.get_full_name()} if student.primary_teacher_id else None,
+        "address_line1": student.address_line1, "postal_code": student.postal_code, "city": student.city,
+        "emergency_contact_name": student.emergency_contact_name,
+        "emergency_contact_first_name": student.emergency_contact_first_name,
+        "emergency_contact_last_name": student.emergency_contact_last_name,
+        "emergency_contact_phone": student.emergency_contact_phone,
+        "contract_start_date": history["contract_start_date"],
+        "shared_lessons_total": history["shared_lessons_total"],
+        "next_lesson": history["next_lesson"],
+        "can_edit": can_edit_member(grant, student),
+    }
+
+
+def family_billing_data(grant):
+    family = grant.family
+    if not full_family_access(grant) or grant.user.role != "parent":
+        return None
+    if family.individual_billing:
+        rows = []
+        for student in allowed_students(grant):
+            profile = StudentBillingProfile.objects.filter(student=student).first()
+            if profile:
+                data = StudentBillingProfileSerializer(profile).data
+                if not any(data[key] for key in ("recipient_address_line1", "recipient_postal_code", "recipient_city")):
+                    data.update(recipient_address_line1=student.address_line1,
+                                recipient_postal_code=student.postal_code, recipient_city=student.city)
+                rows.append({"student_id": str(student.pk), "name": student.user.get_full_name(), **data})
+        return {"individual": True, "profiles": rows}
+    return {"individual": False, "profiles": [{
+        "name": str(family), "payment_method": family.payment_method,
+        "recipient_name": family.billing_recipient_name, "recipient_email": family.billing_email,
+        "recipient_address_line1": family.address_line1, "recipient_postal_code": family.postal_code,
+        "recipient_city": family.city,
+    }]}
+
+
 def student_invoices(student):
     return Invoice.objects.filter(studio=student.studio, sent_at__isnull=False).filter(
         Q(student=student)|Q(tuition_months__student=student)).filter(band__isnull=True).exclude(status="draft").exclude(block_bill__test_only=True).filter(monthly_test=False).distinct()
@@ -265,8 +325,11 @@ class FamilyPortalView(APIView):
     def get(self, request):
         return Response([{"id":str(g.family_id),"name":str(g.family),
             "communication":g.can_view_communication,
-            "students":[{"id":str(s.pk),"name":s.user.get_full_name()} for s in allowed_students(g)]}
-            for g in portal_grants(request.user).select_related("family")])
+            "address": [g.family.address_line1, g.family.postal_code, g.family.city] if full_family_access(g) else [],
+            "contact": {"name": request.user.get_full_name(), "email": request.user.email, "phone": request.user.phone},
+            "billing": family_billing_data(g),
+            "students":[member_data(g, s) for s in allowed_students(g).select_related("primary_teacher__user").order_by("user__last_name", "user__first_name")]}
+            for g in portal_grants(request.user).select_related("family")], headers={"Cache-Control": "private, no-store"})
 
 
 class FamilyPortalStudentView(APIView):
@@ -275,7 +338,11 @@ class FamilyPortalStudentView(APIView):
         grant = portal_grant(request, family_id)
         student = portal_student(grant,student_id)
         contract = TeachingContract.objects.filter(student=student).first()
-        account = lesson_account_response(student)
+        try:
+            account = lesson_account_response(student)
+        except ValidationError:
+            # A legacy account must not block profile, contract or calendar access.
+            account = {"available": False, "error": True}
         # Only customer-facing totals, not private correction notes or tracker diagnostics.
         summary = {**account.get("summary",{}), "quota":account.get("quota",44)} if account.get("available") else None
         lessons = Lesson.objects.filter(studio=student.studio).filter(Q(student=student)|Q(participants__student=student)).distinct().order_by("-scheduled_start")[:100]
@@ -285,7 +352,8 @@ class FamilyPortalStudentView(APIView):
             return lesson.status if value=="inherit" else "cancelled" if value in ("student_cancelled","teacher_cancelled") else value
         invoices = student_invoices(student)[:100]
         resources = allowed_resources(student).order_by("title")[:200]
-        return Response({"id":str(student.pk),"name":student.user.get_full_name(),
+        return Response({**member_data(grant, student),
+            "account_error": bool(account.get("error")),
             "birth_date":student.birth_date,"instrument":student.instrument,
             "email":student.contact_email,"phone":student.user.phone,
             "address":[student.address_line1,student.postal_code,student.city],
@@ -293,7 +361,29 @@ class FamilyPortalStudentView(APIView):
             "summary":summary,
             "lessons":[{"id":str(l.pk),"start":l.scheduled_start,"end":l.scheduled_end,"status":individual_status(l)} for l in lessons],
             "invoices":[invoice_share(i,student) for i in invoices],
-            "resources":[{"id":str(r.pk),"title":r.title,"has_file":bool(r.file),"url":r.external_url} for r in resources]})
+            "resources":[{"id":str(r.pk),"title":r.title,"has_file":bool(r.file),"url":r.external_url} for r in resources]},
+            headers={"Cache-Control": "private, no-store"})
+
+    @transaction.atomic
+    def patch(self, request, family_id, student_id):
+        grant = portal_grant(request, family_id)
+        grant = FamilyAccess.objects.select_for_update().get(pk=grant.pk)
+        if grant.revoked_at or not portal_grants(request.user).filter(pk=grant.pk).exists():
+            raise NotFound()
+        student = portal_student(grant, student_id)
+        if not can_edit_member(grant, student):
+            raise PermissionDenied("Dieses Familienprofil ist schreibgeschützt.")
+        fields = {"first_name", "last_name", "email", "phone", "address_line1",
+                  "postal_code", "city", "emergency_contact_first_name",
+                  "emergency_contact_last_name", "emergency_contact_phone"}
+        # Birth date, login identity, contracts and assignments are not writable.
+        if set(request.data) - fields:
+            raise PermissionDenied("Dieses Feld kann nicht bearbeitet werden.")
+        serializer = StudentCreateUpdateSerializer(student, data=request.data, partial=True,
+                                                   context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        student = serializer.save()
+        return Response(member_data(grant, student), headers={"Cache-Control": "private, no-store"})
 
 
 class FamilyPortalResourceView(APIView):

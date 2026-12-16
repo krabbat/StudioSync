@@ -586,6 +586,11 @@ class StudioViewSet(viewsets.ModelViewSet):
     parser_classes = [MultiPartParser, FormParser, JSONParser]
 
     def get_queryset(self):
+        if self.request.user.role == "parent":
+            from apps.core.views.family_access import portal_grants
+            qs = Studio.objects.filter(pk__in=portal_grants(self.request.user).values("family__studio_id"))
+            pinned = getattr(self.request, "studio", None)
+            return qs.filter(pk=pinned.pk) if pinned else qs
         return studios_for_request(self.request)
 
     def _require_owner(self, studio):
