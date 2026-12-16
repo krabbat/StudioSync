@@ -937,3 +937,44 @@ class TwoFactorSettings(models.Model):
     recovery_hashes = models.JSONField(default=list, blank=True)
     failures = models.PositiveSmallIntegerField(default=0)
     locked_until = models.DateTimeField(null=True, blank=True)
+
+
+
+class PortalMail(models.Model):
+    """Private studio-internal letter; drafts and queued letters belong to the sender."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    studio = models.ForeignKey(Studio, on_delete=models.CASCADE)
+    sender = models.ForeignKey(User, on_delete=models.CASCADE, related_name="portal_mail_sent")
+    recipient = models.ForeignKey(User, on_delete=models.CASCADE, null=True, blank=True, related_name="portal_mail_received")
+    subject = models.CharField(max_length=220, blank=True)
+    body = models.TextField(blank=True)
+    status = models.CharField(max_length=12, default="draft", choices=[("draft","Draft"),("queued","Queued"),("sent","Sent")])
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    sent_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "portal_mail"
+
+
+class PortalMailAttachment(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    message = models.ForeignKey(PortalMail, on_delete=models.CASCADE, related_name="files")
+    filename = models.CharField(max_length=200)
+    payload = models.BinaryField()
+    size = models.PositiveIntegerField()
+
+    class Meta:
+        db_table = "portal_mail_attachment"
+
+
+class PortalMailState(models.Model):
+    """Per-login state; never changes the studio's IMAP folders or flags."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    reference = models.CharField(max_length=80)
+    folder = models.CharField(max_length=12, blank=True, default="")
+    read = models.BooleanField(default=False)
+
+    class Meta:
+        db_table = "portal_mail_state"
+        constraints = [models.UniqueConstraint(fields=["user","reference"], name="unique_portal_mail_state")]
