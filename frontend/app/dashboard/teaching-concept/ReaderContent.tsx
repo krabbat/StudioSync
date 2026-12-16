@@ -52,7 +52,7 @@ export function ReaderContent({view,state,profile,topics,chosen,onTopic,labelFor
   </div>
   {!!relevant.length&&<WorkspacePanel className="overflow-hidden"><h2 className={heading}>{t(view==='projects'?'projects':'works')}</h2><div className="p-3 space-y-3">{relevant.map(i=><div key={i.id} className="rounded-design-control bg-muted/40 p-3"><div className="flex flex-wrap items-center justify-between gap-2"><strong>{i.title}</strong><span className="text-xs text-muted-foreground">{view==='projects'?p('stage.'+projectStage(i.status)):t(i.status)}</span></div>{i.note&&<p className="text-sm whitespace-pre-wrap break-words mt-2">{i.note}</p>}</div>)}</div></WorkspacePanel>}
   <WorkspacePanel className="overflow-hidden"><h2 className={heading}>{t('history')}</h2><div className="p-3">{history}</div></WorkspacePanel>
-  <ReaderNotes studentId={profile.id} drawings={state.drawings}/>
+  
  </div>
 }
 
