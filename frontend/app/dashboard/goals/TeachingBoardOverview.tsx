@@ -56,7 +56,7 @@ export function profileHref(student:string,view='overview',piece?:string,add=fal
  return '/dashboard/teaching-concept/'+view+(params.size?'?'+params:'')
 }
 
-export default function TeachingBoardOverview(){
+export default function TeachingBoardOverview({readOnly=false}:{readOnly?:boolean}){
  const t=useTranslations('LessonBoard'),tc=useTranslations('TeachingConcept'),format=useFormatter(),router=useRouter()
  const [students,setStudents]=useState<Pupil[]>([]),[rows,setRows]=useState<BoardRow[]>([]),[loading,setLoading]=useState(true),[failed,setFailed]=useState(false),[retry,setRetry]=useState(0)
  const [selected,setSelected]=useState(''),[status,setStatus]=useState<typeof statuses[number]>(''),[page,setPage]=useState(1)
@@ -79,7 +79,7 @@ export default function TeachingBoardOverview(){
  const filtered=studentRows.filter(row=>!status||(status==='working'?isCurrentPiece(row.status):row.status===status))
  const visible=filtered.slice((page-1)*pageSize,page*pageSize)
  return <section className="flex min-w-0 max-h-full w-full max-w-[1600px] mx-auto flex-col gap-4 px-4 sm:px-6 lg:px-8 pb-8 pt-4">
-  <PageHeading className="shrink-0" title={t('overview')} description={t('overviewSubtitle')} actions={<PageAction disabled={students.length===0} onClick={()=>router.push(profileHref(selected,'repertoire',undefined,true))}><Plus size={16}/>{t('newEntry')}</PageAction>}/>
+  <PageHeading className="shrink-0" title={t('overview')} description={t('overviewSubtitle')} actions={readOnly?undefined:<PageAction disabled={students.length===0} onClick={()=>router.push(profileHref(selected,'repertoire',undefined,true))}><Plus size={16}/>{t('newEntry')}</PageAction>}/>
   <div className="grid shrink-0 auto-rows-fr items-stretch grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" style={{paddingBottom: 'calc(1rem * var(--design-utility-density, 1) + 10px)'}}>
    <MetricCard title={tc('currentPieces')} value={metricValue(counts.current)} icon={<Music size={24}/>} color="blue"/>
    <MetricCard title={t('statPlannedPieces')} value={metricValue(counts.planned)} icon={<ListMusic size={24}/>} color="purple"/>

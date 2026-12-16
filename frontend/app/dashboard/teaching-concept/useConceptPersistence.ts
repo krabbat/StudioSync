@@ -7,13 +7,13 @@ import type {ConceptState,Snapshot} from './concept'
 export const endpoint='/lessons/teaching-concept/students/'
 
 /** One in-flight write per pupil. Never apply an older response to newer edits. */
-export function useConceptPersistence(studentId:string,initial:Snapshot,onPending:(value:boolean)=>void,leaveWarning:string){
+export function useConceptPersistence(studentId:string,initial:Snapshot,onPending:(value:boolean)=>void,leaveWarning:string,readOnly=false){
  const [state,renderState]=useState(initial.state)
  const [saveStatus,setSaveStatus]=useState<'saved'|'saving'|'error'|'conflict'>('saved')
  const latest=useRef(initial.state),saved=useRef(initial.state),revision=useRef(initial.revision)
  const inFlight=useRef(false),failed=useRef(false),active=useRef(true)
  const pump=useCallback(async()=>{
-  if(inFlight.current||failed.current||latest.current===saved.current||!active.current)return
+  if(readOnly||inFlight.current||failed.current||latest.current===saved.current||!active.current)return
   inFlight.current=true
   setSaveStatus('saving')
   try{
@@ -36,15 +36,16 @@ export function useConceptPersistence(studentId:string,initial:Snapshot,onPendin
     onPending(true)
    }
   }finally{inFlight.current=false}
- },[studentId,onPending])
+ },[studentId,onPending,readOnly])
  const setState=useCallback((update:ConceptState|((old:ConceptState)=>ConceptState))=>{
+  if(readOnly)return
   const value=typeof update==='function'?update(latest.current):update
   if(value===latest.current)return
   latest.current=value
   renderState(value)
   onPending(true)
   void pump()
- },[onPending,pump])
+ },[onPending,pump,readOnly])
  const retry=useCallback(()=>{failed.current=false;void pump()},[pump])
  // Browser refresh and external navigation must not silently discard unsaved work.
  useEffect(()=>{

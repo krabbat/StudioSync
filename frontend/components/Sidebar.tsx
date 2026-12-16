@@ -230,7 +230,7 @@ export default function Sidebar({ isOpen, onClose, onOpen }: SidebarProps) {
 
     const isActive = (href: string) => {
         if (href === '/dashboard' || href === '/dashboard/family') return pathname === href
-        if (href === '/dashboard/goals' && pathname?.startsWith('/dashboard/teaching-concept')) return true
+        if ((href === '/dashboard/goals' || href === '/dashboard/family/board') && pathname?.startsWith('/dashboard/teaching-concept')) return true
         return pathname === href || (pathname?.startsWith(href + '/') ?? false)
     }
 

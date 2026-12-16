@@ -2,10 +2,14 @@
 
 import {useParams} from 'next/navigation'
 import FamilyPortalWorkspace, {type FamilyView} from '@/components/FamilyPortalWorkspace'
+import TeachingBoardOverview from '@/app/dashboard/goals/TeachingBoardOverview'
+import {useUser} from '@/contexts/UserContext'
 
 const views = ['board','calendar','lessons','invoices','materials','mail'] as const
 export default function FamilySectionPage() {
     const params = useParams<{section:string}>()
+    const {currentUser} = useUser()
     const section = views.find(view => view===params.section)
+    if(section==='board' && currentUser?.role==='parent') return <TeachingBoardOverview readOnly/>
     return <FamilyPortalWorkspace view={(section || 'family') as FamilyView}/>
 }

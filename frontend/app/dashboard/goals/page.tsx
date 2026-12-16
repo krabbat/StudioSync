@@ -31,12 +31,14 @@ function BoardRoute() {
     const student = params.get('student') ?? ''
     const entry = params.get('entry')
     useEffect(() => {
-        if (currentUser?.role === 'admin' && student) {
+        if (currentUser?.role === 'student') {
+            router.replace(profileHref('', 'overview'))
+        } else if (currentUser?.role === 'admin' && student) {
             router.replace(profileHref(student, entry ? 'repertoire' : 'overview', undefined, false, entry ?? undefined))
         }
     }, [currentUser?.role, student, entry, router])
-    if (isLoading || (currentUser?.role === 'admin' && student)) return <p className="p-3 text-sm" role="status">{t('loading')}</p>
-    return currentUser?.role === 'admin' ? <TeachingBoardOverview /> : <LessonBoard />
+    if (isLoading || currentUser?.role === 'student' || (currentUser?.role === 'admin' && student)) return <p className="p-3 text-sm" role="status">{t('loading')}</p>
+    return currentUser?.role === 'admin' || currentUser?.role === 'parent' ? <TeachingBoardOverview readOnly={currentUser.role==='parent'} /> : <LessonBoard />
 }
 
 function LessonBoard() {
