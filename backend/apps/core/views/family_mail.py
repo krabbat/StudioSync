@@ -4,11 +4,11 @@ from rest_framework.exceptions import NotFound, PermissionDenied, ValidationErro
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from apps.core.mail_associations import student_catalog, normalize_address
+from apps.core.mail_associations import student_catalog, normalize_address, assigned_student_ids
 from apps.core.mail_cache import mailbox_account_key, folder_for_owner, schedule_folder_sync
 from apps.core.mail_service import MailFetchError, get_folder_message
 from apps.core.models import MailMessageCache
-from .family_access import portal_grants, allowed_students, mailbox_config, family_message_matches
+from .family_access import portal_grants, allowed_students, mailbox_config
 from .student_mail import exact_address, serialize_row
 
 
@@ -38,7 +38,7 @@ def scopes(request, family_id=None):
             addresses.add(normalize_address(grant.family.billing_email))
         # Never accept an address also associated with an ungranted pupil.
         addresses = {a for a in addresses if a and a not in aliases and not (set(by_address.get(a, ())) - ids)}
-        result.append((grant, owner, config, aliases, addresses, catalog, by_address))
+        result.append((grant, owner, config, aliases, addresses, catalog, by_address, ids))
     return enabled, result
 
 
@@ -50,8 +50,12 @@ def rows_for(scope, folder):
 
 
 def allowed(scope, row):
-    grant, _, _, aliases, addresses, catalog, by_address = scope
-    if not family_message_matches(grant, row, catalog, by_address):
+    grant, _, _, aliases, addresses, catalog, by_address, ids = scope
+    if row.manual_student_ids is not None:
+        matched = {str(value) for value in row.manual_student_ids}
+    else:
+        matched = set(assigned_student_ids(row, catalog, by_address))
+    if not matched or not matched.issubset(ids):
         return False
     if not isinstance(row.contact_addresses, list):
         return False
@@ -89,9 +93,16 @@ class FamilyMailWorkspaceView(APIView):
                     body, attachments = data.get("body", ""), data.get("attachments", [])
                     # Re-evaluate the current authorization after the network request.
                     _, current = scopes(request, family_id)
-                    if not any(s[0].pk == scope[0].pk and s[2] == scope[2] and
-                               rows_for(s, folder).filter(pk=row.pk, folder_cache__uidvalidity=row.folder_cache.uidvalidity).exists()
-                               and allowed(s, row) for s in current):
+                    verified = False
+                    for s in current:
+                        if s[0].pk != scope[0].pk or s[2] != scope[2]:
+                            continue
+                        refreshed = rows_for(s, folder).filter(pk=row.pk,
+                            folder_cache__uidvalidity=row.folder_cache.uidvalidity).first()
+                        if refreshed and allowed(s, refreshed) and allowed(s, row):
+                            verified = True
+                            break
+                    if not verified:
                         raise NotFound()
                 return Response({**serialize_row(row), "body": body,
                                  "attachments": [a for a in (attachments or []) if isinstance(a, str)]},

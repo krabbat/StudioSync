@@ -57,8 +57,9 @@ class MaterialPermission(BasePermission):
             return False
         if request.method in SAFE_METHODS or actor.role in ("admin", "teacher"):
             return True
-        if request.query_params.get("family") == "1" or actor.role == "parent":
-            return False
+        if actor.role == "parent" or request.query_params.get("family") == "1":
+            # These operations only write private, per-login playback settings.
+            return view.action in {"playback", "practice_pair"}
         return actor.role == "student" and view.action in {
             "create", "partial_update", "destroy", "bulk_upload", "playback", "practice_pair", "pdf_marks", "markdown",
         }
@@ -301,7 +302,7 @@ class ResourceViewSet(MaterialScope, viewsets.ModelViewSet):
             own = resources_visible_to_student(qs, self.student, access=self.access)
             # Viewer requests do not carry the family list parameter.
             # Only safe object reads can use the additional grant.
-            if self.request.method in SAFE_METHODS and self.action != "list":
+            if (self.request.method in SAFE_METHODS and self.action != "list") or self.action in ("playback", "practice_pair"):
                 qs = qs.filter(Q(pk__in=own.values("pk")) |
                     Q(pk__in=family_material_resources(qs, self.request).values("pk")))
             else:

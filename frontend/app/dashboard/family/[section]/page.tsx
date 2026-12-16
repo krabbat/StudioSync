@@ -5,7 +5,7 @@ import FamilyPortalWorkspace, {type FamilyView} from '@/components/FamilyPortalW
 import TeachingBoardOverview from '@/app/dashboard/goals/TeachingBoardOverview'
 import ScheduleWorkspace from '@/components/ScheduleWorkspace'
 import LessonsWorkspace from '@/components/LessonsWorkspace'
-import {ResourcesWorkspace} from '@/app/dashboard/resources/page'
+import ResourcesWorkspace from '@/app/dashboard/resources/ResourcesWorkspace'
 import StudentMailWorkspace from '@/components/mail/StudentMailWorkspace'
 import '@/app/dashboard/messages/mail.css'
 import {useUser} from '@/contexts/UserContext'
