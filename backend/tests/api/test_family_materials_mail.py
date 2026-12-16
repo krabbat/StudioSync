@@ -59,6 +59,7 @@ def test_family_material_library_uses_existing_grants(studio, student, settings,
     grant.save(update_fields=["revoked_at"])
     assert api.get(root+str(shared.pk)+"/").status_code == 404
     assert api.get(data["file_url"]).status_code == 404
+    assert api.get("/api/resources/public/"+str(personal.pk)+"/").status_code == 404
 
 
 def test_family_mail_reader_deduplicates_and_denies_foreign_correspondence(studio, student, admin_user):

@@ -129,6 +129,9 @@ class PublicResourceViewSet(viewsets.ReadOnlyModelViewSet):
         qs = Resource.objects.filter(is_public=True, studio__in=studios).select_related(
             "studio", "uploaded_by", "folder"
         )
+        if user.role == "parent":
+            return family_material_resources(Resource.objects.filter(is_public=True).select_related(
+                "studio", "uploaded_by", "folder"), self.request)
         student = getattr(user, "student_profile", None) if user.role == "student" else None
         if student:
             return resources_visible_to_student(qs, student, allow_personal=False)

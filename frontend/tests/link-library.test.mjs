@@ -6,7 +6,7 @@ const read=p=>readFileSync(new URL('../'+p,import.meta.url),'utf8')
 const dir='app/dashboard/resources/'
 test('materials remain default and deep links still open the material library',()=>{
  const s=read(dir+'ResourcesWorkspace.tsx'),header=read(dir+'ResourceSectionHeading.tsx')
- assert.match(s,/route.get\('view'\)==='links'&&!route.get\('folder'\)&&!route.get\('resource'\)\?<LinkLibrary\/>:<ResourceLibrary\/>/)
+ assert.match(s,/route.get\('view'\)==='links'&&!route.get\('folder'\)&&!route.get\('resource'\)\?<LinkLibrary\/>:<ResourceLibrary family=\{family\}\/>/)
  assert.match(s,/<ResourceSectionHeading active="materials"><GestureInfo/)
  assert.match(header,/section==='links'\?'\/dashboard\/resources\?view=links':'\/dashboard\/resources'/)
  assert.match(header,/item\('materials'\).*item\('links'\)/)

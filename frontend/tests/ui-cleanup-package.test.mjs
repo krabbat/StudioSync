@@ -9,7 +9,7 @@ test('clearable searches have an explicit accessible reset and space for the ico
  assert.match(s,/paddingInlineEnd:'2.75rem'/)
  assert.match(s,/onClear\(\);input.current\?\.focus/)
  assert.match(read('app/dashboard/lessons/page.tsx'),/onClear=\{\(\)=>\{setSearchQuery\(''\);setCurrentPage\(1\)\}\}/)
- assert.match(read('app/dashboard/resources/page.tsx'),/onClear=\{\(\)=>\{setSearchQuery\(''\);setPage\(0\)\}\}/)
+ assert.match(read('app/dashboard/resources/ResourcesWorkspace.tsx'),/onClear=\{\(\)=>\{setSearchQuery\(''\);setPage\(0\)\}\}/)
 })
 test('file manager shows selection controls only in selection mode and preserves drag',()=>{
  const s=read('app/dashboard/resources/MaterialPane.tsx')
