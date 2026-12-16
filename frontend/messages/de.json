@@ -3560,6 +3560,12 @@
     }
   },
   "TeachingConcept": {
+    "noteOriginal": "Originalnotiz",
+    "noteContribution": "Schülerergänzung",
+    "noteLayerOriginal": "Originalebene",
+    "noteLayerContribution": "Schülerebene",
+    "noteClearContribution": "Eigene Ergänzung entfernen",
+    "noteShowOtherLayer": "Andere Ebene anzeigen",
     "readerPlan": "Geplante Unterrichtsinhalte",
     "practiceWritingButton": "Schreiben aktivieren",
     "openPlanWarning": "Achtung: Inhalt geplant",

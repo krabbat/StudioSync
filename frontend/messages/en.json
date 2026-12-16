@@ -3560,6 +3560,12 @@
     }
   },
   "TeachingConcept": {
+    "noteOriginal": "Original note",
+    "noteContribution": "Student contribution",
+    "noteLayerOriginal": "Original layer",
+    "noteLayerContribution": "Student layer",
+    "noteClearContribution": "Clear own contribution",
+    "noteShowOtherLayer": "Show other layer",
     "readerPlan": "Planned lesson content",
     "practiceWritingButton": "Activate writing",
     "openPlanWarning": "Attention: content planned",
