@@ -117,7 +117,7 @@ def lesson_account_response(student, requested_year=None):
         if lesson.is_non_teaching_day:
             kind = "non_teaching_day"
         resolution = (lesson.ha_attendance or {}).get("absence_resolution")
-        if (lesson.status == "no_show" and lesson.lesson_type == "private" and not kind
+        if (lesson.status == "no_show" and lesson.lesson_type in ("private", "makeup") and not kind
                 and isinstance(resolution, dict) and type(resolution.get("credited")) is bool):
             # An explicitly reviewed tracker absence has a definite credit,
             # without changing the calendar status to cancelled (iCloud deletion).
@@ -172,7 +172,10 @@ def lesson_account_response(student, requested_year=None):
     ).select_related("lesson").order_by("lesson__scheduled_start"):
         lesson = participation.lesson
         effective = participation.status
-        if lesson.is_non_teaching_day:
+        reviewed = ((lesson.ha_attendance or {}).get("group_absence_resolutions") or {}).get(str(student.pk)) or {}
+        if reviewed.get("reason") == "non_teaching_day":
+            effective = "non_teaching_day"
+        elif lesson.is_non_teaching_day:
             effective = "non_teaching_day"
         elif effective == "inherit":
             if lesson.status == "completed":
@@ -197,7 +200,7 @@ def lesson_account_response(student, requested_year=None):
             "status":"completed" if is_delivered else "no_show" if effective=="no_show" else "cancelled",
             "lesson_type":"group",
             "kind":"student_cancelled" if effective=="no_show" else effective if effective.endswith("_cancelled") or effective == "non_teaching_day" else "",
-            "delivered":is_delivered, "credited":impact, "reason":"",
+            "delivered":is_delivered, "credited":impact, "reason":reviewed.get("comment", ""),
         })
     entries.sort(key=lambda entry: entry["date"])
 

@@ -390,6 +390,12 @@ class TeachingConceptViewSet(viewsets.ViewSet):
         serializer.is_valid(raise_exception=True)
         return notes.save_note(student, request.user, serializer.validated_data)
 
+    @action(detail=False, methods=["get"], url_path="pending-absence-reviews")
+    def pending_absence_reviews(self, request):
+        require_admin(request)
+        return Response(absence_reviews.pending_all(board_students(request)),
+                        headers={"Cache-Control": "private, no-store"})
+
     @action(detail=True, methods=["get", "post"], url_path="absence-reviews")
     def absence_reviews(self, request, pk=None):
         student = pupil(request, pk)

@@ -184,7 +184,9 @@ class LessonViewSet(viewsets.ModelViewSet):
         if "status" in data and data["status"] != current.status:
             previous = current.status
             evidence = dict(current.ha_attendance or {})
-            if evidence.pop("review_required", False):
+            if any([evidence.pop("review_required", False),
+                    evidence.pop("tracking_review_required", False),
+                    evidence.pop("absence_review_required", False)]):
                 evidence["error"] = ""
             saved = serializer.save(ha_manual_override=True, ha_attendance=evidence,
                             ha_watch_active=current.ha_watch_active and data["status"] != "cancelled")

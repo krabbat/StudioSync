@@ -293,18 +293,20 @@ def update_live(lesson, zone, tracker, current, rows, assigned, now):
                     and now - obj.scheduled_start >= DEPARTURE_CONFIRMATION
                     and confirmed_departure(rows, now, zone, current)):
                 decision = "scheduled"
-            if decision == "no_show" and (obj.teaching_family_id or obj.teaching_group_id):
-                # A short teacher visit does not prove absence of every pupil.
-                info["review_required"] = True
-                info["error"] = "Gruppentermin: Mindestanwesenheit nicht erreicht"
-                obj.ha_finalized_at = now
-                obj.status = "scheduled"
-                decision = None
+            if now >= high and not valid:
+                # Missing/ambiguous evidence must not count as a pupil absence.
+                info["tracking_review_required"] = True
             if decision:
+                info.pop("tracking_review_required", None)
                 obj.status = decision
                 if decision == "completed":
                     info.pop("review_required", None)
-                if decision == "no_show" and obj.lesson_type == "private" and obj.student_id and not obj.band_id:
+                if decision == "no_show" and (
+                    (obj.lesson_type in ("private", "makeup") and obj.student_id and not obj.band_id)
+                    or obj.teaching_family_id or obj.teaching_group_id
+                ):
+                    # The teacher's presence is measured once per appointment;
+                    # individual group attendance and quota need explicit review.
                     info["absence_review_required"] = True
                 if decision in {"completed", "no_show"}:
                     obj.ha_finalized_at = now
@@ -337,8 +339,53 @@ def update_live(lesson, zone, tracker, current, rows, assigned, now):
         transaction.on_commit(emit)
 
 
+def mark_tracking_review(lesson, now, error):
+    if now < window(lesson)[1]:
+        return
+    with transaction.atomic():
+        obj = Lesson.objects.select_for_update().get(pk=lesson.pk)
+        if (obj.ha_manual_override or obj.ha_finalized_at or obj.status not in ("scheduled", "in_progress")
+                or obj.scheduled_start != lesson.scheduled_start or obj.scheduled_end != lesson.scheduled_end):
+            return
+        info = dict(obj.ha_attendance or {})
+        info.update(tracking_review_required=True, error=error, checked_at=iso(now),
+                    final_attempted_at=iso(now))
+        obj.ha_attendance = info
+        obj.ha_watch_active = False
+        obj.save(update_fields=["ha_attendance", "ha_watch_active", "updated_at"])
+
+
+def recover_legacy_group_reviews(base, now):
+    # Old worker deliberately finalized group no-shows while leaving status
+    # scheduled. Recover only its exact marker and measured short attendance.
+    candidates = base.filter(
+        Q(teaching_family__isnull=False) | Q(teaching_group__isnull=False),
+        status="scheduled", scheduled_end__lte=now, ha_finalized_at__isnull=False,
+        ha_manual_override=False, ha_attendance__review_required=True,
+        ha_attendance__error="Gruppentermin: Mindestanwesenheit nicht erreicht")
+    for pk in candidates.values_list("pk", flat=True):
+        with transaction.atomic():
+            obj = candidates.select_for_update(of=("self",)).filter(pk=pk).first()
+            if obj is None:
+                continue
+            info = dict(obj.ha_attendance or {})
+            amount = info.get("attendance_seconds")
+            if type(amount) is not int or not 0 <= amount < required_seconds(obj):
+                continue
+            info.pop("review_required", None)
+            info["error"] = ""
+            info["absence_review_required"] = True
+            obj.status = "no_show"
+            obj.ha_attendance = info
+            obj.save(update_fields=["status", "ha_attendance", "updated_at"])
+            transaction.on_commit(lambda pk=pk: event("legacy_group_review_recovered", lesson=str(pk),
+                previous_status="scheduled", status="no_show", finalized=True))
+
+
 def live_studio(studio, activation, now, only=None):
     base = lessons_for(studio, activation)
+    if not only:
+        recover_legacy_group_reviews(base, now)
     # No HA request without a real lesson window or an already tracked visit.
     qs = base.filter(Q(scheduled_start__lte=now+TOLERANCE,
                        scheduled_end__gte=now-TOLERANCE-timedelta(minutes=4),
@@ -369,8 +416,13 @@ def live_studio(studio, activation, now, only=None):
         return
     event("live_poll_started", studio=str(studio.pk), candidate_count=len(selected),
           source="manual" if only else "scheduled")
-    ha = HA(studio.owner)
-    zones, current = ha.states()
+    try:
+        ha = HA(studio.owner)
+        zones, current = ha.states()
+    except Exception:
+        for lesson in selected:
+            mark_tracking_review(lesson, now, "Home Assistant nicht verfügbar")
+        raise
     for lesson in selected:
         if not zone_for(lesson, zones):
             event("zone_missing_or_ambiguous", studio=str(studio.pk), lesson=str(lesson.pk),
@@ -381,6 +433,8 @@ def live_studio(studio, activation, now, only=None):
                 info.update(error="Keine eindeutige Unterrichtszone gefunden", checked_at=iso(now))
                 if now >= window(lesson)[1]:
                     info["final_attempted_at"] = iso(now)
+                    if not obj.ha_manual_override and not obj.ha_finalized_at and obj.status in ("scheduled", "in_progress"):
+                        info["tracking_review_required"] = True
                 obj.ha_attendance = info
                 obj.ha_watch_active = False
                 obj.save(update_fields=["ha_attendance","ha_watch_active","updated_at"])
