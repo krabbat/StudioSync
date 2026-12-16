@@ -140,6 +140,7 @@ class EventSerializer(serializers.Serializer):
 
 class PiecePartSerializer(serializers.Serializer):
     id = ident()
+    templateId = ident(required=False)
     parentId = ident(required=False)
     title = serializers.CharField(max_length=200)
     kind = serializers.ChoiceField(choices=("section", "movement"))
@@ -163,6 +164,7 @@ class ItemSerializer(serializers.Serializer):
     isExercise = serializers.BooleanField(required=False)
     performanceReady = serializers.BooleanField(required=False)
     parts = PiecePartSerializer(many=True, max_length=200, required=False)
+    sectionTemplateSeen = serializers.ListField(child=ident(), max_length=200, required=False)
     materialIds = serializers.ListField(child=serializers.UUIDField(), max_length=100, required=False)
     projectCategory = serializers.CharField(max_length=220, required=False)
     projectCreated = serializers.DateField(required=False)
@@ -171,7 +173,7 @@ class ItemSerializer(serializers.Serializer):
         if value["domain"] != "projects" and any(k in value for k in ("projectCategory", "projectCreated")):
             raise serializers.ValidationError("project_fields_on_non_project")
         if value["domain"] != "repertoire":
-            if value["status"] == "begun" or any(k in value for k in ("composer", "startDate", "completionDate", "legacyId", "workId", "parts", "materialIds", "isExercise", "performanceReady")):
+            if value["status"] == "begun" or any(k in value for k in ("composer", "startDate", "completionDate", "legacyId", "workId", "parts", "sectionTemplateSeen", "materialIds", "isExercise", "performanceReady")):
                 raise serializers.ValidationError("piece_fields_on_non_piece")
         if value.get("isExercise") and value.get("performanceReady"):
             raise serializers.ValidationError("exercise_cannot_be_performance_ready")
