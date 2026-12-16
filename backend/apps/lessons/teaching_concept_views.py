@@ -22,6 +22,7 @@ from .teaching_concept_serializers import SharedBlockSerializer, SaveSerializer,
 from . import handwritten_notes as notes
 from . import text_notes, absence_reviews, note_contributions
 from .repertoire import RepertoireInput, save_work, work_data, normalize, material_file_extension
+from .repertoire_sections import structure, candidate, advance
 
 
 def require_admin(request):
@@ -114,6 +115,34 @@ def canonical_state(state, student):
         if work:
             item.update(workId=str(work.pk), title=work.title, composer=work.creator.display_name)
     return state
+
+
+def public_repertoire_items(student, state):
+    # Legacy private entries must never become shared templates.
+    public_legacy = {str(pk) for pk in StudentGoal.objects.filter(student=student, is_private=False)
+                     .filter(Q(category__isnull=True) | Q(category__is_private=False))
+                     .values_list("pk", flat=True)}
+    return [item for item in state["items"] if item["domain"] == "repertoire"
+            and item.get("workId") and (not item.get("legacyId") or item["legacyId"] in public_legacy)]
+
+
+def sync_section_templates(student, state, old_items):
+    changed = {}
+    for item in public_repertoire_items(student, state):
+        parts = structure(item.get("parts", []))
+        old = old_items.get(item["id"], {})
+        if not parts or (old.get("workId") == item["workId"] and structure(old.get("parts", [])) == parts):
+            continue
+        changed.setdefault(item["workId"], []).append(candidate(student.pk, item, parts))
+    if not changed:
+        return
+    works = RepertoireWork.objects.filter(pk__in=changed, creator__studio_id=student.studio_id)
+    for work in works.select_for_update(of=("self",)).order_by("pk"):
+        template = work.section_template or {}
+        updated = advance(template, changed[str(work.pk)])
+        if updated != template:
+            work.section_template = updated
+            work.save(update_fields=["section_template"])
 
 
 def shared_block_materials(studio_id):
@@ -368,6 +397,7 @@ class TeachingConceptViewSet(viewsets.ViewSet):
         profile.state = state
         profile.revision = old["revision"] + 1
         profile.save()
+        sync_section_templates(student, state, old_items)
         return Response(snapshot(profile))
 
     @action(detail=True, methods=["get", "post"], url_path="notes")
@@ -461,13 +491,32 @@ class TeachingConceptViewSet(viewsets.ViewSet):
         student = pupil(request, pk)
         serializer = RepertoireInput(data=request.data)
         serializer.is_valid(raise_exception=True)
-        return Response(work_data(save_work(student.studio_id, serializer.validated_data)))
+        return Response(work_data(save_work(student.studio_id, serializer.validated_data), include_sections=True))
 
     @action(detail=True, methods=["get"], url_path=r"works/(?P<work_id>[^/.]+)")
     def work(self, request, pk=None, work_id=None):
         student = pupil(request, pk)
         work_id = serializers.UUIDField().run_validation(work_id)
-        return Response(work_data(get_object_or_404(RepertoireWork.objects.select_related("creator"), pk=work_id, creator__studio_id=student.studio_id)))
+        return Response(work_data(get_object_or_404(RepertoireWork.objects.select_related("creator"), pk=work_id, creator__studio_id=student.studio_id), include_sections=True))
+
+    @action(detail=True, methods=["post"], url_path=r"works/(?P<work_id>[^/.]+)/section-template")
+    @transaction.atomic
+    def section_template(self, request, pk=None, work_id=None):
+        student = pupil(request, pk, lock=True)
+        work_id = serializers.UUIDField().run_validation(work_id)
+        item_id = ident().run_validation(request.data.get("itemId"))
+        work = get_object_or_404(RepertoireWork.objects.select_for_update(of=("self",)), pk=work_id,
+                                 creator__studio_id=student.studio_id)
+        profile = TeachingConceptProfile.objects.filter(student=student).first()
+        items = public_repertoire_items(student, canonical_state(snapshot(profile)["state"], student))
+        item = next((row for row in items if row["id"] == item_id and row["workId"] == str(work.pk)), None)
+        parts = structure(item.get("parts", [])) if item else []
+        if not parts:
+            raise serializers.ValidationError({"code": "section_template_unavailable"})
+        # Explicit selection fixes the default without modifying any pupil.
+        work.section_template = {"parts": parts}
+        work.save(update_fields=["section_template"])
+        return Response(work_data(work, include_sections=True))
 
     @action(detail=True, methods=["get", "post"], url_path="blocks")
     def blocks(self, request, pk=None):

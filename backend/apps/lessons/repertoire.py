@@ -51,8 +51,11 @@ def creator_data(creator):
             "display_name": creator.display_name}
 
 
-def work_data(work):
-    return {"id": str(work.pk), "creator": creator_data(work.creator), "title": work.title}
+def work_data(work, *, include_sections=False):
+    data = {"id": str(work.pk), "creator": creator_data(work.creator), "title": work.title}
+    if include_sections:
+        data["section_template"] = (work.section_template or {}).get("parts", [])
+    return data
 
 
 def save_work(studio_id, data):

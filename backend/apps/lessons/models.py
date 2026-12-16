@@ -342,6 +342,7 @@ class RepertoireWork(models.Model):
     creator = models.ForeignKey(RepertoireCreator, on_delete=models.CASCADE, related_name="works")
     title = models.CharField(max_length=200)
     title_key = models.CharField(max_length=64)
+    section_template = models.JSONField(default=dict, blank=True)
 
     class Meta:
         constraints = [models.UniqueConstraint(fields=["creator", "title_key"], name="unique_repertoire_work_key")]
