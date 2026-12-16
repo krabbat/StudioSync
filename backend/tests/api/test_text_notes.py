@@ -37,7 +37,7 @@ def test_markdown_is_a_real_personal_resource_and_updates_in_place(authenticated
     body["markdown"] += "\nVeraltet"
     assert api.post(url(student), body, format="json").status_code == 409
     assert Resource.objects.filter(folder=row.folder, category=row.category).count() == 1
-    assert client(student.user).get(url(student)).status_code == 403
+    assert client(student.user).get(url(student)).status_code == 200
 
 def test_text_notes_stay_scoped_to_student_and_studio(authenticated_client, student, studio, settings, tmp_path):
     settings.MEDIA_ROOT = str(tmp_path)

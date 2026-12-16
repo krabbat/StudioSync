@@ -69,7 +69,7 @@ def test_archive_is_real_personal_material_and_round_trips(authenticated_client,
     assert len(api.get(url(student), {"topic": TOPIC}).data) == 1
     assert api.get(url(student)+item["id"]+"/", {"topic": TOPIC}).data["drawing"]["paper"] == "tab"
     assert client(student.user).get("/api/resources/library/"+item["id"]+"/").status_code == 200
-    assert client(student.user).get(url(student), {"topic": TOPIC}).status_code == 403
+    assert client(student.user).get(url(student), {"topic": TOPIC}).status_code == 200
     data["drawing"]["paper"] = "grid"
     assert api.post(url(student), data, format="json").status_code == 409
     assert api.delete(url(student)+item["id"]+"/?topic="+TOPIC+"&version=stale").status_code == 409
@@ -228,7 +228,7 @@ def test_all_drawings_share_one_pupil_archive(authenticated_client, student, stu
     assert {row["topic"] for row in all_notes} == {TOPIC, "rhythm:pulse"}
     peer = Student.objects.create(studio=studio, user=User.objects.create_user(email="all-note-peer@example.test", role="student"))
     assert api.get(url(peer), {"all": "1"}).data == []
-    assert client(student.user).get(url(student), {"all": "1"}).status_code == 403
+    assert client(student.user).get(url(student), {"all": "1"}).status_code == 200
     assert api.get(url(student) + b.data["id"] + "/", {"topic": "rhythm:pulse"}).status_code == 200
 
 

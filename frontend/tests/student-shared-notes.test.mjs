@@ -53,6 +53,9 @@ test('notes are scoped to a pupil and share one archive across the requested pag
  assert.match(editor,/endpoint\+studentId\+'\/text-notes\/'/)
  assert.match(editor,/drafts.set\(scope,d\)/)
  assert.match(editor,/api.post<Note>\(url,\{id:d.id,\.\.\.q\}\)/)
+ assert.match(editor,/api.post<Note>\(url,\{id:d.id,\.\.\.q,layer:'student'\}\)/)
+ assert.match(editor,/<ProtectedText source=\{lockedText\}/)
+ assert.match(editor,/!pupil&&!parent&&<Button/)
  assert.match(editor,/status===409\?'conflict':'error'/)
  assert.match(editor,/onChange=\{e=>apply\(blocks.map/)
  for(const lang of ['de','en']){
