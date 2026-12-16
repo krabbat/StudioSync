@@ -4,13 +4,15 @@ export function dashboardLocationKeys(pathname: string, student: boolean): [stri
     const [, root, area, detail, action] = path.split('/')
     if (root !== 'dashboard' || !area) return ['Sidebar.dashboard']
     const sections: Record<string, string> = {
-        'my-account': 'Sidebar.myAccount', family: 'FamilyAccess.portal',
+        'my-account': student ? 'Sidebar.studentProfile' : 'Sidebar.myAccount', family: 'FamilyAccess.portal',
         overview: 'Sidebar.dashboard', studios: 'Sidebar.studio', students: 'Sidebar.students',
-        goals: student ? 'Sidebar.lessonNotebook' : 'Sidebar.lessonBoard',
+        goals: 'Sidebar.lessonBoard',
         'teaching-concept': 'Sidebar.lessonBoard',
         bands: 'Sidebar.bands', gigs: 'Sidebar.gigs', teachers: 'Sidebar.instructors',
-        schedule: 'Sidebar.schedule', lessons: 'Sidebar.lessons', billing: 'Sidebar.billing',
-        resources: 'Sidebar.resources', messages: 'Sidebar.messages',
+        schedule: student ? 'Sidebar.studentCalendar' : 'Sidebar.schedule',
+        lessons: student ? 'Sidebar.studentLessonOverview' : 'Sidebar.lessons',
+        billing: student ? 'Sidebar.studentInvoices' : 'Sidebar.billing',
+        resources: 'Sidebar.resources', messages: student ? 'Sidebar.studentMailClient' : 'Sidebar.messages',
         notifications: 'Sidebar.notifications', inventory: 'Sidebar.inventory',
         reports: 'Sidebar.reports', users: 'Sidebar.users', settings: 'Sidebar.settings',
         features: 'Sidebar.settings', 'studio-builder': 'Sidebar.studioBuilder',

@@ -122,7 +122,37 @@ export default function Sidebar({ isOpen, onClose, onOpen }: SidebarProps) {
         return () => window.removeEventListener('keydown', handleEscape)
     }, [isOpen, onClose])
 
-    const sections: SidebarSection[] = [
+    // The student menu follows the learning workflow independently of the staff menu.
+    const studentSections: SidebarSection[] = [
+        {
+            title: t('overview'),
+            items: [
+                { name: t('studio'), href: '/dashboard/studios', icon: Building2 },
+                { name: t('dashboard'), href: '/dashboard/overview', icon: LayoutDashboard },
+            ],
+        },
+        {
+            title: t('management'),
+            items: [
+                { name: t('studentProfile'), href: '/dashboard/my-account', icon: UserRound },
+                ...(currentUser?.family_access ? [{ name: familyT('portal'), href: '/dashboard/family', icon: Users }] : []),
+                { name: t('lessonBoard'), href: '/dashboard/goals', icon: Target, featureFlag: 'goals_enabled' },
+                { name: t('studentCalendar'), href: '/dashboard/schedule', icon: Calendar },
+                { name: t('studentLessonOverview'), href: '/dashboard/lessons', icon: BookOpen },
+                { name: t('studentInvoices'), href: '/dashboard/billing', icon: CreditCard, featureFlag: 'billing_enabled' },
+            ],
+        },
+        {
+            title: t('tools'),
+            items: [
+                { name: t('resources'), href: '/dashboard/resources', icon: Library, featureFlag: 'resources_enabled' },
+                { name: t('studentMailClient'), href: '/dashboard/messages', icon: MessageSquare, featureFlag: 'messaging_enabled' },
+                { name: t('notifications'), href: '/dashboard/notifications', icon: Bell, badge: unreadCount > 0 ? unreadCount : undefined },
+            ],
+        },
+    ]
+
+    const sections: SidebarSection[] = currentUser?.role === 'student' ? studentSections : [
         {
             title: t('overview'),
             items: [

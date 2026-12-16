@@ -515,7 +515,12 @@
     "roleStudent": "Schüler",
     "studioManagement": "Studioverwaltung",
     "closeMenu": "Menü schließen",
-    "myAccount": "Mein Konto"
+    "myAccount": "Mein Konto",
+    "studentProfile": "Profil",
+    "studentCalendar": "Kalender",
+    "studentLessonOverview": "Unterrichtsübersicht",
+    "studentInvoices": "Rechnungen",
+    "studentMailClient": "Mailclient"
   },
   "StudentMail": {
     "title": "Meine E-Mails",
