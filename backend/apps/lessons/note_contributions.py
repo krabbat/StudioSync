@@ -69,7 +69,7 @@ def save(student, actor, kind, data):
     if actor.role not in ("admin", "student") or (actor.role == "student" and student.user_id != actor.pk):
         raise PermissionDenied()
     # Lock the same studio as the existing note and material write paths.
-    folder = notes.folder_for(student, create=True, actor=actor)
+    folder = notes.folder_for(student, create=True, actor=student.studio.owner)
     root = queryset(student, kind, folder).select_for_update().filter(pk=data["id"]).first()
     field = "markdown" if kind == "text" else "drawing"
     content = {field: data[field]}

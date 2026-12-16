@@ -22,8 +22,9 @@ export default function StudiosPage() {
     const { studios, loading: studiosLoading, refetch } = useStudios()
     const router = useRouter()
     const { currentUser, setCurrentUser } = useUser()
-    const personalCover = currentUser?.role === 'student' ? currentUser.personal_studio_cover : null
-    const canChangeCover = currentUser?.role === 'student' || currentUser?.role === 'admin'
+    const personalCoverAccount = currentUser?.role === 'student' || currentUser?.role === 'parent'
+    const personalCover = personalCoverAccount ? currentUser?.personal_studio_cover : null
+    const canChangeCover = personalCoverAccount || currentUser?.role === 'admin'
     const [coverUploading, setCoverUploading] = useState(false)
     const canChangeLogo = currentUser?.role === 'admin'
     const [logoUploading, setLogoUploading] = useState(false)
@@ -199,7 +200,7 @@ export default function StudiosPage() {
         const toastId = toast.loading(t('msgUploadingCoverImage'))
 
         try {
-            if (currentUser?.role === 'student') {
+            if (personalCoverAccount) {
                 const { data } = await api.patch('/core/users/personal-studio-cover/', uploadData)
                 setCurrentUser(data)
             } else {
@@ -210,7 +211,7 @@ export default function StudiosPage() {
             toast.success(t('msgCoverImageUpdated'), { id: toastId })
         } catch (error: any) {
             console.error('Upload failed:', error)
-            toast.error(currentUser?.role === 'student' && error.response?.status === 400
+            toast.error(personalCoverAccount && error.response?.status === 400
                 ? t('msgInvalidPersonalCover') : t('msgFailedToUploadCoverImage'), { id: toastId })
         } finally {
             setCoverUploading(false)
@@ -585,8 +586,8 @@ export default function StudiosPage() {
                         </div>
                         {canChangeCover && <button type="button" onClick={() => fileInputRef.current?.click()} disabled={coverUploading}
                             className="shrink-0 bg-black/30 hover:bg-black/50 text-white p-3 rounded-full backdrop-blur-md transition-all disabled:opacity-50"
-                            title={t(personalCover || currentUser?.role === 'student' ? 'changePersonalCover' : 'changeCoverImage')}
-                            aria-label={t(currentUser?.role === 'student' ? 'changePersonalCover' : 'changeCoverImage')}>
+                            title={t(personalCoverAccount ? 'changePersonalCover' : 'changeCoverImage')}
+                            aria-label={t(personalCoverAccount ? 'changePersonalCover' : 'changeCoverImage')}>
                             {coverUploading ? <Loader2 className="w-5 h-5 animate-spin" /> : <Camera className="w-5 h-5" />}
                         </button>}
                     </div>

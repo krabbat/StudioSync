@@ -258,6 +258,12 @@ def save_note(student, actor, data):
             from django.http import Http404
             raise Http404
         previous = read_note(resource)
+        # Once the pupil has written on a sheet, keep its template aligned.
+        from .models import TeachingNoteContribution
+        if TeachingNoteContribution.objects.filter(resource=resource).exists():
+            for key, default in (("paper", "blank"), ("musicHeader", False), ("pianoLayout", None)):
+                if previous.get(key, default) != data["drawing"].get(key, default):
+                    raise serializers.ValidationError("protected_paper")
         if resource.updated_at.isoformat() != data["version"]:
             if previous == data["drawing"]:
                 return Response(note_data(resource))

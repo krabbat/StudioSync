@@ -214,11 +214,13 @@ class UserViewSet(viewsets.ModelViewSet):
 
     @action(detail=False, methods=["patch"], url_path="personal-studio-cover")
     def personal_studio_cover(self, request):
-        """Upload only the authenticated pupil's own cover; never the Studio."""
+        """Upload only the authenticated learner or guardian's own cover."""
         from apps.core.personal_cover import normalize_cover
 
-        if request.user.role != "student" or not hasattr(request.user, "student_profile"):
-            raise PermissionDenied("Only students can change their personal studio cover.")
+        from apps.core.views.family_access import portal_grants
+        if not ((request.user.role == "student" and hasattr(request.user, "student_profile"))
+                or (request.user.role == "parent" and portal_grants(request.user).exists())):
+            raise PermissionDenied("Only students and authorized family accounts can change their personal studio cover.")
         image = normalize_cover(request.FILES.get("cover_image"))
         with transaction.atomic():
             user = User.objects.select_for_update().get(pk=request.user.pk)
