@@ -155,7 +155,7 @@ def family_material_resources(queryset, request):
     ids = set()
     for student in family_material_members(request):
         ids.update(resources_visible_to_student(queryset, student,
-            allow_personal=False, allow_folder_grants=True).values_list("pk", flat=True))
+            allow_personal=False, allow_folder_grants=False).values_list("pk", flat=True))
     return queryset.filter(pk__in=ids)
 
 
@@ -164,6 +164,10 @@ def family_material_folder_ids(request, studio_id):
     for student in family_material_members(request).filter(studio_id=studio_id):
         access = FolderAccess(studio_id, student.pk)
         resources = resources_visible_to_student(Resource.objects.all(), student,
-            access=access, allow_personal=False, allow_folder_grants=True)
-        ids.update(pk for pk in access.student_folders(resources) if access.rule(pk)[0] == "general")
+            access=access, allow_personal=False, allow_folder_grants=False)
+        # Only expose paths to files already visible under the family policy.
+        for pk in resources.exclude(folder=None).values_list("folder_id", flat=True):
+            while pk and pk not in ids and access.rule(pk)[0] == "general" and access.rule(pk)[2] != "admin":
+                ids.add(pk)
+                pk = access.rows[pk].parent_id
     return ids
