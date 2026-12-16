@@ -8,9 +8,11 @@ import api from '@/services/api'
 type Message={id:number;subject:string;date:string;from:string;preview:string;has_attachment:boolean;body?:string;attachments?:string[]}
 type Page={enabled:boolean;configured:boolean;messages:Message[];has_more:boolean;syncing:boolean;reply_to:string}
 
-export default function StudentMailWorkspace(){
+export default function StudentMailWorkspace({family=false}:{family?:boolean}){
     const t=useTranslations('StudentMail')
     const locale=useLocale()
+    const endpoint=family?'/core/family-mail/':'/core/student-mail/'
+    const title=t(family?'familyTitle':'title')
     const [folder,setFolder]=useState<'inbox'|'sent'>('inbox')
     const [query,setQuery]=useState('')
     const [rows,setRows]=useState<Message[]>([])
@@ -31,13 +33,13 @@ export default function StudentMailWorkspace(){
         setLoading(true);setError(false);setDetail(null);setReading(false);setReadError(false);setRows([]);setPage(null)
         const timer=window.setTimeout(async()=>{
             try{
-                const {data}=await api.get<Page>('/core/student-mail/',{signal:abort.signal,params:{folder,q:query,offset}})
+                const {data}=await api.get<Page>(endpoint,{signal:abort.signal,params:{folder,q:query,offset}})
                 if(token===generation.current&&!abort.signal.aborted){setPage(data);setRows(data.messages)}
             }catch{if(token===generation.current&&!abort.signal.aborted)setError(true)}
             finally{if(token===generation.current&&!abort.signal.aborted)setLoading(false)}
         },180)
         return()=>{abort.abort();window.clearTimeout(timer)}
-    },[folder,query,offset,revision])
+    },[endpoint,folder,query,offset,revision])
     useEffect(()=>{
         if(!page?.syncing||loading||detail||reading)return
         const timer=window.setTimeout(()=>setRevision(v=>v+1),4000)
@@ -47,14 +49,14 @@ export default function StudentMailWorkspace(){
         const token=++selectedGeneration.current
         setDetail(row);setReadError(false);setReading(true)
         try{
-            const {data}=await api.get<Message>('/core/student-mail/'+row.id+'/',{params:{folder}})
+            const {data}=await api.get<Message>(endpoint+row.id+'/',{params:{folder}})
             if(token===selectedGeneration.current)setDetail(data)
         }catch{if(token===selectedGeneration.current){setDetail(null);setReadError(true)}}
         finally{if(token===selectedGeneration.current)setReading(false)}
     }
     const date=(iso:string)=>{const d=new Date(iso);return Number.isNaN(d.getTime())?'':d.toLocaleString(locale,{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Berlin'})}
     const mailto=page?.reply_to?'mailto:'+encodeURIComponent(page.reply_to).replace(/%40/g,'@')+(detail?.subject?'?subject='+encodeURIComponent('Re: '+detail.subject):''):''
-    return <section className="mail-workspace mail-student-workspace" style={{'--mail-list-width':'36%'} as CSSProperties} aria-label={t('title')}>
+    return <section className="mail-workspace mail-student-workspace" style={{'--mail-list-width':'36%'} as CSSProperties} aria-label={title}>
         <div className="mail-list-pane workspace-panel">
             <div className="mail-toolbar mail-list-toolbar">
                 <div className="flex gap-1">
@@ -64,7 +66,7 @@ export default function StudentMailWorkspace(){
             </div>
             <div className="flex gap-2 items-center px-3 py-2 border-b"><Search size={16}/><ClearableSearchInput className="w-full min-w-0 rounded-design-control border px-3 py-2 text-sm" aria-label={t('search')} placeholder={t('search')} value={query} onChange={e=>{setQuery(e.target.value);setOffset(0)}} onClear={()=>{setQuery('');setOffset(0)}} wrapperClassName="flex-1 w-auto"/></div>
             <div className="mail-list-scroll">
-                {loading?<p className="p-4 text-sm">{t('loading')}</p>:error?<p role="alert" className="p-4 text-sm text-error">{t('error')}</p>:!page?.enabled?<p className="p-4 text-sm">{t('notGranted')}</p>:!page.configured?<p className="p-4 text-sm">{t('notConfigured')}</p>:rows.length===0?<p className="p-4 text-sm">{t('empty')}</p>:rows.map(row=>
+                {loading?<p className="p-4 text-sm">{t('loading')}</p>:error?<p role="alert" className="p-4 text-sm text-error">{t('error')}</p>:!page?.enabled?<p className="p-4 text-sm">{t(family?'familyNotGranted':'notGranted')}</p>:!page.configured?<p className="p-4 text-sm">{t('notConfigured')}</p>:rows.length===0?<p className="p-4 text-sm">{t('empty')}</p>:rows.map(row=>
                     <button className="mail-message-content mail-student-message w-full text-left" aria-pressed={detail?.id===row.id} key={row.id} type="button" onClick={()=>void open(row)}>
                         <div className="mail-message-topline"><span className="mail-message-sender">{row.from}</span><span className="mail-message-date">{date(row.date)}</span></div>
                         <div className="mail-message-subject">{row.subject}</div>
@@ -76,7 +78,7 @@ export default function StudentMailWorkspace(){
         </div>
         <div className="mail-reader-pane workspace-panel">
             <div className="mail-toolbar mail-reader-toolbar">
-                <div className="mail-reader-title">{t('title')}</div>
+                <div className="mail-reader-title">{title}</div>
                 {mailto&&<a className="mail-secondary-button" href={mailto}>{t(detail?'replyExternal':'writeExternal')}</a>}
             </div>
             {readError?<p role="alert" className="p-4 text-error">{t('error')}</p>:detail?<div className="mail-reader-scroll">
@@ -84,7 +86,7 @@ export default function StudentMailWorkspace(){
                 <div className="mail-reader-from"><div className="mail-sender-details"><strong>{detail.from}</strong><span>{date(detail.date)}</span></div></div>
                 <div className="mail-body-text whitespace-pre-wrap break-words">{reading?t('loading'):detail.body||''}</div>
                 {Boolean(detail.attachments?.length)&&<div className="mail-reader-attachments"><strong>{t('attachments')}</strong>{detail.attachments?.map((a,i)=><span key={i}><Paperclip size={15}/>{a}</span>)}<p>{t('attachmentHint')}</p></div>}
-            </div>:<div className="mail-reader-empty"><Mail size={36}/><strong>{t('select')}</strong><span>{t('readonly')}</span></div>}
+            </div>:<div className="mail-reader-empty"><Mail size={36}/><strong>{t('select')}</strong><span>{t(family?'familyReadonly':'readonly')}</span></div>}
         </div>
     </section>
 }

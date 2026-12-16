@@ -207,18 +207,23 @@ function ResourceTileArt({ type, label, extension, compact = false }: { type: Di
 // ─────────────────────────────────────────────
 
 export default function ResourcesPage() {
-    const { currentUser } = useUser()
-    // A changed identity always fetches a fresh, permission-scoped list.
-    return <Suspense fallback={null}>{currentUser && <ResourceSection key={currentUser.id} />}</Suspense>
+    return <ResourcesWorkspace/>
 }
 
-function ResourceSection(){
+export function ResourcesWorkspace({family=false}:{family?:boolean}) {
+    const { currentUser } = useUser()
+    const familyMode=family||currentUser?.role==='parent'
+    // Keep family and personal library navigation and results separate.
+    return <Suspense fallback={null}>{currentUser && <ResourceSection key={currentUser.id+':'+familyMode} family={familyMode} />}</Suspense>
+}
+
+function ResourceSection({family}:{family:boolean}){
     const route = useSearchParams()
     const {currentUser}=useUser()
-    return (currentUser?.role==='admin'||currentUser?.role==='teacher')&&route.get('view')==='links'&&!route.get('folder')&&!route.get('resource')?<LinkLibrary/>:<ResourceLibrary/>
+    return !family&&(currentUser?.role==='admin'||currentUser?.role==='teacher')&&route.get('view')==='links'&&!route.get('folder')&&!route.get('resource')?<LinkLibrary/>:<ResourceLibrary family={family}/>
 }
 
-function ResourceLibrary() {
+function ResourceLibrary({family}:{family:boolean}) {
     const t = useTranslations('Resources')
     const board = useTranslations('LessonBoard')
     const route = useSearchParams()
@@ -226,12 +231,12 @@ function ResourceLibrary() {
     const linkedResource = route.get('resource')
     const locale = useLocale()
     const { currentUser, setCurrentUser } = useUser()
-    const role = currentUser?.role
+    const role = family?'parent':currentUser?.role
     const admin = role === 'admin'
     const staff = admin || role === 'teacher'
     const router = useRouter()
-    const { resources, loading, refetch } = useResources(LIBRARY_QUERY, true)
-    const previousVisit = useRef(!linkedFolder && !linkedResource && currentUser ? libraryVisits.get(currentUser.id) : undefined)
+    const { resources, loading, refetch } = useResources(family?{...LIBRARY_QUERY,family:'1'}:LIBRARY_QUERY, true)
+    const previousVisit = useRef(!linkedFolder && !linkedResource && currentUser ? libraryVisits.get(currentUser.id+':'+family) : undefined)
     const libraryRoot = useRef<HTMLDivElement>(null)
     const scrollRestored = useRef(false)
     const [folderRestored, setFolderRestored] = useState(false)
@@ -373,20 +378,21 @@ function ResourceLibrary() {
         setFoldersLoading(true)
         try {
             const allFolders = await fetchAllLibraryPages(async (page: number) =>
-                (await api.get('/resources/folders/', { params: { ...LIBRARY_QUERY, page } })).data)
+                (await api.get('/resources/folders/', { params: { ...LIBRARY_QUERY, page, ...(family?{family:'1'}:{}) } })).data)
             setFolders(allFolders)
         } catch {
-            // non-fatal
+            setFolders([])
+            if(family)toast.error(t('operationFailed'))
         } finally {
             setFoldersLoading(false)
         }
-    }, [])
+    }, [family,t])
 
     useEffect(() => { fetchFolders() }, [fetchFolders])
 
     useLayoutEffect(() => {
         if (folderRestored || foldersLoading || !currentUser) return
-        const preferred = linkedFolder ?? previousVisit.current?.folder ?? currentUser.preferences?.material_last_folder ?? 'root'
+        const preferred = linkedFolder ?? previousVisit.current?.folder ?? (family?undefined:currentUser.preferences?.material_last_folder) ?? 'root'
         const selected = preferred === 'root' || folders.some(folder => folder.id === preferred) ? preferred : 'root'
         setActiveFolderId(selected)
         if (selected !== preferred || linkedFolder || linkedResource) {
@@ -417,14 +423,14 @@ function ResourceLibrary() {
     useEffect(() => {
         if (!linkedResource || !/^[a-f0-9-]{36}$/i.test(linkedResource)) return
         const abort = new AbortController()
-        void api.get<Resource>(`/resources/library/${linkedResource}/`, { signal: abort.signal }).then(
+        void api.get<Resource>(`/resources/library/${linkedResource}/`, { signal: abort.signal,params:family?{family:'1'}:undefined }).then(
             ({ data }) => {
                 if (!abort.signal.aborted) void resolvePractice(data, null, abort.signal)
             },
             () => { if (!abort.signal.aborted) toast.error(board('targetNotAvailable')) },
         )
         return () => abort.abort()
-    }, [board, linkedResource])
+    }, [board, linkedResource,family])
 
     const activePath = materialPath(folders, activeFolderId)
     const selectedFolder = activePath.at(-1)
@@ -736,7 +742,7 @@ function ResourceLibrary() {
     ), 'title', locale, getResourceCategory, 'asc') as Resource[]
     const selectFolder = (id: string) => {
         setActiveFolderId(id)
-        if (!practiceScore) savePreference({ material_last_folder: id })
+        if (!family&&!practiceScore) savePreference({ material_last_folder: id })
         setPage(0)
         setOpenMenuId(null)
         setShowNewFolderInput(false)
@@ -754,7 +760,7 @@ function ResourceLibrary() {
         if (loading || !folderRestored || showManager || !currentUser || !libraryRoot.current) return
         const scroller = libraryRoot.current.closest<HTMLElement>('.dashboard-main')
         if (!scroller) return
-        const userId = currentUser.id
+        const userId = currentUser.id+':'+family
         const prior = previousVisit.current
         if (!scrollRestored.current) {
             scrollRestored.current = true
@@ -953,8 +959,8 @@ function ResourceLibrary() {
                                         else setMovingResource(resource)
                                         setOpenMenuId(null)
                                     }}><MoveRight />{t('menuMove')}</button>}
-                                    {resource.can_edit && <button type="button" className={menuButton} onClick={() => { void renameResource(resource); setOpenMenuId(null) }}><Pencil />{t('rename')}</button>}
-                                    {resource.can_delete && <button type="button" className={menuButton} disabled={deleting === resource.id}
+                                    {!family&&resource.can_edit && <button type="button" className={menuButton} onClick={() => { void renameResource(resource); setOpenMenuId(null) }}><Pencil />{t('rename')}</button>}
+                                    {!family&&resource.can_delete && <button type="button" className={menuButton} disabled={deleting === resource.id}
                                         onClick={() => { void handleDelete(resource.id); setOpenMenuId(null) }}><Trash />{t('delete')}</button>}
                                 </div>
                             </MaterialPopup>}

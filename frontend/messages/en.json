@@ -556,6 +556,9 @@
     "studentMailClient": "Mail client"
   },
   "StudentMail": {
+    "familyTitle": "Family email",
+    "familyNotGranted": "Communication has not been granted for this family account.",
+    "familyReadonly": "Read the family's authorized email correspondence with MUSart here.",
     "title": "My emails",
     "mail": "Email",
     "chat": "Chat",
