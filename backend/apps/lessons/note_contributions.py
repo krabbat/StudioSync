@@ -71,6 +71,8 @@ def save(student, actor, kind, data):
     # Lock the same studio as the existing note and material write paths.
     folder = notes.folder_for(student, create=True, actor=student.studio.owner)
     root = queryset(student, kind, folder).select_for_update().filter(pk=data["id"]).first()
+    # Do not let a stale request for another author's layer initialize a
+    # replacement note at an existing resource ID.
     field = "markdown" if kind == "text" else "drawing"
     content = {field: data[field]}
     existing = root is not None

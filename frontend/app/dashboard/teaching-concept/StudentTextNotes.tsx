@@ -187,7 +187,7 @@ export default function StudentTextNotes({studentId,onPending,registerSave,mater
   el.focus();const range=document.createRange();range.selectNodeContents(el);range.collapse(false);const sel=window.getSelection();sel?.removeAllRanges();sel?.addRange(range)
  },[blocks])
  function changed(markdown:string){
-  const d=draft.current;if(!d)return
+  const d=draft.current;if(!d||!canEdit)return
   d.markdown=markdown;setSource(markdown)
   if(dirty(d)){drafts.set(scope,d);report('dirty');clearTimer();timer.current=setTimeout(()=>void flushLatest.current(),1500)}
   else{drafts.delete(scope);clearTimer();report('saved')}
@@ -330,6 +330,7 @@ export default function StudentTextNotes({studentId,onPending,registerSave,mater
      {expanded&&materialId?<span className="min-w-0 flex-1 truncate text-sm font-medium" title={displayTitle}>{displayTitle}</span>:<span className="flex-1"/>}
      {expanded&&!materialId&&!parent&&<Button type="button" size="sm" variant="ghost" className="h-9 shrink-0 whitespace-nowrap" disabled={disabled} onClick={()=>void openNote()}><Plus size={16}/>{t('newTextNote')}</Button>}
      {!canEdit&&<span className="text-xs text-muted-foreground">{t('textNoteReadOnly')}</span>}
+     {editingLayer&&canEdit&&!!source&&<Button type="button" size="icon" variant="ghost" className="text-error h-9 w-9 shrink-0" disabled={disabled} title={t('noteClearContribution')} aria-label={t('noteClearContribution')} onClick={()=>{if(window.confirm(t('noteClearContribution'))){setBlocks(parseBlocks(''));setRaw(false);changed('');void flushLatest.current()}}}><Trash2 size={16}/></Button>}
      {!materialId&&!pupil&&!parent&&documentNote?.contribution&&<Button type="button" variant="outline" size="sm" disabled={switching} onClick={()=>void openNote(documentNote,!editingLayer,true)}>{t(editingLayer?'noteOriginal':'noteContribution')}</Button>}
      <span role="status" className={'shrink-0 whitespace-nowrap text-xs '+(status==='saved'?'text-success':status==='error'||status==='conflict'?'text-error':'text-muted-foreground')}>{t(status==='dirty'?'textNoteUnsaved':'save_'+status)}</span>
      <Button type="button" size={materialId?'icon':'sm'} variant="ghost" className={materialId?'h-9 w-9 shrink-0':'h-9 shrink-0 whitespace-nowrap'} aria-label={t(materialId?'save':'textNoteFinish')} title={t(materialId?'save':'textNoteFinish')} disabled={disabled||status==='saving'||overLimit||(materialId?status==='saved':!source.trim()&&!selected)} onClick={()=>void finishNote()}>{status==='saved'?<Check size={18} className="text-success"/>:<Save size={18}/>} {!materialId&&t('textNoteFinishShort')}</Button>
