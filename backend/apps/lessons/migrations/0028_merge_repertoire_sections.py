@@ -1,6 +1,11 @@
 """Recover sections added after the old first-copy freeze, without altering results."""
+import unicodedata
 from django.db import migrations
 from apps.lessons.repertoire_sections import merge_sections
+
+
+def normalize(value):
+    return " ".join(unicodedata.normalize("NFKC", value or "").casefold().split())
 
 
 def backfill(apps, schema_editor):
@@ -10,6 +15,12 @@ def backfill(apps, schema_editor):
     db = schema_editor.connection.alias
     works = {str(w.pk): w for w in Work.objects.using(db).select_related("creator")}
     templates = {pk: w.section_template or {} for pk, w in works.items()}
+    by_name = {}
+    for pk, work in works.items():
+        creator = work.creator
+        display = creator.group_name if creator.kind == "group" else " ".join(
+            x for x in (creator.first_name, creator.last_name) if x)
+        by_name.setdefault((creator.studio_id, normalize(work.title), normalize(display)), []).append(pk)
     for profile in Profile.objects.using(db).select_related("student").order_by("pk").iterator():
         state = profile.state or {}
         legacy = {str(pk): (str(work_id) if work_id else "", private or category_private)
@@ -24,6 +35,11 @@ def backfill(apps, schema_editor):
             if linked and (linked not in legacy or legacy[linked][1]):
                 continue
             work_id = str(item.get("workId") or (legacy.get(linked) or ("", False))[0])
+            if not work_id and item.get("composer"):
+                matches = by_name.get((profile.student.studio_id, normalize(item.get("title")),
+                                       normalize(item.get("composer"))), [])
+                if len(matches) == 1:
+                    work_id = matches[0]
             work = works.get(work_id)
             if not work or work.creator.studio_id != profile.student.studio_id:
                 continue
