@@ -485,3 +485,74 @@ def test_family_and_student_concept_reads_are_scoped(authenticated_client, stude
     grant.revoked_at = timezone.now()
     grant.save(update_fields=["revoked_at"])
     assert client_for(parent).get(url(student)).status_code == 404
+
+
+def test_section_templates_are_shared_without_learning_data(authenticated_client, student, studio):
+    client = authenticated_client
+    other = new_student(studio, "section-template-peer")
+    work = client.post(url(student)+"works/", {"kind":"person","last_name":"Beethoven","title":"Für Elise"}, format="json").data
+    root, child, piece = map(str, (uuid4(), uuid4(), uuid4()))
+    state = empty_state()
+    state["items"] = [{"id":piece, "domain":"repertoire", "title":"Für Elise", "workId":work["id"],
+                       "status":"working", "note":"private piece note", "parts":[
+        {"id":root,"title":"A","kind":"section","bars":"1–22","note":"private note","status":"secure"}]}]
+    assert save(client, student, state, 0).status_code == 200
+    state["items"][0]["parts"].append({"id":child,"parentId":root,"title":"A1","kind":"section","bars":"1–8","note":"private","status":"difficulty"})
+    assert save(client, student, state, 1).status_code == 200
+    detail = url(other)+"works/"+work["id"]+"/"
+    neutral = client.get(detail).data["section_template"]
+    assert neutral == [{"id":"1","title":"A","kind":"section","bars":"1–22"},
+                       {"id":"2","parentId":"1","title":"A1","kind":"section","bars":"1–8"}]
+    assert client_for(other.user).get(detail).status_code == 403
+    new_ids = [str(uuid4()), str(uuid4())]
+    peer = empty_state()
+    peer["items"] = [{"id":str(uuid4()),"domain":"repertoire","title":"Für Elise","workId":work["id"],
+                      "status":"working","note":"","parts":[
+        {**neutral[0],"id":new_ids[0],"status":"open","note":""},
+        {**neutral[1],"id":new_ids[1],"parentId":new_ids[0],"status":"open","note":""}]}]
+    assert save(client, other, peer, 0).status_code == 200
+    peer["items"][0]["parts"][0]["title"] = "Individual variation"
+    assert save(client, other, peer, 1).status_code == 200
+    assert client.get(detail).data["section_template"] == neutral
+    assert client.get(url(student)).data["state"]["items"][0]["parts"][0]["title"] == "A"
+    # The original can now change independently as well; default is frozen.
+    state["items"][0]["parts"][0]["bars"] = "1–23"
+    assert save(client, student, state, 2).status_code == 200
+    assert client.get(detail).data["section_template"] == neutral
+    # Explicitly choose a replacement default; other saved sections stay intact.
+    endpoint = detail+"section-template/"
+    assert client_for(other.user).post(endpoint, {"itemId":peer["items"][0]["id"]}, format="json").status_code == 403
+    assert client.post(endpoint, {"itemId":piece}, format="json").status_code == 400
+    assert client.post(endpoint, {"itemId":peer["items"][0]["id"]}, format="json").status_code == 200
+    assert client.get(detail).data["section_template"][0]["title"] == "Individual variation"
+    assert client.get(url(student)).data["state"]["items"][0]["parts"][0]["title"] == "A"
+
+
+def test_existing_sections_backfill_and_conflicting_versions(authenticated_client, student, studio):
+    from django.apps import apps
+    from django.db import connection
+    from types import SimpleNamespace
+    from importlib import import_module
+
+    client = authenticated_client
+    other = new_student(studio, "old-template-peer")
+    work = client.post(url(student)+"works/", {"kind":"person","last_name":"Bach","title":"Prelude"}, format="json").data
+    state = empty_state()
+    state["items"] = [{"id":str(uuid4()), "domain":"repertoire","title":"Prelude","workId":work["id"],
+                       "status":"working","note":"","parts":[{"id":str(uuid4()),"title":"A","kind":"section","bars":"1–4","status":"secure","note":"personal"}]}]
+    TeachingConceptProfile.objects.create(student=student,state=state)
+    migrate = import_module("apps.lessons.migrations.0027_repertoire_section_template").backfill
+    migrate(apps, SimpleNamespace(connection=connection))
+    detail = url(other)+"works/"+work["id"]+"/"
+    assert client.get(detail).data["section_template"] == [{"id":"1","title":"A","kind":"section","bars":"1–4"}]
+    # Emulate two distinct already-existing arrangements before migration.
+    RepertoireWork.objects.filter(pk=work["id"]).update(section_template={})
+    peer = deepcopy(state)
+    peer["items"][0]["id"] = str(uuid4())
+    peer["items"][0]["parts"][0]["bars"] = "1–8"
+    TeachingConceptProfile.objects.create(student=other,state=peer)
+    migrate(apps, SimpleNamespace(connection=connection))
+    assert client.get(detail).data["section_template"] == []
+    assert RepertoireWork.objects.get(pk=work["id"]).section_template == {"conflict": True}
+    assert client.post(detail+"section-template/", {"itemId":peer["items"][0]["id"]}, format="json").status_code == 200
+    assert client.get(detail).data["section_template"][0]["bars"] == "1–8"
