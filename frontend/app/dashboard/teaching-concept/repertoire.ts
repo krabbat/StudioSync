@@ -1,4 +1,5 @@
 import {compareHistory} from './history'
+import type {RepertoireSectionTemplate} from '../goals/board'
 import type {ConceptState,Entry,ExistingBoardEntry,Item,ItemStatus,PiecePart,PartStatus} from './concept'
 export const isCurrentPiece=(status:ItemStatus)=>status==='begun'||status==='working'
 export const isLegacyPiece=(b:ExistingBoardEntry)=>Boolean(b.work_id)||['currentPieces','plannedPieces','wishes'].includes(b.category)
@@ -26,6 +27,11 @@ const sectionStatus:Record<number,PartStatus>={1:'difficulty',2:'assisted',3:'in
 export function effectivePartStatus(part:PiecePart,history:Entry[]):PartStatus{
  const play=lastPartPlay(part.id,history)
  return play?.rating?sectionStatus[play.rating]??part.status:part.status
+}
+export function instantiateSectionTemplate(template:RepertoireSectionTemplate[],uid:()=>string):PiecePart[]{
+ const ids=new Map(template.map(p=>[p.id,uid()]))
+ return template.map(p=>({id:ids.get(p.id)!,title:p.title,kind:p.kind,bars:p.bars,
+  ...(p.parentId?{parentId:ids.get(p.parentId)!}:{}),status:'open',note:''}))
 }
 export function flattenParts(parts:PiecePart[]){
  const rows:{part:PiecePart;depth:number}[]=[]

@@ -66,7 +66,8 @@ export type Comment = {
 }
 
 export type RepertoireCreator = { id: string; kind: 'person'|'group'; first_name: string; last_name: string; group_name: string; display_name: string }
-export type RepertoireWork = { id: string; creator: RepertoireCreator; title: string }
+export type RepertoireSectionTemplate = { id: string; parentId?: string; title: string; kind: 'section'|'movement'; bars: string }
+export type RepertoireWork = { id: string; creator: RepertoireCreator; title: string; section_template?: RepertoireSectionTemplate[] }
 export type RepertoireDraft = { kind: 'person'|'group'; first_name: string; last_name: string; group_name: string; title: string }
 export type Detail = Entry & {
     repertoire?: RepertoireWork | null

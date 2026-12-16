@@ -4,6 +4,7 @@ import { ClearableSearchInput } from '@/components/ui/search-input'
 import { BackButton } from '@/components/ui/back-navigation'
 import {useEffect,useRef,useState,type ReactNode} from 'react'
 import {useLocale,useTranslations} from 'next-intl'
+import {toast} from 'react-hot-toast'
 import Link from 'next/link'
 import {differenceInCalendarDays,format,parseISO} from 'date-fns'
 import {ArrowDown,ArrowUp,ChevronDown,ChevronRight,FileText,Headphones,Pencil,Plus,Trash2} from 'lucide-react'
@@ -11,7 +12,7 @@ import {Button} from '@/components/ui/button'
 import {Dialog,DialogContent,DialogFooter,DialogHeader} from '@/components/ui/dialog'
 import {FilterGroup,WorkspacePanel,WorkspaceTable} from '@/components/ui/workspace'
 import {type ConceptState,type Entry,type Item,type ItemStatus,type PiecePart,type PupilProfile,type ExistingMaterial,type PartStatus,repertoireStatuses} from './concept'
-import {effectivePartStatus,lastPartPlay,flattenParts,isCurrentPiece,pieceDates,pieceHistory,repertoireItems,sortRepertoire,type RepertoireSort} from './repertoire'
+import {effectivePartStatus,lastPartPlay,flattenParts,instantiateSectionTemplate,isCurrentPiece,pieceDates,pieceHistory,repertoireItems,sortRepertoire,type RepertoireSort} from './repertoire'
 import {removeEvent,removeItem,removePart} from './deletion'
 import {historyDateLabel} from './history'
 import {HistoryList} from './HistoryList'
@@ -25,7 +26,7 @@ import {playRatingClasses as ratingClasses,playRatingLabel,partStatusLabel,partS
 type T=ReturnType<typeof useTranslations<'TeachingConcept'>>
 type Context={date:string;lessonId?:string;recordedAt?:string}
 type Update=(update:ConceptState|((old:ConceptState)=>ConceptState))=>void
-type Props={state:ConceptState;setState:Update;profile:PupilProfile;selected:string|null;onSelect:(id:string|null)=>void;uid:()=>string;eventContext:()=>Context;sort:RepertoireSort;onSort:(sort:RepertoireSort)=>void;openNew?:boolean;readOnly?:boolean}
+type Props={state:ConceptState;setState:Update;profile:PupilProfile;selected:string|null;onSelect:(id:string|null)=>void;uid:()=>string;eventContext:()=>Context;sort:RepertoireSort;onSort:(sort:RepertoireSort)=>void;openNew?:boolean;readOnly?:boolean;templateReady?:boolean}
 const control='workspace-control block w-full min-w-0 max-w-full box-border'
 const header='teaching-panel-header bg-muted/50 border-b border-border px-3 py-2 flex flex-wrap items-center gap-2 min-h-11 text-lg font-bold text-secondary-foreground'
 const headingText='min-w-0 break-words font-bold'
@@ -42,7 +43,7 @@ function Header({title,count,actions}:{title:string;count?:number;actions?:React
 function Dot({status}:{status:PartStatus}){return <span aria-hidden className={'inline-block h-2.5 w-2.5 shrink-0 rounded-full '+partStatusColor(status)}/>}
 function Quality({rating,t}:{rating?:number;t:T}){return rating?<span className={'inline-flex rounded-design-control px-2 py-1 text-xs '+ratingClasses[rating]}>{t(playRatingLabel(rating))}</span>:<span className="text-xs text-muted-foreground">{t('repNotRated')}</span>}
 
-export default function RepertoireWorkspace({state,setState,profile,selected,onSelect,uid,eventContext,sort,onSort,openNew=false,readOnly=false}:Props){
+export default function RepertoireWorkspace({state,setState,profile,selected,onSelect,uid,eventContext,sort,onSort,openNew=false,readOnly=false,templateReady=true}:Props){
  const t=useTranslations('TeachingConcept'),locale=useLocale()
  const [search,setSearch]=useState(''),[other,setOther]=useState<'all'|'planned'|'paused'|'abandoned'>('all')
  const [editing,setEditing]=useState<Item|null>(null)
@@ -83,7 +84,7 @@ export default function RepertoireWorkspace({state,setState,profile,selected,onS
   </tbody></WorkspaceTable></div>
  }
  return <div ref={contentRef} className="min-w-0 h-auto max-h-none overflow-visible space-y-3" data-repertoire-view={current?'detail':'list'}>
- {current?legacy?<WorkspacePanel className="overflow-hidden shadow-design-raised"><div className="flex flex-wrap items-center gap-2 border-b border-border p-3 bg-secondary text-secondary-foreground"><BackToList t={t} onBack={()=>onSelect(null)}/><h2 className="flex-1 min-w-0 text-lg font-bold break-words">{current.title}</h2>{!readOnly&&<Button type="button" onClick={()=>setEditing(current)}><Pencil size={16}/>{t('repEdit')}</Button>}{!readOnly&&<DeleteButton t={t} onDelete={()=>deletePiece(current)} compact={false}/>}</div><div className="p-3 space-y-3"><p className="text-sm">{current.composer}</p><p className="text-sm">{t('status')}: {t(current.status)} · {t('repStart')}: {dateLabel(current.startDate)}</p></div></WorkspacePanel>:<PieceDetail readOnly={readOnly} key={current.id} item={current} history={history(current)} profile={profile} uid={uid} eventContext={eventContext} setState={setState} onEdit={()=>setEditing(current)} onBack={()=>onSelect(null)} onDelete={()=>deletePiece(current)}/>:<>
+ {current?legacy?<WorkspacePanel className="overflow-hidden shadow-design-raised"><div className="flex flex-wrap items-center gap-2 border-b border-border p-3 bg-secondary text-secondary-foreground"><BackToList t={t} onBack={()=>onSelect(null)}/><h2 className="flex-1 min-w-0 text-lg font-bold break-words">{current.title}</h2>{!readOnly&&<Button type="button" onClick={()=>setEditing(current)}><Pencil size={16}/>{t('repEdit')}</Button>}{!readOnly&&<DeleteButton t={t} onDelete={()=>deletePiece(current)} compact={false}/>}</div><div className="p-3 space-y-3"><p className="text-sm">{current.composer}</p><p className="text-sm">{t('status')}: {t(current.status)} · {t('repStart')}: {dateLabel(current.startDate)}</p></div></WorkspacePanel>:<PieceDetail readOnly={readOnly} templateReady={templateReady} key={current.id} item={current} history={history(current)} profile={profile} uid={uid} eventContext={eventContext} setState={setState} onEdit={()=>setEditing(current)} onBack={()=>onSelect(null)} onDelete={()=>deletePiece(current)}/>:<>
   <WorkspacePanel className="p-3 flex flex-wrap items-center gap-2 shadow-design-raised"><h2 className="text-lg font-bold text-card-foreground mr-2">{t('repListTitle')}</h2>
    <ClearableSearchInput aria-label={t('repSearch')} placeholder={t('repSearch')} className="workspace-control max-w-full" value={search} onChange={e=>setSearch(e.target.value)} onClear={()=>setSearch('')} wrapperClassName="flex-1 w-auto min-w-[12rem] max-w-full"/>
    <label className="flex items-center gap-2 text-xs text-muted-foreground">{t('repSort')}<select className="workspace-control max-w-full" value={sort} onChange={e=>onSort(e.target.value as RepertoireSort)}><option value="last">{t('repSortLast')}</option><option value="title">{t('repSortTitle')}</option><option value="start">{t('repSortStart')}</option></select></label>
@@ -93,7 +94,7 @@ export default function RepertoireWorkspace({state,setState,profile,selected,onS
   <WorkspacePanel className="overflow-hidden shadow-design-raised"><Header title={t('repCompleted')} count={matches.filter(p=>p.status==='done').length}/>{table(matches.filter(p=>p.status==='done'),'completed')}</WorkspacePanel>
   <WorkspacePanel className="overflow-hidden shadow-design-raised"><Header title={t('repOther')} count={matches.filter(p=>!isCurrentPiece(p.status)&&p.status!=='done').length} actions={<FilterGroup role="group" aria-label={t('status')}>{(['all','planned','paused','abandoned'] as const).map(x=><button type="button" key={x} className={filterClass} aria-pressed={other===x} onClick={()=>setOther(x)}>{t(x)}</button>)}</FilterGroup>}/>{table(matches.filter(p=>!isCurrentPiece(p.status)&&p.status!=='done'&&(other==='all'||p.status===other)),'other')}</WorkspacePanel>
  </>}
- {!readOnly&&editing&&<PieceEditor key={editing.id} item={editing} profile={profile} instruments={profile.instruments} materials={profile.materials} onClose={()=>setEditing(null)} onSave={savePiece}/>}
+ {!readOnly&&editing&&<PieceEditor key={editing.id} item={editing} isNew={!state.items.some(i=>i.id===editing.id)} uid={uid} profile={profile} instruments={profile.instruments} materials={profile.materials} onClose={()=>setEditing(null)} onSave={savePiece}/>}
  </div>
 }
 
@@ -101,7 +102,7 @@ function DeleteButton({t,onDelete,label,framed=false,compact=true}:{t:T;onDelete
 
 function BackToList({t,onBack}:{t:T;onBack:()=>void}){return <BackButton iconOnly aria-label={t('repBack')} onClick={onBack}/>}
 
-function PieceEditor({item,profile,instruments,materials,onClose,onSave}:{item:Item;profile:PupilProfile;instruments:string[];materials:ExistingMaterial[];onClose:()=>void;onSave:(item:Item)=>void}){
+function PieceEditor({item,profile,instruments,materials,onClose,onSave,isNew,uid}:{item:Item;isNew:boolean;uid:()=>string;profile:PupilProfile;instruments:string[];materials:ExistingMaterial[];onClose:()=>void;onSave:(item:Item)=>void}){
  const t=useTranslations('TeachingConcept')
  const [draft,setDraft]=useState<Item>({...item,materialIds:item.materialIds??profile.board.find(b=>b.id===item.legacyId)?.materials.map(m=>m.id)??[]})
  const availableMaterials=[...new Map([...materials,...(profile.board.find(b=>b.id===item.legacyId)?.materials??[])].map(m=>[m.id,m] as const)).values()]
@@ -115,7 +116,9 @@ function PieceEditor({item,profile,instruments,materials,onClose,onSave}:{item:I
   setSaving(true);setWorkError(false)
   try{
    const {data}=selectedWorkId?await api.get<RepertoireWork>(endpoint+profile.id+'/works/'+selectedWorkId+'/'):await api.post<RepertoireWork>(endpoint+profile.id+'/works/',workDraft)
-   onSave({...draft,workId:data.id,title:data.title,composer:data.creator.display_name})
+   const parts=isNew&&!(draft.parts?.length)&&data.section_template?.length
+    ?instantiateSectionTemplate(data.section_template,uid):draft.parts
+   onSave({...draft,workId:data.id,title:data.title,composer:data.creator.display_name,parts})
   }catch{setWorkError(true)}finally{setSaving(false)}
  }
  return <Dialog open onOpenChange={v=>{if(!v&&!saving)onClose()}} size="lg"><DialogHeader title={t(item.title?'repEdit':'repAdd')}/><DialogContent className="repertoire-piece-editor space-y-3 min-w-0 max-w-full overflow-x-hidden overscroll-x-none">
@@ -135,12 +138,14 @@ function PieceEditor({item,profile,instruments,materials,onClose,onSave}:{item:I
  </DialogContent><DialogFooter><Button type="button" variant="outline" disabled={saving} onClick={onClose}>{t('cancel')}</Button><Button type="button" disabled={!workDraft.title.trim()||!repertoireName(workDraft)||invalid||future||workLoading||saving} onClick={()=>void submit()}>{t('save')}</Button></DialogFooter></Dialog>
 }
 
-function PieceDetail({item,history,profile,uid,eventContext,setState,onEdit,onBack,onDelete,readOnly=false}:{readOnly?:boolean;item:Item;history:Entry[];profile:PupilProfile;uid:()=>string;eventContext:()=>Context;setState:Update;onEdit:()=>void;onBack:()=>void;onDelete:()=>void}){
+function PieceDetail({item,history,profile,uid,eventContext,setState,onEdit,onBack,onDelete,readOnly=false,templateReady=true}:{readOnly?:boolean;templateReady?:boolean;item:Item;history:Entry[];profile:PupilProfile;uid:()=>string;eventContext:()=>Context;setState:Update;onEdit:()=>void;onBack:()=>void;onDelete:()=>void}){
  const t=useTranslations('TeachingConcept'),locale=useLocale()
  const {currentUser}=useUser()
  const parts=item.parts??[],rows=flattenParts(parts)
  const [selectedPart,setSelectedPart]=useState<string|null>(null),[partEditor,setPartEditor]=useState<PiecePart|null>(null),[showPlay,setShowPlay]=useState(false)
  const [notesOpen,setNotesOpen]=useState(true)
+ const [templateBusy,setTemplateBusy]=useState(false)
+ const templateLock=useRef(false)
  const chosen=parts.find(p=>p.id===selectedPart)
  const dates=pieceDates(item,history)
  const plays=history.filter(e=>e.kind==='play')
@@ -159,6 +164,24 @@ function PieceDetail({item,history,profile,uid,eventContext,setState,onEdit,onBa
  function clearHistoryNote(e:Entry){if(window.confirm(t('deleteNoteConfirm')))setState(s=>({...s,events:s.events.map(row=>row.id===e.id?{...row,note:undefined}:row)}))}
  function deletePart(part:PiecePart){if(window.confirm(t('deletePartConfirm'))){setState(s=>removePart(s,item.id,part.id));setSelectedPart(null);setPlayFilter('whole')}}
  function changeParts(update:(parts:PiecePart[])=>PiecePart[],event?:Entry){setState(old=>({...old,items:old.items.map(p=>p.id===item.id?{...p,parts:update(p.parts??[])}:p),events:event?[event,...old.events]:old.events}))}
+ async function useTemplate(){
+  if(!item.workId||templateLock.current||parts.length||!templateReady)return
+  templateLock.current=true;setTemplateBusy(true)
+  try{
+   const {data}=await api.get<RepertoireWork>(endpoint+profile.id+'/works/'+item.workId+'/')
+   if(!data.section_template?.length){toast.error(t('repTemplateMissing'));return}
+   const imported=instantiateSectionTemplate(data.section_template,uid)
+   setState(s=>({...s,items:s.items.map(p=>p.id===item.id&&p.workId===item.workId&&!p.parts?.length?{...p,parts:imported}:p)}))
+  }catch{toast.error(t('repTemplateFailed'))}finally{templateLock.current=false;setTemplateBusy(false)}
+ }
+ async function saveTemplate(){
+  if(!item.workId||templateLock.current||!parts.length||!templateReady||!window.confirm(t('repTemplateConfirm')))return
+  templateLock.current=true;setTemplateBusy(true)
+  try{
+   await api.post(endpoint+profile.id+'/works/'+item.workId+'/section-template/',{itemId:item.id})
+   toast.success(t('repTemplateSaved'))
+  }catch{toast.error(t('repTemplateFailed'))}finally{templateLock.current=false;setTemplateBusy(false)}
+ }
  function partEvent(part:PiecePart):Entry{return {id:uid(),...eventContext(),kind:'part',topics:[],domains:['repertoire'],title:(item.title+' · '+part.title).slice(0,300),itemId:item.id,partIds:[part.id],status:part.status}}
  function savePart(part:PiecePart){
   const old=parts.find(p=>p.id===part.id)
@@ -182,7 +205,7 @@ function PieceDetail({item,history,profile,uid,eventContext,setState,onEdit,onBa
   </div>
   {item.note&&<details open={notesOpen} onToggle={e=>setNotesOpen(e.currentTarget.open)} className="group border-t border-border"><summary className={header+' cursor-pointer list-none [&::-webkit-details-marker]:hidden'}><span className={headingText}>{t('repNotes')}</span><ChevronDown size={18} className="shrink-0 transition-transform group-open:rotate-180"/></summary><div className="flex items-start gap-2 px-3 py-3"><p className="min-w-0 flex-1 whitespace-pre-wrap break-words text-sm text-card-foreground">{item.note}</p>{!readOnly&&<DeleteButton t={t} compact={false} label={t('deleteNote')} onDelete={()=>{if(window.confirm(t('deleteNoteConfirm')))setState(s=>({...s,items:s.items.map(i=>i.id===item.id?{...i,note:''}:i)}))}}/>}</div></details>}
   </WorkspacePanel>
-  <WorkspacePanel className="min-w-0 h-auto max-h-none overflow-visible shadow-design-raised repertoire-detail-panel"><section><Header title={t('repParts')} count={parts.length} actions={readOnly?undefined:<Button type="button" size="icon" variant="ghost" title={t('repPartAdd')} aria-label={t('repPartAdd')} onClick={()=>setPartEditor({id:uid(),title:'',kind:'section',bars:'',status:'open',note:''})}><Plus size={18}/></Button>}/>
+  <WorkspacePanel className="min-w-0 h-auto max-h-none overflow-visible shadow-design-raised repertoire-detail-panel"><section><Header title={t('repParts')} count={parts.length} actions={readOnly?undefined:<><Button type="button" size="icon" variant="ghost" title={t('repPartAdd')} aria-label={t('repPartAdd')} onClick={()=>setPartEditor({id:uid(),title:'',kind:'section',bars:'',status:'open',note:''})}><Plus size={18}/></Button>{item.workId&&<Button type="button" size="sm" variant="outline" disabled={templateBusy||!templateReady} onClick={parts.length?()=>void saveTemplate():()=>void useTemplate()}>{t(parts.length?'repTemplateSave':'repTemplateUse')}</Button>}</>}/>
    {parts.length?<><div className="p-3 overflow-x-auto overscroll-x-contain"><div className="flex flex-nowrap gap-1 min-w-full w-max">{parts.filter(p=>!p.parentId).map(p=><button type="button" key={p.id} onClick={()=>selectSection(p.id)} className={'flex-1 min-w-[5rem] p-1 rounded-design-control border '+(selectedPart===p.id?'border-primary':'border-transparent')} aria-pressed={selectedPart===p.id}><span className={'block w-full h-3 rounded-full '+partStatusColor(statusOf(p))}/><span className="block text-xs whitespace-nowrap pt-1">{p.title}</span></button>)}</div></div>
    <div className="min-w-0 max-w-full overflow-x-auto border-t border-border"><WorkspaceTable className="repertoire-table min-w-[30rem]"><thead className="bg-card"><tr><th className={th}>{t('repPart')}</th><th className={th}>{t('repPartStatus')}</th><th className={th}>{t('repLast')}</th><th className={th+' w-px text-right'}><span className="sr-only">{t('details')}</span></th></tr></thead><tbody>{rows.map(({part,depth})=><tr key={part.id} className={selectedPart===part.id?'bg-muted/50':''}><td className={cell}><button type="button" className="flex items-center gap-2 w-full min-h-6 text-left" aria-pressed={selectedPart===part.id} onClick={()=>selectSection(part.id)}><span aria-hidden style={{width:Math.min(depth,8)*14}} className="shrink-0"/><Dot status={statusOf(part)}/><span className="min-w-0 flex-1"><span className="block font-bold break-words">{part.title}</span>{(part.bars||part.kind==='movement')&&<span className="block text-xs text-muted-foreground">{[part.kind==='movement'?t('repMovement'):'',part.bars].filter(Boolean).join(' · ')}</span>}</span></button></td><td className={cell}><span className={'inline-flex rounded-design-control px-2 py-1 text-xs '+partStatusClass(statusOf(part))}>{t(partStatusLabel(statusOf(part)))}</span></td><td className={cell+' whitespace-nowrap'}>{dateLabel(lastPart(part.id)?.date)}</td><td className={actionsCell}><Button type="button" variant="ghost" size="list-icon" aria-label={t('details')+' · '+part.title} onClick={()=>selectSection(part.id)}><ChevronRight size={14}/></Button>{!readOnly&&<DeleteButton t={t} onDelete={()=>deletePart(part)}/>}</td></tr>)}</tbody></WorkspaceTable></div></>:<p className="p-3 text-sm text-muted-foreground">{t('repNoParts')}</p>}
   {chosen&&<div ref={sectionDetailRef} className="border-t border-border bg-muted/20"><Header title={chosen.title} actions={readOnly?undefined:<><Button type="button" size="icon" variant="ghost" aria-label={t('repUp')} disabled={parts.filter(p=>p.parentId===chosen.parentId)[0]?.id===chosen.id} onClick={()=>move(chosen,-1)}><ArrowUp size={16}/></Button><Button type="button" size="icon" variant="ghost" aria-label={t('repDown')} disabled={parts.filter(p=>p.parentId===chosen.parentId).at(-1)?.id===chosen.id} onClick={()=>move(chosen,1)}><ArrowDown size={16}/></Button><Button type="button" size="icon" variant="ghost" aria-label={t('repPartEdit')} onClick={()=>setPartEditor(chosen)}><Pencil size={16}/></Button></>}/>
