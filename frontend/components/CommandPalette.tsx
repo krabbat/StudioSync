@@ -4,6 +4,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { useTranslations } from 'next-intl'
 import { ClearSearchButton } from '@/components/ui/search-input'
 import { useFeatureFlags } from '@/hooks/useFeatureFlags'
+import { useUser } from '@/contexts/UserContext'
 import { useRouter } from 'next/navigation'
 import { Command } from 'cmdk'
 import { motion, AnimatePresence } from 'framer-motion'
@@ -36,6 +37,8 @@ export function CommandPalette() {
   const tr = useTranslations('CommandPalette')
   const router = useRouter()
   const { flags } = useFeatureFlags()
+  const { currentUser } = useUser()
+  const familyT = useTranslations('FamilyAccess')
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState('')
 
@@ -190,7 +193,13 @@ export function CommandPalette() {
     }
   ]
 
-  const visibleCommands = commands.filter(command => {
+  const scopedCommands = currentUser?.role === 'parent' ? commands.filter(c =>
+    ['dashboard', 'students', 'schedule', 'lessons', 'billing', 'resources', 'messages', 'logout'].includes(c.id)
+  ).map(c => {
+    const routes: Record<string, string> = {students:'/dashboard/family', schedule:'/dashboard/family/calendar', lessons:'/dashboard/family/lessons', billing:'/dashboard/family/invoices', resources:'/dashboard/family/materials', messages:'/dashboard/family/mail'}
+    return routes[c.id] ? {...c, ...(c.id === 'students' ? {title: familyT('family'), subtitle: undefined} : {}), action: () => navigate(routes[c.id])} : c
+  }) : commands
+  const visibleCommands = scopedCommands.filter(command => {
     const featureByCommand: Record<string, boolean> = {
       billing: flags.billing_enabled,
       resources: flags.resources_enabled,

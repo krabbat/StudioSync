@@ -4,7 +4,7 @@ export function dashboardLocationKeys(pathname: string, student: boolean): [stri
     const [, root, area, detail, action] = path.split('/')
     if (root !== 'dashboard' || !area) return ['Sidebar.dashboard']
     const sections: Record<string, string> = {
-        'my-account': student ? 'Sidebar.studentProfile' : 'Sidebar.myAccount', family: 'FamilyAccess.portal',
+        'my-account': student ? 'Sidebar.studentProfile' : 'Sidebar.myAccount', family: 'FamilyAccess.family',
         overview: 'Sidebar.dashboard', studios: 'Sidebar.studio', students: 'Sidebar.students',
         goals: 'Sidebar.lessonBoard',
         'teaching-concept': 'Sidebar.lessonBoard',
@@ -17,6 +17,14 @@ export function dashboardLocationKeys(pathname: string, student: boolean): [stri
         reports: 'Sidebar.reports', users: 'Sidebar.users', settings: 'Sidebar.settings',
         features: 'Sidebar.settings', 'studio-builder': 'Sidebar.studioBuilder',
         library: 'Sidebar.resources', projects: 'DashboardLocation.projects', kanban: 'DashboardLocation.kanban',
+    }
+    if (area === 'family' && detail) {
+        const familySections: Record<string, string> = {
+            board: 'Sidebar.lessonBoard', calendar: 'Sidebar.studentCalendar',
+            lessons: 'Sidebar.studentLessonOverview', invoices: 'Sidebar.studentInvoices',
+            materials: 'Sidebar.resources', mail: 'Sidebar.studentMailClient',
+        }
+        if (familySections[detail]) return [familySections[detail]]
     }
     const primary = sections[area] || 'DashboardLocation.workspace'
     if (area === 'students' && detail) return [primary, detail === 'add' ? 'DashboardLocation.addStudent' : action === 'edit' ? 'StudentProfile.updateProfile' : 'StudentProfile.profileAccess']

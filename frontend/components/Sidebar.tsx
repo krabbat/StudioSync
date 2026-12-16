@@ -135,7 +135,7 @@ export default function Sidebar({ isOpen, onClose, onOpen }: SidebarProps) {
             title: t('management'),
             items: [
                 { name: t('studentProfile'), href: '/dashboard/my-account', icon: UserRound },
-                ...(currentUser?.family_access ? [{ name: familyT('portal'), href: '/dashboard/family', icon: Users }] : []),
+                ...(currentUser?.family_access ? [{ name: familyT('family'), href: '/dashboard/family', icon: Users }] : []),
                 { name: t('lessonBoard'), href: '/dashboard/goals', icon: Target, featureFlag: 'goals_enabled' },
                 { name: t('studentCalendar'), href: '/dashboard/schedule', icon: Calendar },
                 { name: t('studentLessonOverview'), href: '/dashboard/lessons', icon: BookOpen },
@@ -152,7 +152,34 @@ export default function Sidebar({ isOpen, onClose, onOpen }: SidebarProps) {
         },
     ]
 
-    const sections: SidebarSection[] = currentUser?.role === 'student' ? studentSections : [
+    const familySections: SidebarSection[] = [
+        {
+            title: t('overview'),
+            items: [
+                { name: t('studio'), href: '/dashboard/studios', icon: Building2 },
+                { name: t('dashboard'), href: '/dashboard/overview', icon: LayoutDashboard },
+            ],
+        },
+        {
+            title: t('management'),
+            items: [
+                { name: familyT('family'), href: '/dashboard/family', icon: Users },
+                { name: t('lessonBoard'), href: '/dashboard/family/board', icon: Target, featureFlag: 'goals_enabled' },
+                { name: t('studentCalendar'), href: '/dashboard/family/calendar', icon: Calendar },
+                { name: t('studentLessonOverview'), href: '/dashboard/family/lessons', icon: BookOpen },
+                { name: t('studentInvoices'), href: '/dashboard/family/invoices', icon: CreditCard, featureFlag: 'billing_enabled' },
+            ],
+        },
+        {
+            title: t('tools'),
+            items: [
+                { name: t('resources'), href: '/dashboard/family/materials', icon: Library, featureFlag: 'resources_enabled' },
+                { name: t('studentMailClient'), href: '/dashboard/family/mail', icon: MessageSquare, featureFlag: 'messaging_enabled' },
+                { name: t('notifications'), href: '/dashboard/notifications', icon: Bell, badge: unreadCount > 0 ? unreadCount : undefined },
+            ],
+        },
+    ]
+    const sections: SidebarSection[] = currentUser?.role === 'parent' ? familySections : currentUser?.role === 'student' ? studentSections : [
         {
             title: t('overview'),
             items: [
@@ -202,7 +229,7 @@ export default function Sidebar({ isOpen, onClose, onOpen }: SidebarProps) {
     ]
 
     const isActive = (href: string) => {
-        if (href === '/dashboard') return pathname === href
+        if (href === '/dashboard' || href === '/dashboard/family') return pathname === href
         if (href === '/dashboard/goals' && pathname?.startsWith('/dashboard/teaching-concept')) return true
         return pathname === href || (pathname?.startsWith(href + '/') ?? false)
     }

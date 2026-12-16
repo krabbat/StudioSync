@@ -45,7 +45,7 @@ import { RevenueChart } from "@/components/charts/RevenueChart";
 import { StudentGrowthChart } from "@/components/charts/StudentGrowthChart";
 import { AttendanceChart } from "@/components/charts/AttendanceChart";
 import { useLocale, useTranslations } from "next-intl";
-import FamilyPortalPage from "../family/page";
+import FamilyPortalWorkspace from "@/components/FamilyPortalWorkspace";
 import { useStudioFormatting } from "@/lib/useStudioFormatting";
 
 // --- Types ---
@@ -188,7 +188,7 @@ function SortableWidget({ widget, children, isEditing, onToggleVisibility }: Sor
 // --- Main Page Component ---
 export default function DashboardPage() {
   const {currentUser}=useUser();
-  if(currentUser?.role==="parent") return <FamilyPortalPage/>;
+  if(currentUser?.role==="parent") return <FamilyPortalWorkspace view="dashboard"/>;
   return <StudioDashboardPage/>;
 }
 
