@@ -59,13 +59,22 @@ def recipients(request, studios, family):
     return result
 
 
-def internal_rows(request, studios):
-    return PortalMail.objects.filter(studio__in=studios).filter(Q(sender=request.user) |
-        Q(recipient=request.user,status="sent")).select_related("sender","recipient")
+def internal_rows(request, studios, family):
+    visible = Q(sender=request.user) | Q(recipient=request.user,status="sent")
+    if family and request.user.role in ("student","parent"):
+        # A communication grant covers a member's correspondence with the
+        # studio, not that member's private peer conversations or drafts.
+        for grant in portal_grants(request.user).filter(can_view_communication=True,family__studio__in=studios).select_related("family__studio"):
+            member_ids = allowed_students(grant).values("user_id")
+            owner_id = grant.family.studio.owner_id
+            visible |= Q(studio_id=grant.family.studio_id,status="sent") & (
+                Q(sender_id__in=member_ids,recipient_id=owner_id) |
+                Q(sender_id=owner_id,recipient_id__in=member_ids))
+    return PortalMail.objects.filter(studio__in=studios).filter(visible).select_related("sender","recipient","studio")
 
 
 def internal_row(obj,user):
-    own = obj.sender_id == user.pk
+    own = obj.sender_id == user.pk or (obj.recipient_id != user.pk and obj.recipient_id == obj.studio.owner_id)
     folder = {"draft":"drafts","queued":"outbox","sent":"sent" if own else "inbox"}[obj.status]
     return {"id":"i:"+str(obj.pk),"folder":folder,"from":obj.sender.get_full_name(),
         "to":obj.recipient.get_full_name() if obj.recipient else "", "recipient_id":str(obj.recipient_id or ""),
@@ -121,7 +130,7 @@ def state_rows(user, rows):
 def find(request, studios, family, ref):
     if ref.startswith("i:"):
         try:
-            obj = internal_rows(request,studios).filter(pk=UUID(ref[2:])).first()
+            obj = internal_rows(request,studios,family).filter(pk=UUID(ref[2:])).first()
         except ValueError:
             raise NotFound()
         if obj:
@@ -145,7 +154,7 @@ class PortalMailView(APIView):
         folder = request.query_params.get("folder","inbox")
         if folder not in FOLDERS:
             raise NotFound()
-        rows = [internal_row(obj,request.user) for obj in internal_rows(request,studios)]
+        rows = [internal_row(obj,request.user) for obj in internal_rows(request,studios,family)]
         rows += [external_row(ref,val) for ref,val in external_rows(request,family).items()] if studios else []
         rows = state_rows(request.user,rows)
         counts = {key:sum(row["folder"]==key for row in rows) for key in FOLDERS}
@@ -227,10 +236,21 @@ class PortalMailDetailView(APIView):
     def patch(self,request,reference):
         studios,family=context(request)
         obj,row=find(request,studios,family,reference)
-        folder=request.data.get("folder")
-        if folder not in ("","archive","spam","trash") or row["folder"] in ("drafts","outbox"):
+        if row["folder"] in ("drafts","outbox"):
             raise ValidationError("Invalid folder")
-        PortalMailState.objects.update_or_create(user=request.user,reference=reference,defaults={"folder":folder,"read":True})
+        updates = {}
+        if "folder" in request.data:
+            folder=request.data["folder"]
+            if folder not in ("","archive","spam","trash"):
+                raise ValidationError("Invalid folder")
+            updates["folder"]=folder
+        if "read" in request.data:
+            if type(request.data["read"]) is not bool:
+                raise ValidationError("Invalid read state")
+            updates["read"]=request.data["read"]
+        if not updates:
+            raise ValidationError("No changes")
+        PortalMailState.objects.update_or_create(user=request.user,reference=reference,defaults=updates)
         return response({"ok":True})
 
     def delete(self,request,reference):
@@ -244,6 +264,15 @@ class PortalMailDetailView(APIView):
 
 class PortalMailFileView(APIView):
     permission_classes=[permissions.IsAuthenticated]
+    def delete(self,request,reference,file_id):
+        studios,family=context(request)
+        obj,row=find(request,studios,family,reference)
+        if not row["internal"] or row["folder"] not in ("drafts","outbox") or obj.sender_id!=request.user.pk:
+            raise PermissionDenied()
+        if not obj.files.filter(pk=file_id).delete()[0]:
+            raise NotFound()
+        return response({"ok":True})
+
     def get(self,request,reference,file_id):
         studios,family=context(request)
         obj,row=find(request,studios,family,reference)

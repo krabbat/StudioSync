@@ -11,7 +11,7 @@ test('family uses the existing material and mail workspaces',()=>{
  assert.match(library,/family\?\{\.\.\.LIBRARY_QUERY,family:'1'\}/)
  assert.match(library,/!family&&resource.can_edit/)
  assert.match(library,/!family&&resource.can_delete/)
- assert.match(mail,/family\?'\/core\/family-mail\/'/)
+ assert.match(mail,/endpoint='\/core\/portal-mail\/'/)
  for(const locale of ['de','en']){
   const t=JSON.parse(read('messages/'+locale+'.json')).StudentMail
   for(const key of ['familyTitle','familyNotGranted','familyReadonly'])assert.ok(t[key])
