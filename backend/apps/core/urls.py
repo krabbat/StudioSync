@@ -46,6 +46,7 @@ from apps.core.views.family_access import (
 )
 from apps.core.views.home_assistant import HomeAssistantConnectionView
 from apps.core.views.student_mail import StudentMailView, StudentMailGrantView
+from apps.core.views.family_mail import FamilyMailWorkspaceView
 from apps.core.views.icloud_calendar import ICloudCalendarListView, ICloudCalendarWriteTestView
 from apps.core.views.icloud_sync import (
     ICloudSyncView, ICloudSeriesView, ICloudSeriesAssignView, ICloudSeriesCreateView,
@@ -82,6 +83,8 @@ urlpatterns = (
         path("family-portal/<uuid:family_id>/students/<uuid:student_id>/invoices/<uuid:invoice_id>/", FamilyPortalInvoiceView.as_view()),
         path("family-portal/<uuid:family_id>/mail/", FamilyPortalMailView.as_view()),
         path("family-portal/<uuid:family_id>/mail/<int:message_id>/", FamilyPortalMailView.as_view()),
+        path("family-mail/", FamilyMailWorkspaceView.as_view()),
+        path("family-mail/<int:message_id>/", FamilyMailWorkspaceView.as_view()),
         path("student-mail/", StudentMailView.as_view()),
         path("student-mail/<int:message_id>/", StudentMailView.as_view()),
         path("student-mail-grants/<uuid:student_id>/", StudentMailGrantView.as_view()),

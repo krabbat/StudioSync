@@ -463,37 +463,10 @@ class FamilyPortalInvoiceView(APIView):
 
 class FamilyPortalMailView(APIView):
     permission_classes = [permissions.IsAuthenticated]
+
     def get(self, request, family_id, message_id=None):
-        grant=portal_grant(request,family_id)
-        query=family_message_query(grant)
-        catalog,by_address=student_catalog(grant.family.studio)
-        if message_id is not None:
-            row=query.filter(pk=message_id).first()
-            if not row or not family_message_matches(grant,row,catalog,by_address):
-                raise NotFound()
-            body=row.body if row.body_loaded else None
-            if body is None:
-                owner,config=mailbox_config(grant)
-                if not row.folder_cache.uidvalidity:
-                    raise NotFound()
-                try:
-                    data=get_folder_message(config,row.folder_cache.folder,row.uid,expected_uidvalidity=row.folder_cache.uidvalidity)
-                except MailFetchError:
-                    raise NotFound()
-                # Re-check live correspondent headers before returning message text.
-                row.contact_addresses=data.get("contact_addresses",[])
-                row.email=data.get("email","")
-                if not family_message_matches(grant,row,catalog,by_address):
-                    raise NotFound()
-                body=data.get("body","")
-            return Response({"id":row.pk,"subject":row.subject,"body":body,"date":row.date})
-        try:
-            offset=int(request.query_params.get("offset",0))
-            if not 0<=offset<=1000000:raise ValueError()
-        except (TypeError,ValueError):
-            raise ValidationError({"code":"invalid_page"})
-        rows=[]
-        for row in query.order_by("-date","-pk").iterator(chunk_size=500):
-            if family_message_matches(grant,row,catalog,by_address):
-                rows.append({"id":row.pk,"subject":row.subject,"date":row.date,"from":row.sender_name,"preview":row.preview})
-        return Response({"messages":rows[offset:offset+40],"total":len(rows),"has_more":offset+40<len(rows)})
+        grant = portal_grant(request, family_id)
+        if not grant.can_view_communication:
+            raise PermissionDenied()
+        from .family_mail import FamilyMailWorkspaceView
+        return FamilyMailWorkspaceView().get(request, message_id=message_id, family_id=family_id)
