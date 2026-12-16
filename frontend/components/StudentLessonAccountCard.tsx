@@ -171,6 +171,8 @@ export default function StudentLessonAccountCard({ studentId, readOnly, referenc
     const [account, setAccount] = useState<Account | null>(null)
     const [loading, setLoading] = useState(true)
     const [error, setError] = useState(false)
+    const [errorCode, setErrorCode] = useState('')
+    const [reload, setReload] = useState(0)
     const [busy, setBusy] = useState(false)
     const [feedback, setFeedback] = useState<string | null>(null)
     const [quota, setQuota] = useState('44')
@@ -201,6 +203,7 @@ export default function StudentLessonAccountCard({ studentId, readOnly, referenc
         let active = true
         setLoading(true)
         setError(false)
+        setErrorCode('')
         setFeedback(null)
         api.get(url()).then(response => {
             if (!active) return
@@ -211,10 +214,15 @@ export default function StudentLessonAccountCard({ studentId, readOnly, referenc
                 setQuotaReason(loaded.quota_reason || '')
                 setTaughtTotal(String(loaded.summary.delivered))
             }
-        }).catch(() => { if (active) setError(true) })
+        }).catch(error => {
+            if (!active) return
+            setError(true)
+            setErrorCode(error?.response?.status === 400 && error?.response?.data?.year_start
+                ? 'year' : error?.response?.status ? String(error.response.status) : 'network')
+        })
             .finally(() => { if (active) setLoading(false) })
         return () => { active = false }
-    }, [studentId, url])
+    }, [studentId, url, reload])
 
     async function submit(action: Record<string, unknown>) {
         if (readOnly || !account?.available) return false
@@ -297,7 +305,10 @@ export default function StudentLessonAccountCard({ studentId, readOnly, referenc
                 <p className="text-sm text-muted-foreground">{t('description')}</p>
             </header>
             {loading ? <p className="text-muted-foreground">{t('loading')}</p> :
-                error ? <p role="alert" className="text-error">{t('loadFailed')}</p> :
+                error ? <div className="space-y-3">
+                    <p role="alert" className="text-error">{errorCode === 'year' ? t('loadYearFailed') : t('loadFailed')}{/^\d{3}$/.test(errorCode) ? ' (HTTP ' + errorCode + ')' : ''}</p>
+                    <button type="button" className="rounded-design-control border border-border px-4 py-2 font-semibold" onClick={() => setReload(n => n + 1)}>{t('retry')}</button>
+                </div> :
                 !account?.available ? <p className="text-muted-foreground">{t('noContract')}</p> : (
                     <>
                         <ReferenceFormGroup enabled={referenceForm}>

@@ -3018,6 +3018,23 @@
     "savePhoto": "Save Avatar",
     "zoom": "Zoom"
   },
+  "StudentSelfBilling": {
+    "heading": "Billing details",
+    "description": "Registered payment method, invoice recipient and billing address.",
+    "loading": "Loading billing details …",
+    "denied": "Billing details are reserved for the registered invoice recipient. Contact the administrator if you have questions.",
+    "error": "Could not load billing details.",
+    "recipientGroup": "Payment method and invoice recipient",
+    "payment": "Payment method",
+    "recipient": "Invoice recipient",
+    "email": "Invoice email address",
+    "address": "Billing address",
+    "street": "Street and number",
+    "postal": "Postal code",
+    "city": "City",
+    "bank": "Bank transfer",
+    "cash": "Cash"
+  },
   "MyAccount": {
     "title": "My Account",
     "editTitle": "Edit profile",
@@ -3230,6 +3247,8 @@
     "description": "Annual allowance, lessons actually taught, cancellations and makeup lessons.",
     "loading": "Loading lesson account …",
     "loadFailed": "Could not load lessons.",
+    "loadYearFailed": "The lesson account contains an invalid calendar year. Please contact the administrator.",
+    "retry": "Try again",
     "noContract": "Contract details must be entered first.",
     "yearPeriod": "Calendar year: {start} to {end}",
     "selectYear": "Select calendar year",

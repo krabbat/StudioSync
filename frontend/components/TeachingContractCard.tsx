@@ -7,6 +7,7 @@ import api from '@/services/api'
 import ReferenceFormGroup from '@/components/ReferenceFormGroup'
 import TravelContractCard from '@/components/TravelContractCard'
 import ContractDocumentsCard from '@/components/ContractDocumentsCard'
+import StudentSelfContractDocuments from '@/components/StudentSelfContractDocuments'
 import { fromGermanDate, toGermanDate } from '@/components/StudentPersonalFields'
 
 type Contract = {
@@ -344,6 +345,7 @@ export default function TeachingContractCard({ studentId, readOnly, referenceFor
             contractStart={contract.contract_start_date}
             contractEnd={savedEnd}
         />}
+        {readOnly && !loading && !error && <StudentSelfContractDocuments studentId={studentId} referenceForm={referenceForm} />}
         {!readOnly && !loading && !error && <ContractDocumentsCard
             key={studentId} studentId={studentId} referenceForm={referenceForm}
             contractVersion={JSON.stringify([contract, savedEnd])}

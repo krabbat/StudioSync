@@ -3018,6 +3018,23 @@
     "savePhoto": "Foto übernehmen",
     "zoom": "Zoom"
   },
+  "StudentSelfBilling": {
+    "heading": "Rechnungsdaten",
+    "description": "Hinterlegter Zahlungsweg, Rechnungsempfänger und Rechnungsanschrift.",
+    "loading": "Rechnungsdaten werden geladen …",
+    "denied": "Die Rechnungsdaten sind dem hinterlegten Rechnungsempfänger vorbehalten. Wende dich bei Fragen an die Verwaltung.",
+    "error": "Rechnungsdaten konnten nicht geladen werden.",
+    "recipientGroup": "Zahlungsweg und Rechnungsempfänger",
+    "payment": "Zahlungsart",
+    "recipient": "Rechnungsempfänger",
+    "email": "E-Mail für den Rechnungsversand",
+    "address": "Rechnungsanschrift",
+    "street": "Straße und Hausnummer",
+    "postal": "Postleitzahl",
+    "city": "Ort",
+    "bank": "Banküberweisung",
+    "cash": "Barzahlung"
+  },
   "MyAccount": {
     "title": "Mein Konto",
     "editTitle": "Profil bearbeiten",
@@ -3230,6 +3247,8 @@
     "description": "Jahreskontingent, tatsächlich erteilter Unterricht, Absagen und Nachholstunden.",
     "loading": "Unterrichtskonto wird geladen …",
     "loadFailed": "Unterrichtsdaten konnten nicht geladen werden.",
+    "loadYearFailed": "Das Unterrichtskonto enthält ein ungültiges Kalenderjahr. Bitte wende dich an die Verwaltung.",
+    "retry": "Erneut versuchen",
     "noContract": "Zunächst müssen Vertragsdaten angelegt werden.",
     "yearPeriod": "Kalenderjahr: {start} bis {end}",
     "selectYear": "Kalenderjahr auswählen",

@@ -16,6 +16,7 @@ import StudentPersonalFields, { emptyStudentPersonal, type StudentPersonalData }
 import TeachingContractCard from '@/components/TeachingContractCard'
 import StudentAccountTabs, { type AccountSection } from '@/components/StudentAccountTabs'
 import StudentLessonAccountCard from '@/components/StudentLessonAccountCard'
+import StudentSelfBillingCard from '@/components/StudentSelfBillingCard'
 
 type Personal = StudentPersonalData
 
@@ -184,7 +185,7 @@ export default function MyAccountPage() {
                     <h1 className="workspace-title">{t('editTitle')}</h1>
                     <p className="text-muted-foreground font-medium">{t('description')}</p>
                 </header>
-                <StudentAccountTabs singleRow section={section} onChange={setSection} allowed={['personal','contract','lessons','security']} />
+                <StudentAccountTabs singleRow section={section} onChange={setSection} allowed={['personal','contract','lessons','billing','security']} />
                 {section === 'personal' ? (
                     <div className="bg-card text-card-foreground rounded-design-control shadow-design border border-border p-3 sm:p-8">
                         <form onSubmit={savePersonal} className="space-y-8">
@@ -211,6 +212,8 @@ export default function MyAccountPage() {
                     <TeachingContractCard referenceForm studentId={studentId} readOnly />
                 ) : section === 'lessons' ? (
                     <StudentLessonAccountCard referenceForm studentId={studentId} readOnly />
+                ) : section === 'billing' ? (
+                    <StudentSelfBillingCard studentId={studentId} address={personal} />
                 ) : section === 'security' ? (
                     <section className="bg-card text-card-foreground rounded-design-control shadow-design border border-border p-3 sm:p-8">
                         <div className="rounded-design-control border border-border bg-muted p-6 space-y-4">
