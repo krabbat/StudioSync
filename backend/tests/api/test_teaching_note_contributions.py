@@ -110,3 +110,17 @@ def test_drawing_contribution_does_not_change_original_png_or_paper(authenticate
     outsider = Student.objects.create(studio=studio, user=User.objects.create_user(email="notes-peer@example.test", role="student"))
     assert client(outsider.user).get(detail, {"topic": data["topic"]}).status_code == 404
     assert parent.post(path, {**data, "layer": "student", "drawing": own}, format="json").status_code == 403
+    from io import BytesIO
+    from PIL import Image
+    preview = detail + "preview/"
+    for actor in (authenticated_client, pupil, parent):
+        response = actor.get(preview)
+        assert response.status_code == 200
+        assert response["Content-Type"] == "image/png"
+        with Image.open(BytesIO(b"".join(response.streaming_content))) as thumb:
+            assert thumb.width <= 440 and thumb.height <= 300
+            # The pupil eraser must leave the teacher's dark line visible.
+            x = round(160 * thumb.width / 1000)
+            y = round(550 * thumb.height / 900)
+            assert min(thumb.getpixel((x, y))) < 180
+    assert client(outsider.user).get(preview).status_code == 404

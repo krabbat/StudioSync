@@ -9,6 +9,7 @@ from rest_framework.decorators import action
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
+from django.http import FileResponse
 
 from apps.resources.access import FolderAccess, resources_visible_to_student
 from apps.core.models import Student
@@ -428,6 +429,20 @@ class TeachingConceptViewSet(viewsets.ViewSet):
         if request.user.role != "admin":
             data["can_edit"] = False
         return Response(note_contributions.detail(student, "drawing", data), headers={"Cache-Control": "private, no-store"})
+
+    @action(detail=True, methods=["get"], url_path=r"notes/(?P<note_id>[^/.]+)/preview")
+    def note_preview(self, request, pk=None, note_id=None):
+        student = reader_pupil(request, pk)
+        note_id = serializers.UUIDField().run_validation(note_id)
+        resource = get_object_or_404(
+            notes.archive_resources(student, notes.folder_for(student)), pk=note_id
+        )
+        contribution = note_contributions.TeachingNoteContribution.objects.filter(resource=resource).first()
+        # This is scoped to an authorized pupil's teaching archive, not the
+        # general material library. Guardians do not gain folder access.
+        output = notes.preview_note(resource, contribution.content.get("drawing") if contribution else None)
+        return FileResponse(output, content_type="image/png",
+            headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
 
     @action(detail=True, methods=["post"], url_path="works")
     def works(self, request, pk=None):

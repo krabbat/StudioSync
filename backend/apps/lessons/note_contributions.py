@@ -29,7 +29,10 @@ def contribution_data(row):
 def decorate(student, kind, rows):
     ids = [row["id"] for row in rows]
     contributions = {str(c.resource_id): c for c in TeachingNoteContribution.objects.filter(resource_id__in=ids)}
-    return [{**row, "has_contribution": str(row["id"]) in contributions} for row in rows]
+    return [{**row, "has_contribution": str(row["id"]) in contributions,
+             "preview_version": row.get("version", "") + ":" +
+                 (contributions[str(row["id"])].updated_at.isoformat() if str(row["id"]) in contributions else "")}
+            for row in rows]
 
 
 def detail(student, kind, data):
@@ -127,4 +130,5 @@ def save(student, actor, kind, data):
     base = text_notes.metadata(root, text_notes.read_markdown(root)) if kind == "text" else notes.note_data(root)
     return Response({**base, "base_version": base["version"], "version": row.updated_at.isoformat(),
         "has_contribution": True, "contribution": contribution_data(row),
+        "preview_version": base["version"] + ":" + row.updated_at.isoformat(),
         "can_edit": actor.role == "admin"}, status=200 if existing else 201)

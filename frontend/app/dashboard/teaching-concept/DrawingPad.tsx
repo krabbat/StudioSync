@@ -9,7 +9,6 @@ import {Pencil,PenTool,Pen,Highlighter,Eraser,Undo2,Redo2,Layers,Maximize2,Minim
 import {Button} from '@/components/ui/button'
 import {useUser} from '@/contexts/UserContext'
 import api from '@/services/api'
-import {MaterialThumbnail} from '../resources/MaterialThumbnail'
 import type {MaterialFile} from '@/lib/materialManager'
 import type {Drawing,PenKind} from './concept'
 import NoteSurface from './NoteSurface'
@@ -17,7 +16,7 @@ import {endpoint} from './useConceptPersistence'
 import {clamp} from './noteGeometry.mjs'
 
 type Contribution={author:string;created_at:string;updated_at:string;version:string;drawing:Drawing}
-type Note=MaterialFile&{version:string;topic:string;has_contribution?:boolean;contribution?:Contribution|null}
+type Note=MaterialFile&{version:string;topic:string;preview_version?:string;has_contribution?:boolean;contribution?:Contribution|null}
 type DocumentNote=Note&{drawing:Drawing}
 type Draft={id:string;version:string;drawing:Drawing;saved:Drawing|null;actions:number;topic?:string;legacy?:boolean;note?:Note;existing?:boolean;layer?:boolean;document?:DocumentNote;task?:Promise<boolean>;queued?:{drawing:Drawing;version:string}}
 type Status='saved'|'dirty'|'saving'|'error'|'conflict'
@@ -37,6 +36,29 @@ function dirty(d:Draft){return Boolean(d.queued||((d.version||d.drawing.strokes.
 function statusCode(error:unknown){return (error as {response?:{status?:number}})?.response?.status}
 // A failed save during browser back-navigation stays recoverable in RAM until
 // the same authenticated user returns to this pupil/topic. No ink in localStorage.
+function NoteThumbnail({url,version,userId}:{url:string;version:string;userId:string}){
+ const ref=useRef<HTMLSpanElement>(null)
+ const [preview,setPreview]=useState<{key:string;src:string}|null>(null)
+ const key=JSON.stringify([userId,url,version])
+ useEffect(()=>{
+  if(!ref.current||!userId)return
+  const controller=new AbortController()
+  let objectUrl=''
+  const load=async()=>{
+   try{
+    const {data}=await api.get<Blob>(url,{responseType:'blob',signal:controller.signal})
+    if(controller.signal.aborted||data.type!=='image/png')return
+    objectUrl=URL.createObjectURL(data);setPreview({key,src:objectUrl})
+   }catch{}
+  }
+  const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting){observer.disconnect();void load()}},{rootMargin:'200px'})
+  observer.observe(ref.current)
+  return()=>{observer.disconnect();controller.abort();if(objectUrl)URL.revokeObjectURL(objectUrl)}
+ },[key,url,userId])
+ return <span ref={ref} className="flex h-full w-full items-center justify-center bg-card">
+  {preview?.key===key?<img src={preview.src} alt="" draggable={false} className="block h-full w-full object-contain"/>:<FileImage size={20} className="text-muted-foreground"/>}
+ </span>
+}
 const recovering=new Map<string,Draft>()
 const preferredDrawing=new Map<string,string>()
 export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLegacy,onPending,registerSave,requireActivation=false,legacyDrawings=[]}:Props){
@@ -240,8 +262,8 @@ export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLe
  return <div className="min-w-0 space-y-2"><div className="min-w-0 rounded-design-control border border-border">{editor}</div>
   <div className="flex items-center gap-1 min-w-0">
    {!parent&&<div className="flex shrink-0 flex-col gap-1">{toolButton(t('newNote'),<Plus size={19}/>,()=>void newNote())}{!locked&&toolButton(t(pupil||editingLayer?'noteClearContribution':'deleteDrawing'),<Trash2 size={17}/>,()=>void removeNote(),false,(!selected&&!drawing.strokes.length)||(pupil&&!drawing.strokes.length))}</div>}
-   <div className="flex min-w-0 flex-1 items-start gap-2 overflow-x-auto overscroll-contain py-1" aria-label={t('previousNotes')}>
-    {notes.map(note=><button type="button" key={note.id} title={note.title} aria-label={note.title} aria-pressed={selected===note.id} disabled={disabled} onClick={()=>void openNote(note)} className="flex w-28 shrink-0 flex-col gap-1 text-center text-xs"><span className={'block h-16 w-full overflow-hidden rounded-design-control border '+(selected===note.id?'ring-2 ring-primary border-primary':'border-border')}><MaterialThumbnail file={note} kind="image" userId={currentUser?.id??''} fallback={<FileImage size={20} className="text-muted-foreground"/>}/></span><span className="truncate text-muted-foreground">{new Intl.DateTimeFormat(locale,{dateStyle:'short'}).format(new Date(note.created_at))}</span></button>)}
+   <div className="flex min-w-0 flex-1 items-start gap-2 overflow-x-auto overscroll-x-contain overscroll-y-auto py-1" aria-label={t('previousNotes')}>
+    {notes.map(note=><button type="button" key={note.id} title={note.title} aria-label={note.title} aria-pressed={selected===note.id} disabled={disabled} onClick={()=>void openNote(note)} className="flex w-28 shrink-0 flex-col gap-1 text-center text-xs"><span className={'block h-16 w-full overflow-hidden rounded-design-control border '+(selected===note.id?'ring-2 ring-primary border-primary':'border-border')}><NoteThumbnail url={url+note.id+'/preview/'} version={note.preview_version??note.version} userId={currentUser?.id??''}/></span><span className="truncate text-muted-foreground">{new Intl.DateTimeFormat(locale,{dateStyle:'short'}).format(new Date(note.created_at))}</span></button>)}
     {legacyDrawings.map(entry=><button type="button" key={entry.topic} disabled={disabled} onClick={()=>void openLegacy(entry)} className="flex w-28 shrink-0 flex-col gap-1 text-center text-xs"><span className="flex h-16 w-full items-center justify-center rounded-design-control border border-border"><FileImage size={20}/></span><span className="truncate">{entry.title}</span></button>)}
     {!notes.length&&!legacyDrawings.length&&<span className="self-center text-xs text-muted-foreground">{t(load==='loading'?'loading':'noNotes')}</span>}
    </div>

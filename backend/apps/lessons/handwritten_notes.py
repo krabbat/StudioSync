@@ -100,7 +100,7 @@ def paper_lines(paper, height=450, music_header=False, piano_layout=None):
                 yield (x1, top+y1, x2, top+y2, "#555555")
 
 
-def render_note(drawing):
+def render_note(drawing, *, transparent=False):
     source = encode_drawing(drawing)
     scale = 2
     height = drawing.get("height", 450)
@@ -113,7 +113,7 @@ def render_note(drawing):
             for j, char in enumerate("TAB"):
                 draw.text((10*scale, (start+2+j*18)*scale), char, fill="#555555", font_size=20)
     # Erase only ink, not the paper template. Keep operations in drawing order.
-    ink = Image.new('RGBA', image.size) if any(s.get('tool') == 'eraser' for s in drawing['strokes']) else None
+    ink = Image.new('RGBA', image.size) if transparent or any(s.get('tool') == 'eraser' for s in drawing['strokes']) else None
     rasterized_area = 0
     for stroke in drawing["strokes"]:
         points = [(round(p["x"]*scale), round(p["y"]*scale)) for p in stroke["points"]]
@@ -153,7 +153,9 @@ def render_note(drawing):
             layer = Image.new('RGBA', mask.size, color)
             layer.putalpha(mask)
             ink.alpha_composite(layer, dest=(left, top))
-    if ink is not None:
+    if transparent:
+        image = ink
+    elif ink is not None:
         image.paste(ink, (0, 0), ink.getchannel('A'))
     metadata = PngImagePlugin.PngInfo()
     metadata.add_itxt(META_KEY, source, zip=True)
@@ -162,6 +164,23 @@ def render_note(drawing):
     if stream.tell() > 8_000_000:
         raise serializers.ValidationError("note_too_large")
     return stream.getvalue()
+
+
+def preview_note(resource, contribution=None):
+    """Small composite preview; the original resource is never modified."""
+    base = read_note(resource)
+    if contribution:
+        base["height"] = max(base.get("height", 450), contribution.get("height", 450))
+    with Image.open(io.BytesIO(render_note(base))) as source:
+        image = source.convert("RGB")
+    if contribution:
+        with Image.open(io.BytesIO(render_note(contribution, transparent=True))) as overlay:
+            image.paste(overlay, (0, 0), overlay)
+    image.thumbnail((440, 300), Image.Resampling.LANCZOS)
+    output = io.BytesIO()
+    image.save(output, format="PNG")
+    output.seek(0)
+    return output
 
 
 def read_note(resource):
