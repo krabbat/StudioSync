@@ -48,27 +48,29 @@ function Heading({children}:{children:ReactNode}){return <h2 className="text-bas
 function PanelHeading({children,first=true}:{children:ReactNode;first?:boolean}){return <h2 className={'text-base font-bold teaching-panel-header -mx-3 sm:-mx-4 px-3 sm:px-4 py-2 '+(first?'teaching-panel-header-top -mt-3 sm:-mt-4':'')}>{children}</h2>}
 function Empty({t}:{t:T}){return <p className="text-sm text-muted-foreground">{t('empty')}</p>}
 function StatusDot({status}:{status:Status}){return <span aria-hidden className={'inline-block h-2.5 w-2.5 shrink-0 rounded-full '+statusClass[status]}/>}
-export default function ConceptWorkspace({readOnly=false,individual=false}:{readOnly?:boolean;individual?:boolean}){
+export default function ConceptWorkspace({readOnly=false,individual:individualAccount=false}:{readOnly?:boolean;individual?:boolean}){
  const t=useTranslations('TeachingConcept'),router=useRouter(),pathname=usePathname(),params=useSearchParams()
+ const familyMode=params.get('family')==='1'
+ const individual=individualAccount&&!familyMode
  const selected=params.get('student')??''
  useEffect(()=>{if(!individual&&pathname.replace(/\/+$/,'')===root&&!selected)router.replace(readOnly?'/dashboard/family/board':'/dashboard/goals')},[pathname,selected,router,readOnly,individual])
  const [listRetry,setListRetry]=useState(0)
  const [students,setStudents]=useState<Pupil[]>([]),[listStatus,setListStatus]=useState<'loading'|'ready'|'error'>('loading'),[load,setLoad]=useState<{id:string;data?:PupilSnapshot;error?:boolean}>(),[retryToken,setRetryToken]=useState(0),[pending,setPending]=useState(false)
  const pendingRef=useRef(false)
  const markPending=useCallback((value:boolean)=>{pendingRef.current=value;setPending(value)},[])
- useEffect(()=>{const abort=new AbortController();setListStatus('loading');void api.get<Pupil[]>(endpoint,{signal:abort.signal}).then(({data})=>{if(!abort.signal.aborted){setStudents(data);setListStatus('ready')}},()=>{if(!abort.signal.aborted)setListStatus('error')});return()=>abort.abort()},[listRetry])
+ useEffect(()=>{const abort=new AbortController();setListStatus('loading');void api.get<Pupil[]>(endpoint,{signal:abort.signal,params:familyMode?{family:'1'}:undefined}).then(({data})=>{if(!abort.signal.aborted){setStudents(data);setListStatus('ready')}},()=>{if(!abort.signal.aborted)setListStatus('error')});return()=>abort.abort()},[listRetry,familyMode])
  useEffect(()=>{if(!selected)return;const abort=new AbortController();setLoad(undefined);void api.get<PupilSnapshot>(endpoint+selected+'/',{signal:abort.signal}).then(({data})=>{if(!abort.signal.aborted)setLoad({id:selected,data})},()=>{if(!abort.signal.aborted)setLoad({id:selected,error:true})});return()=>abort.abort()},[selected,retryToken])
  useEffect(()=>{if(individual&&listStatus==='ready'&&students.length===1&&selected!==students[0].id){const next=new URLSearchParams({student:students[0].id});router.replace(root+'/overview?'+next)}},[individual,listStatus,students,selected,router])
  const current=load?.id===selected?load.data:undefined
  const {currentUser}=useUser()
  useEffect(()=>{
-  if(currentUser?.role!=='parent'||!current?.profile.family_id)return
+  if((currentUser?.role!=='parent'&&!familyMode)||!current?.profile.family_id)return
   try{
    const key='studiosync-family:'+currentUser.id
    sessionStorage.setItem(key,current.profile.family_id)
    sessionStorage.setItem(key+':member',current.profile.id)
   }catch{}
- },[currentUser?.role,currentUser?.id,current?.profile.family_id,current?.profile.id])
+ },[currentUser?.role,currentUser?.id,current?.profile.family_id,current?.profile.id,familyMode])
  const selector=individual?null:<label className="block min-w-0 flex-1 text-sm"><span className="sr-only">{t('chooseStudent')}</span><select className={control} disabled={pending||listStatus!=='ready'} value={selected} onChange={e=>{if(!pendingRef.current){const next=new URLSearchParams(params.toString());if(e.target.value)next.set('student',e.target.value);else next.delete('student');next.delete('piece');next.delete('legacy');if(selected)next.delete('new');setLoad(undefined);router.replace(pathname+(next.size?'?'+next:''))}}}><option value="">{t('chooseStudent')}</option>{students.map(student=><option key={student.id} value={student.id}>{student.name}{student.active?'':' ('+t('inactive')+')'}</option>)}</select></label>
  if(current)return <StudentWorkspace key={selected+':'+retryToken} initial={current} selector={selector} readOnly={readOnly} individual={individual} onPending={markPending} reload={()=>{if(window.confirm(t('discardReload'))){markPending(false);setLoad(undefined);setRetryToken(x=>x+1)}}}/>
  return <section className="w-full min-w-0 max-w-[1600px] mx-auto px-3 sm:px-5 pb-[calc(2rem+env(safe-area-inset-bottom))] pt-4 space-y-4 flow-root"><PageHeading title={t('title')}/><WorkspacePanel className="p-3 space-y-2">{selector}{listStatus==='loading'||(selected&&!load)?<p role="status">{t('loading')}</p>:listStatus==='error'||load?.error?<p role="alert" className="text-error">{t('profileLoadError')}</p>:<p className="text-sm text-muted-foreground">{t('selectStudentHint')}</p>}{(load?.error||listStatus==='error')&&<Button variant="outline" onClick={()=>listStatus==='error'?setListRetry(x=>x+1):setRetryToken(x=>x+1)}>{t('retry')}</Button>}</WorkspacePanel></section>
@@ -127,7 +129,7 @@ function StudentWorkspace({initial,selector,onPending,reload,readOnly=false,indi
  const sharedText=<StudentTextNotes key={profile.id+':text-notes:'+view} studentId={profile.id} onPending={textPending} registerSave={registerTextSave}/>
  const dateLabel=(date:string)=>new Intl.DateTimeFormat(locale,{day:'2-digit',month:'2-digit',year:'numeric'}).format(parseISO(date))
 
- function go(next:View,topic?:string,block?:string,pieceId:string|null=null){if(blockSaving&&next!==view&&!window.confirm(t('leaveWarning')))return;const navigate=()=>{setPieceFocus(next==='repertoire'?pieceId:null);const target=topic?getTopic(topic):undefined;if(target?.instrument)setInstrument(target.instrument);setSelectedTopic(topic??'');setSelectedBlock(block??'');setNote('');setNewTitle('');setNewNote('');setTopicDraft('');const queryParams=new URLSearchParams({student:profile.id});if(next==='repertoire'&&pieceId)queryParams.set('piece',pieceId);router.push(root+'/'+next+'?'+queryParams)};if(view==='blocks')navigate();else void afterNoteSave(navigate)}
+ function go(next:View,topic?:string,block?:string,pieceId:string|null=null){if(blockSaving&&next!==view&&!window.confirm(t('leaveWarning')))return;const navigate=()=>{setPieceFocus(next==='repertoire'?pieceId:null);const target=topic?getTopic(topic):undefined;if(target?.instrument)setInstrument(target.instrument);setSelectedTopic(topic??'');setSelectedBlock(block??'');setNote('');setNewTitle('');setNewNote('');setTopicDraft('');const queryParams=new URLSearchParams({student:profile.id});if(params.get('family')==='1')queryParams.set('family','1');if(next==='repertoire'&&pieceId)queryParams.set('piece',pieceId);router.push(root+'/'+next+'?'+queryParams)};if(view==='blocks')navigate();else void afterNoteSave(navigate)}
  const domain=(domains as readonly string[]).includes(view)&&view!=='repertoire'?view as Domain:null
  const techniqueInstruments=[...new Set([...profile.instruments,...topics.filter(x=>x.domain==='technique'&&x.instrument).map(x=>x.instrument!)])]
  const techniqueScope=instrument||techniqueInstruments[0]||''

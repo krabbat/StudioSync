@@ -262,7 +262,10 @@ export default function FamilyPortalWorkspace({view = 'family'}: {view?: FamilyV
         <header className="flex items-center flex-wrap justify-between gap-3"><h1 className="workspace-title">{heading}</h1>{families.length>1&&<label className="text-sm font-medium">{a('family')}<select className="ml-2 workspace-control" value={familyId} onChange={e=>chooseFamily(e.target.value)}>{families.map(f=><option key={f.id} value={f.id}>{f.name}</option>)}</select></label>}</header>
         {loading?<p role="status">{a('loading')}</p>:error?<p role="alert" className="text-error">{a('loadError')}</p>:!family?<p>{a('noAccess')}</p>:<>
             {view==='family' && tab==='management' && <section className="workspace-panel p-6 space-y-6"><h2 className="text-xl font-bold">{family.name}</h2><div className="rounded-design-control border border-border bg-muted p-6 grid grid-cols-1 sm:grid-cols-2 gap-5"><DataField label={t('familyAddress')} value={family.address?.filter(Boolean).join(', ')}/><DataField label={t('accountContact')} value={family.contact?.name}/><DataField label={t('email')} value={family.contact?.email}/><DataField label={t('phone')} value={family.contact?.phone}/></div></section>}
-            {view==='family' && tab==='members' && <MemberTable family={family} open={open}/>}
+            {view==='family' && tab==='members' && <>
+                {currentUser?.role==='student'&&currentUser.family_access&&<div className="flex justify-end"><Link className="inline-flex rounded-design-control border border-border px-4 py-2 font-semibold" href="/dashboard/family/board">{sidebar('lessonBoard')}</Link></div>}
+                <MemberTable family={family} open={open}/>
+            </>}
             {view==='family' && tab==='billing' && <BillingView family={family}/>}
             {view==='dashboard' && <section className="workspace-panel p-6 space-y-4"><h2 className="text-xl font-bold">{family.name}</h2><p>{t('dashboardDeferred')}</p><Link className="inline-flex rounded-design-control border border-border px-4 py-2 font-semibold" href="/dashboard/family">{t('members')}</Link></section>}
             {view==='board' && <p className="workspace-panel p-6 text-muted-foreground">{t('boardDeferred')}</p>}

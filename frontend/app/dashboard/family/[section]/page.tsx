@@ -10,6 +10,6 @@ export default function FamilySectionPage() {
     const params = useParams<{section:string}>()
     const {currentUser} = useUser()
     const section = views.find(view => view===params.section)
-    if(section==='board' && currentUser?.role==='parent') return <TeachingBoardOverview readOnly/>
+    if(section==='board' && (currentUser?.role==='parent'||(currentUser?.role==='student'&&currentUser.family_access))) return <TeachingBoardOverview readOnly family/>
     return <FamilyPortalWorkspace view={(section || 'family') as FamilyView}/>
 }

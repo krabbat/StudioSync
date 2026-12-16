@@ -47,27 +47,28 @@ function ScrollableTitle({title}:{title:string}){
   onDragStart={event=>event.preventDefault()}>{title}</span>
 }
 
-export function profileHref(student:string,view='overview',piece?:string,add=false,legacy?:string){
+export function profileHref(student:string,view='overview',piece?:string,add=false,legacy?:string,family=false){
  const params=new URLSearchParams()
  if(student)params.set('student',student)
+ if(family)params.set('family','1')
  if(piece)params.set('piece',piece)
  if(add)params.set('new','1')
  if(legacy)params.set('legacy',legacy)
  return '/dashboard/teaching-concept/'+view+(params.size?'?'+params:'')
 }
 
-export default function TeachingBoardOverview({readOnly=false}:{readOnly?:boolean}){
+export default function TeachingBoardOverview({readOnly=false,family=false}:{readOnly?:boolean;family?:boolean}){
  const t=useTranslations('LessonBoard'),tc=useTranslations('TeachingConcept'),format=useFormatter(),router=useRouter()
  const [students,setStudents]=useState<Pupil[]>([]),[rows,setRows]=useState<BoardRow[]>([]),[loading,setLoading]=useState(true),[failed,setFailed]=useState(false),[retry,setRetry]=useState(0)
  const [selected,setSelected]=useState(''),[status,setStatus]=useState<typeof statuses[number]>(''),[page,setPage]=useState(1)
  useDashboardSubsection('')
  useEffect(()=>{
   const abort=new AbortController();setLoading(true);setFailed(false)
-  void Promise.all([api.get<Pupil[]>(endpoint,{signal:abort.signal}),api.get<BoardRow[]>(endpoint+'board-overview/',{signal:abort.signal})]).then(([p,r])=>{
+  void Promise.all([api.get<Pupil[]>(endpoint,{signal:abort.signal,params:family?{family:'1'}:undefined}),api.get<BoardRow[]>(endpoint+'board-overview/',{signal:abort.signal,params:family?{family:'1'}:undefined})]).then(([p,r])=>{
    if(!abort.signal.aborted){setStudents(p.data);setRows(r.data);setLoading(false)}
   },()=>{if(!abort.signal.aborted){setFailed(true);setLoading(false)}})
   return()=>abort.abort()
- },[retry])
+ },[retry,family])
  const studentRows=rows.filter(row=>!selected||row.student===selected)
  const counts={
   current:studentRows.filter(row=>isCurrentPiece(row.status)).length,
@@ -91,7 +92,7 @@ export default function TeachingBoardOverview({readOnly=false}:{readOnly?:boolea
     <select className={control} aria-label={t('student')} value={selected} onChange={event=>{setSelected(event.target.value);setPage(1)}}>
      <option value="">{t('allStudents')}</option>{students.map(item=><option value={item.id} key={item.id}>{item.name}</option>)}
     </select>
-    <button className={button} type="button" disabled={!selected} onClick={()=>router.push(profileHref(selected))}>{t('openProfile')}</button>
+    <button className={button} type="button" disabled={!selected} onClick={()=>router.push(profileHref(selected,'overview',undefined,false,undefined,family))}>{t('openProfile')}</button>
    </div>
    <div className="flex flex-wrap items-center gap-1 p-1 bg-muted rounded-design-group border border-border" aria-label={t('status')}>
     {statuses.map(item=><button key={item} type="button" aria-pressed={status===item} className={`px-3 py-2 rounded-design-control text-design-10 font-black uppercase tracking-wide whitespace-nowrap transition-colors ${status===item?'bg-card text-primary-text shadow-design':'text-muted-foreground hover:text-foreground'}`} onClick={()=>{setStatus(item);setPage(1)}}>{item?tc(item):t('allStatuses')}</button>)}
@@ -102,7 +103,7 @@ export default function TeachingBoardOverview({readOnly=false}:{readOnly?:boolea
     <div className={`sticky top-0 z-10 grid ${boardColumns} items-center gap-2 border-b border-border bg-muted px-3 py-3 text-xs font-bold text-muted-foreground whitespace-nowrap`} aria-hidden="true">
      <span className="truncate">{t('student')}</span><span className="truncate">{t('entryTitle')}</span><span className="truncate">{t('category')}</span><span className="truncate">{t('status')}</span><span className="truncate">{tc('repLast')}</span><span className="w-4"/>
     </div>
-    <ul>{visible.map(row=><li key={row.student+':'+row.id}><Link href={profileHref(row.student,'repertoire',row.id)} draggable={false} className={`grid min-h-11 ${boardColumns} items-center gap-2 px-3 py-2 text-sm whitespace-nowrap hover:bg-muted/70`}>
+    <ul>{visible.map(row=><li key={row.student+':'+row.id}><Link href={profileHref(row.student,'repertoire',row.id,false,undefined,family)} draggable={false} className={`grid min-h-11 ${boardColumns} items-center gap-2 px-3 py-2 text-sm whitespace-nowrap hover:bg-muted/70`}>
      <span className="truncate" title={row.student_name}>{row.student_name}</span><ScrollableTitle title={[row.composer,row.title].filter(Boolean).join(' – ')}/>
      <span className="truncate">{tc(isCurrentPiece(row.status)?'currentPieces':row.status==='done'?'repCompleted':'repOther')}</span><span className="truncate">{tc(row.status)}</span>
      {row.last_played?<time dateTime={row.last_played} className="truncate text-xs text-secondary-foreground">{format.dateTime(new Date(row.last_played+'T12:00:00'),{dateStyle:'medium'})}</time>:<span className="truncate text-xs text-muted-foreground">{tc('repUnknown')}</span>}

@@ -11,7 +11,7 @@ import {endpoint} from './useConceptPersistence'
 import {HistoryList} from './HistoryList'
 import {parseBlocks,serializeBlocks,escapeInline,parseInline,isSimpleMarkdown,type NoteBlock,type InlineToken} from './textNoteMarkdown.mjs'
 
-type Contribution={author:string;created_at:string;updated_at:string;version:string;markdown:string}
+type Contribution={author:string;last_editor?:string;created_at:string;updated_at:string;version:string;markdown:string}
 type Note={id:string;title:string;version:string;created_at:string;updated_at:string;has_contribution?:boolean;contribution?:Contribution|null}
 type DocumentNote=Note&{markdown:string}
 type Draft={id:string;version:string;markdown:string;saved:string;existing?:boolean;layer?:boolean;document?:DocumentNote;queued?:{markdown:string;version:string};task?:Promise<boolean>}
@@ -86,7 +86,7 @@ function EditableLine({block,index,disabled,onEdit,onFocus,onEnter,onBackspace}:
 
 export default function StudentTextNotes({studentId,onPending,registerSave,material}:Props){
  const t=useTranslations('TeachingConcept'),locale=useLocale(),{currentUser}=useUser()
- const pupil=!material&&currentUser?.role==='student',parent=!material&&currentUser?.role==='parent'
+ const pupil=!material&&['student','parent'].includes(currentUser?.role??''),parent=!material&&!['admin','student','parent'].includes(currentUser?.role??'')
  const [documentNote,setDocumentNote]=useState<DocumentNote|null>(null),[editingLayer,setEditingLayer]=useState(false)
  const scope=(currentUser?.id??'')+':'+(material?'material:'+material.id:studentId),url=endpoint+studentId+'/text-notes/'
  const materialUrl=material?'/resources/library/'+material.id+'/markdown/':''
@@ -337,7 +337,7 @@ export default function StudentTextNotes({studentId,onPending,registerSave,mater
      </div>
     </div>
     {editingLayer&&lockedText&&<div className="shrink-0 max-h-[35dvh] overflow-y-auto border-b border-border bg-muted/40 p-3"><p className="text-xs font-bold text-muted-foreground mb-2">{lockedLabel} · {t('textNoteReadOnly')}</p><ProtectedText source={lockedText}/></div>}
-    {editingLayer&&<div className="px-3 py-1 text-xs font-semibold bg-muted/30 text-muted-foreground">{t('noteContribution')}{contributor?' · '+contributor.author+' · '+date.format(new Date(contributor.created_at)):''}</div>}
+    {editingLayer&&<div className="px-3 py-1 text-xs font-semibold bg-muted/30 text-muted-foreground">{t('noteContribution')}{contributor?' · '+(contributor.last_editor??contributor.author)+' · '+date.format(new Date(contributor.updated_at)):''}</div>}
     {raw?<textarea aria-label={t('textNoteRaw')} className={'block w-full bg-card text-card-foreground p-3 text-sm outline-none '+(expanded?'min-h-0 flex-1 resize-none':'min-h-36 resize-y')} value={source} readOnly={disabled} onChange={e=>changed(e.target.value)}/>:<div ref={root} className={'min-w-0 bg-card text-card-foreground p-3 '+(expanded?'min-h-0 flex-1 overflow-y-auto overscroll-contain':'min-h-36')} aria-label={t('textNotePlaceholder')}>
      {blocks.map((block,index)=>{
       let number=1
@@ -350,7 +350,7 @@ export default function StudentTextNotes({studentId,onPending,registerSave,mater
       </div>
      })}
     </div>}
-    {!editingLayer&&lockedText&&<div className="shrink-0 max-h-[35dvh] overflow-y-auto border-t border-border bg-muted/40 p-3"><p className="text-xs font-bold text-muted-foreground mb-2">{lockedLabel}{contributor?' · '+contributor.author+' · '+date.format(new Date(contributor.created_at)):''}</p><ProtectedText source={lockedText}/></div>}
+    {!editingLayer&&lockedText&&<div className="shrink-0 max-h-[35dvh] overflow-y-auto border-t border-border bg-muted/40 p-3"><p className="text-xs font-bold text-muted-foreground mb-2">{lockedLabel}{contributor?' · '+(contributor.last_editor??contributor.author)+' · '+date.format(new Date(contributor.updated_at)):''}</p><ProtectedText source={lockedText}/></div>}
    </div>
    {(overLimit||openError||status==='error'||status==='conflict')&&<div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-error"><span>{t(overLimit?'textNoteLimit':openError?'textNoteLoadError':status==='conflict'?'textNoteConflict':'textNoteSaveError')}</span>{!materialId&&status==='conflict'&&source.trim()&&!overLimit&&<Button type="button" size="sm" variant="outline" onClick={()=>void saveCopy()}>{t('noteSaveCopy')}</Button>}{materialId&&status==='conflict'&&<Button type="button" size="sm" variant="outline" disabled={switching} onClick={()=>void reloadMaterial()}>{t('reloadSaved')}</Button>}</div>}
    {!expanded&&!materialId&&<div className="min-w-0 space-y-1">

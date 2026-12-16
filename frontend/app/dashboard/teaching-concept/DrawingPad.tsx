@@ -15,7 +15,7 @@ import NoteSurface from './NoteSurface'
 import {endpoint} from './useConceptPersistence'
 import {clamp} from './noteGeometry.mjs'
 
-type Contribution={author:string;created_at:string;updated_at:string;version:string;drawing:Drawing}
+type Contribution={author:string;last_editor?:string;created_at:string;updated_at:string;version:string;drawing:Drawing}
 type Note=MaterialFile&{version:string;topic:string;preview_version?:string;has_contribution?:boolean;contribution?:Contribution|null}
 type DocumentNote=Note&{drawing:Drawing}
 type Draft={id:string;version:string;drawing:Drawing;saved:Drawing|null;actions:number;topic?:string;legacy?:boolean;note?:Note;existing?:boolean;layer?:boolean;document?:DocumentNote;task?:Promise<boolean>;queued?:{drawing:Drawing;version:string}}
@@ -63,7 +63,7 @@ const recovering=new Map<string,Draft>()
 const preferredDrawing=new Map<string,string>()
 export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLegacy,onPending,registerSave,requireActivation=false,legacyDrawings=[]}:Props){
  const t=useTranslations('TeachingConcept'),locale=useLocale(),router=useRouter(),{currentUser}=useUser()
- const pupil=currentUser?.role==='student',parent=currentUser?.role==='parent'
+ const pupil=['student','parent'].includes(currentUser?.role??''),parent=!['admin','student','parent'].includes(currentUser?.role??'')
  const [documentNote,setDocumentNote]=useState<DocumentNote|null>(null),[editingLayer,setEditingLayer]=useState(false),[legacySelected,setLegacySelected]=useState(false),[showOther,setShowOther]=useState(true)
  const url=endpoint+studentId+'/notes/',scope=(currentUser?.id??'')+':'+studentId+':'+topicId
  const initial=useRef(value),legacyInitial=useRef(legacyDrawings),legacyClear=useRef(onClearLegacy),draft=useRef<Draft|null>(null),mounted=useRef(false),timer=useRef<ReturnType<typeof setTimeout>|null>(null),press=useRef<ReturnType<typeof setTimeout>|null>(null),held=useRef(false),pressType=useRef(''),toolbar=useRef<HTMLDivElement>(null),popover=useRef<HTMLDivElement>(null),fullRoot=useRef<HTMLDialogElement>(null)
@@ -241,7 +241,7 @@ export default function DrawingPad({studentId,topicId,topicTitle,value,onClearLe
    <GestureInfo gestures={requireActivation&&!expanded?['activateWriting','penChoice','undoDrawing','drawingZoom','straightLine']:['penChoice','undoDrawing','drawingZoom','straightLine']}/>
    </>}
    {locked&&<span className="text-xs text-muted-foreground whitespace-nowrap">{t('textNoteReadOnly')}</span>}
-   {documentNote&&<span className="text-xs text-muted-foreground whitespace-nowrap">{t(editingLayer?'noteLayerContribution':'noteLayerOriginal')}{editingLayer&&documentNote.contribution?' · '+documentNote.contribution.author:''}</span>}
+   {documentNote&&<span className="text-xs text-muted-foreground whitespace-nowrap">{t(editingLayer?'noteLayerContribution':'noteLayerOriginal')}{editingLayer&&documentNote.contribution?' · '+(documentNote.contribution.last_editor??documentNote.contribution.author):''}</span>}
    {!pupil&&!parent&&documentNote?.contribution&&<Button type="button" variant="outline" size="sm" disabled={disabled} onClick={()=>void openNote(documentNote,!editingLayer,true)}>{t(editingLayer?'noteLayerOriginal':'noteLayerContribution')}</Button>}
    {otherDrawing&&!pupil&&<Button type="button" variant="ghost" size="icon" aria-label={t('noteShowOtherLayer')} title={t('noteShowOtherLayer')} aria-pressed={showOther} onClick={()=>setShowOther(v=>!v)}><Layers size={18}/></Button>}
    <span className="flex-1"/>
