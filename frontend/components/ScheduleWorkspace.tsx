@@ -199,7 +199,9 @@ export default function ScheduleWorkspace({family=false}:{family?:boolean}) {
   const [deletingLessonId, setDeletingLessonId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<LessonDeleteTarget | null>(null);
   const [icloudBusy, setIcloudBusy] = useState(false);
-  const [icloudIssues, setIcloudIssues] = useState<{ title: string; error: string }[]>([]);
+  const noticeT = useTranslations('ICloudNotices');
+  const [icloudIssues, setIcloudIssues] = useState<{ id: string; title: string; error: string; notice_key: string }[]>([]);
+  const [deletingNotice, setDeletingNotice] = useState<string | null>(null);
   const [editingLessonId, setEditingLessonId] = useState<string | null>(null);
 
   const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 });
@@ -658,8 +660,8 @@ export default function ScheduleWorkspace({family=false}:{family?:boolean}) {
       const { data } = await requestICloudSync(currentUser.id);
       refetchLessons();
       setIcloudIssues((data.series || [])
-        .filter((row: any) => Boolean(row.error) && row.error !== 'Schüler zuordnen')
-        .map((row: any) => ({ title: row.title, error: row.error })));
+        .filter((row: any) => Boolean(row.error) && !row.requires_assignment && !row.dismissed)
+        .map((row: any) => ({ id: row.id, title: row.title, error: row.error, notice_key: row.notice_key })));
       toast.success(tr('icloudSyncResult', { imported: data.imported, exported: data.exported, cancelled: data.cancelled ?? 0 }));
       if (data.unassigned) toast(tr('icloudUnassigned', { count: data.unassigned }));
       if (data.conflicts) toast.error(tr('icloudConflicts', { count: data.conflicts }));
@@ -667,6 +669,23 @@ export default function ScheduleWorkspace({family=false}:{family?:boolean}) {
       toast.error(error?.response?.data?.detail || tr('icloudSyncFailed'));
     } finally {
       setIcloudBusy(false);
+    }
+  };
+
+  const deleteIcloudNotice = async (item: (typeof icloudIssues)[number]) => {
+    if (!window.confirm(noticeT('confirmDelete'))) return;
+    setDeletingNotice(item.id);
+    try {
+      const { data } = await api.post('/core/calendar/icloud/series/' + item.id + '/notice/', {
+        action: 'delete', notice_key: item.notice_key,
+      });
+      setIcloudIssues((data.series || [])
+        .filter((row: any) => Boolean(row.error) && !row.requires_assignment && !row.dismissed)
+        .map((row: any) => ({ id: row.id, title: row.title, error: row.error, notice_key: row.notice_key })));
+    } catch {
+      toast.error(noticeT('deleteFailed'));
+    } finally {
+      setDeletingNotice(null);
     }
   };
 
@@ -1450,9 +1469,17 @@ export default function ScheduleWorkspace({family=false}:{family?:boolean}) {
               {common('close')}
             </button>
           </div>
-          {icloudIssues.map((item, index) => (
-            <div key={index} className="mt-2 rounded-design-control bg-card/75 p-3">
-              <strong>{item.title}</strong>
+          {icloudIssues.map(item => (
+            <div key={item.id} className="mt-2 rounded-design-control bg-card/75 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <strong>{item.title}</strong>
+                <button type="button" disabled={icloudBusy || deletingNotice !== null}
+                  onClick={() => void deleteIcloudNotice(item)}
+                  title={noticeT('delete')} aria-label={noticeT('delete') + ': ' + item.title}
+                  className="inline-flex items-center gap-1 text-xs text-destructive rounded border border-input px-2 py-1 bg-card">
+                  <Trash2 className="h-3.5 w-3.5" /> {noticeT('delete')}
+                </button>
+              </div>
               <p className="mt-1 whitespace-pre-line">{item.error}</p>
             </div>
           ))}
