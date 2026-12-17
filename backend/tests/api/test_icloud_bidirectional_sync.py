@@ -601,3 +601,62 @@ def test_delete_notice_updates_only_notice_fingerprint_and_rejects_stale_request
         assert query.call_args.kwargs["last_error"] == "Terminkollision"
         assert query.call_args.kwargs["user"] == "owner"
         assert series.last_error == "Terminkollision"
+
+
+def test_identical_move_with_local_utc_and_apple_berlin_timezone():
+    from datetime import datetime, timezone as utc
+    from types import SimpleNamespace
+    from apps.lessons.icloud_sync import _same_remote_move
+
+    old_start = datetime(2026, 12, 18, 15, 0, tzinfo=LOCAL_TZ)
+    new_start = datetime(2026, 12, 17, 18, 15, tzinfo=LOCAL_TZ)
+    previous = {"rid": "2026-12-18T14:00:00+00:00", "start": old_start,
+                "end": old_start + timedelta(minutes=45), "title": "Student Test",
+                "location": "Music room", "description": "Klavier", "cancelled": False,
+                "structured_notes": False, "online_marker": None}
+    incoming = {**previous, "start": new_start, "end": new_start + timedelta(minutes=45)}
+    lesson = SimpleNamespace(
+        status="scheduled", scheduled_start=new_start.astimezone(utc.utc),
+        scheduled_end=(new_start + timedelta(minutes=45)).astimezone(utc.utc),
+    )
+    link = SimpleNamespace(lesson=lesson)
+    assert _same_remote_move(link, previous, incoming)
+    assert not _same_remote_move(link, previous, {**incoming, "description": "New notes"})
+    assert not _same_remote_move(link, previous, {**incoming, "cancelled": True})
+    assert not _same_remote_move(link, previous, {**incoming, "end": new_start + timedelta(minutes=30)})
+    lesson.scheduled_start += timedelta(minutes=15)
+    assert not _same_remote_move(link, previous, incoming)
+
+
+@pytest.mark.django_db
+def test_same_move_on_both_calendars_clears_previous_conflict(admin_user, studio, student, teacher):
+    admin_user.preferences = {"technical": {
+        "icloud_username": "user@icloud.com", "icloud_app_password": "secret",
+        "icloud_calendar_url": CALENDAR_URL,
+    }}
+    admin_user.save(update_fields=["preferences"])
+    start = timezone.now().replace(minute=0, second=0, microsecond=0) + timedelta(days=3)
+    remote = _remote(_ical(start))
+    with patch("apps.lessons.icloud_sync._connect", return_value=_connect_mock(remote)):
+        assert sync_icloud_user(admin_user)["imported"] == 3
+        lesson = Lesson.objects.order_by("scheduled_start")[1]
+        new_start = start + timedelta(days=6, hours=3, minutes=15)
+        Lesson.objects.filter(pk=lesson.pk).update(
+            scheduled_start=new_start, scheduled_end=new_start + timedelta(minutes=45),
+        )
+        ICloudCalendarSeries.objects.update(last_error="Konflikt: Termin wurde gleichzeitig in Apple und StudioSync geändert.")
+        cal = Calendar.from_ical(_ical(start, moved=True))
+        master, override = cal.walk("VEVENT")
+        override["SUMMARY"] = master["SUMMARY"]
+        del override["DTSTART"]
+        override.add("dtstart", new_start)
+        del override["DTEND"]
+        override.add("dtend", new_start + timedelta(minutes=45))
+        remote.data = cal.to_ical().decode("utf-8")
+        stats = sync_icloud_user(admin_user)
+    lesson.refresh_from_db()
+    assert lesson.scheduled_start == new_start
+    assert Lesson.objects.count() == 3
+    assert stats["conflicts"] == 0
+    assert stats["exported"] == 0
+    assert not ICloudCalendarSeries.objects.get().last_error
