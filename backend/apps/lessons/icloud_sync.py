@@ -346,6 +346,29 @@ def _cancel_icloud_deleted_occurrence(link, stats):
     return True
 
 
+def _unchanged_remote_occurrences(previous_data, master, incoming, *, now):
+    """Return recurrence identities with unchanged effective Apple data.
+
+    Never infer equivalence for dates absent from either expansion, and
+    retain series-wide conflicts for changed recurrence or assignment rules.
+    """
+    if not previous_data:
+        return set()
+    try:
+        _, previous_master, _ = _master_and_overrides(previous_data)
+        keys = ("RRULE", "RDATE", "EXDATE", "X-STUDIOSYNC-STUDENT-ID",
+                "X-STUDIOSYNC-TEACHER-ID", "X-STUDIOSYNC-GROUP-BOOKING",
+                "X-STUDIOSYNC-GUEST-NAME", "X-STUDIOSYNC-GUEST-ADDRESS")
+        if any(master.get(key) != previous_master.get(key) for key in keys):
+            return set()
+        return {
+            event["rid"] for event in _expand(previous_data, now=now)
+            if event["rid"] in incoming and event == incoming[event["rid"]]
+        }
+    except (ICloudSetupError, ValueError, TypeError):
+        return set()
+
+
 def _import_series(user, studio, calendar_url, remote_event, stats):
     raw = _raw(remote_event.data)
     _, master, _ = _master_and_overrides(raw)
@@ -371,43 +394,35 @@ def _import_series(user, studio, calendar_url, remote_event, stats):
     dirty = [
         entry for entry in series.occurrences.select_related("lesson")
         if entry.lesson and entry.synced_signature and
+        entry.lesson.status not in COMPLETED_STATUSES and
         not _signature_matches(entry)
     ]
-    # Apple can rewrite revision metadata or retain an equivalent override
-    # after a move is undone. Compare effective occurrences, not raw bytes.
-    remote_equivalent = not made and remote_hash == series.remote_hash
-    if not made and not remote_equivalent and dirty and series.ical_data:
-        try:
-            remote_equivalent = _expand(raw) == _expand(series.ical_data)
-            if remote_equivalent:
-                _, previous_master, _ = _master_and_overrides(series.ical_data)
-                # Keep changes to assignment and recurrence definitions significant.
-                keys = ("RRULE", "RDATE", "EXDATE", "X-STUDIOSYNC-STUDENT-ID",
-                        "X-STUDIOSYNC-TEACHER-ID", "X-STUDIOSYNC-GROUP-BOOKING",
-                        "X-STUDIOSYNC-GUEST-NAME", "X-STUDIOSYNC-GUEST-ADDRESS")
-                remote_equivalent = all(master.get(k) == previous_master.get(k) for k in keys)
-        except (ICloudSetupError, ValueError, TypeError):
-            remote_equivalent = False
-    if not made and not remote_equivalent and dirty:
-        # An explicit Apple deletion is a local cancellation, including when
-        # the same occurrence had pending edits in StudioSync.
-        deleted_recurrences = {
-            event["rid"] for event in _expand(raw) if event["cancelled"]
-        }
-        for link in dirty:
-            if link.recurrence_id in deleted_recurrences:
-                _cancel_icloud_deleted_occurrence(link, stats)
-        if any(link.recurrence_id not in deleted_recurrences for link in dirty):
-            _set_error(series, "Konflikt: Termin wurde gleichzeitig in Apple und StudioSync geändert.")
-            stats["conflicts"] += 1
-            return series
-    # When only StudioSync has changed, DO NOT return early and leave a
-    # previously recorded collision in place. Recheck all other occurrences,
-    # but preserve locally edited ones for the subsequent CalDAV push.
-    locally_changed = {
-        entry.lesson_id for entry in dirty
-        if remote_equivalent
-    }
+    # A change in one occurrence must not conflict with a pending local
+    # edit of another occurrence of the same UID. Compare both against
+    # the last observed Apple state, using the same expansion window.
+    locally_changed = set()
+    if dirty:
+        if not made and remote_hash == series.remote_hash:
+            locally_changed = {entry.lesson_id for entry in dirty}
+        else:
+            now = timezone.now()
+            incoming = {event["rid"]: event for event in _expand(raw, now=now)}
+            unchanged = _unchanged_remote_occurrences(
+                series.ical_data, master, incoming, now=now
+            ) if not made else set()
+            conflicts = []
+            for link in dirty:
+                event = incoming.get(link.recurrence_id)
+                if event and event["cancelled"]:
+                    _cancel_icloud_deleted_occurrence(link, stats)
+                elif link.recurrence_id in unchanged:
+                    locally_changed.add(link.lesson_id)
+                else:
+                    conflicts.append(link)
+            if conflicts:
+                _set_error(series, "Konflikt: Termin wurde gleichzeitig in Apple und StudioSync geändert.")
+                stats["conflicts"] += 1
+                return series
 
     series.remote_url = remote_url
     series.ical_data = raw
