@@ -493,3 +493,65 @@ def test_apple_standalone_move_keeps_lesson_identity(admin_user, studio, student
     assert lesson.pk == pk
     assert lesson.scheduled_start == start + timedelta(hours=2)
     assert LessonShiftMail.objects.count() == 1
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("same_occurrence", [False, True])
+def test_concurrent_edits_only_conflict_for_same_occurrence(
+    admin_user, studio, student, teacher, same_occurrence,
+):
+    admin_user.preferences = {"technical": {
+        "icloud_username": "user@icloud.com", "icloud_app_password": "secret",
+        "icloud_calendar_url": CALENDAR_URL,
+    }}
+    admin_user.save(update_fields=["preferences"])
+    start = timezone.now().replace(minute=0, second=0, microsecond=0) + timedelta(days=3)
+    remote = _remote(_ical(start))
+    with patch("apps.lessons.icloud_sync._connect", return_value=_connect_mock(remote)):
+        assert sync_icloud_user(admin_user)["imported"] == 3
+        first, second, third = Lesson.objects.order_by("scheduled_start")
+        local = second if same_occurrence else first
+        local_start = local.scheduled_start + timedelta(hours=1)
+        Lesson.objects.filter(pk=local.pk).update(
+            scheduled_start=local_start,
+            scheduled_end=local_start + timedelta(minutes=45),
+        )
+        remote.data = _ical(start, moved=True)
+        stats = sync_icloud_user(admin_user)
+    local.refresh_from_db()
+    second.refresh_from_db()
+    assert local.scheduled_start == local_start
+    assert Lesson.objects.count() == 3
+    if same_occurrence:
+        assert stats["conflicts"] == 1
+        assert stats["exported"] == 0
+    else:
+        assert stats["conflicts"] == 0
+        assert stats["exported"] == 1
+        assert second.scheduled_start == start + timedelta(days=7, hours=2)
+        assert not ICloudCalendarSeries.objects.get().last_error
+
+
+@pytest.mark.django_db
+def test_local_completion_does_not_block_apple_move_of_other_occurrence(
+    admin_user, studio, student, teacher,
+):
+    admin_user.preferences = {"technical": {
+        "icloud_username": "user@icloud.com", "icloud_app_password": "secret",
+        "icloud_calendar_url": CALENDAR_URL,
+    }}
+    admin_user.save(update_fields=["preferences"])
+    start = timezone.now().replace(minute=0, second=0, microsecond=0) + timedelta(days=3)
+    remote = _remote(_ical(start))
+    with patch("apps.lessons.icloud_sync._connect", return_value=_connect_mock(remote)):
+        assert sync_icloud_user(admin_user)["imported"] == 3
+        first, second, third = Lesson.objects.order_by("scheduled_start")
+        Lesson.objects.filter(pk=first.pk).update(status="completed")
+        remote.data = _ical(start, moved=True)
+        stats = sync_icloud_user(admin_user)
+    first.refresh_from_db()
+    second.refresh_from_db()
+    assert first.status == "completed"
+    assert second.scheduled_start == start + timedelta(days=7, hours=2)
+    assert stats["conflicts"] == 0
+    assert not ICloudCalendarSeries.objects.get().last_error
