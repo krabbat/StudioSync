@@ -373,7 +373,22 @@ def _import_series(user, studio, calendar_url, remote_event, stats):
         if entry.lesson and entry.synced_signature and
         not _signature_matches(entry)
     ]
-    if not made and remote_hash != series.remote_hash and dirty:
+    # Apple can rewrite revision metadata or retain an equivalent override
+    # after a move is undone. Compare effective occurrences, not raw bytes.
+    remote_equivalent = not made and remote_hash == series.remote_hash
+    if not made and not remote_equivalent and dirty and series.ical_data:
+        try:
+            remote_equivalent = _expand(raw) == _expand(series.ical_data)
+            if remote_equivalent:
+                _, previous_master, _ = _master_and_overrides(series.ical_data)
+                # Keep changes to assignment and recurrence definitions significant.
+                keys = ("RRULE", "RDATE", "EXDATE", "X-STUDIOSYNC-STUDENT-ID",
+                        "X-STUDIOSYNC-TEACHER-ID", "X-STUDIOSYNC-GROUP-BOOKING",
+                        "X-STUDIOSYNC-GUEST-NAME", "X-STUDIOSYNC-GUEST-ADDRESS")
+                remote_equivalent = all(master.get(k) == previous_master.get(k) for k in keys)
+        except (ICloudSetupError, ValueError, TypeError):
+            remote_equivalent = False
+    if not made and not remote_equivalent and dirty:
         # An explicit Apple deletion is a local cancellation, including when
         # the same occurrence had pending edits in StudioSync.
         deleted_recurrences = {
@@ -391,7 +406,7 @@ def _import_series(user, studio, calendar_url, remote_event, stats):
     # but preserve locally edited ones for the subsequent CalDAV push.
     locally_changed = {
         entry.lesson_id for entry in dirty
-        if not made and remote_hash == series.remote_hash
+        if remote_equivalent
     }
 
     series.remote_url = remote_url
