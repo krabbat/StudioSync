@@ -29,6 +29,27 @@ def _notice_key(series):
                           str(series.student_id or ""), str(bool(series.group_booking)))))
 
 
+def _deleted_notice_key(series):
+    # The existing 64-character notice field stores a distinct fingerprint
+    # for deleted notices. Keep last_error intact: the sync engine uses it
+    # to distinguish conflicts and verify remote deletions.
+    return _hash("deleted:" + _notice_key(series))
+
+
+def _notice_fields(item):
+    key = _notice_key(item)
+    deleted = item.dismissed_notice == _deleted_notice_key(item)
+    return {
+        "error": "" if deleted else item.last_error,
+        "notice_key": key,
+        "requires_assignment": (
+            not deleted and not item.student_id and not item.group_booking
+            and item.last_error == "Schüler zuordnen"
+        ),
+        "dismissed": bool(item.last_error and item.dismissed_notice == key),
+    }
+
+
 def _series_payload(user):
     studio = user.owned_studios.order_by("id").first()
     students = Student.objects.filter(studio=studio).select_related("user").order_by(
@@ -56,9 +77,7 @@ def _series_payload(user):
                 "student": str(item.student_id) if item.student_id else None,
                 "student_name": item.student.user.get_full_name() if item.student else item.group_booking.get("name", ""),
                 "teacher": str(item.teacher_id) if item.teacher_id else None,
-                "error": item.last_error,
-                "requires_assignment": not item.student_id and not item.group_booking and item.last_error == "Schüler zuordnen",
-                "dismissed": bool(item.dismissed_notice and item.dismissed_notice == _notice_key(item)),
+                **_notice_fields(item),
                 "occurrences": item.occurrences.count(),
             }
             for item in series
@@ -79,10 +98,24 @@ class ICloudSeriesNoticeView(_AdminICloudView):
         if not series:
             return Response({"detail": "Terminserie nicht gefunden."}, status=404)
         action = request.data.get("action")
-        if action not in ("dismiss", "restore"):
+        if action not in ("dismiss", "restore", "delete"):
             return Response({"detail": "Unbekannte Aktion."}, status=400)
-        series.dismissed_notice = _notice_key(series) if action == "dismiss" else ""
-        series.save(update_fields=["dismissed_notice"])
+        if action == "delete":
+            # Never clear last_error, remote data, or lessons. Reject stale
+            # UI requests rather than accidentally removing a newer notice.
+            if not series.last_error or request.data.get("notice_key") != _notice_key(series):
+                return Response({"detail": "Meldung wurde geändert."}, status=409)
+            updated = ICloudCalendarSeries.objects.filter(
+                pk=series.pk, user=request.user, studio=series.studio,
+                last_error=series.last_error, remote_hash=series.remote_hash,
+                title=series.title, student_id=series.student_id,
+                group_booking=series.group_booking,
+            ).update(dismissed_notice=_deleted_notice_key(series))
+            if not updated:
+                return Response({"detail": "Meldung wurde geändert."}, status=409)
+        else:
+            series.dismissed_notice = _notice_key(series) if action == "dismiss" else ""
+            series.save(update_fields=["dismissed_notice"])
         return Response(_series_payload(request.user))
 
 
