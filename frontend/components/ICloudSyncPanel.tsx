@@ -1,14 +1,15 @@
 'use client'
 
 import { useCallback, useEffect, useState } from 'react'
-import { AlertTriangle, CheckCircle2, Loader2, RefreshCw, Archive, RotateCcw } from 'lucide-react'
+import { useTranslations } from 'next-intl'
+import { AlertTriangle, CheckCircle2, Loader2, RefreshCw, Archive, RotateCcw, Trash2 } from 'lucide-react'
 import ICloudHistoryPanel from '@/components/ICloudHistoryPanel'
 import { toast } from 'react-hot-toast'
 import api from '@/services/api'
 
 type LinkedSeries = {
     id: string; uid: string; title: string; student: string | null;
-    student_name: string; error: string; occurrences: number; requires_assignment: boolean; dismissed: boolean
+    student_name: string; error: string; occurrences: number; requires_assignment: boolean; dismissed: boolean; notice_key: string
 }
 type StudentChoice = { id: string; name: string; contract_start_date: string | null }
 type SyncPayload = {
@@ -17,6 +18,7 @@ type SyncPayload = {
 }
 
 export default function ICloudSyncPanel({ enabled, syncCalendarUrl, absenceCalendarUrl }: { enabled: boolean; syncCalendarUrl?: string; absenceCalendarUrl?: string }) {
+    const noticeT = useTranslations('ICloudNotices')
     const [rows, setRows] = useState<LinkedSeries[]>([])
     const [students, setStudents] = useState<StudentChoice[]>([])
     const [studentsLoading, setStudentsLoading] = useState(true)
@@ -84,15 +86,19 @@ export default function ICloudSyncPanel({ enabled, syncCalendarUrl, absenceCalen
     }
 
     const [noticeBusy, setNoticeBusy] = useState<string | null>(null)
-    const notice = async (item: LinkedSeries, action: 'dismiss' | 'restore') => {
+    const notice = async (item: LinkedSeries, action: 'dismiss' | 'restore' | 'delete') => {
+        if (action === 'delete' && !window.confirm(noticeT('confirmDelete'))) return
         setNoticeBusy(item.id)
         try {
             const { data } = await api.post<{ series: LinkedSeries[]; students: StudentChoice[] }>(
-                '/core/calendar/icloud/series/' + item.id + '/notice/', { action })
+                '/core/calendar/icloud/series/' + item.id + '/notice/', { action, notice_key: item.notice_key })
             setRows(data.series || [])
             setStudents(data.students || [])
         } catch {
-            toast.error('Meldung konnte nicht geändert werden.')
+            if (action === 'delete') {
+                toast.error(noticeT('deleteFailed'))
+                void list()
+            } else toast.error('Meldung konnte nicht geändert werden.')
         } finally { setNoticeBusy(null) }
     }
     const pending = rows.filter(item => !item.dismissed && item.requires_assignment)
@@ -101,6 +107,10 @@ export default function ICloudSyncPanel({ enabled, syncCalendarUrl, absenceCalen
     const archiveButton = (item: LinkedSeries) => <button type="button" disabled={noticeBusy !== null}
         onClick={() => void notice(item, 'dismiss')} title="Meldung archivieren" aria-label={'Meldung archivieren: ' + item.title}
         className="inline-flex items-center gap-1 text-xs text-secondary-foreground rounded border border-input px-2 py-1 bg-card"><Archive className="h-3.5 w-3.5" /> Archivieren</button>
+
+    const deleteNoticeButton = (item: LinkedSeries) => <button type="button" disabled={noticeBusy !== null || resolving !== null || assigning !== null}
+        onClick={() => void notice(item, 'delete')} title={noticeT('delete')} aria-label={noticeT('delete') + ': ' + item.title}
+        className="inline-flex items-center gap-1 text-xs text-destructive rounded border border-input px-2 py-1 bg-card"><Trash2 className="h-3.5 w-3.5" /> {noticeT('delete')}</button>
 
     return (
         <div className="mt-5 space-y-4 border-t border-border pt-5">
@@ -137,7 +147,7 @@ export default function ICloudSyncPanel({ enabled, syncCalendarUrl, absenceCalen
                     {pending.map(item => (
                         <div key={item.id} className="space-y-2 rounded-design-control border border-warning/30 bg-warning-soft p-3">
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                                <p className="text-sm font-semibold text-foreground">{item.title || 'Ohne Titel'}</p>{archiveButton(item)}
+                                <p className="text-sm font-semibold text-foreground">{item.title || 'Ohne Titel'}</p><div className="flex flex-wrap gap-2">{archiveButton(item)}{deleteNoticeButton(item)}</div>
                             </div>
                             <p className="text-xs text-secondary-foreground">{item.uid}</p>
                             <div className="flex flex-wrap gap-2">
@@ -170,7 +180,7 @@ export default function ICloudSyncPanel({ enabled, syncCalendarUrl, absenceCalen
                     {problems.map(item => (
                         <div key={item.id} className="mt-3 space-y-2">
                             <div className="flex flex-wrap items-start justify-between gap-2">
-                                <p className="whitespace-pre-line"><strong>{item.title}:</strong> {item.error}</p>{archiveButton(item)}
+                                <p className="whitespace-pre-line"><strong>{item.title}:</strong> {item.error}</p><div className="flex flex-wrap gap-2">{archiveButton(item)}{deleteNoticeButton(item)}</div>
                             </div>
                             {item.error.includes('Konflikt:') && (
                                 <div className="flex flex-wrap gap-2">
@@ -197,8 +207,11 @@ export default function ICloudSyncPanel({ enabled, syncCalendarUrl, absenceCalen
                 <summary className="cursor-pointer text-sm font-medium text-secondary-foreground">Archivierte Meldungen ({archived.length})</summary>
                 {archived.map(item => <div key={item.id} className="flex items-center justify-between gap-2 text-sm border-t pt-2">
                     <div><strong>{item.title}</strong><p className="text-xs text-muted-foreground">{item.error}</p></div>
-                    <button type="button" disabled={noticeBusy !== null} onClick={() => void notice(item, 'restore')}
-                        className="inline-flex items-center gap-1 text-xs rounded border px-2 py-1"><RotateCcw className="h-3.5 w-3.5" /> Wiederherstellen</button>
+                    <div className="flex flex-wrap gap-2">
+                        <button type="button" disabled={noticeBusy !== null} onClick={() => void notice(item, 'restore')}
+                            className="inline-flex items-center gap-1 text-xs rounded border px-2 py-1"><RotateCcw className="h-3.5 w-3.5" /> Wiederherstellen</button>
+                        {deleteNoticeButton(item)}
+                    </div>
                 </div>)}
             </details>}
             {enabled && (
