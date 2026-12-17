@@ -1,4 +1,9 @@
 {
+  "ICloudNotices": {
+    "delete": "Delete notice",
+    "confirmDelete": "Delete this notice? Appointments and calendar links are retained. New or changed conflicts may appear again.",
+    "deleteFailed": "Could not delete the notice. Refresh and try again."
+  },
   "ICloudAbsenceCalendar": {
       "label": "Cancellation calendar",
       "none": "No cancellation calendar",
