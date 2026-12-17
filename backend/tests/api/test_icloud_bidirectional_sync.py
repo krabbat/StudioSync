@@ -555,3 +555,49 @@ def test_local_completion_does_not_block_apple_move_of_other_occurrence(
     assert second.scheduled_start == start + timedelta(days=7, hours=2)
     assert stats["conflicts"] == 0
     assert not ICloudCalendarSeries.objects.get().last_error
+
+
+def test_delete_notice_hides_only_matching_calendar_error():
+    from types import SimpleNamespace
+    from apps.core.views.icloud_sync import _notice_key, _deleted_notice_key, _notice_fields
+
+    series = SimpleNamespace(
+        title="Student Test", last_error="Terminkollision", remote_hash="revision",
+        student_id=None, group_booking={}, dismissed_notice="",
+    )
+    assert _notice_fields(series)["error"] == "Terminkollision"
+    series.dismissed_notice = _notice_key(series)
+    assert _notice_fields(series)["dismissed"] is True
+    series.dismissed_notice = _deleted_notice_key(series)
+    hidden = _notice_fields(series)
+    assert hidden["error"] == ""
+    assert hidden["dismissed"] is False
+    assert hidden["requires_assignment"] is False
+    assert series.last_error == "Terminkollision"
+    series.last_error = "Schüler zuordnen"
+    assert _notice_fields(series)["requires_assignment"] is True
+    assert _notice_fields(series)["error"] == "Schüler zuordnen"
+
+
+def test_delete_notice_updates_only_notice_fingerprint_and_rejects_stale_request():
+    from types import SimpleNamespace
+    from apps.core.views.icloud_sync import ICloudSeriesNoticeView, _notice_key, _deleted_notice_key
+
+    series = SimpleNamespace(
+        pk="series", studio="studio", title="Student Test", last_error="Terminkollision",
+        remote_hash="revision", student_id=None, group_booking={}, dismissed_notice="",
+    )
+    request = SimpleNamespace(user="owner", data={"action": "delete", "notice_key": "stale"})
+    with patch("apps.core.views.icloud_sync._studio", return_value="studio"), \
+         patch("apps.core.views.icloud_sync.ICloudCalendarSeries.objects.filter") as query, \
+         patch("apps.core.views.icloud_sync._series_payload", return_value={"series": []}):
+        query.return_value.first.return_value = series
+        query.return_value.update.return_value = 1
+        assert ICloudSeriesNoticeView().post(request, "series").status_code == 409
+        query.return_value.update.assert_not_called()
+        request.data["notice_key"] = _notice_key(series)
+        assert ICloudSeriesNoticeView().post(request, "series").status_code == 200
+        query.return_value.update.assert_called_once_with(dismissed_notice=_deleted_notice_key(series))
+        assert query.call_args.kwargs["last_error"] == "Terminkollision"
+        assert query.call_args.kwargs["user"] == "owner"
+        assert series.last_error == "Terminkollision"
