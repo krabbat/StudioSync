@@ -58,10 +58,11 @@ def _hash(value):
     return sha256(value.encode("utf-8")).hexdigest()
 
 
-def _lesson_signature(lesson, *, legacy=False, include_online=True):
+def _lesson_signature(lesson, *, legacy=False, include_online=True, times=None):
+    start, end = times if times is not None else (lesson.scheduled_start, lesson.scheduled_end)
     values = [
-        lesson.scheduled_start.astimezone(utc_timezone.utc).isoformat(),
-        lesson.scheduled_end.astimezone(utc_timezone.utc).isoformat(),
+        start.astimezone(utc_timezone.utc).isoformat(),
+        end.astimezone(utc_timezone.utc).isoformat(),
         lesson.status, lesson.location or "", lesson.summary or "",
         str(lesson.student_id or ""), str(lesson.teacher_id),
     ]
@@ -80,13 +81,13 @@ def _lesson_signature(lesson, *, legacy=False, include_online=True):
     return _hash(json.dumps(values, ensure_ascii=False))
 
 
-def _signature_matches(link):
+def _signature_matches(link, *, times=None):
     lesson = link.lesson
     return bool(lesson and link.synced_signature and (
-        link.synced_signature == _lesson_signature(lesson) or
-        link.synced_signature == _lesson_signature(lesson, legacy=True) or
-        link.synced_signature == _lesson_signature(lesson, include_online=False) or
-        link.synced_signature == _lesson_signature(lesson, legacy=True, include_online=False)))
+        link.synced_signature == _lesson_signature(lesson, times=times) or
+        link.synced_signature == _lesson_signature(lesson, legacy=True, times=times) or
+        link.synced_signature == _lesson_signature(lesson, include_online=False, times=times) or
+        link.synced_signature == _lesson_signature(lesson, legacy=True, include_online=False, times=times)))
 
 
 def group_snapshot(lesson):
@@ -346,27 +347,43 @@ def _cancel_icloud_deleted_occurrence(link, stats):
     return True
 
 
-def _unchanged_remote_occurrences(previous_data, master, incoming, *, now):
-    """Return recurrence identities with unchanged effective Apple data.
-
-    Never infer equivalence for dates absent from either expansion, and
-    retain series-wide conflicts for changed recurrence or assignment rules.
-    """
+def _previous_remote_occurrences(previous_data, master, *, now):
+    """Previous effective Apple occurrences and recurrence-rule agreement."""
     if not previous_data:
-        return set()
+        return {}, False
     try:
         _, previous_master, _ = _master_and_overrides(previous_data)
-        keys = ("RRULE", "RDATE", "EXDATE", "X-STUDIOSYNC-STUDENT-ID",
-                "X-STUDIOSYNC-TEACHER-ID", "X-STUDIOSYNC-GROUP-BOOKING",
-                "X-STUDIOSYNC-GUEST-NAME", "X-STUDIOSYNC-GUEST-ADDRESS")
-        if any(master.get(key) != previous_master.get(key) for key in keys):
-            return set()
-        return {
-            event["rid"] for event in _expand(previous_data, now=now)
-            if event["rid"] in incoming and event == incoming[event["rid"]]
-        }
+        assignment_keys = ("X-STUDIOSYNC-STUDENT-ID", "X-STUDIOSYNC-TEACHER-ID",
+                           "X-STUDIOSYNC-GROUP-BOOKING", "X-STUDIOSYNC-GUEST-NAME",
+                           "X-STUDIOSYNC-GUEST-ADDRESS")
+        if any(master.get(key) != previous_master.get(key) for key in assignment_keys):
+            return {}, False
+        same_rules = all(master.get(key) == previous_master.get(key)
+                         for key in ("RRULE", "RDATE", "EXDATE"))
+        return {event["rid"]: event for event in _expand(previous_data, now=now)}, same_rules
     except (ICloudSetupError, ValueError, TypeError):
-        return set()
+        return {}, False
+
+
+def _same_remote_move(link, previous, incoming):
+    """Both calendars independently moved this occurrence to the same slot.
+
+    Compare the aware datetimes (not their timezone representation) and
+    require every other effective Apple field to remain unchanged.
+    """
+    lesson = link.lesson
+    if not previous or not incoming or not lesson or lesson.status != "scheduled":
+        return False
+    if previous["cancelled"] or incoming["cancelled"]:
+        return False
+    before = (previous["start"], previous["end"])
+    after = (incoming["start"], incoming["end"])
+    return (
+        before != after
+        and after == (lesson.scheduled_start, lesson.scheduled_end)
+        and {k: v for k, v in previous.items() if k not in ("start", "end")}
+        == {k: v for k, v in incoming.items() if k not in ("start", "end")}
+    )
 
 
 def _import_series(user, studio, calendar_url, remote_event, stats):
@@ -407,9 +424,13 @@ def _import_series(user, studio, calendar_url, remote_event, stats):
         else:
             now = timezone.now()
             incoming = {event["rid"]: event for event in _expand(raw, now=now)}
-            unchanged = _unchanged_remote_occurrences(
-                series.ical_data, master, incoming, now=now
-            ) if not made else set()
+            previous, same_rules = _previous_remote_occurrences(
+                series.ical_data, master, now=now
+            ) if not made else ({}, False)
+            unchanged = {
+                rid for rid, event in previous.items()
+                if same_rules and rid in incoming and event == incoming[rid]
+            }
             conflicts = []
             for link in dirty:
                 event = incoming.get(link.recurrence_id)
@@ -417,6 +438,14 @@ def _import_series(user, studio, calendar_url, remote_event, stats):
                     _cancel_icloud_deleted_occurrence(link, stats)
                 elif link.recurrence_id in unchanged:
                     locally_changed.add(link.lesson_id)
+                elif _same_remote_move(link, previous.get(link.recurrence_id), event):
+                    old = previous[link.recurrence_id]
+                    if not _signature_matches(link, times=(old["start"], old["end"])):
+                        # Any additional local-only edits still need exporting;
+                        # Apple changed only timing, and that timing now agrees.
+                        locally_changed.add(link.lesson_id)
+                    # Otherwise normal import acknowledges the already matching
+                    # move, updates the signature and clears the old conflict.
                 else:
                     conflicts.append(link)
             if conflicts:
