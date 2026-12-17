@@ -1,4 +1,9 @@
 {
+  "ICloudNotices": {
+    "delete": "Meldung löschen",
+    "confirmDelete": "Diese Meldung löschen? Termine und Kalenderverknüpfungen bleiben erhalten. Neue oder geänderte Konflikte können erneut angezeigt werden.",
+    "deleteFailed": "Meldung konnte nicht gelöscht werden. Bitte aktualisieren und erneut versuchen."
+  },
   "ICloudAbsenceCalendar": {
       "label": "Ausfallkalender",
       "none": "Kein Ausfallkalender",
